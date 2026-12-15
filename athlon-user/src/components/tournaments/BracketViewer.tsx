@@ -17,6 +17,7 @@ import {
   FileText,
   ChevronDown,
   Swords,
+  Phone,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import * as htmlToImage from 'html-to-image';
@@ -730,6 +731,12 @@ export const BracketViewer: React.FC<BracketViewerProps> = ({
       );
     };
 
+    const cleanDisplayName = (raw: string) => {
+      if (!raw || raw === 'TBD' || raw === 'BYE') return raw;
+      const stripped = raw.replace(/\s*\([^)]*\)\s*$/, '').trim();
+      return stripped || raw;
+    };
+
     const TeamRow = ({
       name,
       team,
@@ -740,47 +747,116 @@ export const BracketViewer: React.FC<BracketViewerProps> = ({
       team?: Registration;
       isWinner: boolean;
       isTbd: boolean;
-    }) => (
-      <div
-        className={`flex items-center justify-between gap-2 p-1.5 rounded-lg transition-all ${isWinner
-          ? isFinalMatch
-            ? 'bg-primary/20 border border-primary text-primary shadow-sm'
-            : 'bg-primary/10 border border-primary/30 text-primary'
-          : ''
-          }`}
-      >
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <TeamAvatar
-            team={team}
-            fallbackName={name}
-            isWinner={isWinner}
-            isTbd={isTbd}
-          />
-          <span
-            className={`text-xs truncate leading-tight ${isTbd
-              ? 'italic text-foreground/35 font-medium'
-              : isWinner
-                ? 'font-black text-primary'
-                : 'font-semibold text-foreground/75'
-              }`}
-          >
-            {name}
-          </span>
-        </div>
+    }) => {
+      const displayName = cleanDisplayName(name);
+      const players = (!isTbd && team?.players) ? team.players : [];
+      const fallbackPhone = (team as any)?.contactPhone || (team as any)?.primaryContactPhone || (team as any)?.phoneNumber || '';
+      const allPhotosMap = { ...internalPhotos, ...(playerPhotos || {}) };
+      const resolvePlayerPhoto = (p?: RegistrationPlayer): string | null => {
+        if (!p) return null;
+        const direct = p.photo || p.photoUrl || p.avatar || p.profilePic || p.userPhoto || (p as any).image;
+        if (direct) {
+          return direct.startsWith('http') || direct.startsWith('data:') || direct.startsWith('/')
+            ? direct
+            : UserService.getPhotoUrl(direct);
+        }
+        if (p.phoneNumber && allPhotosMap[p.phoneNumber]) {
+          return allPhotosMap[p.phoneNumber];
+        }
+        return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(p.playerName || displayName)}&backgroundColor=0ea5e9,10b981,8b5cf6,f59e0b`;
+      };
 
-        {isWinner && (
-          isFinalMatch ? (
-            <span className="px-2 py-0.5 rounded-md bg-primary text-primary-foreground font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shrink-0 shadow-sm">
-              <Crown className="w-3 h-3 fill-current" /> Winner
-            </span>
+      return (
+        <div
+          className={`px-2.5 py-2 rounded-xl transition-all space-y-1.5 ${
+            isWinner
+              ? isFinalMatch
+                ? 'bg-primary/15 border border-primary/50 text-primary shadow-2xs'
+                : 'bg-primary/10 border border-primary/30 text-primary'
+              : 'bg-background/50 dark:bg-white/[0.02] border border-transparent'
+          }`}
+        >
+          {players.length > 0 ? (
+            <div className="space-y-1.5">
+              {players.slice(0, 2).map((p, idx) => {
+                const pName = p.playerName || `Player ${idx + 1}`;
+                const pPhone = p.phoneNumber || '';
+                const pUrl = resolvePlayerPhoto(p);
+                return (
+                  <div key={p.playerUuid || p.phoneNumber || idx} className="flex items-center justify-between gap-2 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <div className="w-5 h-5 rounded-full overflow-hidden border border-primary/25 bg-primary/10 text-primary flex items-center justify-center text-[8.5px] font-black shrink-0 shadow-2xs">
+                        {pUrl ? (
+                          <img src={pUrl} alt={pName} className="w-full h-full object-cover" />
+                        ) : (
+                          pName.charAt(0).toUpperCase()
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span
+                          className={`text-[11.5px] truncate leading-tight ${
+                            isWinner ? 'font-black text-primary' : 'font-bold text-foreground'
+                          }`}
+                          title={pName}
+                        >
+                          {pName}
+                        </span>
+                        {isWinner && (
+                          <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                        )}
+                      </div>
+                    </div>
+
+                    {pPhone && (
+                      <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-semibold text-foreground/55 shrink-0">
+                        <Phone className="w-2.5 h-2.5 text-primary/70 shrink-0" />
+                        <span>{pPhone}</span>
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           ) : (
-            <span className="px-1.5 py-0.5 rounded bg-primary/20 text-primary border border-primary/30 font-black text-[9px] uppercase tracking-wider flex items-center gap-0.5 shrink-0">
-              <Trophy className="w-2.5 h-2.5 fill-primary" /> Win
-            </span>
-          )
-        )}
-      </div>
-    );
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0 flex-1">
+                <TeamAvatar
+                  team={team}
+                  fallbackName={displayName}
+                  isWinner={isWinner}
+                  isTbd={isTbd}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span
+                      className={`text-xs truncate leading-tight ${
+                        isTbd
+                          ? 'italic text-foreground/40 font-medium'
+                          : isWinner
+                            ? 'font-black text-primary'
+                            : 'font-bold text-foreground'
+                      }`}
+                      title={displayName}
+                    >
+                      {displayName}
+                    </span>
+                    {isWinner && (
+                      <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                    )}
+                  </div>
+                  {!isTbd && fallbackPhone && (
+                    <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-semibold text-foreground/55 mt-0.5">
+                      <Phone className="w-2.5 h-2.5 text-primary/70 shrink-0" />
+                      <span>{fallbackPhone}</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
 
     return (
       <div
@@ -789,69 +865,70 @@ export const BracketViewer: React.FC<BracketViewerProps> = ({
             ? onMatchClick(match)
             : router.push(`/scoring/${match.uuid}?tournamentType=${tournamentType || ''}`)
         }
-        className={`group relative rounded-2xl border transition-all duration-200 hover:border-primary/60 hover:shadow-lg hover:shadow-primary/10 cursor-pointer overflow-hidden flex flex-col ${isFinalMatch && isCompleted ? 'border-primary/70 shadow-lg shadow-primary/10' : ''
-          }`}
+        className={`group relative rounded-[22px] border transition-all duration-200 hover:border-primary/55 hover:shadow-lg active:scale-[0.99] cursor-pointer overflow-hidden flex flex-col shadow-sm ${
+          isFinalMatch && isCompleted ? 'border-primary/60 shadow-md shadow-primary/10' : ''
+        }`}
         style={{
-          width: isPlayoff ? '260px' : '100%',
+          width: isPlayoff ? '292px' : '100%',
           backgroundColor: 'var(--athlon-card)',
-          borderColor: isFinalMatch && isCompleted ? undefined : isLive ? 'rgba(239, 68, 68, 0.5)' : 'var(--athlon-border)',
+          borderColor:
+            isFinalMatch && isCompleted
+              ? undefined
+              : isLive
+                ? 'rgba(239, 68, 68, 0.5)'
+                : 'var(--athlon-border)',
         }}
       >
-        {/* Top accent bar */}
-        <div
-          className={`h-[3px] w-full shrink-0 ${isLive
-            ? 'bg-red-500 animate-pulse'
-            : isCompleted
-              ? 'bg-emerald-500'
-              : isPlayoff
-                ? 'bg-gradient-to-r from-emerald-500 via-primary to-teal-500'
-                : 'bg-primary/40'
-            }`}
-        />
-
         <div className="p-3.5 space-y-2.5 flex flex-col flex-1">
-          {/* Status header */}
-          <div className="flex items-center justify-between gap-1 text-[10px]">
-            <span className={`font-black uppercase tracking-wider truncate max-w-[130px] ${isFinalMatch ? 'text-primary' : 'text-foreground/50'
-              }`}>
-              {roundTitle}
-            </span>
+          {/* Header: Round Label + Status Pill */}
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  isLive ? 'bg-red-500 animate-ping' : isCompleted ? 'bg-emerald-500' : 'bg-primary'
+                }`}
+              />
+              <span
+                className={`text-[10px] font-black uppercase tracking-wider truncate ${
+                  isFinalMatch ? 'text-primary' : 'text-foreground/70'
+                }`}
+              >
+                {roundTitle}
+              </span>
+            </div>
 
             {isLive ? (
-              <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 font-black tracking-widest flex items-center gap-1 shrink-0 animate-pulse">
+              <span className="px-2 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-[9px] font-black tracking-widest flex items-center gap-1 shrink-0 animate-pulse">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500" /> LIVE
               </span>
-            ) : isCompleted ? (
-              <span className="px-2 py-0.5 rounded-full font-black tracking-wider flex items-center gap-1 shrink-0 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                <CheckCircle2 className="w-2.5 h-2.5" /> FINAL
-              </span>
-            ) : scheduledTimeStr ? (
-              <span className="text-foreground/40 font-bold flex items-center gap-1 shrink-0">
+            ) : isCompleted ? null : scheduledTimeStr ? (
+              <span className="px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9px] font-bold flex items-center gap-1 shrink-0">
                 <Clock className="w-2.5 h-2.5" /> {scheduledTimeStr}
               </span>
             ) : (
-              <span className="text-foreground/30 font-bold uppercase tracking-wider shrink-0 text-[9px]">UPCOMING</span>
+              <span className="px-2 py-0.5 rounded-full bg-foreground/[0.06] dark:bg-white/[0.07] text-foreground/60 text-[8.5px] font-extrabold uppercase tracking-wider shrink-0">
+                Upcoming
+              </span>
             )}
           </div>
 
-          {/* Teams box */}
+          {/* Teams Container with Styled VS Pill Divider */}
           <div
-            className="p-2 rounded-xl border space-y-1.5"
-            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
+            className="p-2 rounded-2xl border space-y-1.5"
+            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
           >
             <TeamRow name={teamAName} team={teamA} isWinner={!!isWinnerA} isTbd={teamAName === 'TBD'} />
-            <div className="h-px w-full bg-border/40" />
+            <div className="relative flex items-center py-0.5 px-2">
+              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--athlon-border)' }} />
+              <span
+                className="px-2 py-0.5 mx-1.5 rounded-full border text-[8px] font-black italic uppercase tracking-widest text-primary"
+                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+              >
+                vs
+              </span>
+              <div className="flex-1 h-px" style={{ backgroundColor: 'var(--athlon-border)' }} />
+            </div>
             <TeamRow name={teamBName} team={teamB} isWinner={!!isWinnerB} isTbd={teamBName === 'TBD'} />
-          </div>
-
-          {/* Footer */}
-          <div className="flex items-center justify-between pt-0.5 text-[10px] mt-auto">
-            <span className="text-foreground/40 font-bold text-[9px] uppercase tracking-wider">
-              {isCompleted ? 'Match Result' : isLive ? 'Live Scoring' : 'View Details'}
-            </span>
-            <span className="text-primary font-bold flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-              View <ChevronRight className="w-3 h-3" />
-            </span>
           </div>
         </div>
       </div>
@@ -983,31 +1060,35 @@ export const BracketViewer: React.FC<BracketViewerProps> = ({
         </div>
       )}
 
-      {/* ── Playoff Championship Bracket ── */}
+      {/* ── Playoff / Knockout Bracket ── */}
       {(activeStage === 'all' || activeStage === 'playoffs') && playoffMatches.length > 0 && (
-        <div className="space-y-4">
-          {/* Section header */}
+        <div className="space-y-3.5">
+          {/* Compact Section Bar */}
           <div
-            className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            className="rounded-2xl border px-3.5 py-2.5 flex items-center justify-between gap-2.5 flex-wrap shadow-2xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                 <Crown className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="text-base font-black text-foreground">Playoff Championship Bracket</h4>
-                <p className="text-[11px] text-foreground/50 font-medium">
-                  Knockout fixtures for qualified pool qualifiers advancing to the title.
-                </p>
+              <div className="min-w-0">
+                <h4 className="text-xs sm:text-sm font-black text-foreground tracking-tight truncate">
+                  {hasBothStages ? 'Playoff Championship Bracket' : 'Knockout Bracket'}
+                </h4>
+                {hasBothStages && (
+                  <p className="text-[10.5px] text-foreground/55 font-medium truncate">
+                    Knockout stage for qualified pool winners
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <span className="px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded-full bg-primary/15 border border-primary/25 text-primary text-[9.5px] font-black uppercase tracking-wider flex items-center gap-1">
                 <Flame className="w-3 h-3" /> Knockout
               </span>
-              <DownloadDropdown elementId="bracket-playoffs-area" label="playoffs" />
+              {hasBothStages && <DownloadDropdown elementId="bracket-playoffs-area" label="playoffs" />}
             </div>
           </div>
 

@@ -4,6 +4,7 @@ import com.athlon.identityservice.exception.ResourceNotFoundException;
 import com.athlon.identityservice.exception.SubscriptionEntitlementException;
 import com.athlon.identityservice.oganizationsubscription.entity.OrganizationSubscription;
 import com.athlon.identityservice.organization.entity.Organization;
+import com.athlon.identityservice.organization.repository.AcademyBatchRepository;
 import com.athlon.identityservice.organization.repository.AcademyCentreRepository;
 import com.athlon.identityservice.organization.repository.AcademyStaffRepository;
 import com.athlon.identityservice.organization.repository.AcademyStudentRepository;
@@ -17,6 +18,9 @@ import com.athlon.identityservice.subscription.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +47,9 @@ public class AcademyEntitlementService {
     private final AcademyStudentRepository studentRepository;
     private final AcademyStaffRepository staffRepository;
     private final AcademyCentreRepository centreRepository;
+    private final AcademyBatchRepository batchRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public AcademyEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -55,7 +62,10 @@ public class AcademyEntitlementService {
             OrganizationRepository organizationRepository,
             AcademyStudentRepository studentRepository,
             AcademyStaffRepository staffRepository,
-            AcademyCentreRepository centreRepository
+            AcademyCentreRepository centreRepository,
+            AcademyBatchRepository batchRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -68,6 +78,9 @@ public class AcademyEntitlementService {
         this.studentRepository = studentRepository;
         this.staffRepository = staffRepository;
         this.centreRepository = centreRepository;
+        this.batchRepository = batchRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -324,7 +337,11 @@ public class AcademyEntitlementService {
             dto.setStartDate(sub.getStartDate());
             dto.setEndDate(sub.getEndDate());
             if (sub.getEndDate() != null) {
-                dto.setDaysRemaining(Math.max(0, ChronoUnit.DAYS.between(LocalDateTime.now(), sub.getEndDate())));
+                long remaining = ChronoUnit.DAYS.between(LocalDateTime.now(), sub.getEndDate());
+                dto.setDaysRemaining(Math.max(0, remaining));
+                dto.setIsExpired(remaining < 0);
+            } else {
+                dto.setIsExpired(false);
             }
 
             plan = planRepository.findById(sub.getPackageId())
@@ -342,6 +359,7 @@ public class AcademyEntitlementService {
             version = plan != null ? versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId()).orElse(null) : null;
             dto.setSubscriptionStatus("FREE_TIER");
             dto.setBillingCycle("MONTHLY");
+            dto.setIsExpired(false);
         }
 
         if (plan != null) {
@@ -353,19 +371,30 @@ public class AcademyEntitlementService {
         int baseStudents = 15;
         int baseCoaches = 1;
         int baseCentres = 1;
+        int baseBatches = 1;
+        Map<String, Integer> limitMap = new HashMap<>();
 
         if (version != null) {
             List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(version.getVersionId());
             for (SubscriptionPlanLimit lim : limits) {
+                limitMap.put(lim.getLimitCode(), lim.getLimitValue());
                 if ("MAX_STUDENTS".equalsIgnoreCase(lim.getLimitCode())) baseStudents = lim.getLimitValue();
                 if ("MAX_COACHES".equalsIgnoreCase(lim.getLimitCode())) baseCoaches = lim.getLimitValue();
                 if ("MAX_CENTRES".equalsIgnoreCase(lim.getLimitCode())) baseCentres = lim.getLimitValue();
+                if ("MAX_BATCHES".equalsIgnoreCase(lim.getLimitCode())) baseBatches = lim.getLimitValue();
             }
+            dto.setLimits(limitMap);
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
             Map<String, Boolean> featMap = new HashMap<>();
             features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
             dto.setFeatures(featMap);
+        } else {
+            limitMap.put("MAX_STUDENTS", baseStudents);
+            limitMap.put("MAX_COACHES", baseCoaches);
+            limitMap.put("MAX_CENTRES", baseCentres);
+            limitMap.put("MAX_BATCHES", baseBatches);
+            dto.setLimits(limitMap);
         }
 
         // 3. Add-on Allowances
@@ -400,18 +429,39 @@ public class AcademyEntitlementService {
         dto.setAddonCentres(addonCentres);
         dto.setActiveAddons(addonDtos);
 
-        dto.setMaxStudents(baseStudents + addonStudents);
-        dto.setMaxCoaches(baseCoaches + addonCoaches);
-        dto.setMaxCentres(baseCentres + addonCentres);
+        int effectiveMaxStudents = baseStudents + addonStudents;
+        int effectiveMaxCoaches = baseCoaches + addonCoaches;
+        int effectiveMaxCentres = baseCentres + addonCentres;
+
+        dto.setMaxStudents(effectiveMaxStudents);
+        dto.setMaxCoaches(effectiveMaxCoaches);
+        dto.setMaxCentres(effectiveMaxCentres);
+        dto.setMaxBatches(baseBatches);
 
         // 4. Current Usages
         long currentStudents = studentRepository.countByOrganizationUuid(org.getOrganizationUuid());
         long currentCoaches = staffRepository.countByOrganizationUuidAndIsActive(org.getOrganizationUuid(), 1);
         long currentCentres = centreRepository.countByOrganizationUuid(org.getOrganizationUuid());
+        long currentBatches = batchRepository.findByOrganizationUuidOrderByCreatedAtDesc(org.getOrganizationUuid()).size();
 
         dto.setCurrentStudents(currentStudents);
+        dto.setStudentsRemaining(Math.max(0L, effectiveMaxStudents - currentStudents));
         dto.setCurrentCoaches(currentCoaches);
-        dto.setCurrentCentres(Math.max(1, currentCentres));
+        dto.setCoachesRemaining(Math.max(0L, effectiveMaxCoaches - currentCoaches));
+        dto.setCurrentCentres(Math.max(1L, currentCentres));
+        dto.setCentresRemaining(Math.max(0L, effectiveMaxCentres - Math.max(1L, currentCentres)));
+        dto.setCurrentBatches(currentBatches);
+
+        // Check for pending admin approval requests
+        requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(orgId, "PENDING")
+                .ifPresent(req -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(req);
+                    dto.setPendingRequestStatus(req.getRequestStatus());
+                    dto.setPendingAmount(req.getAmount());
+                    dto.setPendingCreatedAt(req.getCreatedAt());
+                    dto.setPendingPlanCode(req.getPlanCode());
+                    dto.setPendingPlanName(req.getPlanName());
+                });
 
         return dto;
     }
@@ -504,12 +554,60 @@ public class AcademyEntitlementService {
     }
 
     /**
+     * Validates batch creation under active tier.
+     */
+    @Transactional(readOnly = true)
+    public void validateBatchCapacity(UUID orgUuid) {
+        AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
+        int maxBatches = summary.getMaxBatches() != null ? summary.getMaxBatches() : 1;
+        long currentBatches = summary.getCurrentBatches() != null ? summary.getCurrentBatches() : 0L;
+        if (currentBatches >= maxBatches) {
+            throw new SubscriptionEntitlementException(
+                    String.format("Batch limit reached (%d/%d active batches) on %s. Please upgrade to Academy Starter for unlimited batches.",
+                            currentBatches, maxBatches, summary.getActivePlanName()),
+                    summary.getActivePlanCode(),
+                    "MAX_BATCHES"
+            );
+        }
+    }
+
+    /**
+     * Asserts that a specific Academy feature flag is enabled for the organization.
+     */
+    @Transactional(readOnly = true)
+    public void assertFeature(UUID orgUuid, String featureCode) {
+        AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
+        boolean enabled = summary.getFeatures() != null && Boolean.TRUE.equals(summary.getFeatures().get(featureCode));
+        if (!enabled) {
+            throw new SubscriptionEntitlementException(
+                    String.format("Feature '%s' is not included in your current plan (%s). Please upgrade your Academy plan to unlock it.",
+                            featureCode, summary.getActivePlanName()),
+                    summary.getActivePlanCode(),
+                    featureCode
+            );
+        }
+    }
+
+    private Organization resolveOrganization(Long orgId, String orgUuid) {
+        if (orgId != null) {
+            return organizationRepository.findById(orgId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Organization not found: " + orgId));
+        }
+        if (orgUuid != null && !orgUuid.isBlank()) {
+            return organizationRepository.findByOrganizationUuid(UUID.fromString(orgUuid.trim()))
+                    .orElseThrow(() -> new ResourceNotFoundException("Organization not found: " + orgUuid));
+        }
+        throw new IllegalArgumentException("Organization ID or UUID must be provided.");
+    }
+
+    /**
      * Subscribes or upgrades an organization to an Academy subscription tier.
+     * Paid plans require Admin confirmation before activation.
+     * Free grassroots plans activate immediately.
      */
     @Transactional
     public AcademyEntitlementSummaryDto subscribeAcademyPlan(com.athlon.identityservice.subscription.dto.request.SubscribeAcademyPlanRequest request) {
-        Organization org = organizationRepository.findById(request.getOrganizationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Organization not found: " + request.getOrganizationId()));
+        Organization org = resolveOrganization(request.getOrganizationId(), request.getOrganizationUuid());
 
         SubscriptionPlan plan = planRepository.findByPlanCode(request.getPlanCode())
                 .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + request.getPlanCode()));
@@ -517,26 +615,63 @@ public class AcademyEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
                 .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: " + plan.getPlanCode()));
 
-        // Expire previous active subscription
+        String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
+        int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
+
+        List<SubscriptionPlanPrice> prices = priceRepository.findByVersionId(version.getVersionId());
+        BigDecimal planPrice = BigDecimal.ZERO;
+        for (SubscriptionPlanPrice p : prices) {
+            if (cycle.equalsIgnoreCase(p.getBillingCycle()) && p.getAmount() != null) {
+                planPrice = p.getAmount();
+                break;
+            }
+        }
+
+        boolean isFree = planPrice.compareTo(BigDecimal.ZERO) == 0 || plan.getPlanCode().toUpperCase().contains("FREE");
+
+        if (!isFree) {
+            // Paid upgrade: submit PENDING PlatformSubscriptionRequest for Admin verification
+            adminSubscriptionRequestService.submitSubscriptionRequest(
+                    org.getOrganizationId(),
+                    org.getOrganizationUuid(),
+                    org.getUserId(),
+                    org.getUserUuid(),
+                    plan.getPlanId(),
+                    plan.getPlanUuid(),
+                    "PLAN_SUBSCRIPTION",
+                    plan.getPlanCode(),
+                    plan.getName(),
+                    "ACADEMY",
+                    cycle,
+                    months,
+                    planPrice,
+                    "MANUAL_VERIFICATION",
+                    "ACADEMY_SUB_" + System.currentTimeMillis(),
+                    null,
+                    null
+            );
+            return getAcademyEntitlements(org.getOrganizationId());
+        }
+
+        // Free plan: directly activate immediately
         orgSubRepository.findByOrganizationIdAndStatus(org.getOrganizationId(), "ACTIVE")
                 .ifPresent(oldSub -> {
-                    oldSub.setStatus("EXPIRED");
+                    oldSub.setStatus("SUPERSEDED");
                     orgSubRepository.save(oldSub);
                 });
 
         LocalDateTime startDate = LocalDateTime.now();
-        LocalDateTime endDate = "YEARLY".equalsIgnoreCase(request.getBillingCycle())
-                ? startDate.plusYears(1)
-                : startDate.plusMonths(1);
+        LocalDateTime endDate = startDate.plusYears(10);
 
         OrganizationSubscription newSub = new OrganizationSubscription();
         newSub.setOrganizationId(org.getOrganizationId());
         newSub.setPackageId(plan.getPlanId());
         newSub.setVersionId(version.getVersionId());
-        newSub.setBillingCycle(request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY");
+        newSub.setBillingCycle(cycle);
         newSub.setStatus("ACTIVE");
         newSub.setStartDate(startDate);
         newSub.setEndDate(endDate);
+        newSub.setPaymentReference("FREE_PLAN_INIT");
 
         orgSubRepository.save(newSub);
 
@@ -546,48 +681,48 @@ public class AcademyEntitlementService {
 
     /**
      * Purchases an add-on booster pack (e.g., +50 Students, +1 Campus, +1 Coach).
+     * Routes paid add-ons to PENDING request for Admin verification.
      */
     @Transactional
     public AcademyEntitlementSummaryDto purchaseAddon(PurchaseAcademyAddonRequest request) {
-        Organization org = organizationRepository.findById(request.getOrganizationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Organization not found: " + request.getOrganizationId()));
-
-        OrganizationSubscription sub = orgSubRepository.findByOrganizationIdAndStatus(request.getOrganizationId(), "ACTIVE")
-                .orElseGet(() -> {
-                    // Auto-enroll in Starter if buying an add-on
-                    SubscriptionPlan plan = planRepository.findByPlanCode("ACADEMY_STARTER")
-                            .orElseThrow(() -> new ResourceNotFoundException("Plan not found: ACADEMY_STARTER"));
-                    SubscriptionPlanVersion ver = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
-                            .orElseThrow(() -> new ResourceNotFoundException("No published version"));
-
-                    OrganizationSubscription newSub = new OrganizationSubscription();
-                    newSub.setOrganizationId(request.getOrganizationId());
-                    newSub.setPackageId(plan.getPlanId());
-                    newSub.setVersionId(ver.getVersionId());
-                    newSub.setBillingCycle("MONTHLY");
-                    newSub.setStatus("ACTIVE");
-                    newSub.setStartDate(LocalDateTime.now());
-                    newSub.setEndDate(LocalDateTime.now().plusMonths(1));
-                    return orgSubRepository.save(newSub);
-                });
+        Organization org = resolveOrganization(request.getOrganizationId(), request.getOrganizationUuid());
 
         BigDecimal unitPrice = BigDecimal.valueOf(499);
         if ("COACH".equalsIgnoreCase(request.getAddonType())) unitPrice = BigDecimal.valueOf(299);
         if ("CAMPUS".equalsIgnoreCase(request.getAddonType()) || "CENTRE".equalsIgnoreCase(request.getAddonType())) unitPrice = BigDecimal.valueOf(799);
 
+        int quantity = request.getQuantity() != null && request.getQuantity() > 0 ? request.getQuantity() : 1;
+        BigDecimal totalAmount = unitPrice.multiply(BigDecimal.valueOf(quantity));
         int durationMonths = request.getDurationMonths() != null && request.getDurationMonths() > 0 ? request.getDurationMonths() : 1;
-        LocalDateTime endDate = LocalDateTime.now().plusMonths(durationMonths);
 
-        OrganizationSubscriptionAddon addon = new OrganizationSubscriptionAddon(
-                sub.getOrganizationSubscriptionId(),
+        String extraDetailsJson = String.format(
+                "{\"addonType\":\"%s\",\"quantity\":%d,\"durationMonths\":%d}",
                 request.getAddonType(),
-                request.getQuantity(),
-                unitPrice,
-                endDate
+                quantity,
+                durationMonths
         );
-        addonRepository.save(addon);
 
-        log.info("Academy Add-on {} (qty: {}) purchased successfully for org {}", request.getAddonType(), request.getQuantity(), request.getOrganizationId());
-        return getAcademyEntitlements(request.getOrganizationId());
+        adminSubscriptionRequestService.submitSubscriptionRequest(
+                org.getOrganizationId(),
+                org.getOrganizationUuid(),
+                org.getUserId(),
+                org.getUserUuid(),
+                null,
+                null,
+                "ACADEMY_ADDON",
+                "ADDON_" + request.getAddonType().toUpperCase(),
+                "Academy Add-on: " + request.getAddonType() + " (x" + quantity + ")",
+                "ACADEMY",
+                "MONTHLY",
+                durationMonths,
+                totalAmount,
+                "MANUAL_VERIFICATION",
+                "ADDON_REQ_" + System.currentTimeMillis(),
+                null,
+                extraDetailsJson
+        );
+
+        log.info("Academy Add-on {} (qty: {}) requested for org {}. Pending Admin approval.", request.getAddonType(), quantity, org.getOrganizationId());
+        return getAcademyEntitlements(org.getOrganizationId());
     }
 }

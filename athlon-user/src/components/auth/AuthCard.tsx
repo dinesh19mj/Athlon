@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Mail,
   Lock,
   Eye,
   EyeOff,
@@ -61,7 +60,8 @@ export function AuthCard({
   const justRegistered = searchParams?.get('registered') === 'true';
 
   // ─── LOGIN STATE ───────────────────────────────────────────────────────────
-  const [identifier, setIdentifier] = useState('');
+  const [loginPhone, setLoginPhone] = useState('');
+  const [loginPhoneError, setLoginPhoneError] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState('');
@@ -70,7 +70,6 @@ export function AuthCard({
   // ─── SIGNUP STATE ──────────────────────────────────────────────────────────
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [signupEmail, setSignupEmail] = useState('');
   const [signupPhone, setSignupPhone] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [showSignupPassword, setShowSignupPassword] = useState(false);
@@ -80,6 +79,18 @@ export function AuthCard({
   const [signupSuccessMsg, setSignupSuccessMsg] = useState(
     justRegistered ? 'Account created successfully! Please sign in.' : ''
   );
+
+  // Login 10-digit mobile number input handler
+  const handleLoginPhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawVal = e.target.value.replace(/\D/g, '').slice(0, 10);
+    setLoginPhone(rawVal);
+
+    if (rawVal.length > 0 && rawVal.length < 10) {
+      setLoginPhoneError('Enter complete 10-digit mobile number');
+    } else {
+      setLoginPhoneError('');
+    }
+  };
 
   // Indian 10-digit mobile number validation
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -135,15 +146,21 @@ export function AuthCard({
     e.preventDefault();
     setLoginError('');
 
-    if (!identifier.trim() || !password.trim()) {
-      setLoginError('Please enter your email/phone and password');
+    const cleanedPhone = loginPhone.trim();
+    if (!cleanedPhone || !password.trim()) {
+      setLoginError('Please enter your mobile number and password');
+      return;
+    }
+
+    if (!/^\d{10}$/.test(cleanedPhone)) {
+      setLoginError('Please enter a valid 10-digit mobile number');
       return;
     }
 
     setIsLoggingIn(true);
 
     try {
-      const response = await AuthService.login(identifier.trim(), password);
+      const response = await AuthService.login(cleanedPhone, password);
       const token = response.data.accessToken;
 
       const payloadBase64 = token.split('.')[1];
@@ -156,16 +173,19 @@ export function AuthCard({
       const roleStr = responseData.role || payload.role;
       const platformRoles = responseData.platformRoles || (roleStr ? [roleStr] : []);
 
-      await login(identifier.trim(), token, userIdStr, userUuidStr, roleStr, platformRoles);
+      await login(cleanedPhone, token, userIdStr, userUuidStr, roleStr, platformRoles);
 
       if (userUuidStr) {
         try {
           const userProfileResp = await AuthService.getUserProfile(userUuidStr, token);
           if (userProfileResp && userProfileResp.data) {
             const user = userProfileResp.data;
+            if (user.email) {
+              useAuthStore.getState().setUserEmail(user.email);
+            }
             useWorkspaceStore.getState().setPersonalProfile({
               id: user.uuid,
-              name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || identifier,
+              name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || cleanedPhone,
               athlonId: `ATH-${user.uuid.substring(0, 6).toUpperCase()}`,
               avatar: '/umpire.png',
             });
@@ -182,7 +202,7 @@ export function AuthCard({
         router.push(targetRedirect);
       }
     } catch (err: any) {
-      setLoginError(err.message || 'Invalid credentials. Please verify your details.');
+      setLoginError(err.message || 'Invalid credentials. Please verify your mobile number and password.');
     } finally {
       setIsLoggingIn(false);
     }
@@ -208,11 +228,6 @@ export function AuthCard({
       return;
     }
 
-    if (!signupEmail.trim()) {
-      setSignupError('Email address is required');
-      return;
-    }
-
     if (!signupPassword || signupPassword.length < 6) {
       setSignupError('Password must be at least 6 characters');
       return;
@@ -224,7 +239,6 @@ export function AuthCard({
       await AuthService.register({
         firstName: firstName.trim(),
         lastName: lastName.trim() || undefined,
-        email: signupEmail.trim(),
         phoneNumber: signupPhone.trim(),
         password: signupPassword,
         roles: ['ROLE_USER'],
@@ -232,7 +246,7 @@ export function AuthCard({
 
       // Attempt auto-login after successful registration
       try {
-        const loginResp = await AuthService.login(signupEmail.trim(), signupPassword);
+        const loginResp = await AuthService.login(signupPhone.trim(), signupPassword);
         const token = loginResp.data.accessToken;
 
         const payloadBase64 = token.split('.')[1];
@@ -243,7 +257,7 @@ export function AuthCard({
         const userIdStr = responseData.userId?.toString() || payload.userId;
         const userUuidStr = responseData.userUuid;
 
-        await login(signupEmail.trim(), token, userIdStr, userUuidStr);
+        await login(signupPhone.trim(), token, userIdStr, userUuidStr);
 
         // Auto-create initial athlete profile in PLAYER service if supported
         if (userUuidStr) {
@@ -264,9 +278,12 @@ export function AuthCard({
             const userProfileResp = await AuthService.getUserProfile(userUuidStr, token);
             if (userProfileResp?.data) {
               const user = userProfileResp.data;
+              if (user.email) {
+                useAuthStore.getState().setUserEmail(user.email);
+              }
               useWorkspaceStore.getState().setPersonalProfile({
                 id: user.uuid,
-                name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || signupEmail,
+                name: `${user.firstName || ''} ${user.lastName || ''}`.trim() || signupPhone.trim(),
                 athlonId: `ATH-${user.uuid.substring(0, 6).toUpperCase()}`,
                 avatar: '/umpire.png',
               });
@@ -281,8 +298,8 @@ export function AuthCard({
           router.push(targetRedirect);
         }
       } catch {
-        // If auto-login didn't complete, switch to Login tab with prefilled credentials
-        setIdentifier(signupEmail.trim());
+        // If auto-login didn't complete, switch to Login tab with prefilled phone number
+        setLoginPhone(signupPhone.trim());
         setSignupSuccessMsg('Account created successfully! Please sign in.');
         setMode('login');
       }
@@ -675,31 +692,40 @@ export function AuthCard({
         {/* ─── TAB 1: SIGN IN FORM ─── */}
         {mode === 'login' ? (
           <form onSubmit={handleLogin} className="space-y-3.5">
-            {/* Email or Phone Field */}
+            {/* Phone Number Field */}
             <div className="space-y-1">
               <label
-                htmlFor="auth-identifier"
+                htmlFor="auth-phone"
                 className="block text-[10.5px] font-bold text-foreground/80 uppercase tracking-wider"
               >
-                Email or Phone Number
+                Phone Number
               </label>
               <div className="relative group">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40 group-focus-within:text-primary transition-colors" />
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-foreground/60 text-xs sm:text-sm font-bold pointer-events-none">
+                  <Phone className="w-4 h-4 text-foreground/40 group-focus-within:text-primary transition-colors" />
+                  <span>+91</span>
+                  <span className="text-foreground/20">|</span>
+                </div>
                 <input
-                  id="auth-identifier"
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="name@example.com or 9876543210"
-                  autoComplete="username"
-                  className="w-full border rounded-xl py-2.5 pl-9 pr-3 text-xs sm:text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all font-medium"
+                  id="auth-phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={loginPhone}
+                  onChange={handleLoginPhoneChange}
+                  placeholder="9876543210"
+                  maxLength={10}
+                  autoComplete="tel"
+                  className="w-full border rounded-xl py-2.5 pl-[74px] pr-3 text-xs sm:text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all font-medium tracking-wide"
                   style={{
                     backgroundColor: 'var(--athlon-input)',
-                    borderColor: 'var(--athlon-border)',
+                    borderColor: loginPhoneError ? 'var(--color-rose-500, #f43f5e)' : 'var(--athlon-border)',
                   }}
                   required
                 />
               </div>
+              {loginPhoneError && (
+                <p className="text-[10px] text-rose-500 font-semibold pl-1">{loginPhoneError}</p>
+              )}
             </div>
 
             {/* Password Field */}
@@ -858,32 +884,6 @@ export function AuthCard({
               {phoneError && (
                 <p className="text-[10px] text-rose-500 font-semibold pl-1">{phoneError}</p>
               )}
-            </div>
-
-            {/* Email Address */}
-            <div className="space-y-1">
-              <label
-                htmlFor="signup-email"
-                className="block text-[10.5px] font-bold text-foreground/80 uppercase tracking-wider"
-              >
-                Email Address <span className="text-rose-500">*</span>
-              </label>
-              <div className="relative group">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/40 group-focus-within:text-primary transition-colors" />
-                <input
-                  id="signup-email"
-                  type="email"
-                  value={signupEmail}
-                  onChange={(e) => setSignupEmail(e.target.value)}
-                  placeholder="athlete@example.com"
-                  className="w-full border rounded-xl py-2 pl-8 pr-3 text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-all font-medium"
-                  style={{
-                    backgroundColor: 'var(--athlon-input)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                  required
-                />
-              </div>
             </div>
 
             {/* Password Field */}

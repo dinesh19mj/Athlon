@@ -41,7 +41,7 @@ public class ScoreController {
     }
 
     @GetMapping("/state/{matchId}")
-    public ResponseEntity<ApiResponse<Score>> getScoreState(@PathVariable String matchId) {
+    public ResponseEntity<ApiResponse<Score>> getScoreState(@PathVariable("matchId") String matchId) {
         try {
             Score score = scoreService.getScoreState(matchId);
             return ResponseEntity.ok(ApiResponse.success("Score state fetched successfully", score));
@@ -51,7 +51,7 @@ public class ScoreController {
     }
 
     @GetMapping("/sync-state/{matchId}")
-    public ResponseEntity<ApiResponse<Score>> syncScoreStateGet(@PathVariable String matchId) {
+    public ResponseEntity<ApiResponse<Score>> syncScoreStateGet(@PathVariable("matchId") String matchId) {
         try {
             Score score = scoreService.getScoreState(matchId);
             return ResponseEntity.ok(ApiResponse.success("Score state fetched successfully", score));

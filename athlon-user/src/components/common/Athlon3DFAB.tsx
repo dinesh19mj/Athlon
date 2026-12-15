@@ -54,49 +54,18 @@ export function Athlon3DFAB({
         </span>
       )}
 
-      {/* 3D Floating Action Button */}
+      {/* Clean Circular Floating Action Button */}
       <div
-        className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95 hover:-translate-y-1 focus:outline-none border-[3.5px] overflow-hidden group/btn"
-        style={{
-          backgroundColor: 'var(--athlon-primary)',
-          borderColor: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.9)',
-          boxShadow:
-            themeMode === 'dark'
-              ? '0 12px 28px -4px var(--athlon-primary-glow), 0 6px 16px rgba(0, 0, 0, 0.75), inset 0 3px 5px rgba(255, 255, 255, 0.5), inset 0 -4px 6px rgba(0, 0, 0, 0.5)'
-              : '0 12px 28px -4px var(--athlon-primary-glow), 0 6px 16px rgba(0, 0, 0, 0.18), inset 0 3px 5px rgba(255, 255, 255, 0.9), inset 0 -4px 6px rgba(0, 0, 0, 0.15)',
-        }}
+        className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-primary text-primary-foreground flex items-center justify-center cursor-pointer transition-all duration-200 hover:brightness-110 hover:scale-105 active:scale-95 focus:outline-none shadow-lg shadow-primary/30 ring-2 ring-card/80 group/btn"
         title={title}
         aria-label={resolvedAriaLabel}
       >
-        {/* Ambient Glow Aura */}
-        <div className="absolute -inset-1 rounded-full bg-primary/30 blur-lg group-hover/btn:bg-primary/55 transition-all" />
-
-        {/* 3D Top Specular Glass Reflection Arc */}
-        <div className="absolute inset-x-1 top-0 h-[48%] rounded-t-full bg-gradient-to-b from-white/60 via-white/20 to-transparent pointer-events-none" />
-
-        {/* 3D Upper-Left Specular Glint Spot */}
-        <div className="absolute top-2 left-2.5 w-3.5 h-2 rounded-full bg-white/75 rotate-[-35deg] blur-[0.3px] pointer-events-none" />
-
-        {/* 3D Bottom Depth Underside */}
-        <div className="absolute inset-x-2 bottom-0.5 h-3 rounded-b-full bg-black/30 blur-[1px] pointer-events-none" />
-
-        {/* Dynamic Icon with 3D Emboss */}
         {icon ? (
-          <div
-            className="relative z-10 transition-transform duration-300 group-hover/btn:scale-110 flex items-center justify-center text-black"
-            style={{
-              filter: 'drop-shadow(0 1px 1px rgba(255, 255, 255, 0.45)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.35))',
-            }}
-          >
+          <div className="relative z-10 flex items-center justify-center transition-transform duration-200 group-hover/btn:scale-105">
             {icon}
           </div>
         ) : (
-          <Plus
-            className="w-7 h-7 sm:w-8 sm:h-8 stroke-[3.5] text-black relative z-10 transition-transform duration-300 group-hover/btn:rotate-90 group-hover/btn:scale-110"
-            style={{
-              filter: 'drop-shadow(0 1px 1px rgba(255, 255, 255, 0.45)) drop-shadow(0 -1px 1px rgba(0, 0, 0, 0.35))',
-            }}
-          />
+          <Plus className="w-6 h-6 sm:w-6 sm:h-6 stroke-[2.75] relative z-10 transition-transform duration-200 group-hover/btn:rotate-90" />
         )}
       </div>
     </div>

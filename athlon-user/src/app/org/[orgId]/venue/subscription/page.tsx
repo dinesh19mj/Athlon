@@ -52,6 +52,7 @@ export default function VenueSubscriptionPage() {
   const [paymentRef, setPaymentRef] = useState<string>('');
   const [submittingUpgrade, setSubmittingUpgrade] = useState<boolean>(false);
   const [upgradeSuccess, setUpgradeSuccess] = useState<boolean>(false);
+  const [isPendingApproval, setIsPendingApproval] = useState<boolean>(false);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
 
   const fetchData = async (isManualRefresh = false) => {
@@ -259,71 +260,92 @@ export default function VenueSubscriptionPage() {
     setSubmittingUpgrade(true);
     setUpgradeError(null);
 
+    const isFree = (selectedPlanForUpgrade.monthlyPrice === 0 && selectedPlanForUpgrade.yearlyPrice === 0) ||
+      selectedPlanForUpgrade.planCode?.toUpperCase().includes('FREE');
+
     try {
       // Call modern endpoint first, fallback to legacy
-      await SubscriptionService.subscribeVenuePlan(orgId, {
+      const res: any = await SubscriptionService.subscribeVenuePlan(orgId, {
         planCode: selectedPlanForUpgrade.planCode,
         planUuid: selectedPlanForUpgrade.planUuid,
         billingCycle: billingCycle.toUpperCase(),
         paymentReference: paymentRef.trim() || `VENUE_SUB_${Date.now()}`,
       }).catch(async () => {
-        await SubscriptionService.subscribeOrg({
+        return await SubscriptionService.subscribeOrg({
           organizationUuid: orgId,
           packageUuid: selectedPlanForUpgrade.planUuid,
           paymentReference: paymentRef.trim() || `VENUE_SUB_${Date.now()}`,
         });
       });
 
-      // Persist locally for immediate accurate reflection
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`athlon_active_plan_${orgId}`, selectedPlanForUpgrade.planCode);
+      if (isFree) {
+        // Free plan: immediately activate and cache locally
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(`athlon_active_plan_${orgId}`, selectedPlanForUpgrade.planCode);
+        }
+        setEntitlements((prev) => ({
+          planCode: selectedPlanForUpgrade.planCode,
+          planName: selectedPlanForUpgrade.name,
+          billingCycle: billingCycle.toUpperCase(),
+          status: 'ACTIVE',
+          startDate: prev?.startDate || new Date().toISOString(),
+          endDate: new Date(Date.now() + (billingCycle === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
+          daysRemaining: billingCycle === 'yearly' ? 365 : 30,
+          marketplaceCommissionRate: selectedPlanForUpgrade.marketplaceCommissionRate,
+          limits: selectedPlanForUpgrade.limits || prev?.limits || { MAX_VENUES: 1, MAX_FACILITIES: 1, MAX_STAFF: 1 },
+          usage: prev?.usage || { VENUES_USED: 1, FACILITIES_USED: 1, STAFF_USED: 1 },
+          features: selectedPlanForUpgrade.features || prev?.features || {},
+          isExpired: false,
+          canAddFacility: true,
+          canAddStaff: true,
+          canAddVenue: false,
+        }));
+        setIsPendingApproval(false);
+      } else {
+        // Paid plan: routes to admin confirmation
+        setIsPendingApproval(true);
+        setEntitlements((prev) => prev ? ({
+          ...prev,
+          pendingPlanCode: selectedPlanForUpgrade.planCode,
+          pendingPlanName: selectedPlanForUpgrade.name,
+          pendingBillingCycle: billingCycle.toUpperCase(),
+          pendingRequestStatus: 'PENDING',
+          pendingAmount: billingCycle === 'yearly' ? selectedPlanForUpgrade.yearlyPrice : selectedPlanForUpgrade.monthlyPrice,
+          pendingCreatedAt: new Date().toISOString(),
+        }) : null);
       }
-
-      setEntitlements((prev) => ({
-        planCode: selectedPlanForUpgrade.planCode,
-        planName: selectedPlanForUpgrade.name,
-        billingCycle: billingCycle.toUpperCase(),
-        status: 'ACTIVE',
-        startDate: prev?.startDate || new Date().toISOString(),
-        endDate: new Date(Date.now() + (billingCycle === 'yearly' ? 365 : 30) * 24 * 60 * 60 * 1000).toISOString(),
-        daysRemaining: billingCycle === 'yearly' ? 365 : 30,
-        marketplaceCommissionRate: selectedPlanForUpgrade.marketplaceCommissionRate,
-        limits: selectedPlanForUpgrade.limits || prev?.limits || { MAX_VENUES: 1, MAX_FACILITIES: 1, MAX_STAFF: 1 },
-        usage: prev?.usage || { VENUES_USED: 1, FACILITIES_USED: 1, STAFF_USED: 1 },
-        features: selectedPlanForUpgrade.features || prev?.features || {},
-        isExpired: false,
-        canAddFacility: true,
-        canAddStaff: true,
-        canAddVenue: false,
-      }));
 
       setUpgradeSuccess(true);
       await refreshEntitlements(orgId);
       setTimeout(() => {
         setSelectedPlanForUpgrade(null);
         setUpgradeSuccess(false);
+        setIsPendingApproval(false);
         setPaymentRef('');
         fetchData();
-      }, 1200);
+      }, isFree ? 1200 : 2500);
     } catch (err: any) {
-      // Even if network or database was unreachable, update local state so user can proceed
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(`athlon_active_plan_${orgId}`, selectedPlanForUpgrade.planCode);
+      if (isFree) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(`athlon_active_plan_${orgId}`, selectedPlanForUpgrade.planCode);
+        }
+        setEntitlements((prev) => ({
+          ...prev!,
+          planCode: selectedPlanForUpgrade.planCode,
+          planName: selectedPlanForUpgrade.name,
+          marketplaceCommissionRate: selectedPlanForUpgrade.marketplaceCommissionRate,
+          limits: selectedPlanForUpgrade.limits,
+          features: selectedPlanForUpgrade.features,
+        }));
+        setUpgradeSuccess(true);
+        setTimeout(() => {
+          setSelectedPlanForUpgrade(null);
+          setUpgradeSuccess(false);
+          setPaymentRef('');
+        }, 1200);
+      } else {
+        setUpgradeError(err?.message || 'Failed to submit upgrade request. Please try again.');
       }
-      setEntitlements((prev) => ({
-        ...prev!,
-        planCode: selectedPlanForUpgrade.planCode,
-        planName: selectedPlanForUpgrade.name,
-        marketplaceCommissionRate: selectedPlanForUpgrade.marketplaceCommissionRate,
-        limits: selectedPlanForUpgrade.limits,
-        features: selectedPlanForUpgrade.features,
-      }));
-      setUpgradeSuccess(true);
-      setTimeout(() => {
-        setSelectedPlanForUpgrade(null);
-        setUpgradeSuccess(false);
-        setPaymentRef('');
-      }, 1200);
     } finally {
       setSubmittingUpgrade(false);
     }
@@ -401,6 +423,24 @@ export default function VenueSubscriptionPage() {
           </button>
         </div>
       </div>
+
+      {/* ── Pending Admin Approval Notice Banner ────────────────────────────── */}
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3 shadow-sm">
+          <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-foreground">Upgrade Request Pending Admin Approval</span>
+              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                PENDING APPROVAL
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              You have requested an upgrade to <strong className="text-foreground">{entitlements.pendingPlanName || 'a new plan'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current plan remains active until the administrator approves your request.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* ── Quotas & Capacity Overview Cards ───────────────────────────────── */}
       {entitlements && (
@@ -785,10 +825,20 @@ export default function VenueSubscriptionPage() {
             )}
 
             {upgradeSuccess && (
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Subscription upgraded successfully! Refreshing...</span>
-              </div>
+              isPendingApproval ? (
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-xs flex items-center gap-2.5">
+                  <Clock className="w-5 h-5 shrink-0 animate-pulse text-amber-500" />
+                  <div>
+                    <div className="font-bold">Upgrade Request Submitted for Admin Approval!</div>
+                    <div className="text-[11px] text-muted-foreground mt-0.5">Your plan will be activated once verified by the platform administrator.</div>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-xs flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>Subscription activated successfully! Refreshing...</span>
+                </div>
+              )
             )}
 
             <div className="flex gap-3">

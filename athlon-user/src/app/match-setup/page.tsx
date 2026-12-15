@@ -20,6 +20,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Info,
+  Lock,
 } from 'lucide-react';
 import { useMatchStore, GameCategory, Player } from '@/lib/store/useMatchStore';
 import { useCricketStore } from '@/lib/store/useCricketStore';
@@ -40,19 +41,25 @@ function MatchSetupContent() {
     if (matchIdParam && matchIdParam !== 'live' && !matchIdParam.startsWith('practice-')) {
       MatchService.getById(matchIdParam)
         .then((res: any) => {
-          if (res?.data?.status === 'COMPLETED') {
+          const status = res?.data?.status;
+          if (status === 'COMPLETED') {
             router.replace(`/live-score/${matchIdParam}`);
+          } else if (status === 'LIVE' || status === 'IN_PROGRESS') {
+            const sp = searchParams.get('sport') || res?.data?.sportType || 'Badminton';
+            const catId = searchParams.get('categoryId');
+            router.replace(`/scoring/${matchIdParam}?sport=${encodeURIComponent(sp)}${catId ? `&categoryId=${catId}` : ''}`);
           }
         })
         .catch(() => { });
     }
-  }, [matchIdParam, router]);
+  }, [matchIdParam, router, searchParams]);
 
   const parseTeamPlayers = (raw?: string | null): string[] => {
     if (!raw) return ['', ''];
     const parts = raw
+      .replace(/\s*\([^)]*\)\s*$/, '')
       .split(/\s*(?:\/|&|\+|,|\band\b)\s*/)
-      .map((s) => s.trim())
+      .map((s) => s.replace(/\s*\([^)]*\)\s*$/, '').trim())
       .filter(Boolean);
     return [parts[0] || '', parts[1] || ''];
   };
@@ -62,8 +69,19 @@ function MatchSetupContent() {
   const urlCategory = searchParams.get('category');
   const initialTeamA = parseTeamPlayers(searchParams.get('teamA') || searchParams.get('teamAName'));
   const initialTeamB = parseTeamPlayers(searchParams.get('teamB') || searchParams.get('teamBName'));
-  const initialCategory = urlCategory || (initialTeamA[1] || initialTeamB[1] ? 'Doubles' : 'Doubles');
   const isFromUmpire = searchParams.get('fromUmpire') === 'true';
+  const isTournamentFixture = isFromUmpire || !!searchParams.get('matchId');
+  const isFormatLocked = !!urlCategory || isTournamentFixture;
+
+  const detectedFormat: GameCategory =
+    urlCategory?.toLowerCase().includes('single')
+      ? 'Singles'
+      : urlCategory?.toLowerCase().includes('double')
+      ? 'Doubles'
+      : isTournamentFixture
+      ? (initialTeamA[1] || initialTeamB[1] ? 'Doubles' : 'Singles')
+      : 'Doubles';
+  const initialCategory = detectedFormat;
 
   const initialTeamAName = searchParams.get('teamAName') || (initialTeamA[0] ? (initialTeamA[1] ? `${initialTeamA[0]} / ${initialTeamA[1]}` : initialTeamA[0]) : 'Team A');
   const initialTeamBName = searchParams.get('teamBName') || (initialTeamB[0] ? (initialTeamB[1] ? `${initialTeamB[0]} / ${initialTeamB[1]}` : initialTeamB[0]) : 'Team B');
@@ -98,6 +116,19 @@ function MatchSetupContent() {
 
   const [teamA, setTeamA] = useState<string[]>(initialTeamA);
   const [teamB, setTeamB] = useState<string[]>(initialTeamB);
+
+  // Ensure any pre-filled player names never retain trailing "(Category)" suffixes
+  useEffect(() => {
+    if (!isFromUmpire && !isPreFilled) return;
+    setTeamA((prev) => {
+      const cleaned = prev.map((s) => s.replace(/\s*\([^)]*\)\s*$/, '').trim());
+      return cleaned.some((v, i) => v !== prev[i]) ? cleaned : prev;
+    });
+    setTeamB((prev) => {
+      const cleaned = prev.map((s) => s.replace(/\s*\([^)]*\)\s*$/, '').trim());
+      return cleaned.some((v, i) => v !== prev[i]) ? cleaned : prev;
+    });
+  }, [isFromUmpire, isPreFilled]);
 
   const [teamAPlayers, setTeamAPlayers] = useState<Player[]>([]);
   const [teamBPlayers, setTeamBPlayers] = useState<Player[]>([]);
@@ -392,18 +423,54 @@ function MatchSetupContent() {
          ══════════════════════════════════════════════════════════════════════ */}
       <div className="max-w-md mx-auto w-full px-4 pt-2.5">
         {isFromUmpire ? (
-          <div className="p-2.5 rounded-xl bg-surface border border-primary/30 flex items-center justify-between shadow-xs">
-            <div className="flex flex-col">
-              <span className="text-[9px] font-black uppercase tracking-wider text-primary">
+          <div
+            className="p-3.5 rounded-2xl border shadow-xs space-y-2.5"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            {/* Header Row: Official Fixture Badge + Sport Pill */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-primary">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 Official Fixture
               </span>
-              <span className="text-xs font-bold text-foreground mt-0.5">
-                {initialTeamAName} <span className="text-primary font-black mx-1">VS</span> {initialTeamBName}
+              <span className="px-2.5 py-0.5 rounded-full bg-primary/12 border border-primary/25 text-primary font-black text-[9.5px] uppercase tracking-wider shrink-0">
+                {sport}
               </span>
             </div>
-            <span className="px-2 py-0.5 bg-primary text-black font-black text-[9px] uppercase tracking-wider rounded-md shadow-xs">
-              {sport}
-            </span>
+
+            {/* Clean Matchup Container (Category Suffix Stripped) */}
+            <div
+              className="rounded-xl border px-3 py-2.5 space-y-2"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <div className="text-[13px] font-black text-foreground tracking-tight leading-snug text-center">
+                {(initialTeamAName || 'Team A').replace(/\s*\([^)]*\)\s*$/, '').trim()}
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <div className="h-px flex-1 bg-border/60" />
+                <span
+                  className="px-2 py-0.5 rounded-full text-[9.5px] font-black italic uppercase tracking-widest border text-primary shadow-2xs shrink-0"
+                  style={{
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  VS
+                </span>
+                <div className="h-px flex-1 bg-border/60" />
+              </div>
+
+              <div className="text-[13px] font-black text-foreground tracking-tight leading-snug text-center">
+                {(initialTeamBName || 'Team B').replace(/\s*\([^)]*\)\s*$/, '').trim()}
+              </div>
+            </div>
           </div>
         ) : (
           <div className="flex bg-surface/80 border border-foreground/10 p-1 rounded-xl shadow-xs gap-1">
@@ -497,34 +564,53 @@ function MatchSetupContent() {
           <div className="space-y-3 animate-in fade-in duration-300">
             <div className="px-1">
               <h2 className="text-[10.5px] font-black uppercase tracking-wider text-foreground/50">
-                {sport}  Rules &amp; Presets
+                {sport} · Rules &amp; Presets
               </h2>
             </div>
 
             {sport === 'Badminton' ? (
               <div className="space-y-2.5">
                 {/* Format: Singles vs Doubles */}
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase tracking-wider text-foreground/50 pl-0.5">
-                    Match Format
-                  </label>
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between px-0.5">
+                    <label className="text-[10px] font-black uppercase tracking-wider text-foreground/50">
+                      Match Format
+                    </label>
+                    {isFormatLocked && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[9px] font-black uppercase tracking-wider text-primary">
+                        <Lock className="w-2.5 h-2.5" />
+                        Tournament Format
+                      </span>
+                    )}
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     {(['Singles', 'Doubles'] as GameCategory[]).map((fmt) => {
                       const isSelected = category === fmt;
                       return (
                         <button
                           key={fmt}
-                          onClick={() => !urlCategory && setCategory(fmt)}
-                          disabled={!!urlCategory}
-                          className={`py-2 px-3 rounded-xl border transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer ${isSelected
-                            ? 'bg-primary/10 border-primary ring-1 ring-primary/30 text-foreground'
-                            : 'bg-surface border-foreground/10 text-foreground/60 hover:text-foreground'
-                            } ${urlCategory ? 'opacity-80 cursor-not-allowed' : ''}`}
+                          type="button"
+                          onClick={() => !isFormatLocked && setCategory(fmt)}
+                          disabled={isFormatLocked}
+                          className={`py-2 px-3 rounded-xl border transition-all flex items-center justify-center gap-2 ${
+                            isSelected
+                              ? 'bg-primary/10 border-primary ring-1 ring-primary/30 text-foreground'
+                              : 'bg-surface border-foreground/10 text-foreground/60 hover:text-foreground'
+                          } ${
+                            isFormatLocked
+                              ? isSelected
+                                ? 'cursor-default'
+                                : 'opacity-35 cursor-not-allowed'
+                              : 'active:scale-95 cursor-pointer'
+                          }`}
                         >
                           <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-primary text-black' : 'bg-foreground/5 text-foreground/40'}`}>
                             {fmt === 'Singles' ? <User className="w-3.5 h-3.5" /> : <Users className="w-3.5 h-3.5" />}
                           </div>
                           <span className="text-xs font-black uppercase tracking-wider">{fmt}</span>
+                          {isFormatLocked && isSelected && (
+                            <Lock className="w-3 h-3 text-primary ml-0.5" />
+                          )}
                         </button>
                       );
                     })}

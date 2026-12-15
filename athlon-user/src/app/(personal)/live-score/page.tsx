@@ -32,6 +32,7 @@ import { ScoreService, LiveScore, isTournamentScore } from '@/lib/api/scores';
 import { TeamChampionshipService, TeamChampionship } from '@/lib/api/teamChampionship';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 import { SportCardSkeletonBackground } from '@/components/common/SportCardSkeletonBackground';
 
 export default function LiveScorePage() {
@@ -603,28 +604,8 @@ export default function LiveScorePage() {
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  border: '1px solid var(--athlon-border)',
-                  boxShadow: '0 0 20px rgba(239, 68, 68, 0.2)',
-                }}
-              >
-                <Radio className="w-5 h-5 text-red-500 animate-pulse" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-foreground leading-none">
-                  ATHLON
-                </span>
-                <span
-                  className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                  style={{ color: 'var(--athlon-primary)' }}
-                >
-                  Sports Platform
-                </span>
-              </div>
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
+              <AthlonLogo height={44} />
             </Link>
 
             {/* Center Navigation Links */}

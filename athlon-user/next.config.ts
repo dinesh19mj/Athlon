@@ -53,6 +53,9 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   output: 'standalone',
   turbopack: {},
+  experimental: {
+    turbopackFileSystemCacheForDev: false,
+  },
   devIndicators: false,
   images: {
     formats: ['image/avif', 'image/webp'],

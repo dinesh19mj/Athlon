@@ -17,6 +17,9 @@ import com.athlon.identityservice.venue.entity.Venue;
 import com.athlon.identityservice.venue.repository.VenueFacilityRepository;
 import com.athlon.identityservice.venue.repository.VenueRepository;
 import jakarta.annotation.PostConstruct;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +43,8 @@ public class SubscriptionEntitlementService {
     private final VenueRepository venueRepository;
     private final VenueFacilityRepository facilityRepository;
     private final VenueStaffRepository staffRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public SubscriptionEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -52,7 +57,9 @@ public class SubscriptionEntitlementService {
             OrganizationRepository organizationRepository,
             VenueRepository venueRepository,
             VenueFacilityRepository facilityRepository,
-            VenueStaffRepository staffRepository
+            VenueStaffRepository staffRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -65,6 +72,8 @@ public class SubscriptionEntitlementService {
         this.venueRepository = venueRepository;
         this.facilityRepository = facilityRepository;
         this.staffRepository = staffRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -338,6 +347,18 @@ public class SubscriptionEntitlementService {
         summary.setCanAddStaff(staffCount < limits.getOrDefault("MAX_STAFF", 1));
         summary.setCanAddVenue(venues.size() < limits.getOrDefault("MAX_VENUES", 1));
 
+        // Check for pending admin approval requests
+        requestRepository.findFirstByOrganizationUuidAndRequestStatusOrderByCreatedAtDesc(organizationUuid, "PENDING")
+                .ifPresent(req -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(req);
+                    summary.setPendingRequestStatus(req.getRequestStatus());
+                    summary.setPendingAmount(req.getAmount());
+                    summary.setPendingCreatedAt(req.getCreatedAt());
+                    summary.setPendingPlanCode(req.getPlanCode());
+                    summary.setPendingPlanName(req.getPlanName());
+                    summary.setPendingBillingCycle(req.getBillingPeriodMonths() != null && req.getBillingPeriodMonths() >= 12 ? "YEARLY" : "MONTHLY");
+                });
+
         return summary;
     }
 
@@ -420,15 +441,6 @@ public class SubscriptionEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(targetPlan.getPlanId())
                 .orElseThrow(() -> new IllegalStateException("No published version for plan: " + targetPlan.getName()));
 
-        // Mark previous active subscriptions as EXPIRED in organization_subscriptions table
-        List<OrganizationSubscription> activeSubs = orgSubRepository.findByOrganizationId(organization.getOrganizationId());
-        for (OrganizationSubscription s : activeSubs) {
-            if ("ACTIVE".equalsIgnoreCase(s.getStatus())) {
-                s.setStatus("EXPIRED");
-                orgSubRepository.save(s);
-            }
-        }
-
         LocalDateTime start = LocalDateTime.now();
         String cycle = (billingCycle != null && "YEARLY".equalsIgnoreCase(billingCycle)) ? "YEARLY" : "MONTHLY";
 
@@ -440,21 +452,51 @@ public class SubscriptionEntitlementService {
             }
         }
 
-        LocalDateTime end;
-        if (planPrice.compareTo(BigDecimal.ZERO) == 0 || (plan.getPlanCode() != null && plan.getPlanCode().toUpperCase().contains("FREE"))) {
-            end = start.plusYears(10);
-        } else if ("YEARLY".equalsIgnoreCase(cycle)) {
-            end = start.plusYears(1);
-        } else {
-            end = start.plusMonths(1);
+        boolean isFree = planPrice.compareTo(BigDecimal.ZERO) == 0 || (plan.getPlanCode() != null && plan.getPlanCode().toUpperCase().contains("FREE"));
+
+        if (!isFree) {
+            // Paid plan upgrade: route to PENDING PlatformSubscriptionRequest for Admin verification
+            int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
+            adminSubscriptionRequestService.submitSubscriptionRequest(
+                    organization.getOrganizationId(),
+                    organization.getOrganizationUuid(),
+                    organization.getUserId(),
+                    organization.getUserUuid(),
+                    plan.getPlanId(),
+                    plan.getPlanUuid(),
+                    "PLAN_SUBSCRIPTION",
+                    plan.getPlanCode(),
+                    plan.getName(),
+                    "VENUE",
+                    cycle,
+                    months,
+                    planPrice,
+                    "MANUAL_VERIFICATION",
+                    paymentReference != null ? paymentReference : "VENUE_SUB_" + System.currentTimeMillis(),
+                    null,
+                    null
+            );
+            return getVenueEntitlements(organizationUuid);
         }
+
+        // Free tier plan: directly activate immediately
+        // Mark previous active subscriptions as EXPIRED in organization_subscriptions table
+        List<OrganizationSubscription> activeSubs = orgSubRepository.findByOrganizationId(organization.getOrganizationId());
+        for (OrganizationSubscription s : activeSubs) {
+            if ("ACTIVE".equalsIgnoreCase(s.getStatus())) {
+                s.setStatus("EXPIRED");
+                orgSubRepository.save(s);
+            }
+        }
+
+        LocalDateTime end = start.plusYears(10);
 
         OrganizationSubscription newSub = new OrganizationSubscription(
                 organization.getOrganizationId(),
                 plan.getPlanId(),
                 start,
                 end,
-                paymentReference != null ? paymentReference : "PLAN_ACTIVATION"
+                paymentReference != null ? paymentReference : "FREE_PLAN_ACTIVATION"
         );
         newSub.setVersionId(version.getVersionId());
         newSub.setBillingCycle(cycle);

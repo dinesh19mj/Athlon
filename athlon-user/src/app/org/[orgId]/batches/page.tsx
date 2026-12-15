@@ -37,6 +37,7 @@ import {
 import { useOrgSports } from '@/lib/hooks/useOrgSports';
 import { usePermissions } from '@/hooks/use-permissions';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 /* ─── Constants & Metadata ─── */
 const DAYS_OF_WEEK = [
@@ -238,6 +239,30 @@ export default function CoachingBatchesPage() {
   }, [orgId]);
 
   const openCreateModal = () => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (activeOrg?.type === 'ACADEMY') {
+      if (entStore.isExpired(orgId, 'ACADEMY')) {
+        entStore.openTrialExpiredPaywall(orgId, 'ACADEMY');
+        return;
+      }
+      if (!entStore.canAddBatch(orgId, batches.length)) {
+        entStore.openQuotaPaywall(
+          orgId,
+          'ACADEMY',
+          'MAX_BATCHES',
+          'Active Batch Schedule Limit Reached',
+          entStore.academyByOrg[orgId]?.currentBatches ?? batches.length,
+          entStore.academyByOrg[orgId]?.maxBatches ?? 1
+        );
+        return;
+      }
+    } else if (activeOrg?.type === 'COACH') {
+      if (entStore.isExpired(orgId, 'COACH')) {
+        entStore.openTrialExpiredPaywall(orgId, 'COACH');
+        return;
+      }
+    }
+
     const defaultKey = sportOptions[0]?.value || 'BADMINTON';
     setEditingBatch(null);
     setBatchName('');
@@ -329,10 +354,13 @@ export default function CoachingBatchesPage() {
 
       setShowModal(false);
       await loadData();
+      if (activeOrg?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      }
       setTimeout(() => setSuccessMsg(''), 3500);
     } catch (err: any) {
       console.error('Failed to save batch:', err);
-      setErrorMsg(err.message || 'Failed to save batch.');
+      setErrorMsg(err?.data?.message || err.message || 'Failed to save batch.');
     } finally {
       setSaving(false);
     }
@@ -343,6 +371,9 @@ export default function CoachingBatchesPage() {
     try {
       await AcademyService.deleteBatch(batch.batchUuid);
       setBatches((p) => p.filter((b) => b.batchUuid !== batch.batchUuid));
+      if (activeOrg?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      }
       setSuccessMsg(`"${batch.batchName}" removed`);
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch (e) {

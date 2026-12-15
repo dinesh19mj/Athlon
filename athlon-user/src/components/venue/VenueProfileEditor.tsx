@@ -250,6 +250,20 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
   }
 
   const openDaysCount = operatingHours.filter((h) => !h.isClosed).length;
+  const firstOpenDay = operatingHours.find((h) => !h.isClosed) || operatingHours[0];
+  const formatCompactTime12H = (timeStr?: string) => {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    let h = parseInt(hStr, 10);
+    const m = parseInt(mStr || '0', 10);
+    if (isNaN(h)) return timeStr;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return m > 0 ? `${h}:${String(m).padStart(2, '0')} ${ampm}` : `${h} ${ampm}`;
+  };
+  const formattedHoursRange = firstOpenDay
+    ? `${formatCompactTime12H(firstOpenDay.openingTime)}–${formatCompactTime12H(firstOpenDay.closingTime)}`
+    : 'Closed';
   const filteredAmenities = amenityCategoryFilter === 'ALL'
     ? ALL_AMENITIES
     : ALL_AMENITIES.filter((a) => a.category === amenityCategoryFilter);
@@ -259,142 +273,138 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
       {/* ══════════════════════════════════════════════════════════════════════
           1. MOBILE ONLY VIEW (md:hidden) — ULTRA STYLISH APP-LIKE EXPERIENCE
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden space-y-4 pb-20">
-        {/* Mobile Top Hero Header */}
+      <div className="block md:hidden space-y-3.5 pb-20">
+        {/* Compact Summary & Save Header Card */}
         <div
-          className="relative rounded-3xl p-4 overflow-hidden border shadow-lg"
+          className="rounded-[22px] p-4 border shadow-sm space-y-3"
           style={{
             backgroundColor: 'var(--athlon-card)',
             borderColor: 'var(--athlon-border)',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
           }}
         >
-          {/* Subtle Ambient Background Glow */}
-          <div className="absolute top-0 right-0 w-36 h-36 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-28 h-28 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 space-y-3">
-            {/* Header Badge Row */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-inner">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary block">
-                    Venue Configuration
-                  </span>
-                  <h2 className="text-sm font-black text-foreground tracking-tight">
-                    Amenities &amp; Hours
-                  </h2>
-                </div>
+          {/* Row 1: Title + Compact Status + Save CTA */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 className="text-sm font-black text-foreground tracking-tight truncate">
+                  Venue Setup
+                </h2>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[9px] font-black uppercase tracking-wider shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {openDaysCount}/7 Days
+                </span>
               </div>
-
-              {/* Status Badge */}
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-black uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>{openDaysCount} / 7 Days Active</span>
-              </div>
+              <p className="text-[11px] text-foreground/55 font-medium mt-0.5 truncate">
+                Amenities, daily timings &amp; court guidelines
+              </p>
             </div>
 
-            {/* Micro Stats Strip */}
-            <div className="grid grid-cols-3 gap-2 pt-1">
-              <div
-                className="p-2.5 rounded-2xl border text-center"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="text-xs font-black text-foreground">{selectedAmenities.length} Active</div>
-                <div className="text-[9px] font-bold text-foreground/50 uppercase">Amenities</div>
-              </div>
-              <div
-                className="p-2.5 rounded-2xl border text-center"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="text-xs font-black text-primary truncate">
-                  {operatingHours[0]?.openingTime || '06:00'} - {operatingHours[0]?.closingTime || '23:00'}
-                </div>
-                <div className="text-[9px] font-bold text-foreground/50 uppercase">Daily Hours</div>
-              </div>
-              <div
-                className="p-2.5 rounded-2xl border text-center"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="text-xs font-black text-foreground">
-                  {rules ? 'Customized' : 'Standard'}
-                </div>
-                <div className="text-[9px] font-bold text-foreground/50 uppercase">Guidelines</div>
-              </div>
-            </div>
-
-            {/* Quick Mobile Save Button */}
             <button
               type="button"
               onClick={() => handleSave()}
               disabled={saving}
-              className="w-full py-3 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:brightness-110 shadow-lg shadow-primary/25 flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 disabled:opacity-50 shrink-0 cursor-pointer"
             >
-              <Save className="w-4 h-4" />
-              <span>{saving ? 'Saving Updates...' : 'Save All Changes'}</span>
+              <Save className="w-3.5 h-3.5" />
+              <span>{saving ? 'Saving...' : 'Save'}</span>
             </button>
+          </div>
+
+          {/* Row 2: Crisp 3-Col Summary Strip (Zero truncation) */}
+          <div className="grid grid-cols-3 gap-2">
+            <div
+              className="px-2.5 py-2 rounded-xl border text-center"
+              style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="text-xs font-black font-mono text-foreground">{selectedAmenities.length}</div>
+              <div className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider mt-0.5">Amenities</div>
+            </div>
+            <div
+              className="px-2 py-2 rounded-xl border text-center"
+              style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="text-[11px] font-black font-mono text-primary whitespace-nowrap">
+                {formattedHoursRange}
+              </div>
+              <div className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider mt-0.5">Hours</div>
+            </div>
+            <div
+              className="px-2.5 py-2 rounded-xl border text-center"
+              style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="text-xs font-black text-foreground">
+                {rules ? 'Custom' : 'Standard'}
+              </div>
+              <div className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider mt-0.5">Rules</div>
+            </div>
           </div>
         </div>
 
         {/* Feedback Messages on Mobile */}
         {savedSuccess && (
-          <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Venue amenities and schedule saved successfully!</span>
+            <span>Amenities, hours &amp; rules saved successfully!</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
+          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-top-1">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}
 
-        {/* ── Mobile Segmented Sub-Tab Switcher ── */}
+        {/* ── Balanced 3-Column Segmented Sub-Tab Switcher ── */}
         <div
-          className="p-1 rounded-2xl border flex items-center gap-1 shadow-sm"
+          className="p-1 rounded-2xl border grid grid-cols-3 gap-1"
           style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
         >
           <button
             type="button"
             onClick={() => setMobileSubTab('amenities')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
               mobileSubTab === 'amenities'
-                ? 'bg-primary text-primary-foreground shadow-md'
-                : 'text-foreground/70 hover:text-foreground'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Amenities ({selectedAmenities.length})</span>
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>Amenities</span>
+            <span
+              className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                mobileSubTab === 'amenities'
+                  ? 'bg-black/15 text-primary-foreground'
+                  : 'bg-foreground/10 text-foreground/60'
+              }`}
+            >
+              {selectedAmenities.length}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={() => setMobileSubTab('hours')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileSubTab === 'hours'
-                ? 'bg-primary text-primary-foreground shadow-md'
-                : 'text-foreground/70 hover:text-foreground'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
-            <Clock className="w-3.5 h-3.5" />
+            <Clock className="w-3.5 h-3.5 shrink-0" />
             <span>Hours</span>
           </button>
 
           <button
             type="button"
             onClick={() => setMobileSubTab('policies')}
-            className={`flex-1 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileSubTab === 'policies'
-                ? 'bg-primary text-primary-foreground shadow-md'
-                : 'text-foreground/70 hover:text-foreground'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
-            <Shield className="w-3.5 h-3.5" />
+            <Shield className="w-3.5 h-3.5 shrink-0" />
             <span>Rules</span>
           </button>
         </div>
@@ -402,27 +412,30 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
         {/* ── SECTION A: MOBILE AMENITIES ── */}
         {mobileSubTab === 'amenities' && (
           <div className="space-y-3 animate-in fade-in duration-200">
-            {/* Category Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+            {/* Category Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
               {(['ALL', 'Court', 'Facility', 'Convenience', 'Safety'] as const).map((cat) => (
                 <button
                   type="button"
                   key={cat}
                   onClick={() => setAmenityCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border active:scale-95 ${
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border active:scale-95 cursor-pointer ${
                     amenityCategoryFilter === cat
-                      ? 'bg-primary/20 text-primary border-primary/50'
-                      : 'border-border text-foreground/60 hover:text-foreground bg-card/60'
+                      ? 'bg-primary/15 text-primary border-primary/40 font-black'
+                      : 'text-foreground/65 hover:text-foreground'
                   }`}
-                  style={{ borderColor: amenityCategoryFilter === cat ? undefined : 'var(--athlon-border)' }}
+                  style={{
+                    backgroundColor: amenityCategoryFilter === cat ? undefined : 'var(--athlon-card)',
+                    borderColor: amenityCategoryFilter === cat ? undefined : 'var(--athlon-border)',
+                  }}
                 >
-                  {cat === 'ALL' ? 'All Amenities' : cat}
+                  {cat === 'ALL' ? 'All' : cat}
                 </button>
               ))}
             </div>
 
-            {/* Interactive Grid of Amenities Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {/* Compact 2-Column Amenity Toggle Grid */}
+            <div className="grid grid-cols-2 gap-2.5">
               {filteredAmenities.map((amenity) => {
                 const isSelected = selectedAmenities.includes(amenity.id);
                 return (
@@ -430,45 +443,45 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                     type="button"
                     key={amenity.id}
                     onClick={() => toggleAmenity(amenity.id)}
-                    className={`p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all active:scale-[0.97] ${
+                    className={`p-3 rounded-2xl border text-left flex flex-col justify-between gap-2.5 transition-all active:scale-[0.98] cursor-pointer ${
                       isSelected
-                        ? 'border-primary/60 shadow-md shadow-primary/10'
-                        : 'border-border opacity-70 hover:opacity-100'
+                        ? 'shadow-sm'
+                        : 'opacity-80 hover:opacity-100'
                     }`}
                     style={{
                       backgroundColor: isSelected ? 'var(--athlon-surface)' : 'var(--athlon-card)',
                       borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
                     }}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
                       <div
-                        className={`w-9 h-9 rounded-2xl flex items-center justify-center text-base shrink-0 border ${
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border ${
                           isSelected
-                            ? 'bg-primary/20 border-primary/40 shadow-inner'
-                            : 'bg-foreground/5 border-foreground/10'
+                            ? 'bg-primary/15 border-primary/30'
+                            : 'bg-surface border-border/60'
                         }`}
                       >
                         {amenity.iconEmoji}
                       </div>
-                      <div className="min-w-0">
-                        <span className={`block text-xs font-bold truncate ${isSelected ? 'text-foreground' : 'text-foreground/80'}`}>
-                          {amenity.label}
-                        </span>
-                        <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-foreground/40 block">
-                          {amenity.category}
-                        </span>
+
+                      <div
+                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
+                          isSelected
+                            ? 'bg-primary text-primary-foreground shadow-xs'
+                            : 'border border-foreground/20 text-transparent'
+                        }`}
+                      >
+                        <Check className="w-3 h-3 stroke-[3]" />
                       </div>
                     </div>
 
-                    {/* Checkmark Status Bubble */}
-                    <div
-                      className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                        isSelected
-                          ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/40 scale-100'
-                          : 'border border-foreground/20 text-transparent scale-90'
-                      }`}
-                    >
-                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    <div className="min-w-0">
+                      <span className="block text-[11.5px] font-black text-foreground leading-snug line-clamp-2">
+                        {amenity.label}
+                      </span>
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-foreground/45 block mt-0.5">
+                        {amenity.category}
+                      </span>
                     </div>
                   </button>
                 );

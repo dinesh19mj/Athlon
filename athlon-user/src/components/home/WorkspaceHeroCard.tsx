@@ -12,6 +12,8 @@ import {
   Layers,
   Sparkles,
   Shield,
+  Swords,
+  Package,
 } from 'lucide-react';
 import { Organization, WorkspaceType } from '@/lib/store/useWorkspaceStore';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
@@ -84,10 +86,10 @@ export default function WorkspaceHeroCard({
             href: '/venues',
           },
           {
-            icon: Users,
-            title: 'CONNECT',
-            subtitle: 'Meet community',
-            href: '/sessions',
+            icon: Swords,
+            title: 'MATCHES',
+            subtitle: 'Schedule',
+            href: '/home/matches',
           },
         ],
       };
@@ -115,10 +117,10 @@ export default function WorkspaceHeroCard({
             href: orgId ? `/org/${orgId}/tournaments` : '/tournaments',
           },
           {
-            icon: Users,
-            title: 'ENGAGE',
-            subtitle: 'Community',
-            href: orgId ? `/org/${orgId}/community-members` : '/home',
+            icon: Package,
+            title: 'INVENTORY',
+            subtitle: 'Stock & gear',
+            href: orgId ? `/org/${orgId}/inventory` : '/home',
           },
         ],
       };

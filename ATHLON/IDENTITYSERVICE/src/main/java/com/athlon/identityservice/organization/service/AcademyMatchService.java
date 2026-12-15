@@ -29,15 +29,18 @@ public class AcademyMatchService {
     private final OrganizationRepository organizationRepository;
     private final AcademyBatchRepository batchRepository;
     private final AcademyCourtRepository courtRepository;
+    private final com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService;
 
     public AcademyMatchService(AcademyMatchRepository matchRepository,
                                OrganizationRepository organizationRepository,
                                AcademyBatchRepository batchRepository,
-                               AcademyCourtRepository courtRepository) {
+                               AcademyCourtRepository courtRepository,
+                               com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService) {
         this.matchRepository = matchRepository;
         this.organizationRepository = organizationRepository;
         this.batchRepository = batchRepository;
         this.courtRepository = courtRepository;
+        this.academyEntitlementService = academyEntitlementService;
     }
 
     public List<AcademyMatchResponse> getMatches(UUID organizationUuid, String status, String sportType, UUID batchUuid) {
@@ -66,6 +69,10 @@ public class AcademyMatchService {
     public AcademyMatchResponse createMatch(CreateAcademyMatchRequest request, Long currentUserId) {
         Organization organization = organizationRepository.findByOrganizationUuid(request.getOrganizationUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + request.getOrganizationUuid()));
+
+        if ("ACADEMY".equalsIgnoreCase(organization.getType())) {
+            academyEntitlementService.assertFeature(organization.getOrganizationUuid(), "ACADEMY_INTERNAL_MATCHES");
+        }
 
         AcademyMatch match = new AcademyMatch();
         match.setOrganizationId(organization.getOrganizationId());

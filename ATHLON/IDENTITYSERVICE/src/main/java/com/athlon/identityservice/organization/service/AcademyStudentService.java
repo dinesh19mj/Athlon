@@ -40,6 +40,7 @@ public class AcademyStudentService {
     private final AcademyCentreRepository centreRepository;
     private final AcademyFacilityRepository facilityRepository;
     private final OrganizationRepository organizationRepository;
+    private final com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService;
 
     public AcademyStudentService(
             AcademyStudentRepository studentRepository,
@@ -47,13 +48,15 @@ public class AcademyStudentService {
             AcademyCourtRepository courtRepository,
             AcademyCentreRepository centreRepository,
             AcademyFacilityRepository facilityRepository,
-            OrganizationRepository organizationRepository) {
+            OrganizationRepository organizationRepository,
+            com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService) {
         this.studentRepository = studentRepository;
         this.batchRepository = batchRepository;
         this.courtRepository = courtRepository;
         this.centreRepository = centreRepository;
         this.facilityRepository = facilityRepository;
         this.organizationRepository = organizationRepository;
+        this.academyEntitlementService = academyEntitlementService;
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
@@ -183,6 +186,10 @@ public class AcademyStudentService {
     public AcademyStudentResponse enrollStudent(EnrollStudentRequest request) {
         Organization org = organizationRepository.findByOrganizationUuid(request.getOrganizationUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + request.getOrganizationUuid()));
+
+        if ("ACADEMY".equalsIgnoreCase(org.getType())) {
+            academyEntitlementService.validateStudentCapacity(org.getOrganizationId());
+        }
 
         AcademyStudent student = new AcademyStudent();
         student.setOrganizationId(org.getOrganizationId());
@@ -320,6 +327,10 @@ public class AcademyStudentService {
     public AcademyBatchResponse createBatch(CreateBatchRequest request) {
         Organization org = organizationRepository.findByOrganizationUuid(request.getOrganizationUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + request.getOrganizationUuid()));
+
+        if ("ACADEMY".equalsIgnoreCase(org.getType())) {
+            academyEntitlementService.validateBatchCapacity(org.getOrganizationUuid());
+        }
 
         AcademyBatch batch = new AcademyBatch();
         batch.setOrganizationId(org.getOrganizationId());

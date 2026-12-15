@@ -22,9 +22,19 @@ public class CoachEntitlementSummaryDto {
     private Integer maxTrainees;
     private Long currentTrainees;
     private Long traineesRemaining;
+    private Integer maxPackages;
+    private Long currentPackages;
 
-    // Features Map
+    // Limits & Features Map
+    private Map<String, Integer> limits;
     private Map<String, Boolean> features;
+
+    // Pending Admin Approval Request Details
+    private String pendingPlanCode;
+    private String pendingPlanName;
+    private String pendingRequestStatus;
+    private java.math.BigDecimal pendingAmount;
+    private LocalDateTime pendingCreatedAt;
 
     public CoachEntitlementSummaryDto() {}
 
@@ -154,6 +164,70 @@ public class CoachEntitlementSummaryDto {
 
     public void setFeatures(Map<String, Boolean> features) {
         this.features = features;
+    }
+
+    public Integer getMaxPackages() {
+        return maxPackages;
+    }
+
+    public void setMaxPackages(Integer maxPackages) {
+        this.maxPackages = maxPackages;
+    }
+
+    public Long getCurrentPackages() {
+        return currentPackages;
+    }
+
+    public void setCurrentPackages(Long currentPackages) {
+        this.currentPackages = currentPackages;
+    }
+
+    public Map<String, Integer> getLimits() {
+        return limits;
+    }
+
+    public void setLimits(Map<String, Integer> limits) {
+        this.limits = limits;
+    }
+
+    public String getPendingPlanCode() {
+        return pendingPlanCode;
+    }
+
+    public void setPendingPlanCode(String pendingPlanCode) {
+        this.pendingPlanCode = pendingPlanCode;
+    }
+
+    public String getPendingPlanName() {
+        return pendingPlanName;
+    }
+
+    public void setPendingPlanName(String pendingPlanName) {
+        this.pendingPlanName = pendingPlanName;
+    }
+
+    public String getPendingRequestStatus() {
+        return pendingRequestStatus;
+    }
+
+    public void setPendingRequestStatus(String pendingRequestStatus) {
+        this.pendingRequestStatus = pendingRequestStatus;
+    }
+
+    public java.math.BigDecimal getPendingAmount() {
+        return pendingAmount;
+    }
+
+    public void setPendingAmount(java.math.BigDecimal pendingAmount) {
+        this.pendingAmount = pendingAmount;
+    }
+
+    public LocalDateTime getPendingCreatedAt() {
+        return pendingCreatedAt;
+    }
+
+    public void setPendingCreatedAt(LocalDateTime pendingCreatedAt) {
+        this.pendingCreatedAt = pendingCreatedAt;
     }
 }
 

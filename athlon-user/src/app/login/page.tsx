@@ -11,7 +11,9 @@ import {
   Zap,
 } from 'lucide-react';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 import { AuthCard } from '@/components/auth/AuthCard';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 
 export default function LoginPage() {
   return (
@@ -43,27 +45,7 @@ export default function LoginPage() {
         {/* 1. Brand Header */}
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <div
-              className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                border: '1px solid var(--athlon-border)',
-                boxShadow: '0 0 20px var(--athlon-primary-soft)',
-              }}
-            >
-              <Trophy className="w-5 h-5 text-primary" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-black tracking-tight text-foreground leading-none">
-                ATHLON
-              </span>
-              <span
-                className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                style={{ color: 'var(--athlon-primary)' }}
-              >
-                Sports Platform
-              </span>
-            </div>
+            <AthlonLogo height={48} />
           </Link>
 
           <Link
@@ -172,60 +154,18 @@ export default function LoginPage() {
       </div>
 
       {/* Floating Bottom Navigation Bar (Consistent with Mobile Experience) */}
-      <nav
-        className="fixed bottom-0 inset-x-0 h-16 backdrop-blur-xl border-t z-50 px-4 flex items-center justify-around max-w-lg mx-auto lg:hidden fixed-bottom-nav"
-        style={{
-          backgroundColor: 'var(--athlon-navigation)',
-          borderColor: 'var(--athlon-border)',
-          transform: 'translate3d(0, 0, 0)',
-          WebkitTransform: 'translate3d(0, 0, 0)',
-        }}
-      >
-        <Link href="/" className="flex flex-col items-center gap-0.5 w-14 group opacity-80 hover:opacity-100 transition-opacity">
-          <Athlon3DIcon type="home" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Home
-          </span>
-        </Link>
-
-        <Link href="/tournaments" className="flex flex-col items-center gap-0.5 w-14 group opacity-80 hover:opacity-100 transition-opacity">
-          <Athlon3DIcon type="tournaments" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Events
-          </span>
-        </Link>
-
-        {/* 3D Circular Elevated Umpire Button */}
-        <div className="relative -top-4 flex items-center justify-center">
-          <Link
-            href="/practice"
-            className="w-[52px] h-[52px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3px] group relative overflow-hidden shadow-xl"
-            style={{
-              backgroundColor: 'var(--athlon-primary)',
-              borderColor: 'var(--athlon-navigation)',
-              boxShadow: '0 8px 20px -2px var(--athlon-primary-glow), 0 4px 10px rgba(0,0,0,0.5)',
-            }}
-          >
-            <div className="w-7 h-7 flex items-center justify-center">
-              <Athlon3DIcon type="umpire" size={28} />
-            </div>
-          </Link>
-        </div>
-
-        <Link href="/live-score" className="flex flex-col items-center gap-0.5 w-14 group opacity-80 hover:opacity-100 transition-opacity">
-          <Athlon3DIcon type="livestream" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Live
-          </span>
-        </Link>
-
-        <Link href="/login" className="flex flex-col items-center gap-0.5 w-14 group opacity-100 transition-opacity">
-          <Athlon3DIcon type="profile" size={26} active={true} />
-          <span className="text-[10px] font-bold leading-tight text-primary">
-            Sign In
-          </span>
-        </Link>
-      </nav>
+      <FloatingBottomNav
+        zIndexClass="z-50"
+        breakpointClass="lg:hidden"
+        leftItems={[
+          { label: 'Home', href: '/', iconType: 'home', active: false },
+          { label: 'Events', href: '/tournaments', iconType: 'tournaments', active: false },
+        ]}
+        rightItems={[
+          { label: 'Live', href: '/live-score', iconType: 'livestream', active: false },
+          { label: 'Sign In', href: '/login', iconType: 'profile', active: true },
+        ]}
+      />
     </div>
   );
 }

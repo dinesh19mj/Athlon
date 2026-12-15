@@ -50,6 +50,7 @@ public class CoachService {
     private final CoachFeeTransactionRepository transactionRepository;
     private final OrganizationRepository organizationRepository;
     private final CoachTraineeAttendanceRepository attendanceRepository;
+    private final com.athlon.identityservice.subscription.service.CoachEntitlementService coachEntitlementService;
 
     public CoachService(
             CoachTraineeRepository traineeRepository,
@@ -57,13 +58,15 @@ public class CoachService {
             CoachScheduleRepository scheduleRepository,
             CoachFeeTransactionRepository transactionRepository,
             OrganizationRepository organizationRepository,
-            CoachTraineeAttendanceRepository attendanceRepository) {
+            CoachTraineeAttendanceRepository attendanceRepository,
+            com.athlon.identityservice.subscription.service.CoachEntitlementService coachEntitlementService) {
         this.traineeRepository = traineeRepository;
         this.packageRepository = packageRepository;
         this.scheduleRepository = scheduleRepository;
         this.transactionRepository = transactionRepository;
         this.organizationRepository = organizationRepository;
         this.attendanceRepository = attendanceRepository;
+        this.coachEntitlementService = coachEntitlementService;
     }
 
     // ─────────────────────────────────────────────────────────────────────────────
@@ -90,6 +93,9 @@ public class CoachService {
 
     @Transactional
     public CoachTraineeResponse createTrainee(CreateCoachTraineeRequest req) {
+        if (req.getOrganizationUuid() != null) {
+            coachEntitlementService.validateTraineeCapacity(req.getOrganizationUuid());
+        }
         CoachTrainee trainee = new CoachTrainee();
         trainee.setOrganizationUuid(req.getOrganizationUuid());
         trainee.setUserUuid(req.getUserUuid());
@@ -183,6 +189,9 @@ public class CoachService {
 
     @Transactional
     public CoachFeePackageResponse createPackage(CreateCoachFeePackageRequest req) {
+        if (req.getOrganizationUuid() != null) {
+            coachEntitlementService.validatePackageCapacity(req.getOrganizationUuid());
+        }
         CoachFeePackage pkg = new CoachFeePackage();
         pkg.setOrganizationUuid(req.getOrganizationUuid());
         pkg.setName(req.getName());

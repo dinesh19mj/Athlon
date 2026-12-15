@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 import {
   LogIn,
   ArrowRight,
@@ -53,6 +54,7 @@ import { venueApi, facilityApi } from '@/lib/api/venue';
 import { OrganizationService } from '@/lib/api/organization';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 import HomeSearchFilterBar from '@/components/home/HomeSearchFilterBar';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { AppModeSwitcher } from '@/components/navigation/AppModeSwitcher';
@@ -196,6 +198,22 @@ export function MarketingPageClient() {
         const rawAcademies = list.filter((o: any) => o.type === 'ACADEMY');
         const rawCoaches = list.filter((o: any) => o.type === 'COACH');
 
+        // Build lookup maps for COURT/VENUE organizations (to attach profile banner & logo)
+        const venueOrgByUuid = new Map<string, any>();
+        const venueOrgById = new Map<string, any>();
+        const venueOrgByName = new Map<string, any>();
+        list.forEach((o: any) => {
+          const type = (o.type || '').toUpperCase();
+          if (type === 'COURT' || type === 'VENUE' || type === 'VENUE_MANAGER') {
+            if (o.uuid) venueOrgByUuid.set(String(o.uuid).toLowerCase(), o);
+            if (o.organizationUuid) venueOrgByUuid.set(String(o.organizationUuid).toLowerCase(), o);
+            if (o.id) venueOrgById.set(String(o.id).toLowerCase(), o);
+            if (o.orgId) venueOrgById.set(String(o.orgId).toLowerCase(), o);
+            if (o.organizationId) venueOrgById.set(String(o.organizationId).toLowerCase(), o);
+            if (o.name) venueOrgByName.set(o.name.trim().toLowerCase(), o);
+          }
+        });
+
         // Build sets of non-venue organization IDs, UUIDs, and names (coaches, academies, organizers, clubs)
         const nonVenueOrgUuids = new Set<string>();
         const nonVenueOrgIds = new Set<string>();
@@ -303,8 +321,6 @@ export function MarketingPageClient() {
                 if (f.sportName) sportsSet.add(f.sportName);
                 if (f.sport) sportsSet.add(f.sport);
                 if (f.sportType) sportsSet.add(f.sportType);
-                if (f.name) sportsSet.add(f.name);
-                if (f.facilityType) sportsSet.add(f.facilityType);
               });
 
               if (Array.isArray(v.sportsOffered)) {
@@ -315,20 +331,83 @@ export function MarketingPageClient() {
               if (v.sport) sportsSet.add(v.sport);
               if (v.sportType) sportsSet.add(v.sportType);
 
+              // Resolve matching Court/Venue organization profile for cover banner & logo
+              const matchedOrg =
+                (v.organizationUuid && venueOrgByUuid.get(String(v.organizationUuid).toLowerCase())) ||
+                (v.organizationId && venueOrgById.get(String(v.organizationId).toLowerCase())) ||
+                (v.name && venueOrgByName.get(String(v.name).trim().toLowerCase())) ||
+                null;
+              const resolvedOrgUuid = v.organizationUuid || matchedOrg?.uuid || matchedOrg?.organizationUuid || '';
+              let orgProfile: any = matchedOrg?.profile || null;
+              if (!orgProfile && resolvedOrgUuid) {
+                try {
+                  const pRes = await OrganizationService.getProfileByOrgUuid(resolvedOrgUuid);
+                  orgProfile = pRes?.data || pRes || null;
+                } catch {
+                  orgProfile = null;
+                }
+              }
+
+              // Fetch real today's availability slots & starting price when facilities exist
+              let slotsToday: string[] = [];
+              let minPrice: number | undefined = undefined;
+              const realFacilityCount = facilities.length > 0 ? facilities.length : (v.totalFacilities || 0);
+              if (realFacilityCount > 0 && venueId) {
+                try {
+                  const todayStr = new Date().toISOString().split('T')[0];
+                  const availRes = await venueApi.getVenueAvailability(venueId, todayStr);
+                  const availFacilities = availRes?.data?.facilities || [];
+                  const allOpenSlots = availFacilities.flatMap((fac: any) =>
+                    (fac.slots || []).filter((s: any) => s.isAvailable)
+                  );
+                  const prices = allOpenSlots
+                    .map((s: any) => Number(s.price))
+                    .filter((p: number) => !isNaN(p) && p > 0);
+                  if (prices.length > 0) minPrice = Math.min(...prices);
+                  slotsToday = Array.from(
+                    new Set(
+                      allOpenSlots
+                        .map((s: any) => {
+                          if (!s.startTime) return '';
+                          const parts = String(s.startTime).split(':');
+                          let h = parseInt(parts[0], 10);
+                          const m = parts[1] || '00';
+                          const ampm = h >= 12 ? 'PM' : 'AM';
+                          h = h % 12 || 12;
+                          return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+                        })
+                        .filter(Boolean)
+                    )
+                  ) as string[];
+                } catch {
+                  // keep empty
+                }
+              }
+
               return {
                 ...v,
                 venueId: venueId || v.venueId,
+                organizationUuid: resolvedOrgUuid || v.organizationUuid,
+                banner: v.banner || orgProfile?.banner || matchedOrg?.banner || undefined,
+                logo: v.logo || orgProfile?.logo || matchedOrg?.logo || undefined,
+                city: v.city || orgProfile?.city || matchedOrg?.city || undefined,
+                addressLine1: v.addressLine1 || orgProfile?.address || matchedOrg?.address || undefined,
+                profile: orgProfile || v.profile,
                 facilities: facilities.length > 0 ? facilities : (v.facilities || []),
+                totalFacilities: realFacilityCount,
+                slotsToday,
+                startingPrice: minPrice ?? v.startingPrice,
                 sportsOffered: Array.from(sportsSet).filter(Boolean),
               };
             })
           );
 
-          // Only keep venues with actual facilities or valid venue structures
+          // Only keep configured venues with at least 1 real court/facility
           const validVenues = enriched.filter((v) => {
             const vName = (v.name || '').toLowerCase().trim();
             if (nonVenueOrgNames.has(vName)) return false;
-            return true;
+            const count = v.totalFacilities || v.facilities?.length || 0;
+            return count > 0;
           });
 
           setPublicVenues(validVenues);
@@ -933,26 +1012,29 @@ export function MarketingPageClient() {
                   className="flex flex-col items-center gap-1.5 shrink-0 group"
                 >
                   <div
-                    className="relative w-[68px] h-[68px] rounded-[18px] flex flex-col items-center justify-center transition-all cursor-pointer hover:scale-105 active:scale-95 border overflow-hidden"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      boxShadow: '0 6px 20px -2px var(--athlon-primary-soft), 0 2px 6px var(--athlon-shadow)',
-                    }}
+                    className="w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] rounded-[22px] sm:rounded-[24px] p-[3.5px] bg-white border border-black/[0.08] shadow-[0_6px_16px_-4px_rgba(0,0,0,0.14),0_2px_6px_-2px_rgba(0,0,0,0.08)] dark:p-0 dark:bg-transparent dark:border-0 dark:shadow-none transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95"
                   >
-                    <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-foreground/[0.04] to-transparent pointer-events-none" />
+                    <div
+                      className="relative w-full h-full rounded-[18.5px] sm:rounded-[20.5px] dark:rounded-[18px] flex flex-col items-center justify-center border dark:shadow-md overflow-hidden"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-foreground/[0.04] to-transparent pointer-events-none" />
 
-                    {hasLive && (
-                      <span className="absolute top-1.5 right-1.5 flex h-2 w-2 z-10">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                      </span>
-                    )}
+                      {hasLive && (
+                        <span className="absolute top-1.5 right-1.5 flex h-2 w-2 z-10">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
+                        </span>
+                      )}
 
-                    <Athlon3DIcon
-                      type={cat.id}
-                      size={40}
-                    />
+                      <Athlon3DIcon
+                        type={cat.id}
+                        size={36}
+                      />
+                    </div>
                   </div>
                   <span
                     className="text-[10px] font-bold text-center tracking-tight transition-colors group-hover:text-primary"
@@ -1406,8 +1488,11 @@ export function MarketingPageClient() {
                     {filteredFinishedScores.map((score, idx) => {
                       const sMeta = score.scoreMeta || {};
                       const cfg = sMeta.config || {};
-                      const sTeamAName = cfg.teamAName || (cfg.teamA ? cfg.teamA.join(' & ') : 'Team A');
-                      const sTeamBName = cfg.teamBName || (cfg.teamB ? cfg.teamB.join(' & ') : 'Team B');
+                      const cleanName = (raw?: string) => (raw || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+                      const sTeamAName = cleanName(cfg.teamAName || (cfg.teamA ? cfg.teamA.join(' & ') : 'Team A'));
+                      const sTeamBName = cleanName(cfg.teamBName || (cfg.teamB ? cfg.teamB.join(' & ') : 'Team B'));
+                      const playersA = sTeamAName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
+                      const playersB = sTeamBName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
                       const sGames = sMeta.games || [];
                       const gamesWonA = sGames.filter((g: any) => g.winner === 'A').length;
                       const gamesWonB = sGames.filter((g: any) => g.winner === 'B').length;
@@ -1415,65 +1500,156 @@ export function MarketingPageClient() {
                       const isWinnerB = gamesWonB > gamesWonA;
                       const sCategory = cfg.category || '';
                       const sTournament = cfg.tournamentName || 'Tournament Match';
-                      const sSport = cfg.sport || cfg.category || (score as any).sport || 'Badminton';
 
                       return (
                         <Link
                           key={score.scoreId || idx}
                           href={`/live-score/${score.matchUuid}`}
-                          className="snap-start shrink-0 w-[calc(100vw-3rem)] sm:w-[320px] max-w-[360px] rounded-2xl border p-4 shadow-md space-y-3 overflow-hidden relative flex flex-col justify-between transition-all hover:border-primary/50"
+                          className="group snap-start shrink-0 w-[calc(100vw-3rem)] sm:w-[320px] max-w-[360px] rounded-3xl border overflow-hidden shadow-xs hover:border-primary/45 transition-all flex flex-col justify-between"
                           style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                         >
-                          <SportCardSkeletonBackground sport={sSport} />
-                          <div className="absolute top-0 left-0 right-0 h-[2px] bg-primary shadow-[0_0_8px_var(--athlon-primary)] z-10" />
+                          {/* Main Body */}
+                          <div className="p-4 space-y-3">
+                            {/* Header: Tournament + Category */}
+                            <div className="min-w-0">
+                              <p className="text-[12.5px] font-black text-foreground truncate leading-tight">
+                                {sTournament}
+                              </p>
+                              {sCategory && (
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/55 block mt-0.5">
+                                  {sCategory}
+                                </span>
+                              )}
+                            </div>
 
-                          <div className="flex items-center justify-between pt-1 relative z-10">
-                            <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[9px] font-black uppercase tracking-wider flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> COMPLETED
-                            </span>
-                            <span className="text-[10px] text-foreground/50 font-medium truncate max-w-[150px]">
-                              {sTournament} • {sCategory}
-                            </span>
+                            {/* Two-Row Team & Per-Set Scoreboard */}
+                            <div className="space-y-2">
+                              {[
+                                {
+                                  key: 'A' as const,
+                                  players: playersA,
+                                  fallback: sTeamAName,
+                                  isWinner: isWinnerA,
+                                  setsWon: gamesWonA,
+                                },
+                                {
+                                  key: 'B' as const,
+                                  players: playersB,
+                                  fallback: sTeamBName,
+                                  isWinner: isWinnerB,
+                                  setsWon: gamesWonB,
+                                },
+                              ].map((side) => (
+                                <div
+                                  key={side.key}
+                                  className={`rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2.5 transition-all ${
+                                    side.isWinner ? 'border-primary/35 bg-primary/[0.06]' : ''
+                                  }`}
+                                  style={
+                                    !side.isWinner
+                                      ? {
+                                          backgroundColor: 'var(--athlon-surface)',
+                                          borderColor: 'var(--athlon-border-subtle)',
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {/* Stacked Clean Player Names + Winner Trophy */}
+                                  <div className="min-w-0 flex-1 space-y-0.5">
+                                    {side.players.length > 1 ? (
+                                      side.players.map((p, pIdx) => (
+                                        <div key={pIdx} className="flex items-center gap-1.5 min-w-0">
+                                          <span
+                                            className={`text-[12.5px] leading-tight truncate ${
+                                              side.isWinner ? 'font-black text-foreground' : 'font-semibold text-foreground/70'
+                                            }`}
+                                          >
+                                            {p}
+                                          </span>
+                                          {side.isWinner && (
+                                            <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                                          )}
+                                        </div>
+                                      ))
+                                    ) : (
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <span
+                                          className={`text-[12.5px] leading-tight truncate ${
+                                            side.isWinner ? 'font-black text-foreground' : 'font-semibold text-foreground/70'
+                                          }`}
+                                        >
+                                          {side.fallback}
+                                        </span>
+                                        {side.isWinner && (
+                                          <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Compact Per-Set Score Tiles */}
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {sGames.length > 0 ? (
+                                      sGames.map((g: any, gIdx: number) => {
+                                        const pts = side.key === 'A' ? (g.scoreA ?? 0) : (g.scoreB ?? 0);
+                                        const wonSet = g.winner === side.key;
+                                        return (
+                                          <span
+                                            key={gIdx}
+                                            className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-black tabular-nums ${
+                                              wonSet ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-foreground/65 border'
+                                            }`}
+                                            style={
+                                              !wonSet
+                                                ? {
+                                                    backgroundColor: 'var(--athlon-card)',
+                                                    borderColor: 'var(--athlon-border)',
+                                                  }
+                                                : undefined
+                                            }
+                                          >
+                                            {pts}
+                                          </span>
+                                        );
+                                      })
+                                    ) : (
+                                      <span
+                                        className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-black tabular-nums ${
+                                          side.isWinner ? 'bg-primary text-primary-foreground' : 'text-foreground/65 border'
+                                        }`}
+                                        style={
+                                          !side.isWinner
+                                            ? {
+                                                backgroundColor: 'var(--athlon-card)',
+                                                borderColor: 'var(--athlon-border)',
+                                              }
+                                            : undefined
+                                        }
+                                      >
+                                        {side.setsWon}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
                           </div>
 
+                          {/* Sleek Footer Band */}
                           <div
-                            className="p-3 rounded-xl border space-y-2 relative z-10"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                            className="px-4 py-2.5 border-t flex items-center justify-between text-[11px]"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border-subtle)',
+                            }}
                           >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <div className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-[11px] text-primary shrink-0">
-                                  {sTeamAName.charAt(0)}
-                                </div>
-                                <span className={`text-xs truncate ${isWinnerA ? 'font-black text-foreground' : 'font-medium text-foreground/70'}`}>
-                                  {sTeamAName}
-                                </span>
-                                {isWinnerA && <Trophy className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 shrink-0" />}
-                              </div>
-                              <span className={`text-sm font-black font-mono tabular-nums ml-2 ${isWinnerA ? 'text-primary' : 'text-foreground/60'}`}>
-                                {gamesWonA}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: 'var(--athlon-border)' }}>
-                              <div className="flex items-center gap-2 min-w-0 flex-1">
-                                <div className="w-6 h-6 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center font-bold text-[11px] text-foreground/70 shrink-0">
-                                  {sTeamBName.charAt(0)}
-                                </div>
-                                <span className={`text-xs truncate ${isWinnerB ? 'font-black text-foreground' : 'font-medium text-foreground/70'}`}>
-                                  {sTeamBName}
-                                </span>
-                                {isWinnerB && <Trophy className="w-3.5 h-3.5 text-amber-400 fill-amber-400/20 shrink-0" />}
-                              </div>
-                              <span className={`text-sm font-black font-mono tabular-nums ml-2 ${isWinnerB ? 'text-primary' : 'text-foreground/60'}`}>
-                                {gamesWonB}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between pt-1 text-[11px] text-foreground/60 font-semibold relative z-10">
-                            <span>View Full Scorecard</span>
-                            <ChevronRight className="w-3.5 h-3.5 text-primary" />
+                            <span className="font-bold font-mono text-foreground/60">
+                              {gamesWonA}–{gamesWonB} Sets
+                            </span>
+                            <span className="font-black text-primary inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                              <span>View Scorecard</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </span>
                           </div>
                         </Link>
                       );
@@ -1485,80 +1661,27 @@ export function MarketingPageClient() {
           )}
         </main>
 
-        {/* Mobile Fixed Bottom Nav */}
-        <nav
-          className="fixed bottom-0 inset-x-0 h-20 backdrop-blur-xl border-t z-50 px-5 flex items-center justify-between max-w-lg mx-auto fixed-bottom-nav"
-          style={{
-            backgroundColor: 'var(--athlon-navigation)',
-            borderColor: 'var(--athlon-border)',
-            transform: 'translate3d(0, 0, 0)',
-          }}
-        >
-          <Link href="/" className="flex flex-col items-center gap-0.5 w-16 group">
-            <Athlon3DIcon type="home" size={32} active={true} />
-            <span className="text-[9.5px] font-extrabold leading-tight text-primary">
-              Home
-            </span>
-          </Link>
-
-          <Link href="/tournaments" className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-            <Athlon3DIcon type="tournaments" size={32} active={false} />
-            <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-              Events
-            </span>
-          </Link>
-
-          {/* Center Floating Action Button (3D Umpire Action) */}
-          <div className="relative -top-4 flex flex-col items-center">
-            <Link
-              href="/practice"
-              className="w-[60px] h-[60px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl umpire-center-orb"
-              style={{
-                backgroundColor: 'var(--athlon-primary)',
-                borderColor: 'var(--athlon-navigation)',
-                boxShadow: '0 10px 25px -2px var(--athlon-primary-glow), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-              }}
-            >
-              <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none" />
-
-              <img
-                src="/umpire.png"
-                alt="Umpire"
-                className="w-8 h-8 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] relative z-10 transition-transform group-hover:scale-110 group-active:scale-95"
-              />
-            </Link>
-          </div>
-
-          <Link href="/venues" className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-            <Athlon3DIcon type="facilities" size={32} active={false} />
-            <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-              Venues
-            </span>
-          </Link>
-
-          {isAuthenticated ? (
-            <Link href="/home" className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-              <Athlon3DIcon type="profile" size={32} active={false} />
-              <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-                Profile
-              </span>
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setAuthModalMode('login');
-                setIsAuthModalOpen(true);
-              }}
-              className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
-            >
-              <Athlon3DIcon type="profile" size={32} active={false} />
-              <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-                Profile
-              </span>
-            </button>
-          )}
-        </nav>
+        {/* Mobile Floating Pill Bottom Nav */}
+        <FloatingBottomNav
+          leftItems={[
+            { label: 'Home', href: '/', iconType: 'home', active: true },
+            { label: 'Events', href: '/tournaments', iconType: 'tournaments', active: false },
+          ]}
+          rightItems={[
+            { label: 'Venues', href: '/venues', iconType: 'facilities', active: false },
+            isAuthenticated
+              ? { label: 'Profile', href: '/home', iconType: 'profile', active: false }
+              : {
+                  label: 'Profile',
+                  iconType: 'profile',
+                  active: false,
+                  onClick: () => {
+                    setAuthModalMode('login');
+                    setIsAuthModalOpen(true);
+                  },
+                },
+          ]}
+        />
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
@@ -1573,27 +1696,7 @@ export function MarketingPageClient() {
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
             {/* Brand Logo */}
             <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  border: '1px solid var(--athlon-border)',
-                  boxShadow: '0 0 20px var(--athlon-primary-soft)',
-                }}
-              >
-                <Trophy className="w-5 h-5" style={{ color: 'var(--athlon-primary)' }} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-foreground leading-none">
-                  ATHLON
-                </span>
-                <span
-                  className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                  style={{ color: 'var(--athlon-primary)' }}
-                >
-                  Sports Platform
-                </span>
-              </div>
+              <AthlonLogo height={44} />
             </Link>
 
             {/* Center Navigation Links */}

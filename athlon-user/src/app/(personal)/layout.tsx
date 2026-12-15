@@ -25,6 +25,8 @@ import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { usePracticeMatchStore } from '@/lib/store/usePracticeMatchStore';
 import ContextSwitcher from '@/components/ContextSwitcher';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 
 export default function PersonalLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -131,41 +133,24 @@ export default function PersonalLayout({ children }: { children: React.ReactNode
         >
           {/* Header Strip with Athlon Brand Emblem & Collapse Toggle */}
           <div
-            className={`p-4 border-b flex items-center transition-all ${
-              isSidebarCollapsed ? 'justify-center flex-col gap-3 px-2' : 'justify-between'
+            className={`border-b flex items-center transition-all ${
+              isSidebarCollapsed ? 'p-3 justify-center flex-col gap-3' : 'px-4 py-2 h-16 justify-between'
             }`}
             style={{ borderColor: 'var(--athlon-border)' }}
           >
             {!isSidebarCollapsed ? (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-black text-sm shrink-0 shadow-md shadow-primary/20 bg-primary"
-                >
-                  <Shield className="w-5 h-5 fill-black text-black" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-black tracking-wider uppercase text-foreground leading-none">
-                    ATHLON
-                  </div>
-                  <div className="text-[10px] font-bold text-primary tracking-widest uppercase mt-0.5">
-                    SPORTS HUB
-                  </div>
-                </div>
+              <div className="flex items-center min-w-0 flex-1 mr-2">
+                <AthlonLogo height={50} />
               </div>
             ) : (
-              <div
-                className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-black text-sm shadow-md shadow-primary/20 bg-primary"
-                title="Athlon Sports"
-              >
-                <Shield className="w-5 h-5 fill-black text-black" />
-              </div>
+              <AthlonLogo collapsed />
             )}
 
             {/* Toggle Button */}
             <button
               onClick={toggleSidebar}
               title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-              className="p-2 rounded-xl border text-foreground/60 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
+              className="p-2 rounded-xl border text-foreground/60 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all shrink-0"
               style={{ borderColor: 'var(--athlon-border)' }}
             >
               {isSidebarCollapsed ? (
@@ -304,123 +289,26 @@ export default function PersonalLayout({ children }: { children: React.ReactNode
       {/* Main Content Area */}
       <main className={`flex-1 overflow-y-auto overflow-x-hidden min-w-0 w-full max-w-full overscroll-y-contain overscroll-x-none bg-background md:pb-0 ${hideBottomNav ? 'pb-0' : 'pb-24'}`}>{children}</main>
 
-      {/* Mobile Bottom Nav */}
+      {/* Mobile Floating Pill Bottom Nav */}
       {!hideBottomNav && (
-        <nav
-          className="md:hidden fixed bottom-0 inset-x-0 h-16 backdrop-blur-xl border-t z-40 px-4 flex items-center justify-around max-w-lg mx-auto fixed-bottom-nav"
-          style={{
-            backgroundColor: 'var(--athlon-navigation)',
-            borderColor: 'var(--athlon-border)',
-            transform: 'translate3d(0, 0, 0)',
-            WebkitTransform: 'translate3d(0, 0, 0)',
-          }}
-        >
-        <Link
-          href={homeHref}
-          className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-            isHomeActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          <Athlon3DIcon type="home" size={26} active={isHomeActive} />
-          <span
-            className={`text-[10px] font-bold leading-tight tracking-tight ${isHomeActive ? 'text-primary' : ''}`}
-            style={{ color: isHomeActive ? undefined : 'var(--athlon-text-muted)' }}
-          >
-            Home
-          </span>
-        </Link>
-
-        <Link
-          href={eventsHref}
-          className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-            isEventsActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          <Athlon3DIcon type="tournaments" size={26} active={isEventsActive} />
-          <span
-            className={`text-[10px] font-bold leading-tight tracking-tight ${isEventsActive ? 'text-primary' : ''}`}
-            style={{ color: isEventsActive ? undefined : 'var(--athlon-text-muted)' }}
-          >
-            Events
-          </span>
-        </Link>
-
-        {/* 3D Circular Elevated Umpire Button */}
-        <div className="relative -top-5 flex items-center justify-center">
-          <Link
-            href="/practice"
-            className="w-[56px] h-[56px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl umpire-center-orb"
-            style={{
-              backgroundColor: 'var(--athlon-primary)',
-              borderColor: 'var(--athlon-navigation)',
-              boxShadow: hasLiveMatch
-                ? '0 8px 20px rgba(239, 68, 68, 0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)'
-                : '0 8px 24px -2px var(--athlon-primary-glow), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-            }}
-          >
-            {/* 3D Glass Specular Reflection Arc */}
-            <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none" />
-
-            <img
-              src="/umpire.png"
-              alt="Umpire"
-              className="w-7 h-7 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10 transition-transform group-hover:scale-110 group-active:scale-95"
-            />
-
-            {hasLiveMatch && (
-              <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-background animate-ping z-20" />
-            )}
-            {hasLiveMatch && (
-              <span className="absolute top-1 right-1 w-3 h-3 rounded-full bg-red-500 border-2 border-background z-20" />
-            )}
-          </Link>
-        </div>
-
-        <Link
-          href={isAuth ? '/home/live-score' : '/live-score'}
-          className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-            pathname.startsWith('/live-score') || pathname.startsWith('/home/live-score')
-              ? 'opacity-100'
-              : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          <Athlon3DIcon
-            type="live-score"
-            size={26}
-            active={pathname.startsWith('/live-score') || pathname.startsWith('/home/live-score')}
-          />
-          <span
-            className={`text-[10px] font-bold leading-tight tracking-tight ${
-              pathname.startsWith('/live-score') || pathname.startsWith('/home/live-score')
-                ? 'text-red-400 font-black'
-                : ''
-            }`}
-            style={{
-              color:
-                pathname.startsWith('/live-score') || pathname.startsWith('/home/live-score')
-                  ? undefined
-                  : 'var(--athlon-text-muted)',
-            }}
-          >
-            Live
-          </span>
-        </Link>
-
-        <Link
-          href={profileHref}
-          className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-            isProfileActive ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          <Athlon3DIcon type="profile" size={26} active={isProfileActive} />
-          <span
-            className={`text-[10px] font-bold leading-tight tracking-tight ${isProfileActive ? 'text-primary' : ''}`}
-            style={{ color: isProfileActive ? undefined : 'var(--athlon-text-muted)' }}
-          >
-            Profile
-          </span>
-        </Link>
-      </nav>
+        <FloatingBottomNav
+          zIndexClass="z-40"
+          hasLiveMatch={hasLiveMatch}
+          leftItems={[
+            { label: 'Home', href: homeHref, iconType: 'home', active: isHomeActive },
+            { label: 'Events', href: eventsHref, iconType: 'tournaments', active: isEventsActive },
+          ]}
+          rightItems={[
+            {
+              label: 'Live',
+              href: isAuth ? '/home/live-score' : '/live-score',
+              iconType: 'live-score',
+              active: pathname.startsWith('/live-score') || pathname.startsWith('/home/live-score'),
+              accent: 'live',
+            },
+            { label: 'Profile', href: profileHref, iconType: 'profile', active: isProfileActive },
+          ]}
+        />
       )}
     </div>
   );

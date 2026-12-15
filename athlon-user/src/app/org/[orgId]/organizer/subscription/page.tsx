@@ -21,7 +21,8 @@ import {
   RefreshCw,
   ExternalLink,
   PlusCircle,
-  ChevronRight
+  ChevronRight,
+  Clock
 } from 'lucide-react';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { useOrganizerEntitlementsStore } from '@/store/useOrganizerEntitlementsStore';
@@ -85,6 +86,8 @@ export default function OrganizerSubscriptionPage() {
       setPurchasingPlanCode(plan.planCode);
       setNotification(null);
 
+      const isFree = (plan.packagePrice || 0) === 0 || plan.planCode?.toUpperCase().includes('FREE');
+
       await OrganizerSubscriptionService.topupCredits({
         organizationId: wallet.organizationId,
         creditType: 'TOURNAMENT_CREDIT',
@@ -95,10 +98,17 @@ export default function OrganizerSubscriptionPage() {
         notes: `Purchased ${plan.name} (${plan.tournamentCredits} credits)`
       });
 
-      setNotification({
-        type: 'success',
-        message: `Successfully purchased ${plan.name}! ${plan.tournamentCredits} Tournament Credits added to your wallet.`
-      });
+      if (isFree) {
+        setNotification({
+          type: 'success',
+          message: `Successfully activated ${plan.name}! ${plan.tournamentCredits} Tournament Credits added to your wallet.`
+        });
+      } else {
+        setNotification({
+          type: 'success',
+          message: `Purchase request for ${plan.name} submitted for Admin Approval! Credits will be added once approved by administrator.`
+        });
+      }
 
       // Refresh wallet & transactions + global entitlements store
       await Promise.all([loadSubscriptionData(), refreshWallet(orgUuid)]);
@@ -129,7 +139,7 @@ export default function OrganizerSubscriptionPage() {
 
       setNotification({
         type: 'success',
-        message: 'Successfully purchased 1 Live Auction Activation Pass! Ready to host live player bidding.'
+        message: 'Auction Activation Pass request submitted for Admin Approval! Pass will be activated once verified by administrator.'
       });
 
       await Promise.all([loadSubscriptionData(), refreshWallet(orgUuid)]);
@@ -214,6 +224,24 @@ export default function OrganizerSubscriptionPage() {
             >
               Dismiss
             </button>
+          </div>
+        )}
+
+        {/* ─── Pending Admin Approval Banner ─────────────────────────── */}
+        {wallet?.pendingRequestStatus === 'PENDING' && (
+          <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3.5 shadow-sm">
+            <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse text-amber-500" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-foreground">Top-Up Request Pending Admin Approval</span>
+                <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                  PENDING APPROVAL
+                </span>
+              </div>
+              <p className="text-xs text-foreground/75 leading-relaxed">
+                You have a pending request for <strong className="text-foreground">{wallet.pendingTierName || wallet.pendingTierCode || 'Credits'}</strong> ({wallet.pendingAmount ? `₹${wallet.pendingAmount.toLocaleString('en-IN')}` : 'Top-Up'}). Your credits will be added to your wallet once approved by the administrator.
+              </p>
+            </div>
           </div>
         )}
 

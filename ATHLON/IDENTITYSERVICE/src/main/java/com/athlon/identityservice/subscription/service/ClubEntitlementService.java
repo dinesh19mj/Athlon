@@ -15,6 +15,9 @@ import com.athlon.identityservice.subscription.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +40,8 @@ public class ClubEntitlementService {
     private final OrganizationSubscriptionRepository orgSubRepository;
     private final OrganizationRepository organizationRepository;
     private final OrganizationMemberRepository memberRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public ClubEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -46,7 +51,9 @@ public class ClubEntitlementService {
             SubscriptionPlanFeatureRepository featureRepository,
             OrganizationSubscriptionRepository orgSubRepository,
             OrganizationRepository organizationRepository,
-            OrganizationMemberRepository memberRepository
+            OrganizationMemberRepository memberRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -56,6 +63,8 @@ public class ClubEntitlementService {
         this.orgSubRepository = orgSubRepository;
         this.organizationRepository = organizationRepository;
         this.memberRepository = memberRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -289,6 +298,17 @@ public class ClubEntitlementService {
                 .count();
         dto.setCurrentManagers(managerCount);
 
+        // Check for pending admin approval requests
+        requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(orgId, "PENDING")
+                .ifPresent(req -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(req);
+                    dto.setPendingRequestStatus(req.getRequestStatus());
+                    dto.setPendingAmount(req.getAmount());
+                    dto.setPendingCreatedAt(req.getCreatedAt());
+                    dto.setPendingPlanCode(req.getPlanCode());
+                    dto.setPendingPlanName(req.getPlanName());
+                });
+
         return dto;
     }
 
@@ -298,13 +318,60 @@ public class ClubEntitlementService {
 
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your club 30-day free trial has expired. Please subscribe for ₹249/month to continue adding members and running club batches."
+                    "Your club 30-day free trial has expired. Please subscribe for ₹249/month to continue adding members and running club batches.",
+                    entitlements.getActivePlanCode(),
+                    "TRIAL_EXPIRED"
             );
         }
 
         if (entitlements.getMaxMembers() != null && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
             throw new SubscriptionEntitlementException(
-                    "Club member limit reached (" + entitlements.getMaxMembers() + "). Please upgrade or manage existing member roster."
+                    "Club member limit reached (" + entitlements.getMaxMembers() + "). Please upgrade or manage existing member roster.",
+                    entitlements.getActivePlanCode(),
+                    "MAX_MEMBERS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateMemberCapacity(UUID orgUuid) {
+        Organization org = organizationRepository.findByOrganizationUuid(orgUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + orgUuid));
+        validateMemberCapacity(org.getOrganizationId());
+    }
+
+    @Transactional(readOnly = true)
+    public void validateManagerCapacity(Long orgId, String role) {
+        if (role == null) return;
+        String r = role.trim().toUpperCase();
+        boolean isManagerRole = r.equals("OWNER") || r.equals("ADMIN") || r.equals("CAPTAIN") || r.equals("MANAGER");
+        if (!isManagerRole) return;
+
+        ClubEntitlementSummaryDto entitlements = getClubEntitlements(orgId);
+        if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
+            throw new SubscriptionEntitlementException(
+                    "Your club 30-day free trial has expired. Please subscribe for ₹249/month to manage club roles.",
+                    entitlements.getActivePlanCode(),
+                    "TRIAL_EXPIRED"
+            );
+        }
+        if (entitlements.getMaxManagers() != null && entitlements.getCurrentManagers() >= entitlements.getMaxManagers()) {
+            throw new SubscriptionEntitlementException(
+                    "Club admin/manager limit reached (" + entitlements.getMaxManagers() + " managers).",
+                    entitlements.getActivePlanCode(),
+                    "MAX_MANAGERS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void assertActiveClubSubscription(UUID orgUuid) {
+        ClubEntitlementSummaryDto entitlements = getClubEntitlements(orgUuid);
+        if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
+            throw new SubscriptionEntitlementException(
+                    "Your club 30-day free trial has expired. Please activate your Club Batch Pass (₹249/month) to continue.",
+                    entitlements.getActivePlanCode(),
+                    "TRIAL_EXPIRED"
             );
         }
     }
@@ -328,28 +395,30 @@ public class ClubEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
                 .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: CLUB_ACCESS_PASS"));
 
-        // Close any existing active subscription
-        orgSubRepository.findByOrganizationIdAndStatus(org.getOrganizationId(), "ACTIVE")
-                .ifPresent(existing -> {
-                    existing.setStatus("SUPERSEDED");
-                    orgSubRepository.save(existing);
-                });
-
-        LocalDateTime now = LocalDateTime.now();
         String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
-        LocalDateTime endDate = "YEARLY".equals(cycle) ? now.plusYears(1) : now.plusMonths(1);
+        int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
+        BigDecimal amount = "YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(2490) : BigDecimal.valueOf(249);
 
-        OrganizationSubscription sub = new OrganizationSubscription();
-        sub.setOrganizationId(org.getOrganizationId());
-        sub.setPackageId(plan.getPlanId());
-        sub.setVersionId(version.getVersionId());
-        sub.setBillingCycle(cycle);
-        sub.setStartDate(now);
-        sub.setEndDate(endDate);
-        sub.setStatus("ACTIVE");
-        sub.setPaymentReference(request.getPaymentReference() != null ? request.getPaymentReference() : "WEB_SUB_" + System.currentTimeMillis());
-
-        orgSubRepository.save(sub);
+        // Submit PENDING PlatformSubscriptionRequest for Admin verification
+        adminSubscriptionRequestService.submitSubscriptionRequest(
+                org.getOrganizationId(),
+                org.getOrganizationUuid(),
+                org.getUserId(),
+                org.getUserUuid(),
+                plan.getPlanId(),
+                plan.getPlanUuid(),
+                "PLAN_SUBSCRIPTION",
+                plan.getPlanCode(),
+                plan.getName(),
+                "CLUB",
+                cycle,
+                months,
+                amount,
+                "MANUAL_VERIFICATION",
+                request.getPaymentReference() != null ? request.getPaymentReference() : "CLUB_SUB_" + System.currentTimeMillis(),
+                null,
+                null
+        );
 
         return getClubEntitlements(org.getOrganizationId());
     }

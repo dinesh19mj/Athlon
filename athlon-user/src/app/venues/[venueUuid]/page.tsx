@@ -69,7 +69,9 @@ export default function VenueBookingDetailPage() {
   const router = useRouter();
   const venueUuid = params?.venueUuid as string;
   const { personalProfile } = useWorkspaceStore();
-  const { isAuthenticated, userUuid, userEmail } = useAuthStore();
+  const { isAuthenticated, userUuid, userEmail, userPhone } = useAuthStore();
+  const isLoggedIn = Boolean(isAuthenticated && (userUuid || userPhone || userEmail));
+  const loginRedirectUrl = `/login?redirect=${encodeURIComponent(`/venues/${venueUuid}`)}`;
 
   const [venue, setVenue] = useState<VenueDto | null>(null);
   const [facilities, setFacilities] = useState<FacilityDto[]>([]);
@@ -89,8 +91,7 @@ export default function VenueBookingDetailPage() {
 
   // Checkout Form State
   const [playerName, setPlayerName] = useState(() => personalProfile?.name || (userEmail ? userEmail.split('@')[0] : ''));
-  const [playerPhone, setPlayerPhone] = useState('');
-  const [playerEmail, setPlayerEmail] = useState(() => userEmail || '');
+  const [playerPhone, setPlayerPhone] = useState(() => (userPhone ? userPhone.replace(/\D/g, '').slice(-10) : ''));
   const [selectedSport, setSelectedSport] = useState('Badminton');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'CARD' | 'CASH'>('UPI');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -177,11 +178,20 @@ export default function VenueBookingDetailPage() {
 
   // Auto-prefill player details from logged in user account
   useEffect(() => {
-    if (userEmail) {
-      setPlayerEmail((prev) => (prev ? prev : userEmail));
+    if (!isLoggedIn) {
+      setPlayerName('');
+      setPlayerPhone('');
+      return;
     }
+
     if (personalProfile?.name) {
       setPlayerName((prev) => (prev ? prev : personalProfile.name));
+    }
+    if (userPhone) {
+      const cleanStorePhone = userPhone.replace(/\D/g, '').slice(-10);
+      if (cleanStorePhone) {
+        setPlayerPhone((prev) => (prev ? prev : cleanStorePhone));
+      }
     }
 
     if (!userUuid) return;
@@ -202,11 +212,6 @@ export default function VenueBookingDetailPage() {
               setPlayerPhone(cleanPhone);
             }
           }
-          if (u.email) {
-            setPlayerEmail(u.email);
-          } else if (userEmail) {
-            setPlayerEmail(userEmail);
-          }
         }
       } catch (err) {
         console.warn('Could not auto-fetch user details for booking prefill:', err);
@@ -217,7 +222,7 @@ export default function VenueBookingDetailPage() {
     return () => {
       isMounted = false;
     };
-  }, [userUuid, userEmail, personalProfile?.name]);
+  }, [isLoggedIn, userUuid, userPhone, personalProfile?.name]);
 
   // Load venue and facilities
   useEffect(() => {
@@ -294,6 +299,10 @@ export default function VenueBookingDetailPage() {
 
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLoggedIn) {
+      router.push(loginRedirectUrl);
+      return;
+    }
     if (!venue || !selectedFacility || selectedSlots.length === 0) return;
 
     if (!playerName.trim()) {
@@ -327,7 +336,7 @@ export default function VenueBookingDetailPage() {
             customerUserUuid: userUuid || undefined,
             guestName: playerName.trim(),
             guestPhone: cleanedPhone,
-            guestEmail: playerEmail.trim() || undefined,
+            guestEmail: userEmail || undefined,
             bookingDate: selectedDate,
             startTime: slot.startTime,
             endTime: slot.endTime,
@@ -389,6 +398,11 @@ export default function VenueBookingDetailPage() {
   const handleFloatingBarClick = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedSlots.length === 0) return;
+
+    if (!isLoggedIn) {
+      router.push(loginRedirectUrl);
+      return;
+    }
 
     const cleanedPhone = playerPhone.trim().replace(/\D/g, '');
     const isPhoneValid = /^[6789]\d{9}$/.test(cleanedPhone);
@@ -957,7 +971,7 @@ export default function VenueBookingDetailPage() {
                 <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
                   3. Player & Contact
                 </h3>
-                {(isAuthenticated || userUuid || userEmail) && (
+                {isLoggedIn && (
                   <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                     Prefilled from account
@@ -965,137 +979,151 @@ export default function VenueBookingDetailPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-foreground/70">Player Name</label>
-                  <div className="relative">
-                    <User className="w-3.5 h-3.5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
-                      placeholder="Your Name"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-medium outline-none focus:border-primary text-foreground"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    />
+              {!isLoggedIn ? (
+                <div
+                  className="rounded-xl border p-4 text-center space-y-3"
+                  style={{
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
+                    <User className="w-5 h-5" />
                   </div>
-                </div>
-
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-foreground/70">Phone Number</label>
-                    <span className="text-[9.5px] text-foreground/50">Mandatory</span>
-                  </div>
-                  <div className="relative flex items-center">
-                    <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-foreground/50 font-bold text-xs pr-1.5 border-r border-foreground/10">
-                      <Phone className="w-3.5 h-3.5 text-foreground/40" />
-                      <span>+91</span>
-                    </div>
-                    <input
-                      type="tel"
-                      inputMode="numeric"
-                      required
-                      maxLength={10}
-                      value={playerPhone}
-                      onChange={(e) => setPlayerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                      placeholder="98765 43210"
-                      className={`w-full pl-16 pr-3 py-2 rounded-xl border text-xs font-medium outline-none transition-all text-foreground ${
-                        playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim())
-                          ? 'border-rose-500 focus:border-rose-500'
-                          : 'focus:border-primary'
-                      }`}
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim()) ? undefined : 'var(--athlon-border)',
-                      }}
-                    />
-                  </div>
-                  {playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim()) && (
-                    <p className="text-[9.5px] text-rose-600 dark:text-rose-400 font-medium">
-                      Enter 10-digit mobile starting with 6, 7, 8, or 9
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-foreground/70">Email (Optional)</label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="email"
-                      value={playerEmail}
-                      onChange={(e) => setPlayerEmail(e.target.value)}
-                      placeholder="Email Address"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-medium outline-none focus:border-primary text-foreground"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {selectedFacility?.sports && selectedFacility.sports.length > 1 && (
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-foreground/70">Sport</label>
-                    <select
-                      value={selectedSport}
-                      onChange={(e) => setSelectedSport(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      {selectedFacility.sports.map((s) => (
-                        <option key={s.id} value={s.sportName}>
-                          {s.sportName}
-                        </option>
-                      ))}
-                    </select>
+                    <h4 className="text-sm font-black text-foreground">
+                      Login Required to Continue Booking
+                    </h4>
+                    <p className="text-[11.5px] text-foreground/65 max-w-xs mx-auto leading-relaxed">
+                      Sign in with your Athlon account to auto-fill your details and confirm your court reservation.
+                    </p>
                   </div>
-                )}
-              </div>
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => router.push(loginRedirectUrl)}
+                      className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 cursor-pointer"
+                    >
+                      <span>Login to Continue</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-foreground/70">Player Name</label>
+                      <div className="relative">
+                        <User className="w-3.5 h-3.5 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          required
+                          value={playerName}
+                          onChange={(e) => setPlayerName(e.target.value)}
+                          placeholder="Your Name"
+                          className="w-full pl-9 pr-3 py-2 rounded-xl border text-xs font-medium outline-none focus:border-primary text-foreground"
+                          style={{
+                            backgroundColor: 'var(--athlon-card)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
+                        />
+                      </div>
+                    </div>
 
-              {/* Payment Option Segmented Cards */}
-              <div className="space-y-1.5 pt-1">
-                <label className="text-[11px] font-bold text-foreground/70">Payment Option</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {([
-                    { id: 'UPI' as const, label: 'UPI / GPay', icon: Zap },
-                    { id: 'CARD' as const, label: 'Cards / Net', icon: CreditCard },
-                    { id: 'CASH' as const, label: 'Pay at Venue', icon: Banknote },
-                  ]).map((m) => {
-                    const isMethodSelected = paymentMethod === m.id;
-                    const Icon = m.icon;
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => setPaymentMethod(m.id)}
-                        className={`p-2 sm:p-2.5 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-1 cursor-pointer ${
-                          isMethodSelected
-                            ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black scale-[1.01]'
-                            : 'text-foreground/75 hover:bg-foreground/5 font-semibold'
-                        }`}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between">
+                        <label className="text-[11px] font-bold text-foreground/70">Phone Number</label>
+                        <span className="text-[9.5px] text-foreground/50">Mandatory</span>
+                      </div>
+                      <div className="relative flex items-center">
+                        <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1 text-foreground/50 font-bold text-xs pr-1.5 border-r border-foreground/10">
+                          <Phone className="w-3.5 h-3.5 text-foreground/40" />
+                          <span>+91</span>
+                        </div>
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          required
+                          maxLength={10}
+                          value={playerPhone}
+                          onChange={(e) => setPlayerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                          placeholder="98765 43210"
+                          className={`w-full pl-16 pr-3 py-2 rounded-xl border text-xs font-medium outline-none transition-all text-foreground ${
+                            playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim())
+                              ? 'border-rose-500 focus:border-rose-500'
+                              : 'focus:border-primary'
+                          }`}
+                          style={{
+                            backgroundColor: 'var(--athlon-card)',
+                            borderColor: playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim()) ? undefined : 'var(--athlon-border)',
+                          }}
+                        />
+                      </div>
+                      {playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim()) && (
+                        <p className="text-[9.5px] text-rose-600 dark:text-rose-400 font-medium">
+                          Enter 10-digit mobile starting with 6, 7, 8, or 9
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {selectedFacility?.sports && selectedFacility.sports.length > 1 && (
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-foreground/70">Sport</label>
+                      <select
+                        value={selectedSport}
+                        onChange={(e) => setSelectedSport(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
                         style={{
-                          backgroundColor: isMethodSelected ? undefined : 'var(--athlon-card)',
-                          borderColor: isMethodSelected ? undefined : 'var(--athlon-border)',
+                          backgroundColor: 'var(--athlon-card)',
+                          borderColor: 'var(--athlon-border)',
                         }}
                       >
-                        <Icon className="w-4 h-4" />
-                        <span className="text-[10px] leading-tight">{m.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+                        {selectedFacility.sports.map((s) => (
+                          <option key={s.id} value={s.sportName}>
+                            {s.sportName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {/* Payment Option Segmented Cards */}
+                  <div className="space-y-1.5 pt-1">
+                    <label className="text-[11px] font-bold text-foreground/70">Payment Option</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {([
+                        { id: 'UPI' as const, label: 'UPI / GPay', icon: Zap },
+                        { id: 'CARD' as const, label: 'Cards / Net', icon: CreditCard },
+                        { id: 'CASH' as const, label: 'Pay at Venue', icon: Banknote },
+                      ]).map((m) => {
+                        const isMethodSelected = paymentMethod === m.id;
+                        const Icon = m.icon;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => setPaymentMethod(m.id)}
+                            className={`p-2 sm:p-2.5 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-1 cursor-pointer ${
+                              isMethodSelected
+                                ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black scale-[1.01]'
+                                : 'text-foreground/75 hover:bg-foreground/5 font-semibold'
+                            }`}
+                            style={{
+                              backgroundColor: isMethodSelected ? undefined : 'var(--athlon-card)',
+                              borderColor: isMethodSelected ? undefined : 'var(--athlon-border)',
+                            }}
+                          >
+                            <Icon className="w-4 h-4" />
+                            <span className="text-[10px] leading-tight">{m.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Error Message */}
@@ -1228,6 +1256,11 @@ export default function VenueBookingDetailPage() {
                 ) : selectedSlots.length === 0 ? (
                   <>
                     <span>Select Slots</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                ) : !isLoggedIn ? (
+                  <>
+                    <span>Login to Book</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 ) : !playerName.trim() || !/^[6789]\d{9}$/.test(playerPhone.trim().replace(/\D/g, '')) ? (

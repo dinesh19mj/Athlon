@@ -34,18 +34,21 @@ public class AcademyInventoryService {
     private final OrganizationRepository organizationRepository;
     private final OrganizationMemberRepository organizationMemberRepository;
     private final UserProfileRepository userProfileRepository;
+    private final com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService;
 
     public AcademyInventoryService(
             AcademyInventoryItemRepository itemRepository,
             AcademyInventoryLogRepository logRepository,
             OrganizationRepository organizationRepository,
             OrganizationMemberRepository organizationMemberRepository,
-            UserProfileRepository userProfileRepository) {
+            UserProfileRepository userProfileRepository,
+            com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService) {
         this.itemRepository = itemRepository;
         this.logRepository = logRepository;
         this.organizationRepository = organizationRepository;
         this.organizationMemberRepository = organizationMemberRepository;
         this.userProfileRepository = userProfileRepository;
+        this.academyEntitlementService = academyEntitlementService;
     }
 
     @Transactional(readOnly = true)
@@ -72,6 +75,10 @@ public class AcademyInventoryService {
     public ClubInventoryItemResponse createItem(CreateInventoryItemRequest request, Long currentUserId) {
         Organization org = organizationRepository.findByOrganizationUuid(request.getOrganizationUuid())
                 .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
+
+        if ("ACADEMY".equalsIgnoreCase(org.getType())) {
+            academyEntitlementService.assertFeature(org.getOrganizationUuid(), "ACADEMY_EQUIPMENT_INVENTORY");
+        }
 
         AcademyInventoryItem item = new AcademyInventoryItem();
         item.setOrganizationId(org.getOrganizationId());

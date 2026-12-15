@@ -73,55 +73,73 @@ export default function VenueReportsPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-card border border-border p-6 rounded-2xl shadow-sm">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-bold text-primary tracking-widest uppercase">
-            <TrendingUp className="w-4 h-4" /> Venue Insights & Reports
-          </div>
-          <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground flex items-center gap-2.5">
-            <span>Revenue & Utilization Analytics</span>
-            {!hasAdvancedAnalytics && (
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center gap-1">
-                <Crown className="w-3 h-3" /> Pro
+    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 pb-24">
+      {/* Compact Full-Width Editorial Header & Date Range Card */}
+      <div className="rounded-[22px] bg-card border border-border/80 p-4 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center justify-between md:justify-start gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase">
+                <TrendingUp className="w-3 h-3" />
+                <span>Venue Analytics</span>
               </span>
-            )}
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Track court occupancy %, sport distribution, and treasury performance.
-          </p>
-        </div>
+              {!hasAdvancedAnalytics && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-amber-500/12 text-amber-700 dark:text-amber-400 border border-amber-500/25">
+                  <Crown className="w-3 h-3" />
+                  <span>Pro</span>
+                </span>
+              )}
+            </div>
 
-        {/* Date Filter */}
-        <div className="flex items-center gap-2 bg-background p-1.5 rounded-xl border border-border">
-          <Calendar className="w-4 h-4 text-muted-foreground ml-2" />
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="bg-transparent text-xs font-bold text-foreground px-1 outline-none cursor-pointer"
-          />
-          <span className="text-xs text-muted-foreground">to</span>
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="bg-transparent text-xs font-bold text-foreground px-1 outline-none cursor-pointer"
-          />
+            <h1 className="text-lg sm:text-2xl font-black tracking-tight text-foreground leading-tight">
+              Revenue &amp; Utilization
+            </h1>
+            <p className="text-[11.5px] sm:text-xs text-muted-foreground leading-relaxed">
+              Track court occupancy, sport demand, and treasury collections.
+            </p>
+          </div>
+
+          {/* Overflow-Free 2-Column Date Range Picker */}
+          <div className="grid grid-cols-2 gap-2 w-full md:w-auto md:min-w-[300px]">
+            <label className="px-2.5 py-1.5 rounded-xl bg-surface/75 border border-border/70 flex flex-col gap-0.5 min-w-0">
+              <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
+                From
+              </span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="bg-transparent text-[11px] font-mono font-bold text-foreground outline-none cursor-pointer w-full min-w-0"
+              />
+            </label>
+            <label className="px-2.5 py-1.5 rounded-xl bg-surface/75 border border-border/70 flex flex-col gap-0.5 min-w-0">
+              <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
+                To
+              </span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="bg-transparent text-[11px] font-mono font-bold text-foreground outline-none cursor-pointer w-full min-w-0"
+              />
+            </label>
+          </div>
         </div>
       </div>
 
+      {/* Compact Pro Upgrade Banner */}
       {!hasAdvancedAnalytics && (
-        <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-card to-card border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
-              <Crown className="w-5 h-5" />
+        <div className="rounded-[20px] bg-card border border-amber-500/30 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+              <Crown className="w-4 h-4" />
             </div>
-            <div>
-              <h3 className="text-sm font-black text-foreground">Unlock Advanced Revenue & Court Utilization Analytics</h3>
-              <p className="text-xs text-muted-foreground">
-                Upgrade to Venue Pro to unlock granular court utilization heatmaps, sport channel attribution, and financial exports.
+            <div className="min-w-0">
+              <h3 className="text-xs sm:text-sm font-black text-foreground leading-snug">
+                Unlock Advanced Analytics
+              </h3>
+              <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
+                Get court utilization heatmaps, channel attribution &amp; financial exports.
               </p>
             </div>
           </div>
@@ -134,61 +152,93 @@ export default function VenueReportsPage() {
                 'Track court occupancy percentages, sport revenue attribution, and treasury ledger exports.'
               )
             }
-            className="px-4 py-2 rounded-xl bg-amber-500 text-black font-black text-xs hover:brightness-110 transition shrink-0"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:brightness-110 text-black font-black text-xs active:scale-95 transition-all shrink-0 cursor-pointer"
           >
             Upgrade Plan
           </button>
         </div>
       )}
 
-      {/* Summary Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-5 rounded-2xl bg-card border border-border space-y-2">
-          <div className="text-xs font-bold text-muted-foreground uppercase">Total Revenue</div>
-          <div className="text-3xl font-black text-foreground">
-            ₹{(report?.totalRevenue ?? 0).toLocaleString()}
+      {/* Compact 2x2 (Mobile) / 4-Col (Desktop) KPI Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
+              Total Revenue
+            </span>
+            <span className="w-6 h-6 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <IndianRupee className="w-3 h-3" />
+            </span>
           </div>
-          <div className="text-xs text-green-400 font-bold flex items-center gap-1">
-            <CheckCircle2 className="w-3.5 h-3.5" /> ₹{(report?.paidRevenue ?? 0).toLocaleString()} Paid
+          <div className="text-xl sm:text-2xl font-black font-mono text-foreground tracking-tight">
+            ₹{(report?.totalRevenue ?? 0).toLocaleString('en-IN')}
           </div>
-        </div>
-
-        <div className="p-5 rounded-2xl bg-card border border-border space-y-2">
-          <div className="text-xs font-bold text-muted-foreground uppercase">Pending Collections</div>
-          <div className="text-3xl font-black text-amber-400">
-            ₹{(report?.pendingRevenue ?? 0).toLocaleString()}
-          </div>
-          <div className="text-xs text-muted-foreground">
-            Unpaid or partial on-court bookings
+          <div className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
+            <CheckCircle2 className="w-3 h-3 shrink-0" />
+            <span className="truncate">₹{(report?.paidRevenue ?? 0).toLocaleString('en-IN')} Paid</span>
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-card border border-border space-y-2">
-          <div className="text-xs font-bold text-muted-foreground uppercase">Total Reservations</div>
-          <div className="text-3xl font-black text-foreground">
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
+              Pending
+            </span>
+            <span className="w-6 h-6 rounded-lg bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <Clock className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="text-xl sm:text-2xl font-black font-mono text-amber-700 dark:text-amber-400 tracking-tight">
+            ₹{(report?.pendingRevenue ?? 0).toLocaleString('en-IN')}
+          </div>
+          <div className="text-[10px] sm:text-xs text-muted-foreground truncate">
+            Unpaid court fees
+          </div>
+        </div>
+
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
+              Bookings
+            </span>
+            <span className="w-6 h-6 rounded-lg bg-primary/12 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+              <ClipboardList className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="text-xl sm:text-2xl font-black font-mono text-foreground tracking-tight">
             {report?.totalBookings ?? 0}
           </div>
-          <div className="text-xs text-muted-foreground">
-            {report?.confirmedBookings ?? 0} Confirmed • {report?.cancelledBookings ?? 0} Cancelled
+          <div className="text-[10px] sm:text-xs text-muted-foreground truncate">
+            {report?.confirmedBookings ?? 0} Confirmed · {report?.cancelledBookings ?? 0} Cancelled
           </div>
         </div>
 
-        <div className="p-5 rounded-2xl bg-card border border-border space-y-2">
-          <div className="text-xs font-bold text-muted-foreground uppercase">Average Utilization</div>
-          <div className="text-3xl font-black text-primary">
+        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
+              Utilization
+            </span>
+            <span className="w-6 h-6 rounded-lg bg-sky-500/12 border border-sky-500/25 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-3 h-3" />
+            </span>
+          </div>
+          <div className="text-xl sm:text-2xl font-black font-mono text-primary tracking-tight">
             {report?.averageUtilizationPercentage ?? 0}%
           </div>
-          <div className="text-xs text-muted-foreground">
-            Based on active facility operating hours
+          <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-500"
+              style={{ width: `${Math.min(100, report?.averageUtilizationPercentage ?? 0)}%` }}
+            />
           </div>
         </div>
       </div>
 
       {/* Sport Share & Source Breakdown */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Sport Distribution */}
-        <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
-          <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+        <div className="p-4 sm:p-5 rounded-[22px] bg-card border border-border/80 shadow-xs space-y-3.5">
+          <h3 className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2">
             <Activity className="w-4 h-4 text-primary" /> Bookings by Sport
           </h3>
 
@@ -201,9 +251,11 @@ export default function VenueReportsPage() {
                   <div key={sport} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-bold">
                       <span className="text-foreground">{sport}</span>
-                      <span className="text-muted-foreground">{count} bookings ({pct}%)</span>
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        {count} ({pct}%)
+                      </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-background overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-surface overflow-hidden">
                       <div
                         className="h-full bg-primary rounded-full transition-all duration-500"
                         style={{ width: `${pct}%` }}
@@ -214,15 +266,15 @@ export default function VenueReportsPage() {
               })}
             </div>
           ) : (
-            <div className="text-xs text-muted-foreground py-8 text-center">
+            <div className="text-xs text-muted-foreground py-6 text-center rounded-xl bg-surface/60 border border-border/60">
               No sport booking data in this period.
             </div>
           )}
         </div>
 
         {/* Source Distribution */}
-        <div className="p-6 rounded-2xl bg-card border border-border space-y-4">
-          <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+        <div className="p-4 sm:p-5 rounded-[22px] bg-card border border-border/80 shadow-xs space-y-3.5">
+          <h3 className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2">
             <ClipboardList className="w-4 h-4 text-primary" /> Booking Channels
           </h3>
 
@@ -234,12 +286,14 @@ export default function VenueReportsPage() {
                 return (
                   <div key={src} className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="text-foreground">{src.replace('_', ' ')}</span>
-                      <span className="text-muted-foreground">{count} bookings ({pct}%)</span>
+                      <span className="text-foreground">{src.replace(/_/g, ' ')}</span>
+                      <span className="text-muted-foreground font-mono text-[11px]">
+                        {count} ({pct}%)
+                      </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-background overflow-hidden">
+                    <div className="w-full h-2 rounded-full bg-surface overflow-hidden">
                       <div
-                        className="h-full bg-blue-400 rounded-full transition-all duration-500"
+                        className="h-full bg-sky-500 rounded-full transition-all duration-500"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -248,45 +302,79 @@ export default function VenueReportsPage() {
               })}
             </div>
           ) : (
-            <div className="text-xs text-muted-foreground py-8 text-center">
+            <div className="text-xs text-muted-foreground py-6 text-center rounded-xl bg-surface/60 border border-border/60">
               No channel distribution data in this period.
             </div>
           )}
         </div>
       </div>
 
-      {/* Facility Performance Table */}
-      <div className="bg-card border border-border rounded-2xl overflow-hidden space-y-4 p-6">
-        <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+      {/* Facility Performance Matrix (Cards on Mobile, Table on Desktop) */}
+      <div className="rounded-[22px] bg-card border border-border/80 shadow-xs p-4 sm:p-6 space-y-4">
+        <h3 className="text-xs sm:text-sm font-black text-foreground flex items-center gap-2">
           <Building2 className="w-4 h-4 text-primary" /> Facility Performance Matrix
         </h3>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-xs">
-            <thead>
-              <tr className="border-b border-border text-muted-foreground">
-                <th className="p-3 font-black uppercase tracking-wider">Facility Name</th>
-                <th className="p-3 font-black uppercase tracking-wider">Total Bookings</th>
-                <th className="p-3 font-black uppercase tracking-wider">Total Revenue</th>
-                <th className="p-3 font-black uppercase tracking-wider text-right">Utilization %</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report?.facilityPerformances?.map((fac) => (
-                <tr key={fac.facilityId} className="border-b border-border/50 hover:bg-white/[0.01]">
-                  <td className="p-3 font-bold text-foreground">{fac.facilityName}</td>
-                  <td className="p-3 text-muted-foreground">{fac.totalBookings}</td>
-                  <td className="p-3 font-bold text-foreground">₹{fac.revenue.toLocaleString()}</td>
-                  <td className="p-3 text-right">
-                    <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary font-bold">
-                      {fac.utilizationPercentage}%
+        {!report?.facilityPerformances || report.facilityPerformances.length === 0 ? (
+          <div className="text-xs text-muted-foreground py-6 text-center rounded-xl bg-surface/60 border border-border/60">
+            No facility performance data recorded for this date range.
+          </div>
+        ) : (
+          <>
+            {/* Mobile Cards */}
+            <div className="grid grid-cols-1 gap-2.5 sm:hidden">
+              {report.facilityPerformances.map((fac) => (
+                <div
+                  key={fac.facilityId}
+                  className="p-3.5 rounded-2xl bg-surface/70 border border-border/70 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-black text-foreground truncate">{fac.facilityName}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-primary/12 border border-primary/25 text-primary font-mono font-black text-[10px] shrink-0">
+                      {fac.utilizationPercentage}% util
                     </span>
-                  </td>
-                </tr>
+                  </div>
+                  <div className="flex items-center justify-between text-xs pt-2 border-t border-border/60">
+                    <span className="text-muted-foreground font-semibold">
+                      {fac.totalBookings} bookings
+                    </span>
+                    <span className="font-mono font-black text-foreground">
+                      ₹{fac.revenue.toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden sm:block overflow-x-auto">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border text-muted-foreground">
+                    <th className="p-3 font-black uppercase tracking-wider">Facility Name</th>
+                    <th className="p-3 font-black uppercase tracking-wider">Total Bookings</th>
+                    <th className="p-3 font-black uppercase tracking-wider">Total Revenue</th>
+                    <th className="p-3 font-black uppercase tracking-wider text-right">Utilization %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.facilityPerformances.map((fac) => (
+                    <tr key={fac.facilityId} className="border-b border-border/50 hover:bg-surface/40 transition-colors">
+                      <td className="p-3 font-bold text-foreground">{fac.facilityName}</td>
+                      <td className="p-3 text-muted-foreground font-mono">{fac.totalBookings}</td>
+                      <td className="p-3 font-bold font-mono text-foreground">₹{fac.revenue.toLocaleString('en-IN')}</td>
+                      <td className="p-3 text-right">
+                        <span className="px-2.5 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary font-mono font-bold">
+                          {fac.utilizationPercentage}%
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

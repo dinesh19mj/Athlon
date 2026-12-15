@@ -6,8 +6,8 @@ import jakarta.validation.constraints.NotNull;
 
 public class PurchaseAcademyAddonRequest {
 
-    @NotNull
     private Long organizationId;
+    private String organizationUuid;
 
     @NotBlank
     private String addonType; // STUDENT_PACK, CAMPUS, COACH
@@ -28,6 +28,14 @@ public class PurchaseAcademyAddonRequest {
 
     public void setOrganizationId(Long organizationId) {
         this.organizationId = organizationId;
+    }
+
+    public String getOrganizationUuid() {
+        return organizationUuid;
+    }
+
+    public void setOrganizationUuid(String organizationUuid) {
+        this.organizationUuid = organizationUuid;
     }
 
     public String getAddonType() {

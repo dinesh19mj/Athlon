@@ -50,6 +50,8 @@ import {
   Lock,
   Zap,
   Vote,
+  List,
+  GalleryHorizontal,
 } from 'lucide-react';
 
 import HomeRoleHeader from '@/components/home/HomeRoleHeader';
@@ -142,128 +144,119 @@ function ClubInventoryAlertCard({
   return (
     <Link
       href={`/org/${orgId}/inventory`}
-      className="group relative block p-4 sm:p-5 rounded-2xl border transition-all duration-300 hover:shadow-xl hover:-translate-y-1 overflow-hidden"
+      className="group block p-3.5 sm:p-4 rounded-[20px] border shadow-xs hover:shadow-md transition-all duration-200"
       style={{
         backgroundColor: 'var(--athlon-card)',
         borderColor: isOutOfStock
-          ? 'rgba(239, 68, 68, 0.4)'
+          ? 'rgba(244, 63, 94, 0.35)'
           : 'var(--athlon-border)',
       }}
     >
-      {/* Top Ambient Highlight Gradient */}
-      <div
-        className={`h-1 w-full absolute top-0 left-0 right-0 ${isOutOfStock
-          ? 'bg-gradient-to-r from-rose-500 via-rose-400 to-rose-500'
-          : 'bg-gradient-to-r from-primary/60 via-primary to-primary/40'
-          }`}
-      />
-
-      {/* Ambient Radial Aura */}
-      <div
-        className={`absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl pointer-events-none transition-opacity duration-300 opacity-30 group-hover:opacity-70 ${isOutOfStock ? 'bg-rose-500/20' : 'bg-primary/25'
-          }`}
-      />
-
-      {/* Main Content Layout */}
-      <div className="relative z-10 space-y-3.5">
-        {/* Top Header: Category Icon, Name, Category & Location, Urgency Pill */}
-        <div className="flex items-start justify-between gap-3">
+      <div className="space-y-3">
+        {/* Top Row: Icon, Name + Meta, Stock Count */}
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Category Icon Box */}
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shrink-0 bg-gradient-to-br from-primary/20 via-primary/10 to-primary/5 border border-primary/30 shadow-inner group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+            <div
+              className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${
+                isOutOfStock
+                  ? 'bg-rose-500/10 border-rose-500/25'
+                  : 'bg-amber-500/10 border-amber-500/25'
+              }`}
+            >
               {catObj.icon}
             </div>
 
-            <div className="min-w-0 space-y-1">
-              <h3 className="font-black text-sm sm:text-base text-foreground group-hover:text-primary transition-colors tracking-tight line-clamp-1 leading-tight">
-                {item.itemName}
-              </h3>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-foreground/60 px-2 py-0.5 rounded-md bg-foreground/5 border border-foreground/10">
-                  {catObj.label}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h3 className="font-black text-sm text-foreground group-hover:text-primary transition-colors tracking-tight truncate">
+                  {item.itemName}
+                </h3>
+                <span
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider shrink-0 border ${
+                    isOutOfStock
+                      ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                      : 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      isOutOfStock ? 'bg-rose-500 animate-ping' : 'bg-amber-500 animate-pulse'
+                    }`}
+                  />
+                  {isOutOfStock ? 'Out' : isLowStock ? 'Low' : 'OK'}
                 </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-medium text-muted-foreground truncate">
+                <span className="truncate">{catObj.label}</span>
                 {item.location && (
-                  <span className="text-[9.5px] font-bold text-primary px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 flex items-center gap-1">
-                    <MapPin className="w-2.5 h-2.5 shrink-0" />
-                    <span className="truncate max-w-[85px]">{item.location}</span>
-                  </span>
+                  <>
+                    <span className="opacity-40">•</span>
+                    <span className="inline-flex items-center gap-0.5 truncate">
+                      <MapPin className="w-2.5 h-2.5 shrink-0 text-primary" />
+                      <span className="truncate max-w-[90px]">{item.location}</span>
+                    </span>
+                  </>
                 )}
               </div>
             </div>
           </div>
 
-          {/* Urgency Status Pill */}
-          <div
-            className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 border shadow-sm shrink-0 ${isOutOfStock
-              ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-              : 'bg-primary/15 text-primary border-primary/30'
+          {/* Right-aligned Stock Count */}
+          <div className="text-right shrink-0">
+            <div
+              className={`text-xl font-black font-mono leading-none ${
+                isOutOfStock
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-amber-600 dark:text-amber-400'
               }`}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? 'bg-rose-500 animate-ping' : 'bg-primary animate-pulse'
-                }`}
-            />
-            <span>{isOutOfStock ? 'OUT OF STOCK' : isLowStock ? 'LOW STOCK' : 'IN STOCK'}</span>
+            >
+              {item.quantity}
+            </div>
+            <div className="text-[9.5px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">
+              {item.unit || 'Pieces'}
+            </div>
           </div>
         </div>
 
-        {/* Telemetry Gauge Box */}
-        <div
-          className="p-3 sm:p-3.5 rounded-xl border space-y-2.5"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex items-baseline justify-between">
-            <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-foreground/50">
-              Available Stock:
-            </span>
-            <div className="flex items-baseline gap-1 font-mono">
-              <span
-                className={`text-2xl font-black tracking-tight ${isOutOfStock ? 'text-rose-500' : 'text-primary'
-                  }`}
-              >
-                {item.quantity}
-              </span>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-foreground/50">
-                {item.unit || 'Pieces'}
-              </span>
-            </div>
-          </div>
-
-          {/* Slim Gauge Bar */}
-          <div className="h-1.5 w-full rounded-full bg-foreground/10 overflow-hidden">
+        {/* Stock Level Progress Strip */}
+        <div className="space-y-1.5">
+          <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden border border-border/50">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${isOutOfStock
-                ? 'bg-rose-500 w-0'
-                : 'bg-gradient-to-r from-primary/50 via-primary to-primary shadow-[0_0_8px_var(--athlon-primary-glow)]'
-                }`}
+              className={`h-full rounded-full transition-all duration-500 ${
+                isOutOfStock ? 'bg-rose-500 w-0' : 'bg-amber-500'
+              }`}
               style={{ width: `${fillPct}%` }}
             />
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-mono text-foreground/60 font-bold pt-0.5">
-            <span className="flex items-center gap-1 text-primary">
-              <AlertTriangle className="w-3 h-3 shrink-0 text-primary" />
-              <span>Threshold: ≤ {item.minThreshold} {item.unit || 'Pieces'}</span>
+          <div className="flex items-center justify-between text-[10.5px] font-mono font-semibold text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <AlertTriangle
+                className={`w-3 h-3 shrink-0 ${
+                  isOutOfStock ? 'text-rose-500' : 'text-amber-500'
+                }`}
+              />
+              <span>
+                Min ≤ {item.minThreshold} {item.unit || 'Pieces'}
+              </span>
             </span>
             {item.unitCost != null && (
-              <span className="text-foreground/70">
+              <span className="text-foreground/75 font-bold">
                 ₹{Number(item.unitCost).toLocaleString('en-IN')} / {item.unit || 'Piece'}
               </span>
             )}
           </div>
         </div>
 
-        {/* Footer Action Prompt */}
-        <div className="flex items-center justify-between text-xs font-black text-primary group-hover:text-primary/90 pt-0.5">
-          <span className="flex items-center gap-1 uppercase tracking-wider text-[10.5px]">
-            <span>Restock in Inventory</span>
+        {/* Compact Restock Footer */}
+        <div className="flex items-center justify-between pt-2.5 border-t border-border/60">
+          <span className="text-[11px] font-black uppercase tracking-wider text-primary">
+            Restock in Inventory
           </span>
-          <div className="w-6 h-6 rounded-full bg-primary/15 group-hover:bg-primary group-hover:text-black text-primary flex items-center justify-center transition-all duration-300 shadow-sm group-hover:translate-x-1">
+          <span className="w-6 h-6 rounded-full bg-primary/12 group-hover:bg-primary group-hover:text-primary-foreground text-primary flex items-center justify-center transition-all duration-200 group-hover:translate-x-0.5">
             <ChevronRight className="w-3.5 h-3.5" />
-          </div>
+          </span>
         </div>
       </div>
     </Link>
@@ -290,40 +283,31 @@ function ClubLeaderboardPodiumCard({
 }) {
   return (
     <div
-      className="p-4 sm:p-5 rounded-[24px] border shadow-lg space-y-4 relative overflow-hidden transition-all duration-300 hover:shadow-2xl group"
+      className="p-4 sm:p-5 rounded-[24px] border shadow-sm space-y-4 relative overflow-hidden transition-all duration-300 hover:shadow-md group"
       style={{
         backgroundColor: 'var(--athlon-card)',
         borderColor: 'var(--athlon-border)',
       }}
     >
-      {/* Top Accent Gradient Line with Theme Colors */}
-      <div className="h-1 w-full absolute top-0 left-0 right-0 bg-gradient-to-r from-primary/40 via-primary to-primary/40 shadow-sm" />
-
-      {/* Ambient Championship Backdrop Glow with Selected Theme Color */}
-      <div className="absolute -top-14 left-1/2 -translate-x-1/2 w-64 h-32 bg-primary/15 dark:bg-primary/25 rounded-full blur-3xl pointer-events-none group-hover:bg-primary/35 transition-all" />
-
       {/* Card Header */}
-      <div className="flex items-center justify-between gap-2 relative z-10">
+      <div className="flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/25 via-primary/15 to-primary/5 border border-primary/30 flex items-center justify-center text-primary shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-            <Trophy className="w-5 h-5" />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+            <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-black text-foreground uppercase tracking-wider">
-                All-Time Top 3
-              </h3>
-              <span className="text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-primary/15 text-primary border border-primary/25">
-                Podium
-              </span>
-            </div>
-
+          <div className="min-w-0 flex flex-col justify-center">
+            <h3 className="text-xs sm:text-sm font-black text-foreground uppercase tracking-wider leading-tight truncate">
+              All-Time Top 3
+            </h3>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-primary leading-tight mt-0.5">
+              Podium
+            </span>
           </div>
         </div>
 
         <Link
           href={`/org/${orgId}/leaderboard`}
-          className="px-3 py-1 rounded-full bg-primary/10 hover:bg-primary hover:text-black border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary transition-all flex items-center gap-1 shrink-0 active:scale-95 shadow-sm"
+          className="px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary hover:text-primary-foreground border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary transition-all flex items-center gap-1 shrink-0 active:scale-95"
         >
           <span>Full Ladder</span>
           <ChevronRight className="w-3.5 h-3.5" />
@@ -851,6 +835,8 @@ export default function OrganizationDashboard() {
   const [registrations, setRegistrations] = useState<Array<Registration & { tournamentName?: string; tournamentUuid?: string; sport?: string }>>([]);
   const [playerPhotos, setPlayerPhotos] = useState<Record<string, string>>({});
   const [selectedRegFilter, setSelectedRegFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'PAID' | 'UNPAID' | 'REJECTED'>('ALL');
+  const [selectedRegTournament, setSelectedRegTournament] = useState<string>('ALL');
+  const [regViewMode, setRegViewMode] = useState<'slide' | 'list'>('slide');
   const [previewPhotoData, setPreviewPhotoData] = useState<{
     url: string;
     playerName: string;
@@ -960,8 +946,29 @@ export default function OrganizationDashboard() {
     }
   };
 
-  const filteredRegistrations = useMemo(() => {
+  const registrationTournaments = useMemo(() => {
+    const map = new Map<string, { key: string; name: string; count: number }>();
+    registrations.forEach((r) => {
+      const key = r.tournamentUuid || r.tournamentName || 'unknown';
+      const name = r.tournamentName || 'Tournament';
+      if (!map.has(key)) {
+        map.set(key, { key, name, count: 0 });
+      }
+      map.get(key)!.count += 1;
+    });
+    return Array.from(map.values());
+  }, [registrations]);
+
+  const tournamentScopedRegistrations = useMemo(() => {
+    if (selectedRegTournament === 'ALL') return registrations;
     return registrations.filter((r) => {
+      const key = r.tournamentUuid || r.tournamentName || 'unknown';
+      return key === selectedRegTournament;
+    });
+  }, [registrations, selectedRegTournament]);
+
+  const filteredRegistrations = useMemo(() => {
+    return tournamentScopedRegistrations.filter((r) => {
       if (selectedRegFilter === 'ALL') return true;
       if (selectedRegFilter === 'PENDING') return r.status === 'PENDING';
       if (selectedRegFilter === 'APPROVED') return r.status === 'APPROVED';
@@ -970,7 +977,7 @@ export default function OrganizationDashboard() {
       if (selectedRegFilter === 'REJECTED') return r.status === 'REJECTED';
       return true;
     });
-  }, [registrations, selectedRegFilter]);
+  }, [tournamentScopedRegistrations, selectedRegFilter]);
 
   const [coachProfile, setCoachProfile] = useState<{
     experienceYears: number;
@@ -1326,26 +1333,10 @@ export default function OrganizationDashboard() {
   }, [allTimeLeaderboard]);
 
   const lowStockItems = useMemo(() => {
-    const list = inventoryItems.filter(
+    return inventoryItems.filter(
       (item) => item.status === 'LOW_STOCK' || item.status === 'OUT_OF_STOCK' || item.quantity <= (item.minThreshold || 2)
     );
-    if (list.length === 0 && inventoryItems.length === 0 && org?.type === 'CLUB') {
-      return [
-        {
-          itemUuid: 'demo-shuttle-1',
-          itemName: 'Shuttle',
-          category: 'SHUTTLES',
-          quantity: 2,
-          minThreshold: 2,
-          unit: 'Pieces',
-          location: 'Court1',
-          unitCost: 1200,
-          status: 'LOW_STOCK' as const,
-        },
-      ];
-    }
-    return list;
-  }, [inventoryItems, org?.type]);
+  }, [inventoryItems]);
 
   const handleQuickStockChange = async (item: ClubInventoryItem, delta: number) => {
     try {
@@ -1936,7 +1927,7 @@ export default function OrganizationDashboard() {
           bg: 'bg-cyan-500/10',
         },
         {
-          id: `/org/${org.id}/finances`,
+          id: `/org/${org.id}/venue/finances`,
           label: 'Finances',
           shortLabel: 'Finances',
           icon3d: 'finances',
@@ -2585,14 +2576,16 @@ export default function OrganizationDashboard() {
                   }}
                   className="flex flex-col items-center gap-1.5 shrink-0 snap-start w-[calc((100%-36px)/4)] group cursor-pointer"
                 >
-                  <div
-                    className="relative w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] max-w-full rounded-[18px] flex flex-col items-center justify-center transition-all shadow-md hover:scale-105 active:scale-95 border"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: isLocked ? 'rgba(234, 179, 8, 0.45)' : 'var(--athlon-border)',
-                    }}
-                  >
-                    <Athlon3DIcon type={(action as any).icon3d || getOrg3DIconType(action.label)} size={36} active={!isLocked} />
+                  <div className="relative w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] max-w-full rounded-[22px] sm:rounded-[24px] p-[3.5px] bg-white border border-black/[0.08] shadow-[0_6px_16px_-4px_rgba(0,0,0,0.14),0_2px_6px_-2px_rgba(0,0,0,0.08)] dark:p-0 dark:bg-transparent dark:border-0 dark:shadow-none transition-all duration-300 hover:scale-105 active:scale-95">
+                    <div
+                      className="w-full h-full rounded-[18.5px] sm:rounded-[20.5px] dark:rounded-[18px] flex flex-col items-center justify-center border dark:shadow-md"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: isLocked ? 'rgba(234, 179, 8, 0.45)' : 'var(--athlon-border)',
+                      }}
+                    >
+                      <Athlon3DIcon type={(action as any).icon3d || getOrg3DIconType(action.label)} size={36} active={!isLocked} />
+                    </div>
                     {isLocked && (
                       <div className="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-yellow-500 text-black text-[7.5px] font-black uppercase tracking-wider shadow-md flex items-center gap-0.5 border border-amber-300">
                         <Lock className="w-2 h-2" strokeWidth={3} />
@@ -2615,44 +2608,125 @@ export default function OrganizationDashboard() {
         {/* ORGANIZER / TOURNAMENT REGISTRATION DESK (Mobile) */}
         {(org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || tournaments.length > 0 || registrations.length > 0) && (
           <div className="px-4 max-w-7xl mx-auto mt-4 space-y-3">
-            <div className="flex items-center justify-between pl-1 pr-1">
-              <div className="flex items-center gap-2">
-                <div className="w-5 h-5 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            {/* Header + Slide/List Segmented Pill Switcher */}
+            <div className="flex items-center justify-between gap-2 pl-1 pr-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-5 h-5 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
                   <Trophy className="w-3.5 h-3.5" />
                 </div>
-                <h2 className="text-[11px] font-black text-foreground uppercase tracking-wider">
+                <h2 className="text-[11px] font-black text-foreground uppercase tracking-wider truncate">
                   Registered Teams
                 </h2>
-                <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-primary/15 text-primary border border-primary/25">
-                  {registrations.length} Entries
+                <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-primary/15 text-primary border border-primary/25 shrink-0">
+                  {filteredRegistrations.length} Entries
                 </span>
+              </div>
+
+              {/* Sleek Slide / List View Toggle Pill */}
+              <div
+                className="inline-flex items-center p-1 rounded-full border shadow-xs shrink-0"
+                style={{
+                  backgroundColor: 'var(--athlon-card)',
+                  borderColor: 'var(--athlon-border)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => setRegViewMode('list')}
+                  title="List View"
+                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    regViewMode === 'list'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-foreground/60 hover:text-foreground'
+                  }`}
+                >
+                  <List className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRegViewMode('slide')}
+                  title="Slide View"
+                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                    regViewMode === 'slide'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-foreground/60 hover:text-foreground'
+                  }`}
+                >
+                  <GalleryHorizontal className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 
-            {/* Filter Pills */}
+            {/* Tournament-Wise Filter Pills */}
+            {registrationTournaments.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedRegTournament('ALL')}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border cursor-pointer ${
+                    selectedRegTournament === 'ALL'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'text-foreground/75 hover:text-foreground'
+                  }`}
+                  style={
+                    selectedRegTournament !== 'ALL'
+                      ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
+                      : undefined
+                  }
+                >
+                  <Trophy className="w-3 h-3 shrink-0" />
+                  <span>All Tournaments</span>
+                  <span className="opacity-75 font-mono">({registrations.length})</span>
+                </button>
+
+                {registrationTournaments.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    onClick={() => setSelectedRegTournament(t.key)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border max-w-[210px] cursor-pointer ${
+                      selectedRegTournament === t.key
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'text-foreground/75 hover:text-foreground'
+                    }`}
+                    style={
+                      selectedRegTournament !== t.key
+                        ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
+                        : undefined
+                    }
+                  >
+                    <span className="truncate">{t.name}</span>
+                    <span className="opacity-75 font-mono shrink-0">({t.count})</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Status Filter Pills (Scoped to Selected Tournament) */}
             <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-1">
               {(['ALL', 'PENDING', 'APPROVED', 'UNPAID', 'PAID', 'REJECTED'] as const).map((filter) => {
                 const count =
                   filter === 'ALL'
-                    ? registrations.length
+                    ? tournamentScopedRegistrations.length
                     : filter === 'PENDING'
-                      ? registrations.filter((r) => r.status === 'PENDING').length
+                      ? tournamentScopedRegistrations.filter((r) => r.status === 'PENDING').length
                       : filter === 'APPROVED'
-                        ? registrations.filter((r) => r.status === 'APPROVED').length
+                        ? tournamentScopedRegistrations.filter((r) => r.status === 'APPROVED').length
                         : filter === 'PAID'
-                          ? registrations.filter((r) => r.paymentStatus === 'PAID').length
+                          ? tournamentScopedRegistrations.filter((r) => r.paymentStatus === 'PAID').length
                           : filter === 'UNPAID'
-                            ? registrations.filter((r) => r.paymentStatus !== 'PAID').length
-                            : registrations.filter((r) => r.status === 'REJECTED').length;
+                            ? tournamentScopedRegistrations.filter((r) => r.paymentStatus !== 'PAID').length
+                            : tournamentScopedRegistrations.filter((r) => r.status === 'REJECTED').length;
 
                 return (
                   <button
                     key={filter}
                     onClick={() => setSelectedRegFilter(filter)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 transition-all border ${selectedRegFilter === filter
-                        ? 'bg-primary text-black border-primary shadow-sm'
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 transition-all border cursor-pointer ${
+                      selectedRegFilter === filter
+                        ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                         : 'bg-surface border-border text-foreground/60 hover:text-foreground'
-                      }`}
+                    }`}
                   >
                     {filter} {count > 0 && <span className="opacity-75">({count})</span>}
                   </button>
@@ -2661,20 +2735,41 @@ export default function OrganizationDashboard() {
             </div>
 
             {filteredRegistrations.length > 0 ? (
-              <div className="space-y-3">
-                {filteredRegistrations.slice(0, 15).map((reg, idx) => (
-                  <OrganizerRegistrationCard
-                    key={reg.registrationUuid || reg.uuid || `reg-mob-${idx}`}
-                    registration={reg}
-                    orgId={org.id}
-                    playerPhotos={playerPhotos}
-                    onApprove={handleApproveRegistration}
-                    onReject={handleRejectRegistration}
-                    onPaymentUpdate={handlePaymentUpdate}
-                    onPreviewPhoto={setPreviewPhotoData}
-                  />
-                ))}
-              </div>
+              regViewMode === 'slide' ? (
+                <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 hide-scrollbar">
+                  {filteredRegistrations.slice(0, 20).map((reg, idx) => (
+                    <div
+                      key={reg.registrationUuid || reg.uuid || `reg-mob-slide-${idx}`}
+                      className="w-[86vw] max-w-[360px] shrink-0 snap-center"
+                    >
+                      <OrganizerRegistrationCard
+                        registration={reg}
+                        orgId={org.id}
+                        playerPhotos={playerPhotos}
+                        onApprove={handleApproveRegistration}
+                        onReject={handleRejectRegistration}
+                        onPaymentUpdate={handlePaymentUpdate}
+                        onPreviewPhoto={setPreviewPhotoData}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredRegistrations.slice(0, 20).map((reg, idx) => (
+                    <OrganizerRegistrationCard
+                      key={reg.registrationUuid || reg.uuid || `reg-mob-${idx}`}
+                      registration={reg}
+                      orgId={org.id}
+                      playerPhotos={playerPhotos}
+                      onApprove={handleApproveRegistration}
+                      onReject={handleRejectRegistration}
+                      onPaymentUpdate={handlePaymentUpdate}
+                      onPreviewPhoto={setPreviewPhotoData}
+                    />
+                  ))}
+                </div>
+              )
             ) : (
               <div
                 className="p-5 rounded-2xl border text-center space-y-2"
@@ -2858,9 +2953,13 @@ export default function OrganizationDashboard() {
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   <Package className="w-7 h-7 text-emerald-500 mx-auto" />
-                  <p className="text-xs font-bold text-foreground/80">All club supplies &amp; gear in good stock</p>
+                  <p className="text-xs font-bold text-foreground/80">
+                    {inventoryItems.length === 0
+                      ? 'No inventory items added yet'
+                      : 'All club supplies & gear in good stock'}
+                  </p>
                   <Link href={`/org/${org.id}/inventory`} className="text-[11px] font-bold text-primary hover:underline inline-block">
-                    View Supplies Catalog &rarr;
+                    {inventoryItems.length === 0 ? 'Add Supplies →' : 'View Supplies Catalog →'}
                   </Link>
                 </div>
               )}
@@ -4068,15 +4167,49 @@ export default function OrganizationDashboard() {
                 </div>
 
                 <div className="flex items-center gap-3 flex-wrap">
+                  {/* Slide / List View Switcher */}
+                  <div
+                    className="inline-flex items-center p-1 rounded-full border shadow-xs"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setRegViewMode('list')}
+                      title="List View"
+                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        regViewMode === 'list'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-foreground/60 hover:text-foreground'
+                      }`}
+                    >
+                      <List className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRegViewMode('slide')}
+                      title="Slide View"
+                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        regViewMode === 'slide'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-foreground/60 hover:text-foreground'
+                      }`}
+                    >
+                      <GalleryHorizontal className="w-4 h-4" />
+                    </button>
+                  </div>
+
                   {/* Filter Tabs */}
                   <div className="flex items-center gap-1 p-1 rounded-2xl border bg-surface/50" style={{ borderColor: 'var(--athlon-border)' }}>
                     {(['ALL', 'PENDING', 'APPROVED', 'UNPAID', 'PAID'] as const).map((tab) => (
                       <button
                         key={tab}
                         onClick={() => setSelectedRegFilter(tab)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
                           selectedRegFilter === tab
-                            ? 'bg-primary text-black shadow-sm'
+                            ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'text-foreground/60 hover:text-foreground'
                         }`}
                       >
@@ -4087,7 +4220,7 @@ export default function OrganizationDashboard() {
 
                   <Link
                     href={`/org/${org.id}/organizer`}
-                    className="px-4 py-2 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-md"
+                    className="px-4 py-2 bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-md"
                   >
                     <span>Full Registration Console</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -4095,21 +4228,87 @@ export default function OrganizationDashboard() {
                 </div>
               </div>
 
-              {filteredRegistrations.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {filteredRegistrations.map((reg, idx) => (
-                    <OrganizerRegistrationCard
-                      key={reg.registrationUuid || reg.uuid || `desk-${idx}`}
-                      registration={reg}
-                      orgId={org.id}
-                      playerPhotos={playerPhotos}
-                      onApprove={handleApproveRegistration}
-                      onReject={handleRejectRegistration}
-                      onPaymentUpdate={handlePaymentUpdate}
-                      onPreviewPhoto={setPreviewPhotoData}
-                    />
+              {/* Desktop Tournament-Wise Filter Pills */}
+              {registrationTournaments.length > 0 && (
+                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedRegTournament('ALL')}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${
+                      selectedRegTournament === 'ALL'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'text-foreground/75 hover:text-foreground'
+                    }`}
+                    style={
+                      selectedRegTournament !== 'ALL'
+                        ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
+                        : undefined
+                    }
+                  >
+                    <Trophy className="w-3.5 h-3.5 shrink-0" />
+                    <span>All Tournaments</span>
+                    <span className="opacity-75 font-mono">({registrations.length})</span>
+                  </button>
+
+                  {registrationTournaments.map((t) => (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => setSelectedRegTournament(t.key)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${
+                        selectedRegTournament === t.key
+                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                          : 'text-foreground/75 hover:text-foreground'
+                      }`}
+                      style={
+                        selectedRegTournament !== t.key
+                          ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
+                          : undefined
+                      }
+                    >
+                      <span>{t.name}</span>
+                      <span className="opacity-75 font-mono">({t.count})</span>
+                    </button>
                   ))}
                 </div>
+              )}
+
+              {filteredRegistrations.length > 0 ? (
+                regViewMode === 'slide' ? (
+                  <div className="flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 hide-scrollbar">
+                    {filteredRegistrations.map((reg, idx) => (
+                      <div
+                        key={reg.registrationUuid || reg.uuid || `desk-slide-${idx}`}
+                        className="w-[360px] shrink-0 snap-start"
+                      >
+                        <OrganizerRegistrationCard
+                          registration={reg}
+                          orgId={org.id}
+                          playerPhotos={playerPhotos}
+                          onApprove={handleApproveRegistration}
+                          onReject={handleRejectRegistration}
+                          onPaymentUpdate={handlePaymentUpdate}
+                          onPreviewPhoto={setPreviewPhotoData}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {filteredRegistrations.map((reg, idx) => (
+                      <OrganizerRegistrationCard
+                        key={reg.registrationUuid || reg.uuid || `desk-${idx}`}
+                        registration={reg}
+                        orgId={org.id}
+                        playerPhotos={playerPhotos}
+                        onApprove={handleApproveRegistration}
+                        onReject={handleRejectRegistration}
+                        onPaymentUpdate={handlePaymentUpdate}
+                        onPreviewPhoto={setPreviewPhotoData}
+                      />
+                    ))}
+                  </div>
+                )
               ) : (
                 <div className="p-10 rounded-[28px] border text-center space-y-4" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                   <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mx-auto shadow-inner">

@@ -27,6 +27,7 @@ import {
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
 import { ThemeModal } from '@/components/theme';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 
 interface AdminNavItem {
   name: string;
@@ -165,18 +166,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         }}
       >
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Link href="/admin" className="flex items-center gap-2 sm:gap-2.5 group min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-primary flex items-center justify-center font-black text-black text-sm shadow-md shadow-primary/20 transition-transform group-hover:scale-105 shrink-0">
-              <Shield className="w-4 h-4 sm:w-5 sm:h-5 fill-black text-black" />
+          <Link href="/admin" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+            {/* Desktop Brand Logo */}
+            <div className="hidden sm:flex items-center gap-2.5">
+              <AthlonLogo height={36} />
+              <span className="text-[9px] sm:text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30 tracking-widest shrink-0">
+                SUPER ADMIN
+              </span>
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <span className="text-sm sm:text-base font-black tracking-wider uppercase leading-none truncate">ATHLON</span>
-                <span className="text-[9px] sm:text-[10px] font-black uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30 tracking-widest shrink-0">
-                  SUPER ADMIN
-                </span>
+            {/* Mobile Brand (untouched) */}
+            <div className="flex sm:hidden items-center gap-2 group min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center font-black text-black text-sm shadow-md shadow-primary/20 shrink-0">
+                <Shield className="w-4 h-4 fill-black text-black" />
               </div>
-              <span className="text-[9px] sm:text-[10px] font-bold text-muted-foreground tracking-wider uppercase block truncate">Platform Operations</span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-black tracking-wider uppercase leading-none truncate">ATHLON</span>
+                  <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary border border-primary/30 tracking-widest shrink-0">
+                    ADMIN
+                  </span>
+                </div>
+              </div>
             </div>
           </Link>
         </div>

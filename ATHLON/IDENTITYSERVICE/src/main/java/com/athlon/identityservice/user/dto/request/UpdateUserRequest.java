@@ -13,6 +13,8 @@ public class UpdateUserRequest {
 
     private String lastName;
 
+    private String email;
+
     private String phone;
 
     private String photo;
@@ -52,6 +54,14 @@ public class UpdateUserRequest {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getPhone() {

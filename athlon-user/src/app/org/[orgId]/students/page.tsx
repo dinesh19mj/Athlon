@@ -19,6 +19,7 @@ import {
   UpdateStudentPayload,
 } from '@/lib/api/academyStudent';
 import { CoachService, CoachTrainee, CoachFeePackage } from '@/lib/api/coach';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 import {
   Search,
   Plus,
@@ -268,6 +269,41 @@ export default function StudentsPage() {
   };
 
   const openEnrollModal = () => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (activeOrg?.type === 'COACH') {
+      if (entStore.isExpired(orgUuid, 'COACH')) {
+        entStore.openTrialExpiredPaywall(orgUuid, 'COACH');
+        return;
+      }
+      if (!entStore.canAddTrainee(orgUuid, students.length)) {
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'COACH',
+          'MAX_TRAINEES',
+          'Trainee Roster Capacity Reached',
+          entStore.coachByOrg[orgUuid]?.currentTrainees ?? students.length,
+          entStore.coachByOrg[orgUuid]?.maxTrainees ?? 15
+        );
+        return;
+      }
+    } else if (activeOrg?.type === 'ACADEMY') {
+      if (entStore.isExpired(orgUuid, 'ACADEMY')) {
+        entStore.openTrialExpiredPaywall(orgUuid, 'ACADEMY');
+        return;
+      }
+      if (!entStore.canAddStudent(orgUuid, students.length)) {
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'ACADEMY',
+          'MAX_STUDENTS',
+          'Active Student Capacity Reached',
+          entStore.academyByOrg[orgUuid]?.currentStudents ?? students.length,
+          entStore.academyByOrg[orgUuid]?.maxStudents ?? 15
+        );
+        return;
+      }
+    }
+
     setEditingStudent(null);
     setPhoneQuery('');
     setVerifiedUser(null);
@@ -439,6 +475,7 @@ export default function StudentsPage() {
             };
             setStudents((prev) => [createdS, ...prev]);
             showToast(`"${fullName}" enrolled successfully!`);
+            useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'COACH');
           }
         }
         setShowEnrollModal(false);
@@ -495,13 +532,15 @@ export default function StudentsPage() {
         const created = await AcademyStudentService.enrollStudent(payload);
         setStudents((prev) => [created, ...prev]);
         showToast(`"${fullName}" enrolled successfully!`);
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'ACADEMY');
       }
 
       setShowEnrollModal(false);
       AcademyStudentService.getSummary(orgUuid).then((res) => setSummary(res));
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save student:', err);
-      showToast('Failed to save athlete.', true);
+      const errMsg = err?.data?.message || err?.response?.data?.message || err?.message || 'Failed to save athlete.';
+      showToast(errMsg, true);
     } finally {
       setSubmitting(false);
     }
@@ -515,13 +554,17 @@ export default function StudentsPage() {
         await CoachService.deleteTrainee(student.studentUuid);
         setStudents((prev) => prev.filter((s) => s.studentUuid !== student.studentUuid));
         showToast(`"${student.fullName}" removed.`);
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'COACH');
         return;
       }
 
       await AcademyStudentService.deleteStudent(student.studentUuid);
       setStudents((prev) => prev.filter((s) => s.studentUuid !== student.studentUuid));
       showToast(`"${student.fullName}" removed.`);
-      if (orgUuid) AcademyStudentService.getSummary(orgUuid).then((res) => setSummary(res));
+      if (orgUuid) {
+        AcademyStudentService.getSummary(orgUuid).then((res) => setSummary(res));
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'ACADEMY');
+      }
     } catch (err) {
       console.error('Failed to delete student:', err);
       showToast('Could not delete athlete.', true);

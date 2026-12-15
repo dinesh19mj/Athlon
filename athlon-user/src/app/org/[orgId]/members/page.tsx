@@ -7,6 +7,7 @@ import { OrganizationService, OrganizationMemberResponse } from '@/lib/api/organ
 import { UserService, UserResponse } from '@/lib/api/user';
 import { useOrgRole } from '@/hooks/use-org-role';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 import {
   Search,
   Plus,
@@ -17,6 +18,7 @@ import {
   User,
   Phone,
   CheckCircle2,
+  AlertCircle,
   AlertTriangle,
   Loader2,
   X,
@@ -90,6 +92,27 @@ export default function MembersPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
+  // Unified In-App Alert / Confirmation Modal State
+  const [alertModal, setAlertModal] = useState<{
+    open: boolean;
+    variant: 'warning' | 'error' | 'danger';
+    title: string;
+    message: string;
+    confirmLabel?: string;
+    onConfirm?: () => Promise<void> | void;
+  } | null>(null);
+  const [alertConfirming, setAlertConfirming] = useState(false);
+
+  const showAlertModal = (
+    title: string,
+    message: string,
+    variant: 'warning' | 'error' | 'danger' = 'warning',
+    confirmLabel?: string,
+    onConfirm?: () => Promise<void> | void
+  ) => {
+    setAlertModal({ open: true, variant, title, message, confirmLabel, onConfirm });
+  };
+
   useEffect(() => {
     if (orgUuid) {
       loadMembers();
@@ -115,8 +138,23 @@ export default function MembersPage() {
     try {
       setLoading(true);
       const res = await OrganizationService.getMembers(orgUuid);
-      const list = Array.isArray(res) ? res : ((res as any)?.data || []);
-      setMembers(list);
+      const rawList: OrganizationMemberResponse[] = Array.isArray(res) ? res : ((res as any)?.data || []);
+      // Deduplicate by userUuid / userId / normalized phone (preferring ADMIN/OWNER role)
+      const dedupedMap = new Map<string, OrganizationMemberResponse>();
+      rawList.forEach((m) => {
+        const key = String(m.userUuid || m.userId || (m.phone ? m.phone.replace(/\D/g, '').slice(-10) : m.organizationMemberUuid));
+        const existing = dedupedMap.get(key);
+        if (!existing) {
+          dedupedMap.set(key, m);
+        } else {
+          const incomingAdmin = ['ADMIN', 'OWNER'].includes((m.role || '').toUpperCase());
+          const existingAdmin = ['ADMIN', 'OWNER'].includes((existing.role || '').toUpperCase());
+          if (incomingAdmin && !existingAdmin) {
+            dedupedMap.set(key, m);
+          }
+        }
+      });
+      setMembers(Array.from(dedupedMap.values()));
     } catch (err: any) {
       console.error('Failed to load organization members:', err);
     } finally {
@@ -144,7 +182,11 @@ export default function MembersPage() {
       setActionSuccess(`Successfully configured club sport as ${selectedSportToSave}! You can now add members.`);
       setTimeout(() => setActionSuccess(null), 4000);
     } catch (err: any) {
-      alert(err?.response?.data?.message || 'Failed to save club sport.');
+      showAlertModal(
+        'Could Not Save Sport',
+        err?.response?.data?.message || 'Failed to save club sport. Please try again.',
+        'error'
+      );
     } finally {
       setIsSavingSport(false);
     }
@@ -231,6 +273,39 @@ export default function MembersPage() {
     e.preventDefault();
     if (!verifiedUser) return;
 
+    if (org?.type === 'CLUB') {
+      const entStore = useOrgEntitlementsStore.getState();
+      if (entStore.isExpired(orgUuid, 'CLUB')) {
+        setIsAddModalOpen(false);
+        entStore.openTrialExpiredPaywall(orgUuid, 'CLUB');
+        return;
+      }
+      if (!entStore.canAddClubMember(orgUuid, members.length)) {
+        setIsAddModalOpen(false);
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'CLUB',
+          'MAX_MEMBERS',
+          'Club Member Capacity Reached',
+          entStore.clubByOrg[orgUuid]?.currentMembers ?? members.length,
+          entStore.clubByOrg[orgUuid]?.maxMembers ?? 100
+        );
+        return;
+      }
+      if ((selectedRole === 'ADMIN' || selectedRole === 'COACH') && !entStore.canAddClubManager(orgUuid)) {
+        setIsAddModalOpen(false);
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'CLUB',
+          'MAX_MANAGERS',
+          'Club Admin & Captain Seat Limit Reached',
+          entStore.clubByOrg[orgUuid]?.currentManagers ?? 3,
+          entStore.clubByOrg[orgUuid]?.maxManagers ?? 3
+        );
+        return;
+      }
+    }
+
     try {
       setIsSubmitting(true);
       setActionError(null);
@@ -245,30 +320,46 @@ export default function MembersPage() {
       setIsAddModalOpen(false);
       resetModal();
       loadMembers();
+      if (org?.type === 'CLUB') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'CLUB');
+      }
 
       setTimeout(() => {
         setActionSuccess(null);
       }, 4000);
     } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || 'Failed to add member to club.';
+      const msg = err?.data?.message || err?.response?.data?.message || err?.message || 'Failed to add member to club.';
       setActionError(msg);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Remove Member
-  const handleRemoveMember = async (memberUuid: string, memberName: string) => {
-    if (!confirm(`Are you sure you want to remove ${memberName} from this club?`)) return;
-
-    try {
-      await OrganizationService.removeMember(orgUuid, memberUuid);
-      setMembers(prev => prev.filter(m => m.organizationMemberUuid !== memberUuid));
-      setActionSuccess(`${memberName} was removed from the club.`);
-      setTimeout(() => setActionSuccess(null), 4000);
-    } catch (err: any) {
-      alert(err?.response?.data?.message || 'Failed to remove member.');
-    }
+  // Remove Member (with proper in-app confirmation modal)
+  const handleRemoveMember = (memberUuid: string, memberName: string) => {
+    showAlertModal(
+      'Remove Club Member?',
+      `Are you sure you want to remove ${memberName} from this club? They will lose access to club sessions and matches.`,
+      'danger',
+      'Remove Member',
+      async () => {
+        try {
+          await OrganizationService.removeMember(orgUuid, memberUuid);
+          setMembers((prev) => prev.filter((m) => m.organizationMemberUuid !== memberUuid));
+          setActionSuccess(`${memberName} was removed from the club.`);
+          if (org?.type === 'CLUB') {
+            useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'CLUB');
+          }
+          setTimeout(() => setActionSuccess(null), 4000);
+        } catch (err: any) {
+          showAlertModal(
+            'Could Not Remove Member',
+            err?.response?.data?.message || 'Failed to remove member. Please try again.',
+            'error'
+          );
+        }
+      }
+    );
   };
 
   const resetModal = () => {
@@ -277,6 +368,29 @@ export default function MembersPage() {
     setVerifiedUser(null);
     setVerificationError(null);
     setActionError(null);
+  };
+
+  const openAddMemberModal = () => {
+    if (org?.type === 'CLUB') {
+      const entStore = useOrgEntitlementsStore.getState();
+      if (entStore.isExpired(orgUuid, 'CLUB')) {
+        entStore.openTrialExpiredPaywall(orgUuid, 'CLUB');
+        return;
+      }
+      if (!entStore.canAddClubMember(orgUuid, members.length)) {
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'CLUB',
+          'MAX_MEMBERS',
+          'Club Member Capacity Reached',
+          entStore.clubByOrg[orgUuid]?.currentMembers ?? members.length,
+          entStore.clubByOrg[orgUuid]?.maxMembers ?? 100
+        );
+        return;
+      }
+    }
+    resetModal();
+    setIsAddModalOpen(true);
   };
 
   const filteredMembers = members.filter(m => {
@@ -334,17 +448,20 @@ export default function MembersPage() {
           {canManage ? (
             clubSport ? (
               <button
-                onClick={() => {
-                  resetModal();
-                  setIsAddModalOpen(true);
-                }}
+                onClick={openAddMemberModal}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black text-sm font-black tracking-wide hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
               >
                 <UserPlus className="w-4 h-4" /> Add Member
               </button>
             ) : (
               <button
-                onClick={() => alert('Please configure your club sport below before adding members.')}
+                onClick={() =>
+                  showAlertModal(
+                    'Primary Sport Required',
+                    'Please select and save your club’s primary sport below before adding members.',
+                    'warning'
+                  )
+                }
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-foreground/10 border border-foreground/10 text-foreground/50 text-sm font-bold tracking-wide cursor-not-allowed opacity-75"
                 title="Configure club sport first"
               >
@@ -359,94 +476,124 @@ export default function MembersPage() {
         </div>
       </div>
 
-      {/* ── HEADER SECTION (MOBILE APP-LIKE COMPACT BAR) ── */}
+      {/* ── HEADER SECTION (MOBILE APP-LIKE COMPACT CARD) ── */}
       <div className="flex md:hidden flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-black text-foreground tracking-tight">Club Members</h2>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/15 text-primary border border-primary/25 shrink-0">
+        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase">
+              <span>Club Roster</span>
+              <span className="px-1.5 py-0.2 rounded-full bg-primary/15 font-mono text-[9px]">
                 {members.length}
               </span>
             </div>
-            <div className="flex items-center gap-2 mt-0.5 text-xs text-foreground/50">
-              {clubSport ? (
-                <span className="inline-flex items-center gap-1 font-bold text-primary">
-                  <span>{AVAILABLE_SPORTS.find(s => s.name === clubSport)?.icon || '🏅'}</span>
-                  <span>{clubSport}</span>
-                </span>
-              ) : (
-                <span>No sport set</span>
-              )}
-              <span>•</span>
-              <span className="truncate">{org?.name || 'Club'}</span>
-            </div>
-          </div>
 
-          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="p-2 rounded-xl bg-surface border border-foreground/10 text-foreground active:scale-95 transition"
+              className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all"
               title="Refresh"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
+          </div>
+
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-lg font-black text-foreground tracking-tight leading-tight">
+              Club Members
+            </h2>
+            <span className="text-[11px] font-semibold text-muted-foreground truncate">
+              {org?.name || 'Club'}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 text-[11px]">
+            {clubSport ? (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/20 font-extrabold text-primary">
+                <span>{AVAILABLE_SPORTS.find(s => s.name === clubSport)?.icon || '🏅'}</span>
+                <span>{clubSport}</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/12 border border-amber-500/25 font-bold text-amber-700 dark:text-amber-300">
+                <Sparkles className="w-3 h-3" />
+                <span>Primary sport not set</span>
+              </span>
+            )}
           </div>
         </div>
       </div>
 
       {/* REQUIREMENT: SINGLE SPORT CONFIGURATION CARD (WHEN NO SPORT CONFIGURED) */}
       {sportLoaded && !clubSport && canManage && (
-        <div className="p-5 sm:p-8 rounded-3xl border bg-gradient-to-br from-primary/10 via-surface to-surface border-primary/30 shadow-xl space-y-4 sm:space-y-6 animate-in fade-in duration-300">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/20 text-primary border border-primary/30">
-              <Sparkles className="w-3 h-3" />
-              Setup Required
+        <div className="rounded-[22px] border border-border/80 bg-card shadow-sm overflow-hidden animate-in fade-in duration-300">
+          <div className="p-4 sm:p-6 space-y-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25">
+                <Sparkles className="w-3 h-3" />
+                <span>Setup Required</span>
+              </div>
+              <h3 className="text-base sm:text-xl font-black text-foreground tracking-tight">
+                Select Primary Sport
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                This club is dedicated to <strong className="text-foreground">one sport</strong>. Choose your sport to unlock member management.
+              </p>
             </div>
-            <h3 className="text-base sm:text-2xl font-black text-foreground">Select Primary Sport for this Club</h3>
-            <p className="text-xs sm:text-sm text-foreground/60 font-medium">
-              This club account is dedicated to <strong>one sport</strong>. Please select your sport to unlock member management.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5">
-            {AVAILABLE_SPORTS.map((sport) => {
-              const isSelected = selectedSportToSave === sport.name;
-              return (
-                <button
-                  key={sport.name}
-                  type="button"
-                  onClick={() => setSelectedSportToSave(sport.name)}
-                  className={`p-3 sm:p-4 rounded-2xl border flex flex-col items-center justify-center gap-1.5 sm:gap-2.5 transition-all text-center ${isSelected
-                      ? 'bg-primary text-black font-black border-primary shadow-lg shadow-primary/25 scale-[1.03]'
-                      : 'bg-background/80 border-foreground/10 text-foreground/70 hover:text-foreground hover:bg-foreground/5'
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
+              {AVAILABLE_SPORTS.map((sport) => {
+                const isSelected = selectedSportToSave === sport.name;
+                return (
+                  <button
+                    key={sport.name}
+                    type="button"
+                    onClick={() => setSelectedSportToSave(sport.name)}
+                    className={`relative py-3 px-2 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition-all text-center active:scale-[0.97] cursor-pointer ${
+                      isSelected
+                        ? 'bg-primary text-primary-foreground font-black border-primary shadow-sm shadow-primary/25'
+                        : 'bg-surface/75 border-border/70 text-foreground/80 hover:text-foreground hover:border-primary/40'
                     }`}
-                >
-                  <span className="text-xl sm:text-2xl">{sport.icon}</span>
-                  <span className="text-[11px] sm:text-xs font-black tracking-tight">{sport.name}</span>
-                </button>
-              );
-            })}
+                  >
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-black/15 flex items-center justify-center">
+                        <CheckCircle2 className="w-3 h-3" />
+                      </span>
+                    )}
+                    <span className="text-xl sm:text-2xl leading-none">{sport.icon}</span>
+                    <span className="text-[10.5px] sm:text-xs font-black tracking-tight leading-tight">
+                      {sport.name}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between gap-3 border-t border-foreground/10 flex-wrap">
-            <p className="text-[11px] sm:text-xs text-foreground/50 font-medium flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span>Selected: <strong>{selectedSportToSave}</strong></span>
-            </p>
+          {/* Tinted Action Footer Band */}
+          <div className="px-4 sm:px-6 py-3 bg-surface/65 border-t border-border/70 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block leading-none">
+                Selected Sport
+              </span>
+              <span className="text-xs font-black text-foreground flex items-center gap-1 mt-1 truncate">
+                <span>{AVAILABLE_SPORTS.find(s => s.name === selectedSportToSave)?.icon || '🏅'}</span>
+                <span>{selectedSportToSave}</span>
+              </span>
+            </div>
+
             <button
               onClick={handleSaveClubSport}
               disabled={isSavingSport}
-              className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-primary text-black text-xs font-black tracking-wide hover:opacity-90 active:scale-[0.98] transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2"
+              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black tracking-wide hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-50"
             >
               {isSavingSport ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" /> Saving Sport...
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Saving...</span>
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" /> Save Sport
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Save Sport</span>
                 </>
               )}
             </button>
@@ -1047,16 +1194,121 @@ export default function MembersPage() {
         <Athlon3DFAB
           onClick={() => {
             if (!clubSport) {
-              alert('Please configure your club sport below before adding members.');
+              showAlertModal(
+                'Primary Sport Required',
+                'Please select and save your club’s primary sport before adding members.',
+                'warning'
+              );
               return;
             }
-            resetModal();
-            setIsAddModalOpen(true);
+            openAddMemberModal();
           }}
           label="Add Member"
           title="Add Member"
           ariaLabel="Add Member"
         />
+      )}
+
+      {/* ── PROPER IN-APP ALERT & CONFIRMATION MODAL ── */}
+      {alertModal?.open && (
+        <div
+          className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-black/60 dark:bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => !alertConfirming && setAlertModal(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-3xl border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div
+                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                    alertModal.variant === 'danger' || alertModal.variant === 'error'
+                      ? 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
+                      : 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400'
+                  }`}
+                >
+                  <AlertCircle className="w-5 h-5" />
+                </div>
+
+                <button
+                  type="button"
+                  disabled={alertConfirming}
+                  onClick={() => setAlertModal(null)}
+                  aria-label="Close alert"
+                  className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/60 hover:text-foreground transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-1.5">
+                <h3 className="text-base font-black text-foreground tracking-tight">
+                  {alertModal.title}
+                </h3>
+                <p className="text-xs text-foreground/70 leading-relaxed">
+                  {alertModal.message}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className="px-5 py-3.5 border-t flex items-center justify-end gap-2"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border)',
+              }}
+            >
+              {alertModal.onConfirm ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={alertConfirming}
+                    onClick={() => setAlertModal(null)}
+                    className="px-4 py-2 rounded-xl border text-xs font-bold text-foreground/75 hover:text-foreground transition-colors cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={alertConfirming}
+                    onClick={async () => {
+                      const fn = alertModal.onConfirm;
+                      if (!fn) return;
+                      try {
+                        setAlertConfirming(true);
+                        await fn();
+                        setAlertModal((curr) => (curr?.onConfirm === fn ? null : curr));
+                      } finally {
+                        setAlertConfirming(false);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-sm flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    {alertConfirming && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    <span>{alertModal.confirmLabel || 'Confirm'}</span>
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAlertModal(null)}
+                  className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black hover:brightness-110 active:scale-95 transition-all shadow-xs cursor-pointer"
+                >
+                  Got It
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

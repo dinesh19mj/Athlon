@@ -2,7 +2,9 @@ package com.athlon.identityservice.admin.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -38,6 +40,7 @@ public class PlatformSubscriptionRequest {
     @Column(name = "package_uuid", nullable = false)
     private UUID packageUuid;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "package_snapshot", columnDefinition = "jsonb")
     private String packageSnapshot;
 
@@ -84,6 +87,21 @@ public class PlatformSubscriptionRequest {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Transient
+    private String organizationName;
+
+    @Transient
+    private String organizationType;
+
+    @Transient
+    private String planCode;
+
+    @Transient
+    private String planName;
+
+    @Transient
+    private String requestType; // PLAN_SUBSCRIPTION, TOURNAMENT_TOPUP, ACADEMY_ADDON
 
     public PlatformSubscriptionRequest() {
     }
@@ -277,5 +295,45 @@ public class PlatformSubscriptionRequest {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getOrganizationName() {
+        return organizationName;
+    }
+
+    public void setOrganizationName(String organizationName) {
+        this.organizationName = organizationName;
+    }
+
+    public String getOrganizationType() {
+        return organizationType;
+    }
+
+    public void setOrganizationType(String organizationType) {
+        this.organizationType = organizationType;
+    }
+
+    public String getPlanCode() {
+        return planCode;
+    }
+
+    public void setPlanCode(String planCode) {
+        this.planCode = planCode;
+    }
+
+    public String getPlanName() {
+        return planName;
+    }
+
+    public void setPlanName(String planName) {
+        this.planName = planName;
+    }
+
+    public String getRequestType() {
+        return requestType;
+    }
+
+    public void setRequestType(String requestType) {
+        this.requestType = requestType;
     }
 }

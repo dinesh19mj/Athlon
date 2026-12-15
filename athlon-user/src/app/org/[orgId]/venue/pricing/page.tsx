@@ -343,114 +343,229 @@ export default function VenuePricingPage() {
     return list;
   }, [selectedFacility, typeFilter, searchQuery]);
 
+  const formatTime12H = (timeStr?: string) => {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    let h = parseInt(hStr, 10);
+    const m = mStr || '00';
+    if (isNaN(h)) return timeStr;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  };
+
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
 
       {/* ========================================================================= */}
-      {/* 1. MOBILE VIEW (block md:hidden) - 100% UNTOUCHED ORIGINAL LAYOUT        */}
+      {/* 1. MOBILE VIEW (block md:hidden)                                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden space-y-4">
-        {/* Mobile Header */}
-        <div className="flex flex-col gap-4 bg-card border border-border p-5 rounded-2xl shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary tracking-widest uppercase">
-              <Tag className="w-4 h-4" /> Dynamic Pricing
+      <div className="block md:hidden space-y-4 pb-20">
+        {/* Redesigned Compact Full-Width Editorial Header */}
+        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
+          {/* Row 1: Badge + Actions */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
+              <Tag className="w-3 h-3" />
+              <span>Dynamic Pricing</span>
             </div>
-            <h1 className="text-xl font-black tracking-tight text-foreground">
-              Slot Rate Rules & Tiers
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={handleRefresh}
+                disabled={refreshing}
+                aria-label="Refresh pricing"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+              <button
+                onClick={handleOpenAddPricingModal}
+                disabled={!selectedFacility}
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 disabled:opacity-50"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Add Rule</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2: Full-Width Title & Subtitle */}
+          <div className="space-y-0.5">
+            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
+              Slot Rate Rules &amp; Tiers
             </h1>
-            <p className="text-xs text-muted-foreground">
-              Configure Standard, Peak hours, Weekend rates, and Off-Peak discounts per facility.
+            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+              Configure Standard, Peak, Weekend &amp; Off-Peak tariffs per court.
             </p>
           </div>
 
-          <button
-            onClick={handleOpenAddPricingModal}
-            disabled={!selectedFacility}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-sm hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20 disabled:opacity-50 w-full"
-          >
-            <Plus className="w-4 h-4" /> Add Rate Rule
-          </button>
+          {/* Row 3: 3-Column Live Pricing Telemetry Strip */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Base Rate
+              </span>
+              <div className="flex items-baseline gap-0.5 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">
+                  {pricingMetrics.standardRate > 0 ? `₹${pricingMetrics.standardRate}` : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Peak Rate
+              </span>
+              <div className="flex items-baseline gap-0.5 mt-0.5">
+                <span className="text-sm font-black text-primary font-mono">
+                  {pricingMetrics.peakRate > 0 ? `₹${pricingMetrics.peakRate}` : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Rules
+              </span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">
+                  {pricingMetrics.rulesCount}
+                </span>
+                <span className="text-[10px] font-semibold text-muted-foreground">active</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Mobile Facility Tab Selector */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-border">
-          {facilities.map((fac) => (
-            <button
-              key={fac.facilityId}
-              onClick={() => setSelectedFacility(fac)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                selectedFacility?.facilityId === fac.facilityId
-                  ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                  : 'border-border bg-card text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              <span>{fac.name}</span>
-            </button>
-          ))}
-        </div>
+        {/* Mobile Court Selector Pills */}
+        {facilities.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+            {facilities.map((fac) => {
+              const isSelected = selectedFacility?.facilityId === fac.facilityId;
+              return (
+                <button
+                  key={fac.facilityId}
+                  onClick={() => setSelectedFacility(fac)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs font-black'
+                      : 'border-border/80 bg-card text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>{fac.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Mobile Pricing Rules List */}
         {loading ? (
-          <div className="h-48 rounded-2xl bg-card border border-border animate-pulse" />
+          <div className="space-y-3 animate-pulse">
+            {[1, 2].map((i) => (
+              <div key={i} className="h-32 rounded-[20px] bg-card border border-border/80" />
+            ))}
+          </div>
         ) : !selectedFacility ? (
-          <div className="p-8 text-center rounded-2xl bg-card border border-border text-xs text-muted-foreground">
-            No facilities available.
+          <div className="p-8 text-center rounded-[22px] bg-card border border-border/80 space-y-2">
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-black text-foreground">No Courts Configured</h3>
+            <p className="text-xs text-muted-foreground">
+              Add a court in Facilities first to set up pricing rules.
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            <h3 className="text-xs font-black text-foreground flex items-center gap-1.5">
-              <span>{selectedFacility.name} Rules</span>
-              <span className="text-[10px] text-muted-foreground font-normal">
-                (Evaluated by priority)
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between px-0.5">
+              <h3 className="text-xs font-black text-foreground tracking-tight">
+                {selectedFacility.name} Rules
+              </h3>
+              <span className="text-[10px] font-semibold text-muted-foreground">
+                Evaluated by priority
               </span>
-            </h3>
+            </div>
 
-            <div className="grid grid-cols-1 gap-3">
-              {selectedFacility.pricingRules?.map((rule, idx) => {
-                let badgeColor = 'bg-primary/10 text-primary border-primary/30';
-                if (rule.pricingType === 'PEAK') badgeColor = 'bg-amber-500/10 text-amber-400 border-amber-500/30';
-                if (rule.pricingType === 'WEEKEND') badgeColor = 'bg-purple-500/10 text-purple-400 border-purple-500/30';
-                if (rule.pricingType === 'OFF_PEAK') badgeColor = 'bg-blue-500/10 text-blue-400 border-blue-500/30';
+            {(!selectedFacility.pricingRules || selectedFacility.pricingRules.length === 0) ? (
+              <div className="p-6 text-center rounded-[20px] bg-card border border-border/80 space-y-2.5">
+                <p className="text-xs text-muted-foreground">No pricing rules configured for {selectedFacility.name}.</p>
+                <button
+                  onClick={handleOpenAddPricingModal}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-xs"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add First Rule</span>
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-3">
+                {selectedFacility.pricingRules.map((rule, idx) => {
+                  let badgeColor = 'bg-primary/10 text-primary border-primary/25';
+                  if (rule.pricingType === 'PEAK') badgeColor = 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25';
+                  if (rule.pricingType === 'WEEKEND') badgeColor = 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25';
+                  if (rule.pricingType === 'OFF_PEAK') badgeColor = 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25';
 
-                return (
-                  <div
-                    key={idx}
-                    className="p-4 rounded-2xl bg-card border border-border space-y-2 relative overflow-hidden shadow-sm"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className={`px-2 py-0.5 rounded-full border text-[10px] font-black uppercase ${badgeColor}`}>
-                        {rule.pricingType}
-                      </span>
-                      <span className="text-[10px] font-mono text-muted-foreground">
-                        Priority #{rule.priority || 1}
-                      </span>
-                    </div>
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-[20px] bg-card border border-border/80 overflow-hidden shadow-sm transition-all hover:border-primary/40"
+                    >
+                      <div className="p-4 space-y-3">
+                        {/* Top Row: Tier Badge + Priority + Delete */}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`px-2.5 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wider ${badgeColor}`}>
+                            {String(rule.pricingType).replace('_', ' ')}
+                          </span>
 
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-xl font-black text-foreground">₹{rule.price}</span>
-                      <span className="text-xs text-muted-foreground">/{rule.durationMinutes || 60}m</span>
-                    </div>
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-md bg-surface border border-border/60 text-[10px] font-mono font-bold text-muted-foreground">
+                              Priority #{rule.priority || 1}
+                            </span>
+                            {(selectedFacility.pricingRules?.length || 0) > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePricingRule(idx)}
+                                disabled={deletingRuleIdx === idx}
+                                aria-label="Delete rule"
+                                className="w-7 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center hover:bg-rose-500/20 active:scale-95 transition-all disabled:opacity-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
 
-                    <div className="text-xs space-y-0.5 text-muted-foreground pt-1 border-t border-border">
-                      <div className="flex items-center justify-between">
-                        <span>Time:</span>
-                        <span className="font-bold text-foreground">
-                          {rule.startTime?.slice(0, 5)} - {rule.endTime?.slice(0, 5)}
+                        {/* Rate Hero */}
+                        <div className="flex items-baseline gap-1">
+                          <span className="text-2xl font-black font-mono text-foreground tracking-tight leading-none">
+                            ₹{rule.price}
+                          </span>
+                          <span className="text-xs font-semibold text-muted-foreground">
+                            / {rule.durationMinutes || 60} min
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Tinted Footer Band: 12H Time Window + Day Scope */}
+                      <div className="px-4 py-2.5 bg-surface/60 border-t border-border/70 flex items-center justify-between gap-2 text-[11px]">
+                        <div className="flex items-center gap-1.5 font-mono font-bold text-foreground/85">
+                          <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>
+                            {formatTime12H(rule.startTime)} – {formatTime12H(rule.endTime)}
+                          </span>
+                        </div>
+
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-card border border-border/70 text-[10px] font-bold text-foreground/75 shrink-0">
+                          <CalendarDays className="w-3 h-3 text-primary" />
+                          <span>{rule.dayOfWeek ? rule.dayOfWeek : 'All Days'}</span>
                         </span>
                       </div>
-                      {rule.dayOfWeek && (
-                        <div className="flex items-center justify-between">
-                          <span>Day:</span>
-                          <span className="font-bold text-primary">{rule.dayOfWeek}</span>
-                        </div>
-                      )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
       </div>

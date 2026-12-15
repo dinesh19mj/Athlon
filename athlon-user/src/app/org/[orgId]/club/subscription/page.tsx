@@ -28,6 +28,7 @@ import {
   ClubSubscriptionPlan
 } from '@/lib/api/clubSubscription';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 export default function ClubSubscriptionHubPage() {
   const params = useParams();
@@ -135,7 +136,12 @@ export default function ClubSubscriptionHubPage() {
         paymentReference: `WEB_CLUB_${Date.now()}`,
       });
       setEntitlements(updated);
-      setSuccessMessage(`Successfully activated Club Access Pass (${billingCycle === 'YEARLY' ? 'Annual' : 'Monthly'})!`);
+      await useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'CLUB');
+      if (updated?.pendingRequestStatus === 'PENDING') {
+        setSuccessMessage(`Subscription request submitted for Admin Approval! Your pass will activate once verified.`);
+      } else {
+        setSuccessMessage(`Successfully activated Club Access Pass (${billingCycle === 'YEARLY' ? 'Annual' : 'Monthly'})!`);
+      }
     } catch (err: any) {
       console.error('Subscription failed:', err);
       const msg = err?.data?.message || err?.message || 'Subscription payment simulation failed. Please try again.';
@@ -222,6 +228,24 @@ export default function ClubSubscriptionHubPage() {
             <button onClick={() => setErrorMessage(null)} className="text-xs opacity-70 hover:opacity-100">
               ✕
             </button>
+          </div>
+        )}
+
+        {/* ── PENDING ADMIN APPROVAL BANNER ──────────────────────────── */}
+        {entitlements?.pendingRequestStatus === 'PENDING' && (
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3 shadow-sm">
+            <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse text-amber-500" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-foreground">Subscription Request Pending Admin Approval</span>
+                <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                  PENDING APPROVAL
+                </span>
+              </div>
+              <p className="text-xs text-text-secondary leading-relaxed">
+                You have requested <strong className="text-foreground">{entitlements.pendingPlanName || 'Club Access Pass'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current pass remains active until the platform administrator approves the request.
+              </p>
+            </div>
           </div>
         )}
 

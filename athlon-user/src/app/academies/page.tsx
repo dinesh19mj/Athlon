@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 import {
   ArrowLeft,
   Search,
@@ -45,6 +46,7 @@ import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { OrganizationService } from '@/lib/api/organization';
 import { AcademyStudentService, AcademyBatch, AcademyCourt } from '@/lib/api/academyStudent';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 import { AcademyMarketplaceCard } from '@/components/marketplace/AcademyMarketplaceCard';
 
 interface AcademyListing {
@@ -556,66 +558,17 @@ export default function AcademiesPage() {
           )}
         </main>
 
-        {/* Mobile Fixed Bottom Nav */}
-        <nav
-          className="fixed bottom-0 inset-x-0 h-20 backdrop-blur-xl border-t z-50 px-5 flex items-center justify-between max-w-lg mx-auto fixed-bottom-nav"
-          style={{
-            backgroundColor: 'var(--athlon-navigation)',
-            borderColor: 'var(--athlon-border)',
-            transform: 'translate3d(0, 0, 0)',
-            WebkitTransform: 'translate3d(0, 0, 0)',
-          }}
-        >
-          <Link href="/" className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-            <Athlon3DIcon type="home" size={32} active={false} />
-            <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-              Home
-            </span>
-          </Link>
-
-          <Link href="/tournaments" className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-            <Athlon3DIcon type="tournaments" size={32} active={false} />
-            <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-              Tournaments
-            </span>
-          </Link>
-
-          {/* 3D Circular Elevated Umpire Button */}
-          <div className="relative -top-5 flex items-center justify-center">
-            <Link
-              href="/practice"
-              className="w-[60px] h-[60px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl umpire-center-orb"
-              style={{
-                backgroundColor: 'var(--athlon-primary)',
-                borderColor: 'var(--athlon-navigation)',
-                boxShadow: '0 10px 25px -2px var(--athlon-primary-glow), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-              }}
-            >
-              {/* 3D Glass Specular Reflection Arc */}
-              <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none" />
-
-              <img
-                src="/umpire.png"
-                alt="Umpire"
-                className="w-8 h-8 object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)] relative z-10 transition-transform group-hover:scale-110 group-active:scale-95"
-              />
-            </Link>
-          </div>
-
-          <Link href="/academies" className="flex flex-col items-center gap-0.5 w-16 group">
-            <Athlon3DIcon type="academies" size={32} active={true} />
-            <span className="text-[9.5px] font-bold text-primary leading-tight">
-              Academy
-            </span>
-          </Link>
-
-          <Link href={isAuthenticated ? '/home' : '/login'} className="flex flex-col items-center gap-0.5 w-16 group opacity-80 hover:opacity-100 transition-opacity">
-            <Athlon3DIcon type="profile" size={32} active={false} />
-            <span className="text-[9.5px] font-bold leading-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-              Profile
-            </span>
-          </Link>
-        </nav>
+        {/* Mobile Floating Pill Bottom Nav */}
+        <FloatingBottomNav
+          leftItems={[
+            { label: 'Home', href: '/', iconType: 'home', active: false },
+            { label: 'Events', href: '/tournaments', iconType: 'tournaments', active: false },
+          ]}
+          rightItems={[
+            { label: 'Academy', href: '/academies', iconType: 'academies', active: true },
+            { label: 'Profile', href: isAuthenticated ? '/home' : '/login', iconType: 'profile', active: false },
+          ]}
+        />
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
@@ -629,28 +582,8 @@ export default function AcademiesPage() {
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  border: '1px solid var(--athlon-border)',
-                  boxShadow: '0 0 20px var(--athlon-primary-soft)',
-                }}
-              >
-                <Trophy className="w-5 h-5" style={{ color: 'var(--athlon-primary)' }} />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-foreground leading-none">
-                  ATHLON
-                </span>
-                <span
-                  className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                  style={{ color: 'var(--athlon-primary)' }}
-                >
-                  Sports Platform
-                </span>
-              </div>
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
+              <AthlonLogo height={44} />
             </Link>
 
             {/* Center Navigation Links */}

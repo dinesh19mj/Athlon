@@ -37,6 +37,13 @@ export interface PairingSlot {
   teamB: SlotAssignment;
 }
 
+function formatTeamName(reg: Registration): string {
+  const raw = (reg?.teamName || '').trim();
+  if (!raw) return '';
+  const cleaned = raw.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  return cleaned || raw;
+}
+
 export function ManualBracketBuilder({
   tournamentUuid,
   registrations,
@@ -47,6 +54,11 @@ export function ManualBracketBuilder({
 }: ManualBracketBuilderProps) {
   const totalTeams = registrations.length;
   const [internalPhotos, setInternalPhotos] = useState<Record<string, string>>({});
+  const [alertModal, setAlertModal] = useState<{
+    type: 'confirm-publish' | 'success' | 'warning' | 'error';
+    title: string;
+    message: string;
+  } | null>(null);
 
   React.useEffect(() => {
     const fetchPhotos = async () => {
@@ -118,7 +130,11 @@ export function ManualBracketBuilder({
   // Change draw size
   const handleDrawSizeChange = (newSize: number) => {
     if (newSize < totalTeams) {
-      alert(`Draw size (${newSize}) cannot be less than registered teams (${totalTeams}).`);
+      setAlertModal({
+        type: 'warning',
+        title: 'Invalid Draw Size',
+        message: `Draw size (${newSize}) cannot be less than registered teams (${totalTeams}).`,
+      });
       return;
     }
     setDrawSize(newSize);
@@ -199,7 +215,11 @@ export function ManualBracketBuilder({
   const handleSelectBye = () => {
     if (!activeSelection) return;
     if (remainingByesCount <= 0) {
-      alert('All Byes for this draw size have already been assigned.');
+      setAlertModal({
+        type: 'warning',
+        title: 'All Byes Assigned',
+        message: 'All Byes for this draw size have already been assigned.',
+      });
       return;
     }
 
@@ -209,7 +229,11 @@ export function ManualBracketBuilder({
     // Check if the other position is already BYE
     const otherPosition = activeSelection.position === 'A' ? targetSlot.teamB : targetSlot.teamA;
     if (otherPosition === 'BYE') {
-      alert('Cannot assign BYE to both slots in the same match. Each match must have at least one team.');
+      setAlertModal({
+        type: 'warning',
+        title: 'Invalid BYE Placement',
+        message: 'Cannot assign BYE to both slots in the same match. Each match must have at least one team.',
+      });
       return;
     }
 
@@ -243,7 +267,11 @@ export function ManualBracketBuilder({
       // Double check other position is not BYE
       const otherPos = position === 'A' ? newSlots[targetIndex].teamB : newSlots[targetIndex].teamA;
       if (otherPos === 'BYE') {
-        alert('Cannot assign BYE to both slots in the same match.');
+        setAlertModal({
+          type: 'warning',
+          title: 'Invalid BYE Placement',
+          message: 'Cannot assign BYE to both slots in the same match.',
+        });
         return;
       }
       if (position === 'A') newSlots[targetIndex].teamA = 'BYE';
@@ -328,24 +356,45 @@ export function ManualBracketBuilder({
     );
   };
 
-  // Publish
-  const handlePublish = async () => {
+  // Open Publish Confirmation Modal (after validating slots)
+  const handlePublish = () => {
     if (unassignedTeamsCount > 0) {
-      alert(`You still have ${unassignedTeamsCount} unassigned teams. All teams must be placed into bracket slots.`);
+      setAlertModal({
+        type: 'warning',
+        title: 'Unassigned Teams Remaining',
+        message: `You still have ${unassignedTeamsCount} unassigned team${unassignedTeamsCount === 1 ? '' : 's'}. All teams must be placed into bracket slots before publishing.`,
+      });
       return;
     }
     if (remainingByesCount > 0) {
-      alert(`You have ${remainingByesCount} unassigned Byes. Fill all ${drawSize} slots before publishing.`);
+      setAlertModal({
+        type: 'warning',
+        title: 'Unassigned Byes Remaining',
+        message: `You have ${remainingByesCount} unassigned Bye${remainingByesCount === 1 ? '' : 's'}. Fill all ${drawSize} slots before publishing.`,
+      });
       return;
     }
 
     // Validate that NO match has both slots as BYE
     const doubleByeMatch = slots.find((s) => s.teamA === 'BYE' && s.teamB === 'BYE');
     if (doubleByeMatch) {
-      alert(`Match ${doubleByeMatch.id} has both slots assigned as BYE. Each match must have at least one team.`);
+      setAlertModal({
+        type: 'warning',
+        title: 'Invalid Match Pairing',
+        message: `Match ${doubleByeMatch.id} has both slots assigned as BYE. Each match must have at least one team.`,
+      });
       return;
     }
 
+    setAlertModal({
+      type: 'confirm-publish',
+      title: 'Publish Tournament Fixture?',
+      message: `This will lock your ${drawSize}-draw bracket with ${round1ActiveMatches} Round 1 match${round1ActiveMatches === 1 ? '' : 'es'} and ${totalByes} bye${totalByes === 1 ? '' : 's'}, making fixtures live for participants.`,
+    });
+  };
+
+  // Execute Publish after confirmation
+  const executePublish = async () => {
     setIsSubmitting(true);
     try {
       const payload = {
@@ -362,11 +411,18 @@ export function ManualBracketBuilder({
       };
 
       await DrawService.generateManualDraw(tournamentUuid, payload);
-      alert('Tournament fixture published successfully!');
-      onComplete();
+      setAlertModal({
+        type: 'success',
+        title: 'Fixture Published!',
+        message: `Your ${drawSize}-draw tournament bracket has been published successfully and is ready for match scheduling.`,
+      });
     } catch (error) {
       console.error('Failed to publish manual draw', error);
-      alert('Failed to publish draw. Please verify all slot pairings.');
+      setAlertModal({
+        type: 'error',
+        title: 'Publish Failed',
+        message: 'Failed to publish the tournament draw. Please verify all slot pairings and try again.',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -464,8 +520,8 @@ export function ManualBracketBuilder({
           >
             <span className="text-[10px] font-black uppercase text-foreground/40 block">Total Byes</span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Shield className="w-4 h-4 text-emerald-400" />
-              <span className="text-lg font-black text-emerald-400 font-mono">{totalByes}</span>
+              <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+              <span className="text-lg font-black text-emerald-700 dark:text-emerald-400 font-mono">{totalByes}</span>
             </div>
             <span className="text-[10px] text-foreground/50 font-medium">
               {assignedByesCount}/{totalByes} Byes Assigned
@@ -479,8 +535,8 @@ export function ManualBracketBuilder({
           >
             <span className="text-[10px] font-black uppercase text-foreground/40 block">Round 1 Matches</span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="text-lg font-black text-amber-400 font-mono">
+              <Trophy className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+              <span className="text-lg font-black text-amber-700 dark:text-amber-400 font-mono">
                 {round1ActiveMatches > 0 ? `${round1ActiveMatches} Matches` : '0 (Direct Round 2)'}
               </span>
             </div>
@@ -496,8 +552,8 @@ export function ManualBracketBuilder({
           >
             <span className="text-[10px] font-black uppercase text-foreground/40 block">Direct R2 Byes</span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <ArrowRight className="w-4 h-4 text-blue-400" />
-              <span className="text-lg font-black text-blue-400 font-mono">{totalByes} Teams</span>
+              <ArrowRight className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+              <span className="text-lg font-black text-blue-700 dark:text-blue-400 font-mono">{totalByes} Teams</span>
             </div>
             <span className="text-[10px] text-foreground/50 font-medium">Advance to Round 2</span>
           </div>
@@ -522,9 +578,9 @@ export function ManualBracketBuilder({
                   {drawSize} Draw
                 </span>
                 {totalByes === 0 ? (
-                  <span className="text-[9.5px] font-bold text-emerald-400">0 Byes</span>
+                  <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400">0 Byes</span>
                 ) : (
-                  <span className="text-[9.5px] font-bold text-amber-400 font-mono">{totalByes} Byes</span>
+                  <span className="text-[9.5px] font-bold text-amber-700 dark:text-amber-400 font-mono">{totalByes} Byes</span>
                 )}
               </div>
             </div>
@@ -532,9 +588,10 @@ export function ManualBracketBuilder({
 
           {/* Quick Action Top Right */}
           <button
+            type="button"
             onClick={onCancel}
-            className="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold text-foreground/60 hover:text-foreground"
-            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
+            className="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold text-foreground/70 hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
+            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
           >
             Cancel
           </button>
@@ -542,41 +599,42 @@ export function ManualBracketBuilder({
 
         {/* Mobile 4-Column Micro Stats Bar */}
         <div
-          className="grid grid-cols-4 gap-1 p-2 rounded-xl border text-center"
-          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
+          className="grid grid-cols-4 gap-1.5 p-2 rounded-xl border text-center"
+          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
         >
-          <div className="p-1 rounded-lg bg-black/20">
-            <span className="text-[8.5px] font-black uppercase text-foreground/40 block leading-tight">Teams</span>
+          <div className="p-1.5 rounded-lg bg-foreground/[0.04] dark:bg-white/[0.05] border border-foreground/[0.06]">
+            <span className="text-[8.5px] font-black uppercase text-foreground/55 block leading-tight">Teams</span>
             <span className="text-xs font-black text-foreground font-mono block mt-0.5">{totalTeams}</span>
-            <span className="text-[8px] text-foreground/40">{assignedTeamsCount} done</span>
+            <span className="text-[8px] text-foreground/55">{assignedTeamsCount} done</span>
           </div>
 
-          <div className="p-1 rounded-lg bg-black/20">
-            <span className="text-[8.5px] font-black uppercase text-foreground/40 block leading-tight">Byes</span>
-            <span className="text-xs font-black text-emerald-400 font-mono block mt-0.5">{totalByes}</span>
-            <span className="text-[8px] text-foreground/40">{assignedByesCount} done</span>
+          <div className="p-1.5 rounded-lg bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border border-emerald-500/20">
+            <span className="text-[8.5px] font-black uppercase text-foreground/55 block leading-tight">Byes</span>
+            <span className="text-xs font-black text-emerald-700 dark:text-emerald-400 font-mono block mt-0.5">{totalByes}</span>
+            <span className="text-[8px] text-foreground/55">{assignedByesCount} done</span>
           </div>
 
-          <div className="p-1 rounded-lg bg-black/20">
-            <span className="text-[8.5px] font-black uppercase text-foreground/40 block leading-tight">R1 Match</span>
-            <span className="text-xs font-black text-amber-400 font-mono block mt-0.5">{round1ActiveMatches}</span>
-            <span className="text-[8px] text-foreground/40">Active</span>
+          <div className="p-1.5 rounded-lg bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-500/20">
+            <span className="text-[8.5px] font-black uppercase text-foreground/55 block leading-tight">R1 Match</span>
+            <span className="text-xs font-black text-amber-700 dark:text-amber-400 font-mono block mt-0.5">{round1ActiveMatches}</span>
+            <span className="text-[8px] text-foreground/55">Active</span>
           </div>
 
-          <div className="p-1 rounded-lg bg-black/20">
-            <span className="text-[8.5px] font-black uppercase text-foreground/40 block leading-tight">To R2</span>
-            <span className="text-xs font-black text-blue-400 font-mono block mt-0.5">{totalByes}</span>
-            <span className="text-[8px] text-foreground/40">Direct</span>
+          <div className="p-1.5 rounded-lg bg-blue-500/[0.08] dark:bg-blue-500/[0.12] border border-blue-500/20">
+            <span className="text-[8.5px] font-black uppercase text-foreground/55 block leading-tight">To R2</span>
+            <span className="text-xs font-black text-blue-700 dark:text-blue-400 font-mono block mt-0.5">{totalByes}</span>
+            <span className="text-[8px] text-foreground/55">Direct</span>
           </div>
         </div>
 
         {/* Publish Action Button (Full Width Mobile) */}
         <button
+          type="button"
           onClick={handlePublish}
           disabled={isSubmitting || !isReadyToPublish}
-          className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-md ${isReadyToPublish
-            ? 'bg-primary text-black shadow-primary/30 active:scale-95'
-            : 'bg-foreground/10 text-foreground/40 border border-foreground/10 cursor-not-allowed'
+          className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${isReadyToPublish
+            ? 'bg-primary text-primary-foreground shadow-md shadow-primary/30 active:scale-95 cursor-pointer'
+            : 'bg-foreground/[0.06] dark:bg-white/[0.07] text-foreground/45 border border-foreground/15 cursor-not-allowed'
             }`}
         >
           <Play className="w-3.5 h-3.5 fill-current shrink-0" />
@@ -716,7 +774,7 @@ export function ManualBracketBuilder({
                 type="button"
                 onClick={handleAutoDistributeByes}
                 disabled={totalByes === 0}
-                className="py-2 px-1 rounded-xl text-[10.5px] font-black uppercase tracking-wider bg-gradient-to-b from-emerald-500/20 to-emerald-500/10 text-emerald-400 border border-emerald-500/35 hover:border-emerald-500/60 shadow-[0_2px_6px_rgba(16,185,129,0.15)] transition-all flex items-center justify-center gap-1 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed whitespace-nowrap"
+                className="py-2 px-1 rounded-xl text-[10.5px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/35 hover:border-emerald-500/60 transition-all flex items-center justify-center gap-1 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
               >
                 <Sparkles className="w-3 h-3 shrink-0" />
                 <span>Auto Byes</span>
@@ -725,7 +783,7 @@ export function ManualBracketBuilder({
               <button
                 type="button"
                 onClick={handleRandomizeAll}
-                className="py-2 px-1 rounded-xl text-[10.5px] font-black uppercase tracking-wider bg-gradient-to-b from-primary/25 to-primary/10 text-primary border border-primary/40 hover:border-primary/70 shadow-[0_2px_6px_rgba(var(--primary-rgb),0.15)] transition-all flex items-center justify-center gap-1 active:scale-95 whitespace-nowrap"
+                className="py-2 px-1 rounded-xl text-[10.5px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/35 hover:border-primary/65 transition-all flex items-center justify-center gap-1 active:scale-95 whitespace-nowrap cursor-pointer"
               >
                 <Dices className="w-3 h-3 shrink-0" />
                 <span>Random</span>
@@ -734,8 +792,8 @@ export function ManualBracketBuilder({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="py-2 px-1 rounded-xl text-[10.5px] font-bold uppercase tracking-wider border border-white/10 text-foreground/50 hover:text-foreground transition-all flex items-center justify-center gap-1 active:scale-95"
-                style={{ backgroundColor: 'rgba(0,0,0,0.2)' }}
+                className="py-2 px-1 rounded-xl text-[10.5px] font-bold uppercase tracking-wider border text-foreground/75 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center justify-center gap-1 active:scale-95 cursor-pointer"
+                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Clear</span>
@@ -794,24 +852,27 @@ export function ManualBracketBuilder({
                   {/* Match Header Badge */}
                   <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-foreground/60">
                     <span className="flex items-center gap-1.5">
-                      <span className="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/10 font-mono text-[10px] text-foreground font-black">
+                      <span
+                        className="px-1.5 py-0.5 rounded-md border font-mono text-[10px] text-foreground font-black"
+                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                      >
                         #{slot.id < 10 ? `0${slot.id}` : slot.id}
                       </span>
-                      <span className="font-bold text-foreground/70">MATCH {slot.id}</span>
+                      <span className="font-bold text-foreground/75">MATCH {slot.id}</span>
                     </span>
 
                     {advancingTeam ? (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-1 shadow-sm">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-emerald-700 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-1 shadow-xs">
                         <Trophy className="w-2.5 h-2.5" />
                         <span>Advances to R2</span>
                       </span>
                     ) : isMatchReady ? (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-primary bg-primary/15 border border-primary/30 flex items-center gap-1 shadow-sm">
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase text-primary bg-primary/15 border border-primary/30 flex items-center gap-1 shadow-xs">
                         <Swords className="w-2.5 h-2.5" />
                         <span>Ready</span>
                       </span>
                     ) : (
-                      <span className="text-[9px] text-foreground/40 font-medium">Unfilled</span>
+                      <span className="text-[9px] text-foreground/50 font-medium">Unfilled</span>
                     )}
                   </div>
 
@@ -820,9 +881,9 @@ export function ManualBracketBuilder({
                     onClick={() => setActiveSelection({ slotId: slot.id, position: 'A' })}
                     className={`cursor-pointer min-h-[46px] rounded-xl border-2 flex items-center px-3 transition-all active:scale-[0.99] ${slot.teamA
                       ? slot.teamA === 'BYE'
-                        ? 'border-emerald-500/60 bg-emerald-500/10 shadow-sm'
-                        : 'border-primary/60 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent shadow-sm'
-                      : 'border-dashed border-white/15 hover:border-primary/50 bg-black/25'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 shadow-xs'
+                        : 'border-primary/60 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent shadow-xs'
+                      : 'border-dashed border-foreground/20 hover:border-primary/60 bg-foreground/[0.03] dark:bg-white/[0.04]'
                       }`}
                   >
                     {slot.teamA ? (
@@ -830,12 +891,12 @@ export function ManualBracketBuilder({
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           {slot.teamA === 'BYE' ? (
                             <>
-                              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                                 <Shield className="w-3.5 h-3.5" />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className="font-black text-xs text-emerald-400 block">BYE</span>
-                                <span className="text-[9px] text-foreground/40 block leading-tight truncate">
+                                <span className="font-black text-xs text-emerald-700 dark:text-emerald-400 block">BYE</span>
+                                <span className="text-[9px] text-foreground/55 block leading-tight truncate">
                                   Opponent advances to R2
                                 </span>
                               </div>
@@ -903,7 +964,7 @@ export function ManualBracketBuilder({
                                   </div>
                                 );
                               })()}
-                              <span className="font-bold text-xs text-foreground truncate">{slot.teamA.teamName}</span>
+                              <span className="font-bold text-xs text-foreground truncate">{formatTeamName(slot.teamA)}</span>
                             </>
                           )}
                         </div>
@@ -967,9 +1028,9 @@ export function ManualBracketBuilder({
                   <div
                     className={`min-h-[46px] rounded-xl border-2 flex items-center px-3 transition-all ${slot.teamB
                       ? slot.teamB === 'BYE'
-                        ? 'border-emerald-500/60 bg-emerald-500/10 shadow-sm cursor-pointer'
-                        : 'border-primary/60 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent shadow-sm cursor-pointer'
-                      : 'border-dashed border-white/15 hover:border-primary/50 bg-black/25'
+                        ? 'border-emerald-500/60 bg-emerald-500/10 shadow-xs cursor-pointer'
+                        : 'border-primary/60 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent shadow-xs cursor-pointer'
+                      : 'border-dashed border-foreground/20 hover:border-primary/60 bg-foreground/[0.03] dark:bg-white/[0.04]'
                       }`}
                   >
                     {slot.teamB ? (
@@ -980,12 +1041,12 @@ export function ManualBracketBuilder({
                         >
                           {slot.teamB === 'BYE' ? (
                             <>
-                              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                                 <Shield className="w-3.5 h-3.5" />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className="font-black text-xs text-emerald-400 block">BYE</span>
-                                <span className="text-[9px] text-foreground/40 block leading-tight truncate">
+                                <span className="font-black text-xs text-emerald-700 dark:text-emerald-400 block">BYE</span>
+                                <span className="text-[9px] text-foreground/55 block leading-tight truncate">
                                   Opponent advances to R2
                                 </span>
                               </div>
@@ -1053,7 +1114,7 @@ export function ManualBracketBuilder({
                                   </div>
                                 );
                               })()}
-                              <span className="font-bold text-xs text-foreground truncate">{slot.teamB.teamName}</span>
+                              <span className="font-bold text-xs text-foreground truncate">{formatTeamName(slot.teamB)}</span>
                             </>
                           )}
                         </div>
@@ -1136,8 +1197,9 @@ export function ManualBracketBuilder({
                   </p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveSelection(null)}
-                  className="p-1.5 rounded-full hover:bg-white/10 text-foreground/60 transition-colors"
+                  className="p-1.5 rounded-full hover:bg-foreground/10 text-foreground/60 hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1151,22 +1213,20 @@ export function ManualBracketBuilder({
                     type="button"
                     onClick={handleSelectBye}
                     disabled={otherPositionIsBye || remainingByesCount <= 0}
-                    className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all group ${otherPositionIsBye
-                      ? 'opacity-40 border-white/10 bg-white/[0.02] cursor-not-allowed'
-                      : remainingByesCount <= 0
-                        ? 'opacity-40 border-white/10 bg-white/[0.02] cursor-not-allowed'
-                        : 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 active:scale-[0.99]'
+                    className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all group ${otherPositionIsBye || remainingByesCount <= 0
+                      ? 'opacity-45 border-foreground/10 bg-foreground/[0.03] cursor-not-allowed'
+                      : 'bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20 active:scale-[0.99] cursor-pointer'
                       }`}
                   >
                     <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover:scale-110 transition-transform shrink-0">
                         <Shield className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <span className="font-black text-xs text-emerald-400 block">
+                        <span className="font-black text-xs text-emerald-700 dark:text-emerald-400 block">
                           {otherPositionIsBye ? 'BYE Not Allowed' : 'Assign BYE'}
                         </span>
-                        <span className="text-[10px] text-foreground/50 block truncate">
+                        <span className="text-[10px] text-foreground/60 block truncate">
                           {otherPositionIsBye
                             ? 'Opponent in this match is already a BYE'
                             : 'Opponent advances automatically to Round 2'}
@@ -1174,7 +1234,7 @@ export function ManualBracketBuilder({
                       </div>
                     </div>
                     {!otherPositionIsBye && (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-400 shrink-0">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-black bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 shrink-0">
                         {remainingByesCount} Left
                       </span>
                     )}
@@ -1183,7 +1243,7 @@ export function ManualBracketBuilder({
 
                 {/* Roster Teams List */}
                 <div className="space-y-1.5 pt-1">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/40 px-1 block">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/55 px-1 block">
                     Registered Teams ({unassignedTeamsCount} unassigned)
                   </span>
 
@@ -1195,16 +1255,16 @@ export function ManualBracketBuilder({
                         key={reg.registrationUuid || reg.uuid}
                         type="button"
                         onClick={() => handleSelectTeam(reg)}
-                        className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all ${assigned
-                          ? 'opacity-40 border-white/5 bg-white/[0.02]'
-                          : 'border-white/10 hover:border-primary/50 hover:bg-primary/5 bg-surface'
+                        className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all cursor-pointer ${assigned
+                          ? 'opacity-45 border-foreground/10 bg-foreground/[0.03]'
+                          : 'border-foreground/15 hover:border-primary/50 hover:bg-primary/5'
                           }`}
-                        style={!assigned ? { backgroundColor: 'var(--athlon-surface)' } : {}}
+                        style={!assigned ? { backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' } : {}}
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           <Users className={`w-4 h-4 shrink-0 ${assigned ? 'text-foreground/30' : 'text-primary'}`} />
                           <span className={`font-bold text-xs truncate ${assigned ? 'text-foreground/40' : 'text-foreground'}`}>
-                            {reg.teamName}
+                            {formatTeamName(reg)}
                           </span>
                         </div>
                         {assigned && (
@@ -1216,6 +1276,262 @@ export function ManualBracketBuilder({
                     );
                   })}
                 </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── PUBLISH CONFIRMATION & ALERT MODAL ─────────────────────────── */}
+      {alertModal && (() => {
+        const isSuccess = alertModal.type === 'success';
+        const isError = alertModal.type === 'error';
+        const isWarning = alertModal.type === 'warning';
+        const isConfirm = alertModal.type === 'confirm-publish';
+
+        const accentColor = isError
+          ? '#f43f5e'
+          : isWarning
+            ? '#f59e0b'
+            : isSuccess
+              ? '#10b981'
+              : 'var(--athlon-primary)';
+
+        const badgeLabel = isSuccess
+          ? 'Bracket Live'
+          : isError
+            ? 'Publish Error'
+            : isWarning
+              ? 'Action Needed'
+              : 'Ready to Publish';
+
+        const handleDismiss = () => {
+          if (isSubmitting) return;
+          if (isSuccess) {
+            setAlertModal(null);
+            onComplete();
+          } else {
+            setAlertModal(null);
+          }
+        };
+
+        return (
+          <div
+            className="fixed inset-0 z-[130] flex items-center justify-center bg-black/65 backdrop-blur-md p-4 animate-in fade-in duration-150"
+            onClick={handleDismiss}
+          >
+            <div
+              className="w-full max-w-[360px] rounded-[28px] border shadow-2xl overflow-hidden animate-in zoom-in-95 fade-in duration-200 relative"
+              style={{
+                backgroundColor: 'var(--athlon-card)',
+                borderColor: 'var(--athlon-border)',
+                boxShadow: '0 24px 56px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--athlon-border)',
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Top Hero Band with Gradient & Dot-Matrix Texture */}
+              <div
+                className="relative px-6 pt-6 pb-5 text-center overflow-hidden"
+                style={{
+                  background: `linear-gradient(165deg, color-mix(in srgb, ${accentColor} 18%, transparent) 0%, color-mix(in srgb, ${accentColor} 4%, transparent) 60%, transparent 100%)`,
+                }}
+              >
+                {/* Top Energy Rail */}
+                <div
+                  className="absolute top-0 inset-x-0 h-[3px]"
+                  style={{
+                    background: `linear-gradient(90deg, transparent 0%, ${accentColor} 50%, transparent 100%)`,
+                  }}
+                />
+
+                {/* Dot-Matrix Texture */}
+                <div
+                  className="absolute inset-0 opacity-[0.14] pointer-events-none"
+                  style={{
+                    backgroundImage: `radial-gradient(circle, ${accentColor} 1.2px, transparent 1.2px)`,
+                    backgroundSize: '14px 14px',
+                  }}
+                />
+
+                {/* Close Button */}
+                {!isSubmitting && (
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    aria-label="Close"
+                    className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full border flex items-center justify-center text-foreground/55 hover:text-foreground hover:bg-foreground/10 active:scale-95 transition-all z-20 cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--athlon-surface)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+
+                {/* Status Pill */}
+                <div
+                  className={`relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[9.5px] font-black uppercase tracking-widest mb-4 ${
+                    isError
+                      ? 'bg-rose-500/15 border-rose-500/30 text-rose-600 dark:text-rose-400'
+                      : isWarning
+                        ? 'bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-400'
+                        : isSuccess
+                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-primary/15 border-primary/30 text-primary'
+                  }`}
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full animate-pulse"
+                    style={{ backgroundColor: accentColor }}
+                  />
+                  <span>{badgeLabel}</span>
+                </div>
+
+                {/* Layered Double-Bezel Emblem */}
+                <div className="relative z-10 w-[72px] h-[72px] mx-auto mb-3.5">
+                  <div
+                    className="absolute inset-0 rounded-[22px] blur-xl opacity-35 animate-pulse"
+                    style={{ backgroundColor: accentColor }}
+                  />
+                  <div className="relative w-full h-full rounded-[22px] p-[3px] bg-white dark:bg-white/10 border border-black/[0.06] dark:border-white/15 shadow-lg">
+                    <div
+                      className={`w-full h-full rounded-[19px] flex items-center justify-center border ${
+                        isSuccess
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : isError
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : isWarning
+                              ? 'text-amber-600 dark:text-amber-400'
+                              : 'text-primary'
+                      }`}
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      {isSuccess ? (
+                        <CheckCircle2 className="w-8 h-8" />
+                      ) : isError || isWarning ? (
+                        <AlertCircle className="w-8 h-8" />
+                      ) : (
+                        <Trophy className="w-8 h-8" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Title & Subtitle */}
+                <div className="relative z-10 space-y-1.5">
+                  <h3 className="text-xl font-black text-foreground tracking-tight leading-tight">
+                    {alertModal.title}
+                  </h3>
+                  <p className="text-xs text-foreground/65 leading-relaxed max-w-[290px] mx-auto">
+                    {alertModal.message}
+                  </p>
+                </div>
+              </div>
+
+              {/* Bottom Details & Actions */}
+              <div className="px-6 pt-3 pb-6 space-y-4">
+                {isConfirm && (
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div
+                      className="p-2.5 rounded-2xl border"
+                      style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                    >
+                      <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/50 block">
+                        Draw
+                      </span>
+                      <span className="text-sm font-black font-mono text-foreground block mt-0.5">
+                        {drawSize}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-2xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-500/20">
+                      <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/55 block">
+                        Round 1
+                      </span>
+                      <span className="text-sm font-black font-mono text-amber-700 dark:text-amber-400 block mt-0.5">
+                        {round1ActiveMatches}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-2xl bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border border-emerald-500/20">
+                      <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/55 block">
+                        Byes
+                      </span>
+                      <span className="text-sm font-black font-mono text-emerald-700 dark:text-emerald-400 block mt-0.5">
+                        {totalByes}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {isSuccess && (
+                  <div
+                    className="p-3 rounded-2xl border flex items-center gap-2.5 text-left"
+                    style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  >
+                    <div className="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                    <span className="text-[11px] font-semibold text-foreground/75 leading-snug">
+                      Fixtures are live and ready for court scheduling &amp; umpiring.
+                    </span>
+                  </div>
+                )}
+
+                {/* Action Buttons */}
+                {isConfirm ? (
+                  <div className="flex items-center gap-2.5 pt-0.5">
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={() => setAlertModal(null)}
+                      className="flex-1 h-11 rounded-2xl border text-xs font-extrabold uppercase tracking-wider text-foreground/75 hover:text-foreground hover:bg-foreground/5 active:scale-[0.98] transition-all disabled:opacity-50 cursor-pointer"
+                      style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSubmitting}
+                      onClick={executePublish}
+                      className="flex-1 h-11 rounded-2xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer"
+                      style={{ boxShadow: '0 6px 18px -4px var(--athlon-primary-glow)' }}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                          <span>Publishing...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>Publish Now</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                ) : isSuccess ? (
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    className="w-full h-11 rounded-2xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    style={{ boxShadow: '0 6px 18px -4px var(--athlon-primary-glow)' }}
+                  >
+                    <span>View Published Bracket</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleDismiss}
+                    className="w-full h-11 rounded-2xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all cursor-pointer"
+                    style={{ boxShadow: '0 6px 18px -4px var(--athlon-primary-glow)' }}
+                  >
+                    Got It
+                  </button>
+                )}
               </div>
             </div>
           </div>

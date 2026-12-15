@@ -21,6 +21,9 @@ import com.athlon.identityservice.subscription.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,6 +47,8 @@ public class CommunityEntitlementService {
     private final OrganizationRepository organizationRepository;
     private final CommunityDetailsRepository communityDetailsRepository;
     private final CommunityMemberRepository communityMemberRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public CommunityEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -54,7 +59,9 @@ public class CommunityEntitlementService {
             OrganizationSubscriptionRepository orgSubRepository,
             OrganizationRepository organizationRepository,
             CommunityDetailsRepository communityDetailsRepository,
-            CommunityMemberRepository communityMemberRepository
+            CommunityMemberRepository communityMemberRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -65,6 +72,8 @@ public class CommunityEntitlementService {
         this.organizationRepository = organizationRepository;
         this.communityDetailsRepository = communityDetailsRepository;
         this.communityMemberRepository = communityMemberRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -329,6 +338,17 @@ public class CommunityEntitlementService {
                 .count();
         dto.setCurrentCoordinators(currentCoordinators);
 
+        // Check for pending admin approval requests
+        requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(org.getOrganizationId(), "PENDING")
+                .ifPresent(req -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(req);
+                    dto.setPendingRequestStatus(req.getRequestStatus());
+                    dto.setPendingAmount(req.getAmount());
+                    dto.setPendingCreatedAt(req.getCreatedAt());
+                    dto.setPendingPlanCode(req.getPlanCode());
+                    dto.setPendingPlanName(req.getPlanName());
+                });
+
         return dto;
     }
 
@@ -338,13 +358,42 @@ public class CommunityEntitlementService {
 
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your community subscription has expired. Please renew to continue accepting member join requests."
+                    "Your community subscription has expired. Please renew to continue accepting member join requests.",
+                    entitlements.getActivePlanCode(),
+                    "SUBSCRIPTION_EXPIRED"
             );
         }
 
         if (entitlements.getMaxMembers() != null && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
             throw new SubscriptionEntitlementException(
-                    "Community member limit reached (" + entitlements.getMaxMembers() + " members). Please upgrade to Community Pro for up to 250 members."
+                    "Community member limit reached (" + entitlements.getMaxMembers() + " members). Please upgrade to Community Pro for up to 250 members.",
+                    entitlements.getActivePlanCode(),
+                    "MAX_MEMBERS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateCoordinatorCapacity(UUID communityUuid) {
+        CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
+        if (entitlements.getMaxCoordinators() != null && entitlements.getCurrentCoordinators() >= entitlements.getMaxCoordinators()) {
+            throw new SubscriptionEntitlementException(
+                    "Community coordinator limit reached (" + entitlements.getMaxCoordinators() + " coordinators). Please upgrade to Community Pro for up to 5 coordinators.",
+                    entitlements.getActivePlanCode(),
+                    "MAX_COORDINATORS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void assertFeature(UUID communityUuid, String featureCode) {
+        CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
+        boolean enabled = entitlements.getFeatures() != null && Boolean.TRUE.equals(entitlements.getFeatures().get(featureCode));
+        if (!enabled) {
+            throw new SubscriptionEntitlementException(
+                    "Feature '" + featureCode + "' requires Community Pro (₹199/month). Please upgrade your community plan to unlock it.",
+                    entitlements.getActivePlanCode(),
+                    featureCode
             );
         }
     }
@@ -369,7 +418,38 @@ public class CommunityEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
                 .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: " + targetCode));
 
-        // Close any existing active subscription
+        boolean isFree = "COMMUNITY_FREE".equalsIgnoreCase(targetCode);
+
+        if (!isFree) {
+            String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
+            int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
+            BigDecimal amount = "YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(1990) : BigDecimal.valueOf(199);
+
+            // Submit PENDING PlatformSubscriptionRequest for Admin verification
+            adminSubscriptionRequestService.submitSubscriptionRequest(
+                    org.getOrganizationId(),
+                    org.getOrganizationUuid(),
+                    org.getUserId(),
+                    org.getUserUuid(),
+                    plan.getPlanId(),
+                    plan.getPlanUuid(),
+                    "PLAN_SUBSCRIPTION",
+                    plan.getPlanCode(),
+                    plan.getName(),
+                    "COMMUNITY",
+                    cycle,
+                    months,
+                    amount,
+                    "MANUAL_VERIFICATION",
+                    request.getPaymentReference() != null ? request.getPaymentReference() : "COMMUNITY_SUB_" + System.currentTimeMillis(),
+                    null,
+                    null
+            );
+
+            return getCommunityEntitlements(org);
+        }
+
+        // Close any existing active subscription for free plan activation
         orgSubRepository.findByOrganizationIdAndStatus(org.getOrganizationId(), "ACTIVE")
                 .ifPresent(existing -> {
                     existing.setStatus("SUPERSEDED");
@@ -378,9 +458,7 @@ public class CommunityEntitlementService {
 
         LocalDateTime now = LocalDateTime.now();
         String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
-        LocalDateTime endDate = "COMMUNITY_FREE".equalsIgnoreCase(targetCode)
-                ? now.plusYears(100)
-                : ("YEARLY".equals(cycle) ? now.plusYears(1) : now.plusMonths(1));
+        LocalDateTime endDate = now.plusYears(100);
 
         OrganizationSubscription sub = new OrganizationSubscription();
         sub.setOrganizationId(org.getOrganizationId());
@@ -390,15 +468,14 @@ public class CommunityEntitlementService {
         sub.setStartDate(now);
         sub.setEndDate(endDate);
         sub.setStatus("ACTIVE");
-        sub.setPaymentReference(request.getPaymentReference() != null ? request.getPaymentReference() : "WEB_COMMUNITY_" + System.currentTimeMillis());
+        sub.setPaymentReference(request.getPaymentReference() != null ? request.getPaymentReference() : "WEB_COMMUNITY_FREE");
 
         orgSubRepository.save(sub);
 
         // Sync CommunityDetails entity
         communityDetailsRepository.findByOrganizationUuid(org.getOrganizationUuid()).ifPresent(details -> {
-            boolean isPro = "COMMUNITY_PRO".equalsIgnoreCase(targetCode);
-            details.setPlanType(isPro ? CommunityPlanType.COMMUNITY_PRO : CommunityPlanType.COMMUNITY_FREE);
-            details.setMaxMembers(isPro ? 250 : 50);
+            details.setPlanType(CommunityPlanType.COMMUNITY_FREE);
+            details.setMaxMembers(50);
             communityDetailsRepository.save(details);
         });
 

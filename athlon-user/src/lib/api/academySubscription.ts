@@ -51,9 +51,22 @@ export interface AcademyEntitlements {
   currentCentres: number;
   centresRemaining: number;
 
+  maxBatches?: number;
+  currentBatches?: number;
+  isExpired?: boolean;
+
   // Addons & Features
+  limits?: Record<string, number>;
   activeAddons: AcademyAddonSummary[];
   features: Record<string, boolean>;
+
+  // Pending Admin Approval Request info
+  pendingPlanCode?: string;
+  pendingPlanName?: string;
+  pendingBillingCycle?: string;
+  pendingRequestStatus?: string;
+  pendingAmount?: number;
+  pendingCreatedAt?: string;
 }
 
 export interface SubscribeAcademyPlanRequest {

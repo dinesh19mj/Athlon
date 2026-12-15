@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { ClubFinanceService, ClubFinance, FinanceSummary, CreateFinancePayload } from '@/lib/api/clubFinance';
 import { OrganizationService, OrganizationMemberResponse } from '@/lib/api/organization';
@@ -9,6 +9,7 @@ import { UserService } from '@/lib/api/user';
 import AcademyFinancesView from '@/components/academy/AcademyFinancesView';
 import CoachFinancesView from '@/components/coach/CoachFinancesView';
 import OrganizerFinancesView from '@/components/organizer/OrganizerFinancesView';
+import VenueFinancesView from '@/components/venue/VenueFinancesView';
 import {
   Plus,
   Search,
@@ -80,12 +81,21 @@ const QUICK_AMOUNT_PRESETS = [500, 1000, 1500, 2000, 5000];
 
 export default function FinancesPage() {
   const params = useParams();
+  const router = useRouter();
   const orgIdParam = (params?.orgId as string) || '';
   const { getActiveOrganization, organizations } = useWorkspaceStore();
   const activeOrg = getActiveOrganization();
   const org = activeOrg || organizations?.find((o) => o.id === orgIdParam);
 
   const orgUuid = (org?.id || orgIdParam) as string;
+  const isVenueOrg =
+    org?.type === 'COURT' || (org?.type as string) === 'VENUE_MANAGER' || (org?.type as string) === 'VENUE';
+
+  useEffect(() => {
+    if (isVenueOrg && orgUuid) {
+      router.replace(`/org/${orgUuid}/venue/finances`);
+    }
+  }, [isVenueOrg, orgUuid, router]);
 
   if (org?.type === 'ACADEMY') {
     return <AcademyFinancesView orgUuid={orgUuid} orgName={org.name || 'Academy'} />;
@@ -97,6 +107,10 @@ export default function FinancesPage() {
 
   if (org?.type === 'ORGANIZER' || org?.type === 'ASSOCIATION') {
     return <OrganizerFinancesView orgUuid={orgUuid} orgName={org.name || 'Organizer Workspace'} />;
+  }
+
+  if (isVenueOrg) {
+    return <VenueFinancesView orgUuid={orgUuid} orgName={org?.name || 'Court Venue'} />;
   }
 
   return <ClubFinancesView orgUuid={orgUuid} orgName={org?.name || 'Club'} org={org} />;

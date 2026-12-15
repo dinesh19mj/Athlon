@@ -35,19 +35,22 @@ public class AcademyStaffService {
     private final UserRepository userRepository;
     private final UserProfileRepository userProfileRepository;
     private final OrganizationMemberRepository organizationMemberRepository;
+    private final com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService;
 
     public AcademyStaffService(AcademyStaffRepository staffRepository,
                                OrganizationRepository organizationRepository,
                                AcademyCentreRepository centreRepository,
                                UserRepository userRepository,
                                UserProfileRepository userProfileRepository,
-                               OrganizationMemberRepository organizationMemberRepository) {
+                               OrganizationMemberRepository organizationMemberRepository,
+                               com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService) {
         this.staffRepository = staffRepository;
         this.organizationRepository = organizationRepository;
         this.centreRepository = centreRepository;
         this.userRepository = userRepository;
         this.userProfileRepository = userProfileRepository;
         this.organizationMemberRepository = organizationMemberRepository;
+        this.academyEntitlementService = academyEntitlementService;
     }
 
     public List<AcademyStaffResponse> getStaffByOrganization(UUID organizationUuid, String staffType) {
@@ -162,6 +165,9 @@ public class AcademyStaffService {
             }
             staff.setUpdatedBy(currentUserId);
         } else {
+            if ("ACADEMY".equalsIgnoreCase(organization.getType()) && "COACH".equalsIgnoreCase(staffType)) {
+                academyEntitlementService.validateCoachCapacity(organization.getOrganizationId());
+            }
             staff = new AcademyStaff(
                     organization.getOrganizationId(),
                     organization.getOrganizationUuid(),

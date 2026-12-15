@@ -47,6 +47,8 @@ import {
   ZoomIn,
   X,
   Edit2,
+  List,
+  GalleryHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -143,6 +145,8 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
   const [registrationCategoryFilter, setRegistrationCategoryFilter] = useState<string>('ALL');
   const [teamCategoryFilter, setTeamCategoryFilter] = useState<string>('ALL');
   const [matchesMobileFilter, setMatchesMobileFilter] = useState<'ALL' | 'LIVE' | 'SCHEDULED' | 'COMPLETED'>('ALL');
+  const [selectedLiveRound, setSelectedLiveRound] = useState<string>('ALL');
+  const [liveMatchViewMode, setLiveMatchViewMode] = useState<'slide' | 'list'>('slide');
   const [copied, setCopied] = useState(false);
   const [playerPhotos, setPlayerPhotos] = useState<Record<string, string>>({});
   const [previewPhotoModal, setPreviewPhotoModal] = useState<{
@@ -626,7 +630,7 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
       if (tournament.tournamentType === 'KNOCKOUT' || !tournament.tournamentType) {
         const approved = approvedRegistrations;
         const totalTeams = approved.length;
-        const drawSize = selectedDrawSize;
+        const drawSize = Math.max(4, Math.pow(2, Math.ceil(Math.log2(totalTeams || 4))));
         const totalPairings = drawSize / 2;
         const totalByes = Math.max(0, drawSize - totalTeams);
 
@@ -795,6 +799,116 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
   const liveMatches = useMemo(() => matches.filter((m) => m.status === 'LIVE'), [matches]);
   const completedMatches = useMemo(() => matches.filter((m) => m.status === 'COMPLETED'), [matches]);
 
+  // Derive accurate round labels & order for Live Match Center (backend roundName/roundNumber OR bracket nextMatchUuid tree)
+  const liveMatchRoundInfoMap = useMemo(() => {
+    const infoMap = new Map<string, { key: string; label: string; order: number }>();
+    const byUuid = new Map<string, Match>();
+    const childrenMap = new Map<string, Match[]>();
+
+    matches.forEach((m) => {
+      byUuid.set(m.uuid, m);
+    });
+    matches.forEach((m) => {
+      if (m.nextMatchUuid && byUuid.has(m.nextMatchUuid)) {
+        if (!childrenMap.has(m.nextMatchUuid)) childrenMap.set(m.nextMatchUuid, []);
+        childrenMap.get(m.nextMatchUuid)!.push(m);
+      }
+    });
+
+    const depthFromRoot = new Map<string, number>();
+    const treeMaxDepth = new Map<string, number>();
+
+    const roots = matches.filter((m) => !m.nextMatchUuid || !byUuid.has(m.nextMatchUuid));
+    roots.forEach((root) => {
+      const visited: Array<{ uuid: string; depth: number }> = [];
+      const queue: Array<{ uuid: string; depth: number }> = [{ uuid: root.uuid, depth: 0 }];
+      const seen = new Set<string>([root.uuid]);
+      let maxD = 0;
+
+      while (queue.length > 0) {
+        const curr = queue.shift()!;
+        visited.push(curr);
+        if (curr.depth > maxD) maxD = curr.depth;
+        const kids = childrenMap.get(curr.uuid) || [];
+        kids.forEach((k) => {
+          if (!seen.has(k.uuid)) {
+            seen.add(k.uuid);
+            queue.push({ uuid: k.uuid, depth: curr.depth + 1 });
+          }
+        });
+      }
+
+      visited.forEach(({ uuid, depth }) => {
+        depthFromRoot.set(uuid, depth);
+        treeMaxDepth.set(uuid, maxD);
+      });
+    });
+
+    const getNameOrder = (label: string, roundNum?: number | null): number => {
+      if (typeof roundNum === 'number' && !isNaN(roundNum) && roundNum > 0) return roundNum;
+      const l = label.toLowerCase();
+      if (l.includes('round of 64')) return 1;
+      if (l.includes('round of 32')) return 2;
+      if (l.includes('round of 16') || l.includes('pre-quarter')) return 3;
+      const rMatch = l.match(/round\s*(\d+)/);
+      if (rMatch) return parseInt(rMatch[1], 10);
+      if (l.includes('pool') || l.includes('group') || l.includes('league')) return 10;
+      if (l.includes('quarter')) return 90;
+      if (l.includes('semi')) return 95;
+      if (l.includes('3rd') || l.includes('third') || l.includes('bronze')) return 98;
+      if (l.includes('final')) return 100;
+      return 50;
+    };
+
+    matches.forEach((m) => {
+      if (m.roundName && m.roundName.trim()) {
+        const label = m.roundName.trim();
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: getNameOrder(label, m.roundNumber) });
+        return;
+      }
+      if (typeof m.roundNumber === 'number' && !isNaN(m.roundNumber) && m.roundNumber > 0) {
+        const label = `Round ${m.roundNumber}`;
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: m.roundNumber });
+        return;
+      }
+      const d = depthFromRoot.get(m.uuid);
+      const maxD = treeMaxDepth.get(m.uuid) ?? 0;
+      if (d !== undefined && maxD >= 1) {
+        const roundIdx = maxD - d + 1;
+        let label = `Round ${roundIdx}`;
+        if (d === 0) label = 'Final';
+        else if (d === 1) label = 'Semifinals';
+        else if (d === 2) label = 'Quarterfinals';
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: roundIdx });
+        return;
+      }
+      if (m.poolName && m.poolName.trim()) {
+        const label = `${m.poolName.trim()} Stage`;
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: 0 });
+        return;
+      }
+      infoMap.set(m.uuid, { key: 'round 1', label: 'Round 1', order: 1 });
+    });
+
+    return infoMap;
+  }, [matches]);
+
+  const liveAvailableRounds = useMemo(() => {
+    const scheduled = matches.filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null);
+    const map = new Map<string, { key: string; label: string; order: number; count: number }>();
+    scheduled.forEach((m) => {
+      const info = liveMatchRoundInfoMap.get(m.uuid) || { key: 'round 1', label: 'Round 1', order: 1 };
+      if (!map.has(info.key)) {
+        map.set(info.key, { ...info, count: 0 });
+      }
+      map.get(info.key)!.count += 1;
+    });
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.label.localeCompare(b.label);
+    });
+  }, [matches, liveMatchRoundInfoMap]);
+
   const filteredRegistrations = useMemo(() => {
     return registrations.filter((reg) => {
       if (
@@ -935,169 +1049,183 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
           </div>
 
           {/* Tournament Title & Status Header */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-5 pb-4 sm:pb-6">
-            <div className="space-y-1.5 sm:space-y-2.5 max-w-3xl">
-              {/* Badges Row - On mobile, Share button is placed here in place of reg.open */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center flex-wrap gap-1 sm:gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/25 text-primary text-[10px] sm:text-[11px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                    <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                    {tournament.sport || 'Sports'}
-                  </span>
+          {(() => {
+            const sDate = tournament.startDate ? new Date(tournament.startDate) : null;
+            const eDate = tournament.endDate ? new Date(tournament.endDate) : null;
+            const isSameDay =
+              sDate &&
+              eDate &&
+              sDate.getFullYear() === eDate.getFullYear() &&
+              sDate.getMonth() === eDate.getMonth() &&
+              sDate.getDate() === eDate.getDate();
+            const formattedDateRange = sDate
+              ? isSameDay || !eDate
+                ? sDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+                : `${sDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} – ${eDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`
+              : 'Date TBA';
 
-                  <span className="px-2 py-0.5 rounded-md bg-surface/70 border border-border/70 text-foreground/70 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider shadow-2xs">
-                    {isTeamEvent ? 'Team League' : tournament.tournamentType === 'LEAGUE' ? 'League' : 'Knockout'}
-                  </span>
+            const fullVenue = [tournament.location, tournament.city, tournament.district, tournament.state]
+              .filter(Boolean)
+              .join(', ');
 
-                  <span
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-2xs ${tournament.visibility === 'PUBLIC'
-                      ? 'bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border-emerald-500/25'
-                      : 'bg-amber-500/10 text-amber-500 dark:text-amber-400 border-amber-500/25'
-                      }`}
-                  >
-                    {tournament.visibility === 'PRIVATE' ? 'Internal Academy' : tournament.visibility || 'PRIVATE'}
-                  </span>
+            const formatLabel = isTeamEvent
+              ? 'Team League'
+              : tournament.tournamentType === 'LEAGUE'
+              ? 'League'
+              : 'Knockout';
 
-                  {academyTargetConfig?.centreName && (
-                    <span className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/25 text-blue-500 dark:text-blue-400 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                      <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                      Venue: {academyTargetConfig.centreName}
+            return (
+              <div className="pt-1 pb-4 sm:pb-5 space-y-3">
+                {/* Top Eyebrow Row: Sport · Format · Status + Mobile Share */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[10.5px] font-black uppercase tracking-widest">
+                    <span className="text-primary inline-flex items-center gap-1">
+                      <Sparkles className="w-3 h-3" />
+                      {tournament.sport || 'Sports'}
                     </span>
-                  )}
+                    <span className="text-foreground/25">·</span>
+                    <span className="text-foreground/60">{formatLabel}</span>
 
-                  {academyTargetConfig?.targetBatchNames && academyTargetConfig.targetBatchNames.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-md bg-purple-500/10 border border-purple-500/25 text-purple-500 dark:text-purple-400 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 shadow-2xs">
-                      <Users className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                      Batches: {academyTargetConfig.targetBatchNames.join(', ')}
-                    </span>
-                  )}
+                    {tournament.visibility === 'PRIVATE' && (
+                      <>
+                        <span className="text-foreground/25">·</span>
+                        <span className="text-amber-600 dark:text-amber-400">Internal</span>
+                      </>
+                    )}
 
-                  {liveMatches.length > 0 && (
-                    <span className="px-2 py-0.5 rounded-md bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/25 text-[10px] font-bold uppercase tracking-wider animate-pulse flex items-center gap-1 shadow-2xs">
-                      <Radio className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                      {liveMatches.length} Live
-                    </span>
-                  )}
-                </div>
-
-                {/* Share Button placed in place of reg.open on mobile */}
-                <button
-                  onClick={handleShare}
-                  title="Share Public Link"
-                  className="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-border/70 bg-surface/70 hover:bg-surface text-[10.5px] font-bold uppercase tracking-wider text-foreground/80 active:scale-95 transition-all shadow-2xs shrink-0"
-                >
-                  <Share2 className="w-3 h-3 text-primary" />
-                  <span>{copied ? 'Copied' : 'Share'}</span>
-                </button>
-              </div>
-
-              {/* Tournament Name - Refined, balanced heading size */}
-              <h1 className="text-base sm:text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight leading-snug">
-                {tournament.name}
-              </h1>
-
-              {/* Location, Dates, Fees & Registration Status Strip */}
-              <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[11px] sm:text-xs font-medium text-foreground/70 pt-0.5">
-                <div className="inline-flex items-center gap-1 shrink-0">
-                  <Calendar className="w-3 h-3 text-primary shrink-0" />
-                  <span>
-                    {new Date(tournament.startDate).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                    })}{' '}
-                    -{' '}
-                    {new Date(tournament.endDate).toLocaleDateString(undefined, {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}
-                  </span>
-                </div>
-
-                {(tournament.location || tournament.city || tournament.district || tournament.state) && (
-                  <>
-                    <span className="text-foreground/30 hidden xs:inline">•</span>
-                    <div className="inline-flex items-center gap-1 shrink-0 max-w-[150px] sm:max-w-none">
-                      <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
-                      <span className="truncate">
-                        {[tournament.location, tournament.city, tournament.district, tournament.state].filter(Boolean).join(', ')}
+                    {liveMatches.length > 0 && (
+                      <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/12 text-red-600 dark:text-red-400 text-[9.5px] font-black tracking-wider">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                        {liveMatches.length} Live
                       </span>
-                    </div>
-                  </>
-                )}
+                    )}
+                  </div>
 
-                <span className="text-foreground/30 hidden xs:inline">•</span>
-                <div className="inline-flex items-center gap-1 shrink-0 font-semibold text-emerald-500 dark:text-emerald-400">
-                  <Ticket className="w-3 h-3 shrink-0" />
-                  <span>
-                    {tournament.registrationFees ? `₹${tournament.registrationFees} Entry` : 'Free Entry'}
-                  </span>
+                  {/* Sleek Mobile Share Button */}
+                  <button
+                    onClick={handleShare}
+                    title="Share Public Link"
+                    className="sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider text-foreground/80 active:scale-95 transition-all shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <Share2 className="w-3 h-3 text-primary" />
+                    <span>{copied ? 'Copied' : 'Share'}</span>
+                  </button>
                 </div>
 
-                {/* Reg. Open Button placed right near Fees */}
-                <span className="text-foreground/30">•</span>
-                {tournament.status === 'COMPLETED' || tournament.status === 'FINISHED' ? (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1 bg-primary/20 text-primary border-primary/30 shadow-2xs shrink-0">
-                    <Trophy className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Completed
-                  </span>
-                ) : tournament.status === 'REGISTRATION_CLOSED' ? (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1 bg-rose-500/10 text-rose-500 dark:text-rose-400 border-rose-500/25 shadow-2xs shrink-0">
-                    <Lock className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> Reg. Closed
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border flex items-center gap-1 bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border-emerald-500/25 shadow-2xs shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Reg. Open
-                  </span>
-                )}
+                {/* Title + Desktop Actions */}
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+                  <div className="space-y-2 min-w-0">
+                    <h1 className="text-lg sm:text-2xl font-black text-foreground tracking-tight leading-snug">
+                      {tournament.name}
+                    </h1>
+
+                    {/* Clean Inline Metadata Strip (No Heavy Boxes) */}
+                    <div className="flex items-center flex-wrap gap-x-3.5 gap-y-1.5 text-xs font-semibold text-foreground/70">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span>{formattedDateRange}</span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5 text-foreground font-bold">
+                        <Ticket className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>{tournament.registrationFees ? `₹${tournament.registrationFees}` : 'Free Entry'}</span>
+                      </span>
+
+                      {tournament.status === 'COMPLETED' || tournament.status === 'FINISHED' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/12 text-primary text-[9.5px] font-black uppercase tracking-wider">
+                          <Trophy className="w-2.5 h-2.5" /> Completed
+                        </span>
+                      ) : tournament.status === 'REGISTRATION_CLOSED' ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[9.5px] font-black uppercase tracking-wider">
+                          <Lock className="w-2.5 h-2.5" /> Reg. Closed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[9.5px] font-black uppercase tracking-wider">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          Reg. Open
+                        </span>
+                      )}
+
+                      {fullVenue && (
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <MapPin className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span className="leading-snug">{fullVenue}</span>
+                        </span>
+                      )}
+
+                      {academyTargetConfig?.centreName && (
+                        <span className="inline-flex items-center gap-1 text-blue-600 dark:text-blue-400">
+                          <MapPin className="w-3.5 h-3.5 shrink-0" />
+                          <span>{academyTargetConfig.centreName}</span>
+                        </span>
+                      )}
+
+                      {academyTargetConfig?.targetBatchNames && academyTargetConfig.targetBatchNames.length > 0 && (
+                        <span className="inline-flex items-center gap-1 text-purple-600 dark:text-purple-400">
+                          <Users className="w-3.5 h-3.5 shrink-0" />
+                          <span>{academyTargetConfig.targetBatchNames.join(', ')}</span>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Crisp Modern Action Buttons Row (Unified Mobile + Desktop) */}
+                  <div className="flex items-center gap-2.5 w-full lg:w-auto pt-1 lg:pt-0 shrink-0">
+                    <button
+                      onClick={handleToggleRegistration}
+                      disabled={isUpdatingStatus}
+                      className="flex-1 lg:flex-initial h-10 flex items-center justify-center gap-2 px-4 rounded-xl border font-bold text-xs tracking-wide text-foreground hover:border-primary/40 transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer shadow-xs"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      {tournament.status === 'REGISTRATION_CLOSED' ? (
+                        <>
+                          <Unlock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span>Reopen Reg.</span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+                          <span>Close Reg.</span>
+                        </>
+                      )}
+                    </button>
+
+                    {tournament.status === 'REGISTRATION_CLOSED' && matches.length === 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('draws');
+                          setShowDrawModal(true);
+                        }}
+                        disabled={isGeneratingDraw}
+                        className="flex-1 lg:flex-initial h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-primary text-primary-foreground font-extrabold text-xs tracking-wide shadow-sm shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                      >
+                        <Swords className="w-3.5 h-3.5 stroke-[2.25] shrink-0" />
+                        <span>Generate Draw</span>
+                      </button>
+                    )}
+
+                    {matches.length > 0 && (
+                      <button
+                        onClick={() => setActiveTab('match setup')}
+                        className="flex-1 lg:flex-initial h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-primary text-primary-foreground font-extrabold text-xs tracking-wide shadow-sm shadow-primary/25 hover:opacity-95 active:scale-[0.98] transition-all whitespace-nowrap cursor-pointer"
+                      >
+                        <Sliders className="w-3.5 h-3.5 shrink-0" />
+                        <span>Match Setup</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
-            </div>
-
-            {/* Quick Actions Group - Refined, compact button on mobile */}
-            <div className="flex items-center gap-2 w-full sm:w-auto pt-0.5 sm:pt-0">
-              <button
-                onClick={handleToggleRegistration}
-                disabled={isUpdatingStatus}
-                className={`flex-1 sm:flex-initial h-8 sm:h-auto flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border font-bold text-[10.5px] uppercase tracking-wider transition-all shadow-2xs active:scale-95 whitespace-nowrap ${tournament.status === 'REGISTRATION_CLOSED'
-                  ? 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 dark:text-emerald-400 border-emerald-500/25'
-                  : 'bg-rose-500/10 hover:bg-rose-500/15 text-rose-500 dark:text-rose-400 border-rose-500/25'
-                  }`}
-              >
-                {tournament.status === 'REGISTRATION_CLOSED' ? (
-                  <>
-                    <Unlock className="w-3 h-3 shrink-0" />
-                    <span>Reopen Registration</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-3 h-3 shrink-0" />
-                    <span>Close Registration</span>
-                  </>
-                )}
-              </button>
-
-              {tournament.status === 'REGISTRATION_CLOSED' && matches.length === 0 && (
-                <button
-                  onClick={() => setShowDrawModal(true)}
-                  disabled={isGeneratingDraw}
-                  className="flex-1 sm:flex-initial h-8 sm:h-auto flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-black font-bold text-[10.5px] uppercase tracking-wider shadow-sm shadow-primary/20 active:scale-95 transition-all whitespace-nowrap"
-                >
-                  <Swords className="w-3 h-3 stroke-[2.5] shrink-0" />
-                  <span>Generate Draw</span>
-                </button>
-              )}
-
-              {matches.length > 0 && (
-                <button
-                  onClick={() => setActiveTab('match setup')}
-                  className="flex-1 sm:flex-initial h-8 sm:h-auto flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-black font-bold text-[10.5px] uppercase tracking-wider shadow-sm shadow-primary/20 active:scale-95 transition-all whitespace-nowrap"
-                >
-                  <Sliders className="w-3 h-3 shrink-0" />
-                  <span>Match Setup</span>
-                </button>
-              )}
-            </div>
-          </div>
+            );
+          })()}
 
           {/* Navigation Tabs Bar - Refined tabs */}
           <div
@@ -1580,9 +1708,10 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                     </button>
 
                     <button
+                      type="button"
                       onClick={() => {
+                        setActiveTab('draws');
                         if (matches.length === 0) setShowDrawModal(true);
-                        else setActiveTab('draws');
                       }}
                       className="w-full flex items-center justify-between p-3 rounded-xl border text-left hover:border-primary/50 transition-all text-xs font-bold"
                       style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
@@ -2518,18 +2647,42 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
               />
             ) : (
               <>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 mb-2">
-                  <div>
-                    <h3 className="text-base sm:text-xl font-bold sm:font-black text-foreground tracking-tight">Tournament Fixture</h3>
-                    <p className="text-[11px] sm:text-xs text-foreground/50 font-medium mt-0.5">
-                      View, export, or generate brackets for registered players and teams.
-                    </p>
+                {/* Redesigned Tournament Fixture Command Card */}
+                <div
+                  className="rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-xs relative overflow-visible z-20 space-y-3.5 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4"
+                  style={{
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                      <Swords className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-sm sm:text-lg font-black text-foreground tracking-tight leading-tight">
+                          Tournament Fixture
+                        </h3>
+                        {matches.length > 0 && (
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/25 font-mono">
+                            {matches.length} {matches.length === 1 ? 'Match' : 'Matches'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] sm:text-xs text-foreground/60 font-medium mt-0.5 leading-snug">
+                        {matches.length > 0
+                          ? 'View, export, or manage your live tournament brackets.'
+                          : 'Generate brackets for approved players and teams.'}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 sm:gap-3">
+                  <div className="flex items-center gap-2 flex-wrap sm:shrink-0">
                     {matches.length === 0 ? (
                       tournament.status === 'REGISTRATION_CLOSED' ? (
                         <button
+                          type="button"
                           onClick={() => {
                             const approvedCount = approvedRegistrations.length;
                             const recommended = Math.max(4, Math.pow(2, Math.ceil(Math.log2(approvedCount || 2))));
@@ -2537,13 +2690,14 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                             setShowDrawModal(true);
                           }}
                           disabled={isGeneratingDraw}
-                          className="h-8 sm:h-auto px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl bg-primary text-primary-foreground font-bold sm:font-black text-[11px] sm:text-sm uppercase tracking-wider shadow-sm shadow-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5"
+                          className="w-full sm:w-auto h-10 px-4 sm:px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-sm shadow-primary/20 active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                         >
-                          <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                          <Swords className="w-4 h-4 shrink-0" />
                           <span>{isGeneratingDraw ? 'Generating...' : 'Generate Draw'}</span>
                         </button>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => {
                             setModalDialog({
                               open: true,
@@ -2556,22 +2710,23 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                               },
                             });
                           }}
-                          className="h-8 sm:h-auto px-3 sm:px-4 py-1.5 sm:py-2.5 rounded-lg sm:rounded-xl border font-bold text-[10.5px] sm:text-xs uppercase tracking-wider text-foreground/60 hover:text-foreground hover:border-red-500/40 transition-all flex items-center gap-1.5 shadow-2xs"
-                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
+                          className="w-full sm:w-auto h-10 px-4 rounded-xl border font-bold text-xs uppercase tracking-wider text-foreground/70 hover:text-foreground hover:border-rose-500/40 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
                           title="Close registration first to generate draw"
                         >
-                          <Lock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 shrink-0" />
+                          <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           <span>Generate Draw (Locked)</span>
                         </button>
                       )
                     ) : (
-                      <div className="flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                         {matches.some((m) => m.poolId != null) && !matches.some((m) => m.poolId == null) && (
                           <button
+                            type="button"
                             onClick={() => setShowPlayoffModal(true)}
-                            className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black text-xs uppercase tracking-wider hover:opacity-90 shadow-md flex items-center gap-1.5"
+                            className="w-full sm:w-auto h-9 px-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black text-[11px] uppercase tracking-wider hover:opacity-90 shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
                           >
-                            <Trophy className="w-3.5 h-3.5" />
+                            <Trophy className="w-3.5 h-3.5 shrink-0" />
                             <span>Generate Championship Stage</span>
                           </button>
                         )}
@@ -2579,67 +2734,75 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                         {(tournament.tournamentType === 'LEAGUE' || tournament.tournamentType === 'TEAM_EVENT') &&
                           !matches.some((m) => m.poolId == null) && (
                             <button
+                              type="button"
                               onClick={handleGeneratePlayoffs}
                               disabled={isGeneratingPlayoffs}
-                              className="px-4 py-2 rounded-xl bg-secondary text-secondary-foreground font-bold text-xs hover:opacity-90 transition-opacity"
+                              className="w-full sm:w-auto h-9 px-3.5 rounded-xl bg-secondary text-secondary-foreground font-bold text-xs hover:opacity-90 transition-opacity cursor-pointer"
                             >
                               {isGeneratingPlayoffs ? 'Generating Playoffs...' : 'Generate Playoffs'}
                             </button>
                           )}
 
-                        <div className="relative inline-block">
+                        <div className="relative flex-1 sm:flex-initial">
                           <button
+                            type="button"
                             onClick={() => setShowDownloadMenu((prev) => !prev)}
                             disabled={isDownloading}
-                            className="flex items-center gap-1.5 px-4 py-2 rounded-xl border text-xs font-bold text-foreground hover:bg-white/5 transition-all"
+                            className="w-full h-9 flex items-center justify-center gap-1.5 px-3.5 rounded-xl border text-xs font-extrabold text-foreground hover:bg-foreground/5 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
                             style={{
                               backgroundColor: 'var(--athlon-surface)',
                               borderColor: 'var(--athlon-border)',
                             }}
                             title="Download full tournament fixture"
                           >
-                            {isDownloading ? <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" /> : <Download className="w-3.5 h-3.5 text-primary" />}
-                            <span>Download All</span>
-                            <ChevronDown className="w-3 h-3 opacity-60" />
+                            {isDownloading ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5 text-primary shrink-0" />
+                            )}
+                            <span>Download</span>
+                            <ChevronDown className="w-3 h-3 opacity-60 shrink-0" />
                           </button>
 
                           {showDownloadMenu && (
                             <div
-                              className="absolute right-0 top-full mt-1.5 w-44 rounded-2xl border p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-md"
+                              className="absolute left-0 sm:left-auto sm:right-0 top-full mt-1.5 w-44 rounded-2xl border p-1.5 shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-md"
                               style={{
                                 backgroundColor: 'var(--athlon-card)',
                                 borderColor: 'var(--athlon-border)',
                               }}
                             >
                               <button
+                                type="button"
                                 onClick={() => {
                                   setShowDownloadMenu(false);
                                   handleDownloadPng();
                                 }}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-bold text-foreground hover:bg-white/5 hover:text-primary transition-all group"
+                                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-bold text-foreground hover:bg-foreground/5 hover:text-primary transition-all group cursor-pointer"
                               >
                                 <div className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary group-hover:scale-105 transition-transform">
                                   <FileImage className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="flex flex-col">
                                   <span>Download PNG</span>
-                                  <span className="text-[10px] text-foreground/40 font-medium">Image format</span>
+                                  <span className="text-[10px] text-foreground/50 font-medium">Image format</span>
                                 </div>
                               </button>
 
                               <button
+                                type="button"
                                 onClick={() => {
                                   setShowDownloadMenu(false);
                                   handleDownloadPdf();
                                 }}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-bold text-foreground hover:bg-white/5 hover:text-red-400 transition-all group"
+                                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs font-bold text-foreground hover:bg-foreground/5 hover:text-rose-500 transition-all group cursor-pointer"
                               >
-                                <div className="w-6 h-6 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 group-hover:scale-105 transition-transform">
+                                <div className="w-6 h-6 rounded-lg bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500 group-hover:scale-105 transition-transform">
                                   <FileText className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="flex flex-col">
                                   <span>Download PDF</span>
-                                  <span className="text-[10px] text-foreground/40 font-medium">Print document</span>
+                                  <span className="text-[10px] text-foreground/50 font-medium">Print document</span>
                                 </div>
                               </button>
                             </div>
@@ -2647,10 +2810,12 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                         </div>
 
                         <button
+                          type="button"
                           onClick={handleDeleteDraw}
-                          className="px-4 py-2 rounded-xl bg-red-500/15 text-red-400 border border-red-500/30 font-bold text-xs hover:bg-red-500/25 transition-colors"
+                          className="flex-1 sm:flex-initial h-9 px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-extrabold text-xs active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
                         >
-                          Delete Draw
+                          <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                          <span>Delete Draw</span>
                         </button>
                       </div>
                     )}
@@ -2724,219 +2889,286 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                 {showDrawModal && (() => {
                   const approvedCount = approvedRegistrations.length;
                   const recommended = Math.max(4, Math.pow(2, Math.ceil(Math.log2(approvedCount || 4))));
-                  const activeDrawSize = selectedDrawSize >= approvedCount ? selectedDrawSize : recommended;
+                  const activeDrawSize = recommended;
                   const modalByes = Math.max(0, activeDrawSize - approvedCount);
                   const modalR1Matches = Math.max(0, approvedCount - (activeDrawSize / 2));
                   const directR2Teams = modalByes;
+                  const tournamentTypeUpper = (tournament?.tournamentType || 'KNOCKOUT').toUpperCase();
+                  const isPoolLeague =
+                    tournamentTypeUpper === 'LEAGUE' ||
+                    tournamentTypeUpper === 'POOL_LEAGUE' ||
+                    tournamentTypeUpper === 'POOLS';
+                  const isKnockout = tournamentTypeUpper === 'KNOCKOUT';
 
                   return (
-                    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-150">
+                    <div
+                      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/65 backdrop-blur-md p-0 sm:p-4 animate-in fade-in duration-150"
+                      onClick={() => setShowDrawModal(false)}
+                    >
                       <div
-                        className="rounded-t-[28px] sm:rounded-3xl border w-full max-w-lg shadow-2xl p-5 sm:p-7 space-y-4 sm:space-y-5 animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
-                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                        className="rounded-t-[28px] sm:rounded-[28px] border w-full max-w-lg shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-200 max-h-[90dvh] relative"
+                        style={{
+                          backgroundColor: 'var(--athlon-card)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                        onClick={(e) => e.stopPropagation()}
                       >
-                        {/* Modal Header */}
-                        <div className="flex items-center justify-between border-b pb-3.5" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <div className="flex items-center gap-2.5 sm:gap-3">
-                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
-                              <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
+                        {/* Top Energy Accent Rail */}
+                        <div
+                          className="absolute top-0 inset-x-0 h-[2.5px] pointer-events-none z-20"
+                          style={{
+                            background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
+                          }}
+                        />
+
+                        {/* Mobile Drag Handle Pill */}
+                        <div className="sm:hidden pt-2.5 pb-1 flex justify-center shrink-0">
+                          <div className="w-10 h-1 rounded-full bg-foreground/20" />
+                        </div>
+
+                        {/* Sticky Modal Header */}
+                        <div
+                          className="px-5 pt-2.5 sm:pt-5 pb-3.5 border-b flex items-center justify-between gap-3 shrink-0"
+                          style={{ borderColor: 'var(--athlon-border)' }}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0 shadow-xs">
+                              <Swords className="w-5 h-5" />
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight truncate">
+                            <div className="min-w-0">
+                              <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight truncate">
                                 Tournament Draw Setup
                               </h3>
-                              <p className="text-[11px] sm:text-xs text-foreground/50 font-medium">
-                                Configure bracket size & fixture generation
+                              <p className="text-[11px] text-foreground/60 font-medium truncate mt-0.5">
+                                Choose how to generate your fixture bracket
                               </p>
                             </div>
                           </div>
                           <button
+                            type="button"
                             onClick={() => setShowDrawModal(false)}
-                            className="p-1.5 rounded-full hover:bg-white/10 text-foreground/60 transition-colors shrink-0"
+                            aria-label="Close"
+                            className="w-8 h-8 rounded-full border flex items-center justify-center text-foreground/60 hover:text-foreground hover:bg-foreground/10 active:scale-95 transition-all shrink-0 cursor-pointer"
+                            style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
 
-                        {/* Auto-Calculated Bracket Size Card */}
-                        <div
-                          className="p-3.5 sm:p-4 rounded-2xl border flex items-center justify-between gap-3 shadow-sm"
-                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
-                              <Trophy className="w-5 h-5" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="font-black text-sm sm:text-base text-foreground">
-                                  {activeDrawSize} Draw Bracket
-                                </span>
-                                {approvedCount === activeDrawSize ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                                    Perfect Bracket (0 Byes)
-                                  </span>
-                                ) : (
-                                  <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono">
-                                    {modalByes} Byes Needed
-                                  </span>
-                                )}
-                              </div>
-                              <p className="text-[11px] sm:text-xs text-foreground/50 mt-0.5 truncate">
-                                Automatically configured for {approvedCount} registered teams
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Live Math Calculation Summary Card */}
-                        <div
-                          className="p-2.5 sm:p-3.5 rounded-2xl border grid grid-cols-3 gap-1.5 sm:gap-2 text-center"
-                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
-                        >
-                          <div className="p-2 rounded-xl bg-black/25 flex flex-col justify-center">
-                            <span className="text-[9px] sm:text-[10px] font-black uppercase text-foreground/40 block leading-tight">
-                              Total Byes
-                            </span>
-                            <span className="text-sm sm:text-base font-black text-emerald-400 font-mono block my-0.5">
-                              {modalByes} Byes
-                            </span>
-                            <span className="text-[8.5px] sm:text-[9.5px] text-foreground/50 leading-tight">
-                              Skip to R2
-                            </span>
-                          </div>
-
-                          <div className="p-2 rounded-xl bg-black/25 flex flex-col justify-center">
-                            <span className="text-[9px] sm:text-[10px] font-black uppercase text-foreground/40 block leading-tight">
-                              Round 1
-                            </span>
-                            <span className="text-sm sm:text-base font-black text-amber-400 font-mono block my-0.5">
-                              {modalR1Matches} Matches
-                            </span>
-                            <span className="text-[8.5px] sm:text-[9.5px] text-foreground/50 leading-tight">
-                              {modalR1Matches * 2} Teams play
-                            </span>
-                          </div>
-
-                          <div className="p-2 rounded-xl bg-black/25 flex flex-col justify-center">
-                            <span className="text-[9px] sm:text-[10px] font-black uppercase text-foreground/40 block leading-tight">
-                              Direct R2
-                            </span>
-                            <span className="text-sm sm:text-base font-black text-blue-400 font-mono block my-0.5">
-                              {directR2Teams} Teams
-                            </span>
-                            <span className="text-[8.5px] sm:text-[9.5px] text-foreground/50 leading-tight">
-                              Advance direct
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Step 2: Choose Method */}
-                        <div className="space-y-2 sm:space-y-2.5">
-                          <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-foreground/70 block">
-                            2. Choose Draw Method:
-                          </span>
-
-                          <button
-                            onClick={handleGenerateDraw}
-                            className="w-full p-3 sm:p-3.5 rounded-2xl border text-left hover:border-primary transition-all flex items-start gap-3 group active:scale-[0.99]"
+                        {/* Scrollable Body */}
+                        <div className="px-5 py-4 space-y-4 overflow-y-auto flex-1">
+                          {/* Unified Bracket Overview Bento Card */}
+                          <div
+                            className="rounded-2xl border p-3.5 space-y-3 relative overflow-hidden"
                             style={{
                               backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border-subtle)',
+                              borderColor: 'var(--athlon-border)',
                             }}
                           >
-                            <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0 mt-0.5 group-hover:scale-110 transition-transform">
-                              <Sparkles className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
-                                <span className="font-black text-xs sm:text-sm text-foreground">
-                                  Automatic Draw
-                                </span>
-                                {modalByes > 0 && (
-                                  <span className="px-1.5 py-0.2 rounded text-[9.5px] font-black uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">
-                                    {modalByes} Byes
-                                  </span>
-                                )}
-                              </div>
-                              <span className="text-[11px] sm:text-xs text-foreground/50 leading-relaxed block">
-                                Balanced seeding placing {modalByes} byes automatically for a {activeDrawSize}-draw bracket.
-                              </span>
-                            </div>
-                          </button>
-
-                          <button
-                            onClick={handleManualDraw}
-                            className="w-full p-3 sm:p-3.5 rounded-2xl border text-left hover:border-primary transition-all flex items-start gap-3 group active:scale-[0.99]"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border-subtle)',
-                            }}
-                          >
-                            <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0 mt-0.5 group-hover:scale-110 transition-transform">
-                              <Sliders className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="font-black text-xs sm:text-sm text-foreground block mb-0.5">
-                                Manual Fixture Builder with Wheel Spinner
-                              </span>
-                              <span className="text-[11px] sm:text-xs text-foreground/50 leading-relaxed block">
-                                Custom position teams and byes into bracket slots with live wheel spinner randomizer.
-                              </span>
-                            </div>
-                          </button>
-
-                          <button
-                            onClick={() => {
-                              setShowDrawModal(false);
-                              setIsPooledBuilderActive(true);
-                            }}
-                            className="w-full p-3 sm:p-3.5 rounded-2xl border text-left hover:border-primary transition-all flex items-start gap-3 group active:scale-[0.99]"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border-subtle)',
-                            }}
-                          >
-                            <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 mt-0.5 group-hover:scale-110 transition-transform">
-                              <Swords className="w-4 h-4" />
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <span className="font-black text-xs sm:text-sm text-foreground block mb-0.5">
-                                Multi-Pool Knockout Setup
-                              </span>
-                              <span className="text-[11px] sm:text-xs text-foreground/50 leading-relaxed block">
-                                Divide teams into pools with mini-knockout brackets leading to Championship Playoffs.
-                              </span>
-                            </div>
-                          </button>
-
-                          {(tournament.tournamentType === 'LEAGUE' || tournament.tournamentType === 'TEAM_EVENT') && (
-                            <button
-                              onClick={handleLeagueDraw}
-                              className="w-full p-3 sm:p-3.5 rounded-2xl border text-left hover:border-primary transition-all flex items-start gap-3 group active:scale-[0.99]"
-                              style={{
-                                backgroundColor: 'var(--athlon-surface)',
-                                borderColor: 'var(--athlon-border-subtle)',
-                              }}
-                            >
-                              <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0 mt-0.5 group-hover:scale-110 transition-transform">
-                                <Layers className="w-4 h-4" />
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                                <Trophy className="w-5 h-5" />
                               </div>
                               <div className="min-w-0 flex-1">
-                                <span className="font-black text-xs sm:text-sm text-foreground block mb-0.5">League Pool Setup</span>
-                                <span className="text-[11px] sm:text-xs text-foreground/50 leading-relaxed block">
-                                  Configure pools, round-robin stages, and team allocations.
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-black text-sm sm:text-base text-foreground leading-none">
+                                    {activeDrawSize} Draw Bracket
+                                  </span>
+                                  {approvedCount === activeDrawSize ? (
+                                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                                      Perfect · 0 Byes
+                                    </span>
+                                  ) : (
+                                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 font-mono">
+                                      {modalByes} Byes Needed
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-foreground/60 font-medium mt-1">
+                                  Auto-sized for <span className="font-bold text-foreground">{approvedCount}</span> approved {approvedCount === 1 ? 'team' : 'teams'}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* Compact 3-Column Telemetry Strip */}
+                            <div className="grid grid-cols-3 gap-2 text-center">
+                              <div className="py-2 px-1.5 rounded-xl bg-emerald-500/[0.08] dark:bg-emerald-500/[0.12] border border-emerald-500/20">
+                                <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/55 block">
+                                  Total Byes
+                                </span>
+                                <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono block leading-tight mt-0.5">
+                                  {modalByes}
+                                </span>
+                                <span className="text-[9px] text-foreground/55 block mt-0.5">Skip to R2</span>
+                              </div>
+
+                              <div className="py-2 px-1.5 rounded-xl bg-amber-500/[0.08] dark:bg-amber-500/[0.12] border border-amber-500/20">
+                                <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/55 block">
+                                  Round 1
+                                </span>
+                                <span className="text-sm font-black text-amber-700 dark:text-amber-400 font-mono block leading-tight mt-0.5">
+                                  {modalR1Matches}
+                                </span>
+                                <span className="text-[9px] text-foreground/55 block mt-0.5">
+                                  {modalR1Matches * 2} Teams
                                 </span>
                               </div>
-                            </button>
-                          )}
+
+                              <div className="py-2 px-1.5 rounded-xl bg-blue-500/[0.08] dark:bg-blue-500/[0.12] border border-blue-500/20">
+                                <span className="text-[8.5px] font-black uppercase tracking-wider text-foreground/55 block">
+                                  Direct R2
+                                </span>
+                                <span className="text-sm font-black text-blue-700 dark:text-blue-400 font-mono block leading-tight mt-0.5">
+                                  {directR2Teams}
+                                </span>
+                                <span className="text-[9px] text-foreground/55 block mt-0.5">Advance</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Choose Draw Method */}
+                          <div className="space-y-2.5">
+                            <span className="text-[10.5px] font-black uppercase tracking-widest text-foreground/60 block px-0.5">
+                              Select Draw Method
+                            </span>
+
+                            {/* Method 1 & 2: Knockout Draw Methods (Hidden for Pool League) */}
+                            {!isPoolLeague && (
+                              <>
+                                {/* Method 1: Automatic Draw */}
+                                <button
+                                  type="button"
+                                  onClick={handleGenerateDraw}
+                                  className="w-full p-3.5 rounded-2xl border text-left hover:border-primary hover:bg-primary/[0.04] transition-all flex items-center gap-3 group active:scale-[0.985] cursor-pointer shadow-xs"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-surface)',
+                                    borderColor: 'var(--athlon-border)',
+                                  }}
+                                >
+                                  <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0 group-hover:scale-105 transition-transform">
+                                    <Sparkles className="w-5 h-5" />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="font-black text-xs sm:text-sm text-foreground">
+                                        Automatic Draw
+                                      </span>
+                                      <span className="px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
+                                        Fastest
+                                      </span>
+                                    </div>
+                                    <span className="text-[11px] text-foreground/60 leading-snug block mt-0.5">
+                                      Balanced seeding placing {modalByes} byes automatically for an {activeDrawSize}-draw bracket.
+                                    </span>
+                                  </div>
+                                  <ChevronRight className="w-4 h-4 text-foreground/35 group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                                </button>
+
+                                {/* Method 2: Manual Fixture Builder */}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedDrawSize(activeDrawSize);
+                                    handleManualDraw();
+                                  }}
+                                  className="w-full p-3.5 rounded-2xl border text-left hover:border-blue-500/60 hover:bg-blue-500/[0.04] transition-all flex items-center gap-3 group active:scale-[0.985] cursor-pointer shadow-xs"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-surface)',
+                                    borderColor: 'var(--athlon-border)',
+                                  }}
+                                >
+                                  <div className="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 group-hover:scale-105 transition-transform">
+                                    <Sliders className="w-5 h-5" />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="font-black text-xs sm:text-sm text-foreground">
+                                        Manual Fixture Builder
+                                      </span>
+                                      <span className="px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/25">
+                                        Wheel Spinner
+                                      </span>
+                                    </div>
+                                    <span className="text-[11px] text-foreground/60 leading-snug block mt-0.5">
+                                      Custom-place teams &amp; byes into slots with a live randomizer wheel.
+                                    </span>
+                                  </div>
+                                  <ChevronRight className="w-4 h-4 text-foreground/35 group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                                </button>
+                              </>
+                            )}
+
+                            {/* Method 3: Multi-Pool Knockout (Shown for Pool League, hidden for Knockout) */}
+                            {!isKnockout && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowDrawModal(false);
+                                  setIsPooledBuilderActive(true);
+                                }}
+                                className="w-full p-3.5 rounded-2xl border text-left hover:border-amber-500/60 hover:bg-amber-500/[0.04] transition-all flex items-center gap-3 group active:scale-[0.985] cursor-pointer shadow-xs"
+                                style={{
+                                  backgroundColor: 'var(--athlon-surface)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
+                              >
+                                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
+                                  <Swords className="w-5 h-5" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="font-black text-xs sm:text-sm text-foreground">
+                                      Multi-Pool Knockout
+                                    </span>
+                                    <span className="px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25">
+                                      Playoffs
+                                    </span>
+                                  </div>
+                                  <span className="text-[11px] text-foreground/60 leading-snug block mt-0.5">
+                                    Split teams into pools with mini-knockouts leading to Championship Playoffs.
+                                  </span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-foreground/35 group-hover:text-amber-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                              </button>
+                            )}
+
+                            {tournamentTypeUpper === 'TEAM_EVENT' && (
+                              <button
+                                type="button"
+                                onClick={handleLeagueDraw}
+                                className="w-full p-3.5 rounded-2xl border text-left hover:border-purple-500/60 hover:bg-purple-500/[0.04] transition-all flex items-center gap-3 group active:scale-[0.985] cursor-pointer shadow-xs"
+                                style={{
+                                  backgroundColor: 'var(--athlon-surface)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
+                              >
+                                <div className="w-10 h-10 rounded-xl bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-600 dark:text-purple-400 shrink-0 group-hover:scale-105 transition-transform">
+                                  <Layers className="w-5 h-5" />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <span className="font-black text-xs sm:text-sm text-foreground block">
+                                    League Pool Setup
+                                  </span>
+                                  <span className="text-[11px] text-foreground/60 leading-snug block mt-0.5">
+                                    Configure pools, round-robin stages, and team allocations.
+                                  </span>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-foreground/35 group-hover:text-purple-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                              </button>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="flex justify-end pt-1">
+                        {/* Sticky Footer Cancel Bar */}
+                        <div
+                          className="px-5 pt-3 pb-5 sm:pb-4 border-t shrink-0"
+                          style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-card)' }}
+                        >
                           <button
+                            type="button"
                             onClick={() => setShowDrawModal(false)}
-                            className="w-full sm:w-auto px-5 py-2.5 rounded-xl border text-xs font-bold text-foreground/60 hover:text-foreground text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
+                            className="w-full py-2.5 rounded-xl border text-xs font-extrabold uppercase tracking-wider text-foreground/70 hover:text-foreground hover:bg-foreground/5 active:scale-[0.99] transition-all cursor-pointer"
+                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
                           >
                             Cancel
                           </button>
@@ -3083,6 +3315,40 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                   <Sliders className="w-3.5 h-3.5" />
                   <span>Match Setup</span>
                 </button>
+                {/* Slide / List Segmented Pill Toggle (Desktop) */}
+                <div
+                  className="inline-flex items-center p-1 rounded-full border shadow-xs shrink-0"
+                  style={{
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setLiveMatchViewMode('list')}
+                    title="List View"
+                    className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                      liveMatchViewMode === 'list'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-foreground/60 hover:text-foreground'
+                    }`}
+                  >
+                    <List className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLiveMatchViewMode('slide')}
+                    title="Slide View"
+                    className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                      liveMatchViewMode === 'slide'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-foreground/60 hover:text-foreground'
+                    }`}
+                  >
+                    <GalleryHorizontal className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
                 <button
                   onClick={fetchMatches}
                   className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold text-foreground/75 hover:text-foreground transition-colors"
@@ -3095,92 +3361,208 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
             </div>
 
             {/* MOBILE HEADER & ACTION CONTROL (visible on mobile only) */}
-            <div className="block lg:hidden space-y-2.5">
+            <div className="block lg:hidden space-y-3">
+              {/* Top Row: Title + Count | Quick Icon Actions + Slide/List Toggle */}
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shadow-2xs">
-                  <Radio className="w-3 h-3 text-primary animate-pulse" /> Live Match Center
-                </span>
-                <span className="text-[10px] font-bold text-text-muted">
-                  {matches.filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null).length} Matches
-                </span>
-              </div>
-              <div>
-                <h3 className="text-xs font-bold text-foreground">Match Schedule & Live Status</h3>
-                <p className="text-[10px] text-text-muted font-medium">
-                  Assigned courts, umpires, match times & live scoring
-                </p>
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-xl bg-primary/12 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                    <Radio className="w-3.5 h-3.5 animate-pulse" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-[13px] font-black text-foreground tracking-tight truncate">
+                        Live Match Center
+                      </h3>
+                      <span className="px-1.5 py-0.5 rounded-full bg-primary/12 text-primary text-[9.5px] font-black font-mono tabular-nums leading-none shrink-0">
+                        {matches.filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null).length}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('match setup')}
+                    title="Match Setup"
+                    className="w-8 h-8 rounded-full border flex items-center justify-center text-primary hover:border-primary/40 active:scale-95 transition-all shadow-2xs cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <Sliders className="w-3.5 h-3.5" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={fetchMatches}
+                    title="Refresh Matches"
+                    className="w-8 h-8 rounded-full border flex items-center justify-center text-text-muted hover:text-foreground active:scale-95 transition-all shadow-2xs cursor-pointer"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  </button>
+
+                  {/* Slide / List Segmented Pill Toggle */}
+                  <div
+                    className="inline-flex items-center p-0.5 rounded-full border shadow-2xs shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setLiveMatchViewMode('list')}
+                      title="List View"
+                      className={`w-7.5 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        liveMatchViewMode === 'list'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-foreground/60 hover:text-foreground'
+                      }`}
+                    >
+                      <List className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLiveMatchViewMode('slide')}
+                      title="Slide View"
+                      className={`w-7.5 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                        liveMatchViewMode === 'slide'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-foreground/60 hover:text-foreground'
+                      }`}
+                    >
+                      <GalleryHorizontal className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
               </div>
 
-              {/* 2-Button Action Bar */}
-              <div className="grid grid-cols-2 gap-2 pt-0.5">
-                <button
-                  onClick={() => setActiveTab('match setup')}
-                  className="flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-primary text-primary-foreground font-bold text-[11px] shadow-2xs active:scale-95 transition-all"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                  <span>Match Setup</span>
-                </button>
-                <button
-                  onClick={fetchMatches}
-                  className="flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg border border-border/70 bg-surface text-foreground font-bold text-[11px] hover:bg-surface-raised active:scale-95 transition-all"
-                >
-                  <RefreshCw className="w-3.5 h-3.5 text-text-muted" />
-                  <span>Refresh</span>
-                </button>
-              </div>
-
-              {/* Quick Filter Chips */}
+              {/* Unified Compact Filter Deck (Rounds + Status Segmented Bar) */}
               {(() => {
-                const totalList = matches.filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null);
+                const allScheduled = matches.filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null);
+                const totalList =
+                  selectedLiveRound === 'ALL'
+                    ? allScheduled
+                    : allScheduled.filter((m) => liveMatchRoundInfoMap.get(m.uuid)?.key === selectedLiveRound);
                 const liveCount = totalList.filter((m) => m.status === 'LIVE' || m.status === 'IN_PROGRESS').length;
                 const compCount = totalList.filter((m) => m.status === 'COMPLETED').length;
                 const schedCount = totalList.length - liveCount - compCount;
 
                 return (
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-                    <button
-                      onClick={() => setMatchesMobileFilter('ALL')}
-                      className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold shrink-0 transition-all ${
-                        matchesMobileFilter === 'ALL'
-                          ? 'bg-primary text-primary-foreground shadow-2xs'
-                          : 'bg-surface border border-border/60 text-text-muted hover:text-foreground'
-                      }`}
+                  <div
+                    className="rounded-2xl border p-2.5 space-y-2 shadow-2xs"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    {/* Round Filter Pills */}
+                    {liveAvailableRounds.length > 0 && (
+                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        <span className="inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-text-muted pl-0.5 pr-1 shrink-0">
+                          <Trophy className="w-3 h-3 text-primary" />
+                          <span>Round</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLiveRound('ALL')}
+                          className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border cursor-pointer ${
+                            selectedLiveRound === 'ALL'
+                              ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                              : 'text-text-muted hover:text-foreground'
+                          }`}
+                          style={
+                            selectedLiveRound !== 'ALL'
+                              ? { backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }
+                              : undefined
+                          }
+                        >
+                          All ({allScheduled.length})
+                        </button>
+                        {liveAvailableRounds.map((round) => (
+                          <button
+                            key={round.key}
+                            type="button"
+                            onClick={() => setSelectedLiveRound(round.key)}
+                            className={`px-2.5 py-1 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border cursor-pointer ${
+                              selectedLiveRound === round.key
+                                ? 'bg-primary text-primary-foreground border-primary shadow-2xs'
+                                : 'text-text-muted hover:text-foreground'
+                            }`}
+                            style={
+                              selectedLiveRound !== round.key
+                                ? { backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }
+                                : undefined
+                            }
+                          >
+                            {round.label} ({round.count})
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Segmented Status Tabs */}
+                    <div
+                      className="flex items-center gap-1 p-1 rounded-xl border overflow-x-auto no-scrollbar"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border-subtle)',
+                      }}
                     >
-                      All ({totalList.length})
-                    </button>
-                    {liveCount > 0 && (
                       <button
-                        onClick={() => setMatchesMobileFilter('LIVE')}
-                        className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold shrink-0 flex items-center gap-1 transition-all ${
-                          matchesMobileFilter === 'LIVE'
-                            ? 'bg-red-500 text-white shadow-2xs'
-                            : 'bg-red-500/10 border border-red-500/25 text-red-400'
+                        type="button"
+                        onClick={() => setMatchesMobileFilter('ALL')}
+                        className={`flex-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                          matchesMobileFilter === 'ALL'
+                            ? 'bg-primary text-primary-foreground shadow-2xs'
+                            : 'text-text-muted hover:text-foreground'
                         }`}
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-current animate-ping" />
-                        Live ({liveCount})
+                        All ({totalList.length})
                       </button>
-                    )}
-                    <button
-                      onClick={() => setMatchesMobileFilter('SCHEDULED')}
-                      className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold shrink-0 transition-all ${
-                        matchesMobileFilter === 'SCHEDULED'
-                          ? 'bg-primary text-primary-foreground shadow-2xs'
-                          : 'bg-surface border border-border/60 text-text-muted hover:text-foreground'
-                      }`}
-                    >
-                      Scheduled ({schedCount})
-                    </button>
-                    <button
-                      onClick={() => setMatchesMobileFilter('COMPLETED')}
-                      className={`px-2.5 py-1 rounded-md text-[10.5px] font-bold shrink-0 transition-all ${
-                        matchesMobileFilter === 'COMPLETED'
-                          ? 'bg-primary text-primary-foreground shadow-2xs'
-                          : 'bg-surface border border-border/60 text-text-muted hover:text-foreground'
-                      }`}
-                    >
-                      Completed ({compCount})
-                    </button>
+                      {liveCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setMatchesMobileFilter('LIVE')}
+                          className={`flex-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap inline-flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                            matchesMobileFilter === 'LIVE'
+                              ? 'bg-red-500 text-white shadow-2xs'
+                              : 'text-red-600 dark:text-red-400 hover:bg-red-500/10'
+                          }`}
+                        >
+                          <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
+                          Live ({liveCount})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setMatchesMobileFilter('SCHEDULED')}
+                        className={`flex-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                          matchesMobileFilter === 'SCHEDULED'
+                            ? 'bg-primary text-primary-foreground shadow-2xs'
+                            : 'text-text-muted hover:text-foreground'
+                        }`}
+                      >
+                        Scheduled ({schedCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setMatchesMobileFilter('COMPLETED')}
+                        className={`flex-1 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold whitespace-nowrap transition-all cursor-pointer ${
+                          matchesMobileFilter === 'COMPLETED'
+                            ? 'bg-primary text-primary-foreground shadow-2xs'
+                            : 'text-text-muted hover:text-foreground'
+                        }`}
+                      >
+                        Done ({compCount})
+                      </button>
+                    </div>
                   </div>
                 );
               })()}
@@ -3205,10 +3587,17 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
               </div>
             ) : (
               <>
-                {/* 1. DESKTOP VIEW (hidden lg:grid) - Untouched & fully intact */}
-                <div className="hidden lg:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {/* 1. DESKTOP VIEW (hidden lg:...) */}
+                <div
+                  className={
+                    liveMatchViewMode === 'slide'
+                      ? 'hidden lg:flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 no-scrollbar items-stretch'
+                      : 'hidden lg:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+                  }
+                >
                   {[...matches]
                     .filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null)
+                    .filter((m) => selectedLiveRound === 'ALL' || liveMatchRoundInfoMap.get(m.uuid)?.key === selectedLiveRound)
                     .sort((a, b) => {
                       const isACompleted = a.status === 'COMPLETED';
                       const isBCompleted = b.status === 'COMPLETED';
@@ -3237,7 +3626,9 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                       return (
                         <div
                           key={match.uuid || idx}
-                          className="rounded-2xl border p-5 flex flex-col justify-between shadow-md transition-all hover:border-primary/50 relative overflow-hidden"
+                          className={`rounded-2xl border p-5 flex flex-col justify-between shadow-md transition-all hover:border-primary/50 relative overflow-hidden ${
+                            liveMatchViewMode === 'slide' ? 'w-[360px] shrink-0 snap-start' : ''
+                          }`}
                           style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                         >
                           {/* Top Accent Strip */}
@@ -3381,10 +3772,17 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                     })}
                 </div>
 
-                {/* 2. MOBILE VIEW (block lg:hidden) - Redesigned ultra-sleek layout */}
-                <div className="block lg:hidden space-y-3.5">
+                {/* 2. MOBILE VIEW (lg:hidden) - Slide Carousel / Vertical List */}
+                <div
+                  className={
+                    liveMatchViewMode === 'slide'
+                      ? 'flex lg:hidden gap-3.5 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 no-scrollbar items-stretch'
+                      : 'block lg:hidden space-y-3.5'
+                  }
+                >
                   {[...matches]
                     .filter((m) => m.teamARegistrationUuid != null || m.teamBRegistrationUuid != null)
+                    .filter((m) => selectedLiveRound === 'ALL' || liveMatchRoundInfoMap.get(m.uuid)?.key === selectedLiveRound)
                     .filter((m) => {
                       if (matchesMobileFilter === 'LIVE') return m.status === 'LIVE' || m.status === 'IN_PROGRESS';
                       if (matchesMobileFilter === 'COMPLETED') return m.status === 'COMPLETED';
@@ -3417,215 +3815,247 @@ export default function TournamentDashboardPage({ params }: TournamentDashboardP
                       const assignedCourt = courts.find((c) => c.id === match.courtId);
                       const isReady = !isCompleted && !isLive && !!match.courtId && !!match.umpirePhone;
 
+                      const winnerA =
+                        isCompleted &&
+                        Boolean(
+                          (teamA?.registrationUuid && match.winnerRegistrationUuid === teamA.registrationUuid) ||
+                            (teamA?.uuid && match.winnerRegistrationUuid === teamA.uuid)
+                        );
+                      const winnerB =
+                        isCompleted &&
+                        Boolean(
+                          (teamB?.registrationUuid && match.winnerRegistrationUuid === teamB.registrationUuid) ||
+                            (teamB?.uuid && match.winnerRegistrationUuid === teamB.uuid)
+                        );
+                      const cleanTeamLabel = (raw?: string | null) =>
+                        (raw || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+                      const formattedTime = match.scheduledTime
+                        ? new Date(match.scheduledTime).toLocaleTimeString('en-US', {
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            hour12: true,
+                          })
+                        : 'Time TBA';
+
+                      const renderTeamSide = (team: typeof teamA, isWinner: boolean) => {
+                        if (!team) {
+                          return (
+                            <div className="flex items-center gap-2.5 py-0.5">
+                              <div
+                                className="w-8 h-8 rounded-full border flex items-center justify-center text-text-muted shrink-0"
+                                style={{
+                                  backgroundColor: 'var(--athlon-card)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
+                              >
+                                <Users className="w-3.5 h-3.5" />
+                              </div>
+                              <span className="text-xs font-bold italic text-text-muted">TBD (Winner)</span>
+                            </div>
+                          );
+                        }
+
+                        const players = team.players && team.players.length > 0 ? team.players : null;
+                        return (
+                          <div className="space-y-1.5">
+                            {players ? (
+                              players.map((p, pIdx) => (
+                                <div key={pIdx} className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <img
+                                      src={resolvePlayerPhoto(p)}
+                                      alt={p.playerName}
+                                      className="w-8 h-8 rounded-full object-cover border shrink-0 shadow-2xs"
+                                      style={{ borderColor: 'var(--athlon-border)' }}
+                                    />
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <span className="text-[13px] font-black text-foreground truncate leading-tight">
+                                        {cleanTeamLabel(p.playerName)}
+                                      </span>
+                                      {isWinner && (
+                                        <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                      )}
+                                    </div>
+                                  </div>
+                                  {p.phoneNumber && (
+                                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold font-mono text-text-muted shrink-0">
+                                      <Phone className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                      <span>{p.phoneNumber}</span>
+                                    </span>
+                                  )}
+                                </div>
+                              ))
+                            ) : (
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                  <div className="w-8 h-8 rounded-full bg-primary/15 text-primary border border-primary/25 flex items-center justify-center text-[10px] font-black shrink-0">
+                                    {cleanTeamLabel(team.teamName).substring(0, 2).toUpperCase()}
+                                  </div>
+                                  <div className="flex items-center gap-1.5 min-w-0">
+                                    <span className="text-[13px] font-black text-foreground truncate leading-tight">
+                                      {cleanTeamLabel(team.teamName)}
+                                    </span>
+                                    {isWinner && (
+                                      <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      };
+
                       return (
                         <div
                           key={match.uuid || idx}
-                          className="rounded-xl border border-border/80 bg-surface/90 backdrop-blur-xs p-3 shadow-2xs relative overflow-hidden space-y-2.5"
+                          className={`rounded-3xl border overflow-hidden shadow-xs transition-all flex flex-col justify-between ${
+                            liveMatchViewMode === 'slide' ? 'w-[86vw] max-w-[360px] shrink-0 snap-center' : ''
+                          }`}
+                          style={{
+                            backgroundColor: 'var(--athlon-card)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
                         >
-                          {/* Top Accent Strip - Hidden on mobile */}
-                          <div
-                            className={`hidden sm:block absolute top-0 left-0 right-0 h-1 ${
-                              isLive
-                                ? 'bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 animate-pulse'
-                                : isCompleted
-                                ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                                : isReady
-                                ? 'bg-gradient-to-r from-primary to-emerald-400'
-                                : 'bg-border/80'
-                            }`}
-                          />
-
-                          {/* Card Header Row */}
-                          <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-primary px-2 py-0.5 rounded-md bg-primary/15 border border-primary/25 shrink-0">
-                                MATCH {idx + 1}
-                              </span>
-                              {match.roundName && (
-                                <span className="text-[9px] font-extrabold text-text-muted bg-surface px-2 py-0.5 rounded-md border border-border/60 uppercase tracking-wide truncate">
-                                  {match.roundName}
-                                </span>
-                              )}
-                            </div>
-
-                            {/* Status Chip */}
-                            {isLive ? (
-                              <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/35 animate-pulse shrink-0">
-                                <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping" />
-                                LIVE
-                              </span>
-                            ) : isCompleted ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/35 shrink-0">
-                                COMPLETED
-                              </span>
-                            ) : isReady ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/20 text-primary border border-primary/35 shrink-0">
-                                READY
-                              </span>
-                            ) : (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-surface border border-border/80 text-text-muted shrink-0">
-                                SCHEDULED
-                              </span>
-                            )}
-                          </div>
-
-                          {/* Match Info Micro-Bar */}
-                          <div className="grid grid-cols-2 gap-2 text-[11px] font-medium text-text-muted bg-background/50 border border-border/50 rounded-xl p-2.5">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <Clock className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                              <span className="truncate font-semibold text-foreground">
-                                {match.scheduledTime
-                                  ? new Date(match.scheduledTime).toLocaleTimeString('en-US', {
-                                      hour: 'numeric',
-                                      minute: '2-digit',
-                                      hour12: true,
-                                    })
-                                  : 'Time TBA'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                              <span className="truncate font-semibold text-foreground">
-                                {assignedCourt ? assignedCourt.name : 'Court TBA'}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-1.5 col-span-2 pt-1 border-t border-border/30 min-w-0">
-                              <Phone className="w-3 h-3 text-emerald-400 shrink-0" />
-                              <span className="truncate text-[10px]">
-                                {match.umpirePhone ? (
-                                  <span className="text-foreground font-semibold">
-                                    Umpire: <span className="font-mono text-emerald-400">{match.umpirePhone}</span>
+                          {/* Top Section: Header + Meta + Matchup */}
+                          <div className="p-4 space-y-3">
+                            {/* Header Row: Match Number + Time/Court + Status Pill */}
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="space-y-1 min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className="text-[10px] font-black uppercase tracking-wider text-primary px-2 py-0.5 rounded-md bg-primary/12 border border-primary/20">
+                                    Match {idx + 1}
                                   </span>
-                                ) : (
-                                  <span className="text-text-muted italic">Umpire: Not Assigned</span>
-                                )}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Teams Duel Card */}
-                          <div className="bg-background/80 border border-border/60 rounded-xl p-3 space-y-2">
-                            {/* Team A */}
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="flex items-center -space-x-2 shrink-0">
-                                  {teamA?.players && teamA.players.length > 0 ? (
-                                    teamA.players.slice(0, 2).map((p, pIdx) => (
-                                      <img
-                                        key={pIdx}
-                                        src={resolvePlayerPhoto(p)}
-                                        alt={p.playerName}
-                                        className="w-7 h-7 rounded-full object-cover border-2 border-surface bg-surface-raised shadow-sm"
-                                      />
-                                    ))
-                                  ) : (
-                                    <div className="w-7 h-7 rounded-full bg-primary/20 text-primary border border-primary/30 flex items-center justify-center text-[10px] font-black">
-                                      {teamA ? teamA.teamName.substring(0, 2).toUpperCase() : '?'}
-                                    </div>
+                                  {(match.roundName || liveMatchRoundInfoMap.get(match.uuid)?.label) && (
+                                    <span
+                                      className="text-[9.5px] font-bold text-text-muted px-2 py-0.5 rounded-md border uppercase tracking-wide truncate"
+                                      style={{
+                                        backgroundColor: 'var(--athlon-surface)',
+                                        borderColor: 'var(--athlon-border)',
+                                      }}
+                                    >
+                                      {match.roundName || liveMatchRoundInfoMap.get(match.uuid)?.label}
+                                    </span>
                                   )}
                                 </div>
-                                <div className="min-w-0">
-                                  <p className={`text-xs font-black truncate leading-tight ${teamA ? 'text-foreground' : 'text-text-muted italic'}`}>
-                                    {teamA ? teamA.teamName : 'TBD (Winner)'}
-                                  </p>
-                                  {teamA?.players && teamA.players.length > 0 && (
-                                    <p className="text-[10px] text-text-muted truncate font-medium">
-                                      {teamA.players.map(p => p.playerName).join(' & ')}
-                                    </p>
-                                  )}
+
+                                <div className="flex items-center gap-2.5 text-[11px] font-semibold text-text-muted">
+                                  <span className="inline-flex items-center gap-1">
+                                    <Clock className="w-3 h-3 text-sky-500 shrink-0" />
+                                    <span>{formattedTime}</span>
+                                  </span>
+                                  <span className="opacity-35">·</span>
+                                  <span className="inline-flex items-center gap-1 truncate">
+                                    <MapPin className="w-3 h-3 text-amber-500 shrink-0" />
+                                    <span className="truncate">{assignedCourt ? assignedCourt.name : 'Court TBA'}</span>
+                                  </span>
                                 </div>
                               </div>
 
-                              {isCompleted && match.winnerRegistrationUuid === (teamA?.registrationUuid || teamA?.uuid) && (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
-                                  WINNER
+                              {/* Status Chip */}
+                              {isLive ? (
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-red-500/12 text-red-600 dark:text-red-400 border border-red-500/25 shrink-0">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                                  Live
+                                </span>
+                              ) : isCompleted ? (
+                                <span className="px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
+                                  Completed
+                                </span>
+                              ) : isReady ? (
+                                <span className="px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25 shrink-0">
+                                  Ready
+                                </span>
+                              ) : (
+                                <span
+                                  className="px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider border text-text-muted shrink-0"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-surface)',
+                                    borderColor: 'var(--athlon-border)',
+                                  }}
+                                >
+                                  Scheduled
                                 </span>
                               )}
                             </div>
 
-                            {/* Minimal VS Divider */}
-                            <div className="flex items-center gap-2 my-0.5">
-                              <div className="h-px flex-1 bg-border/40" />
-                              <span className="text-[8px] font-black text-primary/80 uppercase tracking-widest px-1.5 py-0.5 rounded bg-surface border border-border/60">
-                                VS
-                              </span>
-                              <div className="h-px flex-1 bg-border/40" />
-                            </div>
+                            {/* Teams Matchup Box */}
+                            <div
+                              className="rounded-2xl border p-3 space-y-2.5"
+                              style={{
+                                backgroundColor: 'var(--athlon-surface)',
+                                borderColor: 'var(--athlon-border-subtle)',
+                              }}
+                            >
+                              {renderTeamSide(teamA, winnerA)}
 
-                            {/* Team B */}
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="flex items-center -space-x-2 shrink-0">
-                                  {teamB?.players && teamB.players.length > 0 ? (
-                                    teamB.players.slice(0, 2).map((p, pIdx) => (
-                                      <img
-                                        key={pIdx}
-                                        src={resolvePlayerPhoto(p)}
-                                        alt={p.playerName}
-                                        className="w-7 h-7 rounded-full object-cover border-2 border-surface bg-surface-raised shadow-sm"
-                                      />
-                                    ))
-                                  ) : (
-                                    <div className="w-7 h-7 rounded-full bg-primary/20 text-primary border border-primary/30 flex items-center justify-center text-[10px] font-black">
-                                      {teamB ? teamB.teamName.substring(0, 2).toUpperCase() : '?'}
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="min-w-0">
-                                  <p className={`text-xs font-black truncate leading-tight ${teamB ? 'text-foreground' : 'text-text-muted italic'}`}>
-                                    {teamB ? teamB.teamName : 'TBD (Winner)'}
-                                  </p>
-                                  {teamB?.players && teamB.players.length > 0 && (
-                                    <p className="text-[10px] text-text-muted truncate font-medium">
-                                      {teamB.players.map(p => p.playerName).join(' & ')}
-                                    </p>
-                                  )}
-                                </div>
+                              <div className="flex items-center gap-2">
+                                <div className="h-px flex-1" style={{ backgroundColor: 'var(--athlon-border-subtle)' }} />
+                                <span className="text-[9px] font-black italic text-primary uppercase tracking-widest px-1.5">
+                                  VS
+                                </span>
+                                <div className="h-px flex-1" style={{ backgroundColor: 'var(--athlon-border-subtle)' }} />
                               </div>
 
-                              {isCompleted && match.winnerRegistrationUuid === (teamB?.registrationUuid || teamB?.uuid) && (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 shrink-0">
-                                  WINNER
-                                </span>
-                              )}
+                              {renderTeamSide(teamB, winnerB)}
                             </div>
                           </div>
 
-                          {/* Action Button */}
-                          <div className="pt-1">
+                          {/* Footer Band: Umpire + Action CTA */}
+                          <div
+                            className="px-4 py-3 border-t flex items-center justify-between gap-2.5"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border-subtle)',
+                            }}
+                          >
+                            <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
+                              <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              {match.umpirePhone ? (
+                                <span className="truncate font-semibold text-text-muted">
+                                  Umpire:{' '}
+                                  <span className="font-mono font-bold text-foreground">{match.umpirePhone}</span>
+                                </span>
+                              ) : (
+                                <span className="truncate italic text-text-muted">No Umpire</span>
+                              )}
+                            </div>
+
                             {tournament.tournamentType === 'TEAM_EVENT' ? (
                               <button
                                 onClick={() => setSelectedTeamEventMatch(match)}
-                                className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 shadow-md shadow-primary/20"
+                                className="px-3.5 py-2 rounded-xl bg-primary text-primary-foreground font-extrabold text-[11px] uppercase tracking-wider hover:opacity-95 active:scale-95 transition-all inline-flex items-center gap-1.5 shrink-0 shadow-xs"
                               >
-                                <Play className="w-3.5 h-3.5 fill-current stroke-0" />
-                                <span>Team Tie Control</span>
+                                <Play className="w-3 h-3 fill-current stroke-0" />
+                                <span>Tie Control</span>
                               </button>
                             ) : isLive ? (
                               <button
                                 onClick={() => router.push(`/live-score/${match.uuid}`)}
-                                className="w-full py-2.5 rounded-xl bg-red-500/20 text-red-400 border border-red-500/35 font-extrabold text-xs uppercase tracking-wider hover:bg-red-500/30 transition-all flex items-center justify-center gap-1.5 animate-pulse"
+                                className="px-3.5 py-2 rounded-xl bg-red-500 text-white font-extrabold text-[11px] uppercase tracking-wider hover:bg-red-600 active:scale-95 transition-all inline-flex items-center gap-1.5 shrink-0 shadow-xs"
                               >
                                 <Radio className="w-3.5 h-3.5" />
-                                <span>View Live Score</span>
+                                <span>Live Score</span>
                               </button>
                             ) : isCompleted ? (
                               <button
                                 onClick={() => router.push(`/live-score/${match.uuid}`)}
-                                className="w-full py-2.5 rounded-xl border border-border bg-surface text-foreground hover:bg-surface-raised font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+                                className="px-3.5 py-2 rounded-xl border font-bold text-[11px] uppercase tracking-wider text-foreground hover:border-primary/40 active:scale-95 transition-all inline-flex items-center gap-1.5 shrink-0"
+                                style={{
+                                  backgroundColor: 'var(--athlon-card)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
                               >
                                 <Eye className="w-3.5 h-3.5 text-primary" />
-                                <span>View Scorecard</span>
+                                <span>Scorecard</span>
                               </button>
                             ) : (
                               <button
                                 onClick={() => setActiveTab('match setup')}
-                                className="w-full py-2.5 rounded-xl border border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+                                className="px-3.5 py-2 rounded-xl bg-primary text-primary-foreground font-extrabold text-[11px] uppercase tracking-wider hover:opacity-95 active:scale-95 transition-all inline-flex items-center gap-1.5 shrink-0 shadow-xs"
                               >
                                 <Sliders className="w-3.5 h-3.5" />
-                                <span>{match.umpirePhone ? 'Manage in Match Setup' : 'Assign Umpire & Court'}</span>
+                                <span>{match.umpirePhone ? 'Setup' : 'Assign'}</span>
                               </button>
                             )}
                           </div>

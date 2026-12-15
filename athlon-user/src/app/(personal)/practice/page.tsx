@@ -70,41 +70,36 @@ export default function MobilePracticeHubPage() {
   const sportsList: {
     id: SportType;
     label: string;
-    icon: string;
-    iconBg: string;
-    hoverBorder: string;
+    image: string;
+    hoverRing: string;
     href: string;
   }[] = [
       {
         id: 'Badminton',
         label: 'Badminton',
-        icon: '🏸',
-        iconBg: 'bg-emerald-500/10 border-emerald-500/25 group-hover:bg-emerald-500/20 group-hover:border-emerald-500/40',
-        hoverBorder: 'hover:border-emerald-500/40 hover:shadow-[0_0_12px_rgba(16,185,129,0.18)]',
+        image: '/images/practice-sports/badminton.jpg?v=4',
+        hoverRing: 'group-hover:border-sky-500/40',
         href: '/match-setup?sport=Badminton',
       },
       {
         id: 'Cricket',
         label: 'Cricket',
-        icon: '🏏',
-        iconBg: 'bg-amber-500/10 border-amber-500/25 group-hover:bg-amber-500/20 group-hover:border-amber-500/40',
-        hoverBorder: 'hover:border-amber-500/40 hover:shadow-[0_0_12px_rgba(245,158,11,0.18)]',
+        image: '/images/practice-sports/cricket.jpg?v=2',
+        hoverRing: 'group-hover:border-amber-500/40',
         href: '/match-setup?sport=Cricket',
       },
       {
         id: 'Football',
         label: 'Football',
-        icon: '⚽',
-        iconBg: 'bg-sky-500/10 border-sky-500/25 group-hover:bg-sky-500/20 group-hover:border-sky-500/40',
-        hoverBorder: 'hover:border-sky-500/40 hover:shadow-[0_0_12px_rgba(14,165,233,0.18)]',
+        image: '/images/practice-sports/football.jpg?v=2',
+        hoverRing: 'group-hover:border-emerald-500/40',
         href: '/match-setup?sport=Football',
       },
       {
         id: 'Volleyball',
         label: 'Volleyball',
-        icon: '🏐',
-        iconBg: 'bg-purple-500/10 border-purple-500/25 group-hover:bg-purple-500/20 group-hover:border-purple-500/40',
-        hoverBorder: 'hover:border-purple-500/40 hover:shadow-[0_0_12px_rgba(168,85,247,0.18)]',
+        image: '/images/practice-sports/volleyball.jpg?v=2',
+        hoverRing: 'group-hover:border-purple-500/40',
         href: '/match-setup?sport=Volleyball',
       },
     ];
@@ -286,29 +281,28 @@ export default function MobilePracticeHubPage() {
             <span className="text-[10px] font-bold text-foreground/40">Tap sport to score</span>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
+          <div className="grid grid-cols-4 gap-2.5">
             {sportsList.map((sport) => (
               <Link
                 key={sport.id}
                 href={sport.href}
-                className={`group relative flex flex-col items-center justify-center py-2 px-1 rounded-2xl border transition-all duration-200 active:scale-95 text-center shadow-xs overflow-hidden ${sport.hoverBorder}`}
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
+                className="group flex flex-col items-center gap-1.5 transition-all duration-200 active:scale-95"
               >
-                {/* Subtle Hover Bloom Glow */}
-                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none bg-gradient-to-b from-foreground/[0.04] to-transparent" />
-
-                {/* Sport Icon Squircle */}
+                {/* Double-Bezel Squircle Frame (Image 3 Style) */}
                 <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg border transition-all duration-200 group-hover:scale-110 shadow-xs mb-1.5 ${sport.iconBg}`}
+                  className={`w-full aspect-square rounded-[22px] sm:rounded-[24px] p-[4px] bg-white border border-black/[0.08] shadow-[0_8px_18px_-4px_rgba(0,0,0,0.12),0_2px_6px_-2px_rgba(0,0,0,0.06)] dark:bg-white/[0.08] dark:border-white/[0.12] dark:shadow-[0_8px_18px_-4px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:scale-[1.03] ${sport.hoverRing}`}
                 >
-                  <span className="select-none">{sport.icon}</span>
+                  <div className="w-full h-full rounded-[18px] sm:rounded-[20px] overflow-hidden relative bg-surface">
+                    <img
+                      src={sport.image}
+                      alt={sport.label}
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 select-none"
+                    />
+                  </div>
                 </div>
 
-                {/* Sport Name */}
-                <span className="text-[11px] font-black text-foreground group-hover:text-primary transition-colors tracking-tight truncate w-full px-0.5">
+                {/* Sport Name Outside Below Tile */}
+                <span className="text-[11.5px] font-black text-foreground group-hover:text-primary transition-colors tracking-tight truncate w-full text-center leading-tight">
                   {sport.label}
                 </span>
               </Link>

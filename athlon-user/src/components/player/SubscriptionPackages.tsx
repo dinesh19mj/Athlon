@@ -53,7 +53,7 @@ import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore, Organization } from '@/lib/store/useWorkspaceStore';
 import { useOrgModulesStore } from '@/lib/store/useOrgModulesStore';
 import { OrganizationModuleConfig } from '@/lib/api/organizationModule';
-import { SubscriptionService, VenueSubscriptionPlan } from '@/lib/api/subscription';
+import { SubscriptionService, VenueSubscriptionPlan, UserSubscriptionRequest } from '@/lib/api/subscription';
 import { OrganizerSubscriptionService, TournamentSubscriptionPlan } from '@/lib/api/organizerSubscription';
 import { AcademySubscriptionService, AcademySubscriptionPlan } from '@/lib/api/academySubscription';
 import { ClubSubscriptionService, ClubSubscriptionPlan } from '@/lib/api/clubSubscription';
@@ -1470,8 +1470,70 @@ function getFallbackPlans(category: OrgCategory): GenericPlan[] {
 
 export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: boolean } = {}) {
   const router = useRouter();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, userUuid } = useAuthStore();
   const { organizations } = useWorkspaceStore();
+
+  const [mySubscriptionRequests, setMySubscriptionRequests] = useState<UserSubscriptionRequest[]>([]);
+
+  const fetchMySubscriptionRequests = React.useCallback(async () => {
+    if (!isAuthenticated || !userUuid) {
+      setMySubscriptionRequests([]);
+      return;
+    }
+    try {
+      const res: any = await SubscriptionService.getMySubscriptionRequests(userUuid);
+      const list = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+      setMySubscriptionRequests(list);
+    } catch {
+      // Non-blocking: ignore if endpoint unavailable
+    }
+  }, [isAuthenticated, userUuid]);
+
+  useEffect(() => {
+    fetchMySubscriptionRequests();
+  }, [fetchMySubscriptionRequests]);
+
+  const pendingRequests = React.useMemo(
+    () =>
+      mySubscriptionRequests.filter(
+        (r) => r.requestStatus === 'PENDING' || r.requestStatus === 'UNDER_REVIEW'
+      ),
+    [mySubscriptionRequests]
+  );
+
+  const recentRejectedRequests = React.useMemo(() => {
+    const pendingOrgIds = new Set(pendingRequests.map((r) => r.organizationUuid || String(r.organizationId)));
+    const seenOrgs = new Set<string>();
+    const rejected: UserSubscriptionRequest[] = [];
+    for (const r of mySubscriptionRequests) {
+      const key = r.organizationUuid || String(r.organizationId);
+      if (pendingOrgIds.has(key) || seenOrgs.has(key)) continue;
+      seenOrgs.add(key);
+      if (r.requestStatus === 'REJECTED') {
+        rejected.push(r);
+      }
+    }
+    return rejected;
+  }, [mySubscriptionRequests, pendingRequests]);
+
+  const getPendingRequestForPlan = React.useCallback(
+    (plan: GenericPlan): UserSubscriptionRequest | undefined => {
+      if (!pendingRequests.length) return undefined;
+      const planIdUpper = (plan.id || '').toUpperCase();
+      const planNameUpper = (plan.name || '').toUpperCase();
+      return pendingRequests.find((req) => {
+        const reqCode = (req.planCode || '').toUpperCase();
+        const reqName = (req.planName || '').toUpperCase();
+        const reqPkg = (req.packageUuid || '').toUpperCase();
+        return (
+          (reqPkg && reqPkg === planIdUpper) ||
+          (reqCode && reqCode === planIdUpper) ||
+          (reqName && reqName === planNameUpper)
+        );
+      });
+    },
+    [pendingRequests]
+  );
 
   const [activeOrgType, setActiveOrgType] = useState<OrgCategory>('COURT');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
@@ -1606,6 +1668,7 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
   const [selectedOrgId, setSelectedOrgId] = useState<string>('');
   const [submittingUpgrade, setSubmittingUpgrade] = useState(false);
   const [upgradeSuccess, setUpgradeSuccess] = useState(false);
+  const [upgradeResultStatus, setUpgradeResultStatus] = useState<'ACTIVE' | 'PENDING_APPROVAL' | null>(null);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
 
   const {
@@ -1765,31 +1828,43 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
     setUpgradeError(null);
 
     try {
-      await SubscriptionService.subscribeOrg({
+      const res: any = await SubscriptionService.subscribeOrg({
         organizationUuid: selectedOrgId,
         packageUuid: selectedPlanForUpgrade.id,
+        billingCycle: billingCycle === 'yearly' ? 'YEARLY' : 'MONTHLY',
         paymentReference: `WEB_SUB_${Date.now()}`,
       });
 
+      const responseStatus = res?.data?.status || res?.status;
+      const isPending =
+        responseStatus === 'PENDING_APPROVAL' ||
+        ((selectedPlanForUpgrade.monthlyPrice > 0 || selectedPlanForUpgrade.yearlyPrice > 0) &&
+          responseStatus !== 'ACTIVE');
+
+      setUpgradeResultStatus(isPending ? 'PENDING_APPROVAL' : 'ACTIVE');
       setUpgradeSuccess(true);
-      setTimeout(() => {
-        setIsUpgradeModalOpen(false);
-        if (activeOrgType === 'ACADEMY') {
-          router.push(`/org/${selectedOrgId}/academy/subscription`);
-        } else if (activeOrgType === 'ORGANIZER') {
-          router.push(`/org/${selectedOrgId}/organizer/subscription`);
-        } else if (activeOrgType === 'CLUB') {
-          router.push(`/org/${selectedOrgId}/club/subscription`);
-        } else if (activeOrgType === 'COACH') {
-          router.push(`/org/${selectedOrgId}/coach/subscription`);
-        } else if (activeOrgType === 'COMMUNITY') {
-          router.push(`/org/${selectedOrgId}/community/subscription`);
-        } else {
-          router.push(`/org/${selectedOrgId}/venue/subscription`);
-        }
-      }, 1500);
+      fetchMySubscriptionRequests();
+
+      if (!isPending) {
+        setTimeout(() => {
+          setIsUpgradeModalOpen(false);
+          if (activeOrgType === 'ACADEMY') {
+            router.push(`/org/${selectedOrgId}/academy/subscription`);
+          } else if (activeOrgType === 'ORGANIZER') {
+            router.push(`/org/${selectedOrgId}/organizer/subscription`);
+          } else if (activeOrgType === 'CLUB') {
+            router.push(`/org/${selectedOrgId}/club/subscription`);
+          } else if (activeOrgType === 'COACH') {
+            router.push(`/org/${selectedOrgId}/coach/subscription`);
+          } else if (activeOrgType === 'COMMUNITY') {
+            router.push(`/org/${selectedOrgId}/community/subscription`);
+          } else {
+            router.push(`/org/${selectedOrgId}/venue/subscription`);
+          }
+        }, 1500);
+      }
     } catch (err: any) {
-      setUpgradeError(err?.data?.message || err?.message || 'Failed to activate plan');
+      setUpgradeError(err?.data?.message || err?.message || 'Failed to submit subscription request');
     } finally {
       setSubmittingUpgrade(false);
     }
@@ -1868,6 +1943,76 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
             </div>
           </div>
         </section>
+
+        {/* ── PENDING / REJECTED ADMIN APPROVAL BANNER (MOBILE) ──────────────── */}
+        {(pendingRequests.length > 0 || recentRejectedRequests.length > 0) && (
+          <div className="space-y-2.5">
+            {pendingRequests.map((req) => (
+              <div
+                key={req.requestUuid}
+                className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 shadow-sm space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                      <Clock className="w-4 h-4 animate-pulse" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                        Waiting for Admin Approval
+                      </p>
+                      <h4 className="text-xs font-black text-foreground truncate">
+                        {req.planName || req.planCode || 'Selected Plan'}
+                        {req.organizationName ? ` · ${req.organizationName}` : ''}
+                      </h4>
+                    </div>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[9.5px] font-extrabold uppercase text-amber-700 dark:text-amber-300">
+                    Pending
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-text-secondary bg-background/60 rounded-xl px-2.5 py-1.5 border border-amber-500/15">
+                  <span>
+                    {req.billingPeriodMonths === 12 ? 'Annual Plan' : 'Monthly / Event Plan'}
+                    {req.amount != null && Number(req.amount) > 0
+                      ? ` · ₹${Number(req.amount).toLocaleString('en-IN')}`
+                      : ''}
+                  </span>
+                  <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                    Under Review
+                  </span>
+                </div>
+                <p className="text-[10.5px] text-text-muted leading-snug">
+                  Your plan request has been sent to the Admin team for verification. It will activate automatically once approved.
+                </p>
+              </div>
+            ))}
+
+            {recentRejectedRequests.map((req) => (
+              <div
+                key={req.requestUuid}
+                className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 shadow-sm space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                    <h4 className="text-xs font-black text-foreground truncate">
+                      {req.planName || req.planCode || 'Subscription Request'} Rejected
+                    </h4>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-rose-500/20 text-[9.5px] font-extrabold uppercase text-rose-600 dark:text-rose-400">
+                    Rejected
+                  </span>
+                </div>
+                {req.rejectionReason && (
+                  <p className="text-[10.5px] text-rose-600 dark:text-rose-300 leading-snug">
+                    Reason: {req.rejectionReason}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* ── 1. ORGANIZATION TYPE SELECTOR (Horizontal 3D Pods) ─────────────── */}
         <div className="space-y-1.5">
@@ -2106,28 +2251,41 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
 
               {/* Primary Tactile Action Button */}
               <div className="pt-3">
-                <button
-                  onClick={() => handleSelectPlan(activeFocusedPlan)}
-                  className={`w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xl active:scale-95 ${activeFocusedPlan.id === 'VENUE_PROFESSIONAL' || activeFocusedPlan.isPopular
-                    ? 'bg-gradient-to-r from-indigo-500 to-emerald-400 text-black shadow-indigo-500/30 font-black'
-                    : activeFocusedPlan.id === 'VENUE_BUSINESS'
-                      ? 'bg-emerald-600 active:bg-emerald-700 text-white shadow-emerald-600/30'
-                      : activeFocusedPlan.id === 'VENUE_ENTERPRISE'
-                        ? 'bg-purple-600 active:bg-purple-700 text-white shadow-purple-600/30'
-                        : activeFocusedPlan.monthlyPrice === 0
-                          ? 'bg-surface hover:bg-surface-hover text-foreground border border-border shadow-sm'
-                          : 'bg-primary active:bg-primary/90 text-primary-foreground'
-                    }`}
-                >
-                  <span>
-                    {activeFocusedPlan.id === 'VENUE_ENTERPRISE'
-                      ? 'Contact Enterprise Team'
-                      : activeFocusedPlan.monthlyPrice === 0
-                        ? 'Get Started Free'
-                        : `Upgrade to ${activeFocusedPlan.name}`}
-                  </span>
-                  <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                </button>
+                {(() => {
+                  const pendingReq = getPendingRequestForPlan(activeFocusedPlan);
+                  if (pendingReq) {
+                    return (
+                      <div className="w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400">
+                        <Clock className="w-4 h-4 animate-pulse shrink-0" />
+                        <span>Waiting for Admin Approval</span>
+                      </div>
+                    );
+                  }
+                  return (
+                    <button
+                      onClick={() => handleSelectPlan(activeFocusedPlan)}
+                      className={`w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xl active:scale-95 ${activeFocusedPlan.id === 'VENUE_PROFESSIONAL' || activeFocusedPlan.isPopular
+                        ? 'bg-gradient-to-r from-indigo-500 to-emerald-400 text-black shadow-indigo-500/30 font-black'
+                        : activeFocusedPlan.id === 'VENUE_BUSINESS'
+                          ? 'bg-emerald-600 active:bg-emerald-700 text-white shadow-emerald-600/30'
+                          : activeFocusedPlan.id === 'VENUE_ENTERPRISE'
+                            ? 'bg-purple-600 active:bg-purple-700 text-white shadow-purple-600/30'
+                            : activeFocusedPlan.monthlyPrice === 0
+                              ? 'bg-surface hover:bg-surface-hover text-foreground border border-border shadow-sm'
+                              : 'bg-primary active:bg-primary/90 text-primary-foreground'
+                        }`}
+                    >
+                      <span>
+                        {activeFocusedPlan.id === 'VENUE_ENTERPRISE'
+                          ? 'Contact Enterprise Team'
+                          : activeFocusedPlan.monthlyPrice === 0
+                            ? 'Get Started Free'
+                            : `Subscribe to ${activeFocusedPlan.name}`}
+                      </span>
+                      <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                    </button>
+                  );
+                })()}
               </div>
             </div>
           </div>
@@ -2194,13 +2352,20 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                     ))}
                   </div>
 
-                  <button
-                    onClick={() => handleSelectPlan(plan)}
-                    className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl transition shadow-md active:scale-95 flex items-center justify-center gap-1.5"
-                  >
-                    <span>Select {plan.name}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  {getPendingRequestForPlan(plan) ? (
+                    <div className="w-full py-2.5 px-3 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 animate-pulse" />
+                      <span>Waiting for Approval</span>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => handleSelectPlan(plan)}
+                      className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl transition shadow-md active:scale-95 flex items-center justify-center gap-1.5"
+                    >
+                      <span>Select {plan.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
               );
             })}
@@ -2675,6 +2840,63 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
             </div>
 
             {/* 4 Value Proposition Highlight Cards */}
+            {(pendingRequests.length > 0 || recentRejectedRequests.length > 0) && (
+              <div className="max-w-4xl mx-auto space-y-3 pt-1">
+                {pendingRequests.map((req) => (
+                  <div
+                    key={req.requestUuid}
+                    className="rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Clock className="w-5 h-5 animate-pulse" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                            Waiting for Admin Approval
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[10px] font-extrabold uppercase text-amber-700 dark:text-amber-300">
+                            Pending Verification
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-black text-foreground mt-0.5">
+                          {req.planName || req.planCode || 'Selected Plan'}
+                          {req.organizationName ? ` — ${req.organizationName}` : ''}
+                        </h4>
+                        <p className="text-xs text-foreground/65 mt-0.5">
+                          {req.billingPeriodMonths === 12 ? 'Annual Plan' : 'Monthly / Event Plan'}
+                          {req.amount != null && Number(req.amount) > 0
+                            ? ` · ₹${Number(req.amount).toLocaleString('en-IN')}`
+                            : ''}
+                          {' · '}Sent to Admin for verification. Your plan will activate automatically once approved.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {recentRejectedRequests.map((req) => (
+                  <div
+                    key={req.requestUuid}
+                    className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-5 py-3.5 flex items-start gap-3 shadow-sm"
+                  >
+                    <AlertCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-sm font-black text-foreground">
+                        {req.planName || req.planCode || 'Subscription Request'} Rejected
+                      </h4>
+                      {req.rejectionReason && (
+                        <p className="text-xs text-rose-600 dark:text-rose-300 mt-0.5">
+                          Reason: {req.rejectionReason}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto pt-2">
               <div
                 className="p-4 rounded-2xl border flex items-center gap-3.5 shadow-xs"
@@ -3032,19 +3254,26 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
 
                     {/* 5. Action Row: Choose CTA + Details Button */}
                     <div className="pt-4 mt-2 border-t flex items-center gap-2 relative z-10" style={{ borderColor: 'var(--athlon-border)' }}>
-                      <button
-                        onClick={() => handleSelectPlan(plan)}
-                        className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 ${ctaButtonClass}`}
-                      >
-                        <span>
-                          {plan.id === 'VENUE_ENTERPRISE' || plan.id === 'ACADEMY_ENTERPRISE'
-                            ? 'Contact Sales'
-                            : plan.monthlyPrice === 0
-                            ? 'Get Started'
-                            : 'Choose Plan'}
-                        </span>
-                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                      </button>
+                      {getPendingRequestForPlan(plan) ? (
+                        <div className="flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400">
+                          <Clock className="w-3.5 h-3.5 animate-pulse shrink-0" />
+                          <span>Waiting for Approval</span>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handleSelectPlan(plan)}
+                          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm active:scale-95 ${ctaButtonClass}`}
+                        >
+                          <span>
+                            {plan.id === 'VENUE_ENTERPRISE' || plan.id === 'ACADEMY_ENTERPRISE'
+                              ? 'Contact Sales'
+                              : plan.monthlyPrice === 0
+                              ? 'Get Started'
+                              : 'Choose Plan'}
+                          </span>
+                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                      )}
 
                       <button
                         onClick={() => setPlanDetailsModal(plan)}
@@ -3616,10 +3845,38 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
             )}
 
             {upgradeSuccess ? (
-              <div className="py-6 text-center space-y-2">
-                <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto animate-bounce" />
-                <h4 className="text-base font-bold text-foreground">Plan Activated Successfully!</h4>
-                <p className="text-xs text-text-muted">Redirecting to your workspace dashboard...</p>
+              <div className="py-6 text-center space-y-2.5">
+                {upgradeResultStatus === 'PENDING_APPROVAL' ? (
+                  <>
+                    <div className="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-500 mx-auto flex items-center justify-center animate-pulse">
+                      <Clock className="w-7 h-7" />
+                    </div>
+                    <h4 className="text-base font-black text-amber-500 tracking-tight">
+                      Subscription Request Sent!
+                    </h4>
+                    <p className="text-xs text-text-muted max-w-xs mx-auto leading-relaxed">
+                      Your request for <span className="font-bold text-foreground">{selectedPlanForUpgrade.name}</span> has been sent to the <span className="font-semibold text-foreground">Admin</span> for verification. Your plan will activate once approved.
+                    </p>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-bold text-amber-500">
+                      <span>Status: Waiting for Admin Approval</span>
+                    </div>
+                    <div className="pt-3">
+                      <button
+                        type="button"
+                        onClick={() => setIsUpgradeModalOpen(false)}
+                        className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                      >
+                        Got It
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto animate-bounce" />
+                    <h4 className="text-base font-bold text-foreground">Plan Activated Successfully!</h4>
+                    <p className="text-xs text-text-muted">Redirecting to your workspace dashboard...</p>
+                  </>
+                )}
               </div>
             ) : (
               <div className="space-y-4 text-sm">
@@ -3686,9 +3943,13 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                     type="button"
                     disabled={submittingUpgrade}
                     onClick={handleConfirmUpgrade}
-                    className="px-4 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-semibold rounded-xl transition"
+                    className="px-4 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-semibold rounded-xl transition cursor-pointer"
                   >
-                    {submittingUpgrade ? 'Activating...' : 'Confirm Upgrade'}
+                    {submittingUpgrade
+                      ? 'Submitting...'
+                      : selectedPlanForUpgrade.monthlyPrice === 0 && selectedPlanForUpgrade.yearlyPrice === 0
+                        ? 'Activate Free Plan'
+                        : 'Submit for Admin Approval'}
                   </button>
                 </div>
               </div>

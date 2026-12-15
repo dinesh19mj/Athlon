@@ -21,6 +21,7 @@ import {
   Award,
   Clock,
   ArrowRight,
+  ArrowLeftRight,
 } from 'lucide-react';
 import Link from 'next/link';
 import RosterModal from '../components/RosterModal';
@@ -148,15 +149,15 @@ export default function CricketScoringBoard() {
   const nonStrikerStats = nonStrikerId ? batterStats[nonStrikerId] || { runs: 0, balls: 0 } : null;
   const bowlerSt = currentBowlerId
     ? bowlerStats[currentBowlerId] || {
-        balls: 0,
-        maidens: 0,
-        runs: 0,
-        wickets: 0,
-        wides: 0,
-        noBalls: 0,
-        byes: 0,
-        legByes: 0,
-      }
+      balls: 0,
+      maidens: 0,
+      runs: 0,
+      wickets: 0,
+      wides: 0,
+      noBalls: 0,
+      byes: 0,
+      legByes: 0,
+    }
     : null;
 
   // Determine which auto-modal to show (suppressed during break & innings break)
@@ -231,19 +232,9 @@ export default function CricketScoringBoard() {
     <div className="flex flex-col h-[100dvh] bg-background text-foreground overflow-hidden font-sans select-none">
       {/* Top Bar */}
       <header className="px-3 sm:px-4 py-2.5 flex items-center justify-between border-b border-border bg-card/90 backdrop-blur-md shrink-0 z-30">
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => router.push('/practice')}
-            className="p-1.5 rounded-xl hover:bg-surface text-text-muted hover:text-foreground transition-colors"
-            title="Back to Vault"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-          <div className="px-2 py-0.5 bg-rose-500/15 border border-rose-500/30 text-rose-500 rounded-md text-[10px] font-black uppercase tracking-wide">
-            live
-          </div>
-          <span className="text-xs font-bold text-text-secondary truncate max-w-[130px] sm:max-w-none">
-            {config.teamA} vs {config.teamB} • T{config.totalOvers}
+        <div className="flex items-center gap-2 min-w-0 flex-1 pr-2">
+          <span className="text-xs sm:text-sm font-black text-foreground tracking-tight truncate">
+            {config.teamA} vs {config.teamB}
           </span>
         </div>
 
@@ -252,11 +243,10 @@ export default function CricketScoringBoard() {
           <button
             onClick={() => store.toggleUmpireBreak()}
             title={isUmpireBreak ? 'Resume Match' : 'Call Umpire Break / Timeout'}
-            className={`px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold border transition-all active:scale-95 ${
-              isUmpireBreak
-                ? 'bg-amber-500 text-black border-amber-400 animate-pulse shadow-md shadow-amber-500/20'
-                : 'bg-surface hover:bg-surface-hover border-border text-text-secondary hover:text-foreground'
-            }`}
+            className={`px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 text-xs font-bold border transition-all active:scale-95 ${isUmpireBreak
+              ? 'bg-amber-500 text-black border-amber-400 animate-pulse shadow-md shadow-amber-500/20'
+              : 'bg-surface hover:bg-surface-hover border-border text-text-secondary hover:text-foreground'
+              }`}
           >
             <Coffee className="w-3.5 h-3.5" />
             <span className="hidden xs:inline">{isUmpireBreak ? 'Break Active' : 'Break'}</span>
@@ -333,65 +323,157 @@ export default function CricketScoringBoard() {
 
       {/* Main Score Area */}
       <div className="flex-1 flex flex-col p-3 sm:p-4 overflow-y-auto space-y-3">
-        {/* Score Box */}
-        <div className="bg-card rounded-3xl border border-border p-4 sm:p-5 flex flex-col items-center justify-center relative shadow-sm">
-          <div className="text-[11px] font-black uppercase tracking-wider text-primary mb-1 flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            Innings {innings} • {battingTeamName} Batting
-          </div>
+        {/* Score Box (Broadcast HUD Redesign) */}
+        <div
+          className="rounded-3xl border p-4 sm:p-5 relative shadow-xs space-y-3.5 overflow-hidden"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          {/* Subtle Ambient Theme Glow */}
+          <div
+            className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-15 pointer-events-none"
+            style={{ backgroundColor: 'var(--athlon-primary)' }}
+          />
 
-          <div className="flex items-center justify-center gap-3 sm:gap-6 my-1 w-full">
-            <div className="text-right flex-1 truncate">
-              <span
-                className={`text-xs sm:text-sm font-black uppercase truncate block ${
-                  isBattingA ? 'text-primary' : 'text-text-muted'
-                }`}
-              >
-                {config.teamA}
+          {/* Top Bar: Innings Badge + Overs Counter */}
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9.5px] font-black uppercase tracking-wider shrink-0 shadow-2xs">
+                Inn {innings}
               </span>
-              <span className="text-[10px] font-bold text-text-muted">
-                {runsA}/{wicketsA} ({Math.floor(validBallsA / 6)}.{validBallsA % 6})
+              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/80 truncate">
+                {battingTeamName} Batting
               </span>
             </div>
 
-            <div className="flex items-baseline gap-1 shrink-0 bg-surface px-4 py-2 rounded-2xl border border-border shadow-inner">
-              <span className="text-4xl sm:text-5xl font-black tracking-tighter text-foreground">
+            <span
+              className="px-2.5 py-0.5 rounded-full border text-[10.5px] font-mono font-black text-foreground/80 tabular-nums shrink-0"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border)',
+              }}
+            >
+              {currentOvers}.{currentOverBalls} / {config.totalOvers}.0 ov
+            </span>
+          </div>
+
+          {/* Center Broadcast Score Row */}
+          <div className="relative flex items-center justify-between gap-3">
+            {/* Giant Hero Score */}
+            <div className="flex items-baseline gap-1">
+              <span className="text-5xl sm:text-[54px] font-black font-mono tracking-tighter text-foreground tabular-nums leading-none">
                 {currentRuns}
               </span>
-              <span className="text-3xl sm:text-4xl font-black text-text-muted">
+              <span className="text-3xl sm:text-4xl font-black font-mono text-primary tabular-nums leading-none">
                 /{currentWickets}
               </span>
             </div>
 
-            <div className="text-left flex-1 truncate">
-              <span
-                className={`text-xs sm:text-sm font-black uppercase truncate block ${
-                  !isBattingA ? 'text-primary' : 'text-text-muted'
-                }`}
+            {/* Right Telemetry Pills (CRR & Balls Left / RRR) */}
+            <div className="flex items-center gap-2 shrink-0">
+              <div
+                className="px-3 py-1.5 rounded-2xl border text-center min-w-[64px]"
+                style={{
+                  backgroundColor: 'var(--athlon-surface)',
+                  borderColor: 'var(--athlon-border-subtle)',
+                }}
               >
-                {config.teamB}
+                <span className="text-[9px] font-black uppercase tracking-wider text-text-muted block leading-tight">
+                  CRR
+                </span>
+                <span className="text-sm font-black font-mono text-foreground tabular-nums block mt-0.5">
+                  {crr}
+                </span>
+              </div>
+
+              {innings === 2 && (
+                <div
+                  className="px-3 py-1.5 rounded-2xl border text-center min-w-[64px]"
+                  style={{
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border-subtle)',
+                  }}
+                >
+                  <span className="text-[9px] font-black uppercase tracking-wider text-text-muted block leading-tight">
+                    RRR
+                  </span>
+                  <span className="text-sm font-black font-mono text-primary tabular-nums block mt-0.5">
+                    {rrr}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Two-Team Score Comparison Strip */}
+          <div className="grid grid-cols-2 gap-2">
+            <div
+              className={`px-3 py-2 rounded-2xl border flex items-center justify-between gap-2 transition-all ${isBattingA ? 'border-primary/40 bg-primary/[0.06]' : ''
+                }`}
+              style={
+                !isBattingA
+                  ? {
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border-subtle)',
+                  }
+                  : undefined
+              }
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                {isBattingA && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+                <span
+                  className={`text-[11px] font-black uppercase truncate ${isBattingA ? 'text-primary' : 'text-text-muted'
+                    }`}
+                >
+                  {config.teamA}
+                </span>
+              </div>
+              <span className="text-[11px] font-mono font-black text-foreground tabular-nums shrink-0">
+                {runsA}/{wicketsA}{' '}
+                <span className="text-[10px] font-medium text-text-muted">
+                  ({Math.floor(validBallsA / 6)}.{validBallsA % 6})
+                </span>
               </span>
-              <span className="text-[10px] font-bold text-text-muted">
-                {runsB}/{wicketsB} ({Math.floor(validBallsB / 6)}.{validBallsB % 6})
+            </div>
+
+            <div
+              className={`px-3 py-2 rounded-2xl border flex items-center justify-between gap-2 transition-all ${!isBattingA ? 'border-primary/40 bg-primary/[0.06]' : ''
+                }`}
+              style={
+                isBattingA
+                  ? {
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border-subtle)',
+                  }
+                  : undefined
+              }
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                {!isBattingA && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+                <span
+                  className={`text-[11px] font-black uppercase truncate ${!isBattingA ? 'text-primary' : 'text-text-muted'
+                    }`}
+                >
+                  {config.teamB}
+                </span>
+              </div>
+              <span className="text-[11px] font-mono font-black text-foreground tabular-nums shrink-0">
+                {runsB}/{wicketsB}{' '}
+                <span className="text-[10px] font-medium text-text-muted">
+                  ({Math.floor(validBallsB / 6)}.{validBallsB % 6})
+                </span>
               </span>
             </div>
           </div>
 
-          <div className="flex items-center justify-center gap-4 sm:gap-6 text-xs font-bold text-text-secondary mt-2 flex-wrap">
-            <span>
-              Overs {currentOvers}.{currentOverBalls} / {config.totalOvers}.0
-            </span>
-            <span>•</span>
-            <span>CRR {crr}</span>
-            {innings === 2 && (
-              <>
-                <span>•</span>
-                <span className="text-primary font-black">
-                  Need {runsNeeded} in {targetBalls}b (RRR {rrr})
-                </span>
-              </>
-            )}
-          </div>
+          {/* 2nd Innings Chase Banner */}
+          {innings === 2 && (
+            <div className="px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/25 text-center text-[11px] font-black text-primary tracking-tight">
+              Need {runsNeeded} {runsNeeded === 1 ? 'run' : 'runs'} in {targetBalls} balls · RRR {rrr}
+            </div>
+          )}
         </div>
 
         {/* Stats Cards */}
@@ -483,13 +565,12 @@ export default function CricketScoringBoard() {
                 return (
                   <div
                     key={i}
-                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border shrink-0 ${
-                      b.isWicket
-                        ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
-                        : b.runs === 4 || b.runs === 6
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black border shrink-0 ${b.isWicket
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-500'
+                      : b.runs === 4 || b.runs === 6
                         ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500'
                         : 'bg-card border-border text-foreground'
-                    }`}
+                      }`}
                   >
                     {label}
                   </div>
@@ -511,106 +592,127 @@ export default function CricketScoringBoard() {
         </div>
       </div>
 
-      {/* Control Keypad */}
-      <div className="p-3 sm:p-4 bg-card/95 border-t border-border pb-6 sm:pb-8 shrink-0 relative z-20 backdrop-blur-md">
-        <div className="grid grid-cols-4 gap-2 max-w-lg mx-auto">
+      {/* Control Keypad Dock */}
+      <div
+        className="px-3 sm:px-4 pt-3.5 pb-5 sm:pb-7 border-t rounded-t-[28px] shrink-0 relative z-20 shadow-[0_-10px_28px_-10px_rgba(0,0,0,0.1)]"
+        style={{
+          backgroundColor: 'var(--athlon-card)',
+          borderColor: 'var(--athlon-border)',
+        }}
+      >
+        <div className="space-y-2.5 max-w-lg mx-auto">
           {/* Row 1: Runs 0, 1, 2, 3 */}
-          <button
-            onClick={() => store.addRun(0)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="h-12 bg-surface hover:bg-surface-hover active:scale-95 border border-border rounded-2xl text-foreground font-black text-lg transition disabled:opacity-30 shadow-sm"
-          >
-            0
-          </button>
-          <button
-            onClick={() => store.addRun(1)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="h-12 bg-surface hover:bg-surface-hover active:scale-95 border border-border rounded-2xl text-foreground font-black text-lg transition disabled:opacity-30 shadow-sm"
-          >
-            1
-          </button>
-          <button
-            onClick={() => store.addRun(2)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="h-12 bg-surface hover:bg-surface-hover active:scale-95 border border-border rounded-2xl text-foreground font-black text-lg transition disabled:opacity-30 shadow-sm"
-          >
-            2
-          </button>
-          <button
-            onClick={() => store.addRun(3)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="h-12 bg-surface hover:bg-surface-hover active:scale-95 border border-border rounded-2xl text-foreground font-black text-lg transition disabled:opacity-30 shadow-sm"
-          >
-            3
-          </button>
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { run: 0, sub: 'DOT' },
+              { run: 1, sub: 'RUN' },
+              { run: 2, sub: 'RUNS' },
+              { run: 3, sub: 'RUNS' },
+            ].map(({ run, sub }) => (
+              <button
+                key={run}
+                onClick={() => store.addRun(run)}
+                disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
+                className="h-13 rounded-2xl border flex flex-col items-center justify-center hover:bg-foreground/5 active:scale-95 active:translate-y-[1px] transition-all disabled:opacity-30 shadow-[0_2px_0_0_var(--athlon-border)]"
+                style={{
+                  backgroundColor: 'var(--athlon-surface)',
+                  borderColor: 'var(--athlon-border)',
+                }}
+              >
+                <span className="text-xl font-black font-mono text-foreground leading-none">{run}</span>
+                <span className="text-[8.5px] font-black uppercase tracking-widest text-text-muted mt-0.5 leading-none">
+                  {sub}
+                </span>
+              </button>
+            ))}
+          </div>
 
-          {/* Row 2: Boundaries 4, 6 */}
-          <button
-            onClick={() => store.addRun(4)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="col-span-2 h-12 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-emerald-500 rounded-2xl text-lg font-black transition disabled:opacity-30 shadow-sm flex items-center justify-center gap-1"
-          >
-            <span>FOUR</span>
-            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20">
-              4
-            </span>
-          </button>
-          <button
-            onClick={() => store.addRun(6)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="col-span-2 h-12 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-emerald-500 rounded-2xl text-lg font-black transition disabled:opacity-30 shadow-sm flex items-center justify-center gap-1"
-          >
-            <span>SIX</span>
-            <span className="text-xs font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20">
-              6
-            </span>
-          </button>
+          {/* Row 2: Boundaries 4 & 6 */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => store.addRun(4)}
+              disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
+              className="h-12.5 px-3.5 bg-emerald-500/10 hover:bg-emerald-500/18 active:scale-95 border border-emerald-500/35 text-emerald-700 dark:text-emerald-400 rounded-2xl transition-all disabled:opacity-30 shadow-2xs flex items-center justify-between"
+            >
+              <div className="text-left">
+                <span className="text-sm font-black uppercase tracking-wider block leading-none">Four</span>
+                <span className="text-[9px] font-bold opacity-70 uppercase tracking-wider block mt-0.5 leading-none">
+                  Boundary
+                </span>
+              </div>
+              <span className="w-7 h-7 rounded-xl bg-emerald-500 text-white font-mono font-black text-sm flex items-center justify-center shadow-sm shadow-emerald-500/30">
+                4
+              </span>
+            </button>
 
-          {/* Row 3: Extras */}
-          <button
-            onClick={() => store.addExtra(0, 'WD')}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !currentBowlerId}
-            className="h-11 bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-amber-500 rounded-xl text-xs font-black uppercase transition disabled:opacity-30 shadow-sm"
-          >
-            WD
-          </button>
-          <button
-            onClick={() => store.addExtra(0, 'NB')}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !currentBowlerId}
-            className="h-11 bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-amber-500 rounded-xl text-xs font-black uppercase transition disabled:opacity-30 shadow-sm"
-          >
-            NB
-          </button>
-          <button
-            onClick={() => store.addExtra(1, 'B')}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !currentBowlerId}
-            className="h-11 bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-amber-500 rounded-xl text-xs font-black uppercase transition disabled:opacity-30 shadow-sm"
-          >
-            BYE
-          </button>
-          <button
-            onClick={() => store.addExtra(1, 'LB')}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !currentBowlerId}
-            className="h-11 bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/40 text-amber-500 rounded-xl text-xs font-black uppercase transition disabled:opacity-30 shadow-sm"
-          >
-            LB
-          </button>
+            <button
+              onClick={() => store.addRun(6)}
+              disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
+              className="h-12.5 px-3.5 bg-sky-500/10 hover:bg-sky-500/18 active:scale-95 border border-sky-500/35 text-sky-700 dark:text-sky-400 rounded-2xl transition-all disabled:opacity-30 shadow-2xs flex items-center justify-between"
+            >
+              <div className="text-left">
+                <span className="text-sm font-black uppercase tracking-wider block leading-none">Six</span>
+                <span className="text-[9px] font-bold opacity-70 uppercase tracking-wider block mt-0.5 leading-none">
+                  Maximum
+                </span>
+              </div>
+              <span className="w-7 h-7 rounded-xl bg-sky-500 text-white font-mono font-black text-sm flex items-center justify-center shadow-sm shadow-sky-500/30">
+                6
+              </span>
+            </button>
+          </div>
 
-          {/* Row 4: Swap Strike & Wicket */}
-          <button
-            onClick={() => store.swapStrike()}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !nonStrikerId}
-            className="col-span-2 h-11 bg-surface hover:bg-surface-hover active:scale-95 border border-border text-foreground rounded-xl text-xs font-bold transition disabled:opacity-30 shadow-sm flex items-center justify-center gap-1.5"
+          {/* Row 3: Extras Segmented Bar */}
+          <div
+            className="grid grid-cols-4 gap-1.5 p-1 rounded-2xl border"
+            style={{
+              backgroundColor: 'var(--athlon-surface)',
+              borderColor: 'var(--athlon-border)',
+            }}
           >
-            <span>⇋ Swap Strike</span>
-          </button>
-          <button
-            onClick={() => setIsWicketModalOpen(true)}
-            disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
-            className="col-span-2 h-11 bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border border-rose-500/40 text-rose-500 rounded-xl text-xs font-black uppercase transition disabled:opacity-30 shadow-sm flex items-center justify-center gap-1.5"
-          >
-            <span>Wicket Out</span>
-          </button>
+            {[
+              { code: 'WD', label: 'Wide', onClick: () => store.addExtra(0, 'WD') },
+              { code: 'NB', label: 'No Ball', onClick: () => store.addExtra(0, 'NB') },
+              { code: 'BYE', label: 'Bye', onClick: () => store.addExtra(1, 'B') },
+              { code: 'LB', label: 'Leg Bye', onClick: () => store.addExtra(1, 'LB') },
+            ].map((ex) => (
+              <button
+                key={ex.code}
+                onClick={ex.onClick}
+                disabled={isMatchOver || isInningsBreak || isUmpireBreak || !currentBowlerId}
+                className="py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 active:scale-95 border border-amber-500/25 text-amber-700 dark:text-amber-400 transition-all disabled:opacity-30 flex flex-col items-center justify-center"
+              >
+                <span className="text-xs font-black uppercase tracking-wider leading-none">{ex.code}</span>
+                <span className="text-[8px] font-bold opacity-70 mt-0.5 leading-none">{ex.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Row 4: Swap Strike & Wicket Out */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => store.swapStrike()}
+              disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !nonStrikerId}
+              className="h-11.5 px-3 hover:bg-foreground/5 active:scale-95 border text-foreground rounded-2xl text-xs font-black uppercase tracking-wider transition-all disabled:opacity-30 shadow-2xs flex items-center justify-center gap-2"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border)',
+              }}
+            >
+              <span className="w-6 h-6 rounded-lg bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                <ArrowLeftRight className="w-3.5 h-3.5" />
+              </span>
+              <span>Swap Strike</span>
+            </button>
+
+            <button
+              onClick={() => setIsWicketModalOpen(true)}
+              disabled={isMatchOver || isInningsBreak || isUmpireBreak || !strikerId || !currentBowlerId}
+              className="h-11.5 px-3 bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 active:scale-95 text-white rounded-2xl text-xs font-black uppercase tracking-wider transition-all disabled:opacity-30 shadow-md shadow-rose-500/25 flex items-center justify-center gap-1.5"
+            >
+              <span>Wicket Out</span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -42,6 +42,14 @@ export interface CommunityEntitlements {
 
   // Features Map
   features: Record<string, boolean>;
+
+  // Pending Admin Approval Request info
+  pendingPlanCode?: string;
+  pendingPlanName?: string;
+  pendingBillingCycle?: string;
+  pendingRequestStatus?: string;
+  pendingAmount?: number;
+  pendingCreatedAt?: string;
 }
 
 export interface SubscribeCommunityPlanRequest {

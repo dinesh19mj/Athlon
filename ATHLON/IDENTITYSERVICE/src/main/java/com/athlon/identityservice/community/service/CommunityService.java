@@ -104,6 +104,8 @@ public class CommunityService {
     @Autowired
     private CommunityPostCommentRepository communityPostCommentRepository;
     @Autowired
+    private com.athlon.identityservice.subscription.service.CommunityEntitlementService communityEntitlementService;
+    @Autowired
     private CommunityPostReactionRepository communityPostReactionRepository;
     @Autowired
     private CommunityTeamRepository communityTeamRepository;
@@ -357,6 +359,7 @@ public class CommunityService {
         member.setRequestMessage(requestMessage);
 
         if (details.getVisibility() == CommunityVisibility.PUBLIC) {
+            communityEntitlementService.validateMemberCapacity(communityUuid);
             member.setStatus(CommunityMemberStatus.ACTIVE);
             details.setMemberCount((int) communityMemberRepository.countByCommunityUuidAndStatus(communityUuid,
                     CommunityMemberStatus.ACTIVE) + 1);
@@ -396,6 +399,9 @@ public class CommunityService {
             throw new BadRequestException("Member is not in REQUESTED status");
         }
 
+        if (request.getStatus() == CommunityMemberStatus.ACTIVE) {
+            communityEntitlementService.validateMemberCapacity(communityUuid);
+        }
         member.setStatus(request.getStatus() == CommunityMemberStatus.ACTIVE ? CommunityMemberStatus.ACTIVE
                 : CommunityMemberStatus.REJECTED);
         CommunityMember saved = communityMemberRepository.save(member);
@@ -480,6 +486,9 @@ public class CommunityService {
 
         if (member.getRole() == CommunityRole.OWNER && newRole != CommunityRole.OWNER) {
             throw new BadRequestException("Owner role cannot be changed directly. Transfer ownership instead.");
+        }
+        if (newRole != null && newRole != CommunityRole.MEMBER && member.getRole() == CommunityRole.MEMBER) {
+            communityEntitlementService.validateCoordinatorCapacity(communityUuid);
         }
 
         member.setRole(newRole);
@@ -878,6 +887,7 @@ public class CommunityService {
     @Transactional
     public CommunityMatch recordMatch(UUID communityUuid, RecordMatchRequest request, UUID userUuid, String userName) {
         validateMember(communityUuid, userUuid);
+        communityEntitlementService.assertFeature(communityUuid, "COMMUNITY_MATCH_SCORING");
 
         CommunityMatch match = new CommunityMatch();
         match.setCommunityUuid(communityUuid);
@@ -916,6 +926,7 @@ public class CommunityService {
     public CommunityExpense createExpense(UUID communityUuid, CreateExpenseRequest request, UUID userUuid,
             String userName) {
         validateAdminOrOwner(communityUuid, userUuid);
+        communityEntitlementService.assertFeature(communityUuid, "COMMUNITY_EXPENSE_KITTY");
 
         CommunityExpense expense = new CommunityExpense();
         expense.setCommunityUuid(communityUuid);

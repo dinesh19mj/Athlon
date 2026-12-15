@@ -18,6 +18,7 @@ import {
   PackageCategory,
   BillingCycle
 } from '@/lib/api/coach';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 function parseFeatures(featuresStr?: string): string[] {
   if (!featuresStr) return [];
@@ -124,6 +125,24 @@ export default function CoachingFeesPage() {
     .reduce((acc, t) => acc + Number(t.amount || 0), 0);
 
   const openCreateModal = () => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (entStore.isExpired(orgId, 'COACH')) {
+      entStore.openTrialExpiredPaywall(orgId, 'COACH');
+      return;
+    }
+    const activeCount = packages.filter((p) => p.active).length;
+    if (!entStore.canAddCoachPackage(orgId, activeCount)) {
+      entStore.openQuotaPaywall(
+        orgId,
+        'COACH',
+        'MAX_PACKAGES',
+        'Coaching Rate Card Limit Reached',
+        entStore.coachByOrg[orgId]?.currentPackages ?? activeCount,
+        entStore.coachByOrg[orgId]?.maxPackages ?? 3
+      );
+      return;
+    }
+
     setEditingPackage(null);
     setFormData({
       name: '',
@@ -204,6 +223,7 @@ export default function CoachingFeesPage() {
         if (res) {
           const created = res as CoachFeePackage;
           setPackages([...packages, created]);
+          useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COACH');
         }
       }
       setIsModalOpen(false);
@@ -232,6 +252,7 @@ export default function CoachingFeesPage() {
       try {
         await CoachService.deletePackage(packageUuid);
         setPackages(packages.filter(p => p.packageUuid !== packageUuid));
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COACH');
       } catch (err) {
         console.error('Failed to delete package:', err);
       }
@@ -256,6 +277,17 @@ export default function CoachingFeesPage() {
   };
 
   const handleSendReminder = async (txUuid: string) => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (!entStore.hasFeature(orgId, 'COACH', 'COACH_AUTO_REMINDERS')) {
+      entStore.openFeaturePaywall(
+        orgId,
+        'COACH',
+        'COACH_AUTO_REMINDERS',
+        'Automated WhatsApp Fee Reminders',
+        'Send instant WhatsApp fee payment reminders with Coach Professional.'
+      );
+      return;
+    }
     try {
       await CoachService.sendPaymentReminder(txUuid);
       setReminderSent(txUuid);

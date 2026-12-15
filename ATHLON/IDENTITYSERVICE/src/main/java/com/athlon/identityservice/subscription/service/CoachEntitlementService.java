@@ -5,6 +5,7 @@ import com.athlon.identityservice.exception.SubscriptionEntitlementException;
 import com.athlon.identityservice.oganizationsubscription.entity.OrganizationSubscription;
 import com.athlon.identityservice.organizationsubscription.repository.OrganizationSubscriptionRepository;
 import com.athlon.identityservice.organization.entity.Organization;
+import com.athlon.identityservice.organization.repository.CoachFeePackageRepository;
 import com.athlon.identityservice.organization.repository.CoachTraineeRepository;
 import com.athlon.identityservice.organization.repository.OrganizationRepository;
 import com.athlon.identityservice.subscription.dto.CoachEntitlementSummaryDto;
@@ -15,6 +16,9 @@ import com.athlon.identityservice.subscription.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,6 +41,9 @@ public class CoachEntitlementService {
     private final OrganizationSubscriptionRepository orgSubRepository;
     private final OrganizationRepository organizationRepository;
     private final CoachTraineeRepository coachTraineeRepository;
+    private final CoachFeePackageRepository coachFeePackageRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public CoachEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -46,7 +53,10 @@ public class CoachEntitlementService {
             SubscriptionPlanFeatureRepository featureRepository,
             OrganizationSubscriptionRepository orgSubRepository,
             OrganizationRepository organizationRepository,
-            CoachTraineeRepository coachTraineeRepository
+            CoachTraineeRepository coachTraineeRepository,
+            CoachFeePackageRepository coachFeePackageRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -56,6 +66,9 @@ public class CoachEntitlementService {
         this.orgSubRepository = orgSubRepository;
         this.organizationRepository = organizationRepository;
         this.coachTraineeRepository = coachTraineeRepository;
+        this.coachFeePackageRepository = coachFeePackageRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -298,7 +311,9 @@ public class CoachEntitlementService {
                 List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(activeVersion.getVersionId());
                 Map<String, Integer> limitMap = new HashMap<>();
                 limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
+                dto.setLimits(limitMap);
                 dto.setMaxTrainees(limitMap.getOrDefault("MAX_TRAINEES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 50 : 15));
+                dto.setMaxPackages(limitMap.getOrDefault("MAX_PACKAGES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 9999 : 3));
 
                 List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(activeVersion.getVersionId());
                 Map<String, Boolean> featMap = new HashMap<>();
@@ -309,6 +324,8 @@ public class CoachEntitlementService {
             dto.setActivePlanCode("COACH_STARTER");
             dto.setActivePlanName("Coach Starter");
             dto.setMaxTrainees(15);
+            dto.setMaxPackages(3);
+            dto.setLimits(Map.of("MAX_TRAINEES", 15, "MAX_PACKAGES", 3, "TRIAL_DAYS", 30));
             dto.setFeatures(Map.of(
                     "COACH_CALENDAR", true,
                     "COACH_ATTENDANCE", true,
@@ -317,10 +334,23 @@ public class CoachEntitlementService {
             ));
         }
 
-        // Active Trainee Roster Usage
+        // Active Trainee Roster Usage & Fee Packages Usage
         long currentTrainees = coachTraineeRepository.countByOrganizationUuidAndStatus(org.getOrganizationUuid(), "ACTIVE");
+        long currentPackages = coachFeePackageRepository.findByOrganizationUuidOrderByCreatedAtDesc(org.getOrganizationUuid()).size();
         dto.setCurrentTrainees(currentTrainees);
         dto.setTraineesRemaining(Math.max(0, (dto.getMaxTrainees() != null ? dto.getMaxTrainees() : 15) - currentTrainees));
+        dto.setCurrentPackages(currentPackages);
+
+        // Check for pending admin approval requests
+        requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(org.getOrganizationId(), "PENDING")
+                .ifPresent(req -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(req);
+                    dto.setPendingRequestStatus(req.getRequestStatus());
+                    dto.setPendingAmount(req.getAmount());
+                    dto.setPendingCreatedAt(req.getCreatedAt());
+                    dto.setPendingPlanCode(req.getPlanCode());
+                    dto.setPendingPlanName(req.getPlanName());
+                });
 
         return dto;
     }
@@ -331,13 +361,53 @@ public class CoachEntitlementService {
 
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your coach 30-day free trial has expired. Please subscribe for ₹299/month (or upgrade to Coach Pro) to continue adding trainees."
+                    "Your coach 30-day free trial has expired. Please subscribe for ₹299/month (or upgrade to Coach Pro) to continue adding trainees.",
+                    entitlements.getActivePlanCode(),
+                    "TRIAL_EXPIRED"
             );
         }
 
         if (entitlements.getMaxTrainees() != null && entitlements.getCurrentTrainees() >= entitlements.getMaxTrainees()) {
             throw new SubscriptionEntitlementException(
-                    "Coach trainee limit reached (" + entitlements.getMaxTrainees() + " trainees). Please upgrade to Coach Pro for up to 50 trainees."
+                    "Coach trainee limit reached (" + entitlements.getMaxTrainees() + " trainees). Please upgrade to Coach Pro for up to 50 trainees.",
+                    entitlements.getActivePlanCode(),
+                    "MAX_TRAINEES"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validatePackageCapacity(UUID orgUuid) {
+        CoachEntitlementSummaryDto entitlements = getCoachEntitlements(orgUuid);
+
+        if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
+            throw new SubscriptionEntitlementException(
+                    "Your coach 30-day free trial has expired. Please subscribe to create fee packages.",
+                    entitlements.getActivePlanCode(),
+                    "TRIAL_EXPIRED"
+            );
+        }
+
+        int maxPkg = entitlements.getMaxPackages() != null ? entitlements.getMaxPackages() : 3;
+        long currentPkg = entitlements.getCurrentPackages() != null ? entitlements.getCurrentPackages() : 0L;
+        if (currentPkg >= maxPkg) {
+            throw new SubscriptionEntitlementException(
+                    "Coaching fee package limit reached (" + maxPkg + " packages on " + entitlements.getActivePlanName() + "). Upgrade to Coach Pro for unlimited fee packages.",
+                    entitlements.getActivePlanCode(),
+                    "MAX_PACKAGES"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void assertFeature(UUID orgUuid, String featureCode) {
+        CoachEntitlementSummaryDto entitlements = getCoachEntitlements(orgUuid);
+        boolean enabled = entitlements.getFeatures() != null && Boolean.TRUE.equals(entitlements.getFeatures().get(featureCode));
+        if (!enabled) {
+            throw new SubscriptionEntitlementException(
+                    "Feature '" + featureCode + "' requires Coach Professional. Please upgrade your plan to unlock it.",
+                    entitlements.getActivePlanCode(),
+                    featureCode
             );
         }
     }
@@ -362,28 +432,38 @@ public class CoachEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
                 .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: " + targetCode));
 
-        // Close any existing active subscription
-        orgSubRepository.findByOrganizationIdAndStatus(org.getOrganizationId(), "ACTIVE")
-                .ifPresent(existing -> {
-                    existing.setStatus("SUPERSEDED");
-                    orgSubRepository.save(existing);
-                });
-
-        LocalDateTime now = LocalDateTime.now();
         String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
-        LocalDateTime endDate = "YEARLY".equals(cycle) ? now.plusYears(1) : now.plusMonths(1);
+        int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
 
-        OrganizationSubscription sub = new OrganizationSubscription();
-        sub.setOrganizationId(org.getOrganizationId());
-        sub.setPackageId(plan.getPlanId());
-        sub.setVersionId(version.getVersionId());
-        sub.setBillingCycle(cycle);
-        sub.setStartDate(now);
-        sub.setEndDate(endDate);
-        sub.setStatus("ACTIVE");
-        sub.setPaymentReference(request.getPaymentReference() != null ? request.getPaymentReference() : "WEB_COACH_" + System.currentTimeMillis());
+        List<SubscriptionPlanPrice> prices = priceRepository.findByVersionId(version.getVersionId());
+        BigDecimal planPrice = "COACH_PRO".equalsIgnoreCase(targetCode) ? BigDecimal.valueOf(799) : BigDecimal.valueOf(299);
+        for (SubscriptionPlanPrice p : prices) {
+            if (cycle.equalsIgnoreCase(p.getBillingCycle()) && p.getAmount() != null) {
+                planPrice = p.getAmount();
+                break;
+            }
+        }
 
-        orgSubRepository.save(sub);
+        // Submit PENDING PlatformSubscriptionRequest for Admin verification
+        adminSubscriptionRequestService.submitSubscriptionRequest(
+                org.getOrganizationId(),
+                org.getOrganizationUuid(),
+                org.getUserId(),
+                org.getUserUuid(),
+                plan.getPlanId(),
+                plan.getPlanUuid(),
+                "PLAN_SUBSCRIPTION",
+                plan.getPlanCode(),
+                plan.getName(),
+                "COACH",
+                cycle,
+                months,
+                planPrice,
+                "MANUAL_VERIFICATION",
+                request.getPaymentReference() != null ? request.getPaymentReference() : "COACH_SUB_" + System.currentTimeMillis(),
+                null,
+                null
+        );
 
         return getCoachEntitlements(org);
     }

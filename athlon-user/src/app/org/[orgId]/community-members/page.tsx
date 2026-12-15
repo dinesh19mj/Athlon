@@ -48,6 +48,7 @@ import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { useOrgRole } from '@/hooks/use-org-role';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 interface RoleConfig {
   role: CommunityRole;
@@ -190,13 +191,28 @@ export default function CommunityMembersPage() {
   };
 
   const handleResolveJoin = async (targetUserUuid: string, status: CommunityMemberStatus) => {
+    if (status === 'ACTIVE') {
+      const entStore = useOrgEntitlementsStore.getState();
+      if (!entStore.canAddCommunityMember(orgId, activeMembers.length)) {
+        entStore.openQuotaPaywall(
+          orgId,
+          'COMMUNITY',
+          'MAX_MEMBERS',
+          'Community Member Limit Reached',
+          entStore.communityByOrg[orgId]?.currentMembers ?? activeMembers.length,
+          entStore.communityByOrg[orgId]?.maxMembers ?? 50
+        );
+        return;
+      }
+    }
     try {
       setIsProcessingAction(true);
       await CommunityService.resolveJoinRequest(orgId, targetUserUuid, status);
       showToast(status === 'ACTIVE' ? 'Player approved to community!' : 'Join request declined');
       await loadData();
+      useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COMMUNITY');
     } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || 'Failed to resolve request');
+      alert(err?.data?.message || err?.response?.data?.message || err?.message || 'Failed to resolve request');
     } finally {
       setIsProcessingAction(false);
     }
@@ -210,6 +226,7 @@ export default function CommunityMembersPage() {
       showToast('Member removed from circle');
       setMemberToDelete(null);
       await loadData();
+      useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COMMUNITY');
     } catch (err: any) {
       alert(err?.response?.data?.message || err?.message || 'Failed to remove member');
     } finally {
@@ -219,14 +236,36 @@ export default function CommunityMembersPage() {
 
   const handleUpdateRole = async (newRole: CommunityRole) => {
     if (!memberToEditRole) return;
+    if (newRole === 'ADMIN' || newRole === 'COORDINATOR' || newRole === 'CAPTAIN' || newRole === 'TREASURER') {
+      const entStore = useOrgEntitlementsStore.getState();
+      const wasCoordinator =
+        memberToEditRole.role === 'ADMIN' ||
+        memberToEditRole.role === 'COORDINATOR' ||
+        memberToEditRole.role === 'CAPTAIN' ||
+        memberToEditRole.role === 'TREASURER' ||
+        memberToEditRole.role === 'OWNER';
+      if (!wasCoordinator && !entStore.canAddCoordinator(orgId, adminMembers.length)) {
+        setMemberToEditRole(null);
+        entStore.openQuotaPaywall(
+          orgId,
+          'COMMUNITY',
+          'MAX_COORDINATORS',
+          'Community Coordinator Limit Reached',
+          entStore.communityByOrg[orgId]?.currentCoordinators ?? adminMembers.length,
+          entStore.communityByOrg[orgId]?.maxCoordinators ?? 2
+        );
+        return;
+      }
+    }
     try {
       setIsProcessingAction(true);
       await CommunityService.updateMemberRole(orgId, memberToEditRole.userUuid, newRole);
       showToast(`Role updated to ${ROLE_CONFIGS[newRole]?.label || newRole}`);
       setMemberToEditRole(null);
       await loadData();
+      useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COMMUNITY');
     } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || 'Failed to update role');
+      alert(err?.data?.message || err?.response?.data?.message || err?.message || 'Failed to update role');
     } finally {
       setIsProcessingAction(false);
     }

@@ -35,7 +35,10 @@ import {
 } from 'lucide-react';
 import { ScoreService, LiveScore } from '@/lib/api/scores';
 import { MatchService, Match } from '@/lib/api/matches';
+import { TournamentService, RegistrationService, Registration } from '@/lib/api/tournaments';
+import { UserService } from '@/lib/api/user';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 
 export default function LiveScoreDetailPage({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = use(params);
@@ -44,6 +47,7 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
 
   const [scoreData, setScoreData] = useState<LiveScore | null>(null);
   const [matchDetails, setMatchDetails] = useState<Match | null>(null);
+  const [playerPhotoMap, setPlayerPhotoMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const lastAnnouncedCallRef = useRef<string | null>(null);
@@ -98,6 +102,126 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
     const interval = setInterval(fetchState, 3000);
     return () => clearInterval(interval);
   }, [matchId]);
+
+  // Fetch real player profile photos from tournament registrations
+  const tourIdFromMatch = matchDetails?.tournamentId || (scoreData?.scoreMeta?.config?.tournamentId as number | undefined);
+  const tourUuidFromMatch = matchDetails?.tournamentUuid || (scoreData?.scoreMeta?.config?.tournamentUuid as string | undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadPlayerPhotos = async () => {
+      try {
+        let resolvedTourId = typeof tourIdFromMatch === 'number' && !isNaN(tourIdFromMatch) ? tourIdFromMatch : undefined;
+        if (!resolvedTourId && tourUuidFromMatch) {
+          const tRes = await TournamentService.getByUuid(tourUuidFromMatch).catch(() => null);
+          if (tRes?.data?.id) resolvedTourId = tRes.data.id;
+        }
+        if (!resolvedTourId) return;
+
+        const regRes = await RegistrationService.getByTournament(resolvedTourId).catch(() => ({ data: [] as Registration[] }));
+        const regs = Array.isArray(regRes?.data) ? regRes.data : [];
+        if (regs.length === 0 || cancelled) return;
+
+        // Prioritize the registrations belonging to Team A / Team B of this match
+        const matchRegIds = new Set(
+          [
+            matchDetails?.teamARegistrationId,
+            matchDetails?.teamBRegistrationId,
+            matchDetails?.teamAId,
+            matchDetails?.teamBId,
+          ].filter((v): v is number => typeof v === 'number')
+        );
+        const matchRegUuids = new Set(
+          [matchDetails?.teamARegistrationUuid, matchDetails?.teamBRegistrationUuid].filter(
+            (v): v is string => Boolean(v)
+          )
+        );
+
+        const targetRegs = regs.filter(
+          (r) =>
+            (r.id && matchRegIds.has(r.id)) ||
+            (r.registrationUuid && matchRegUuids.has(r.registrationUuid)) ||
+            (r.uuid && matchRegUuids.has(r.uuid))
+        );
+        const regsToScan = targetRegs.length > 0 ? targetRegs : regs;
+
+        const resolved: Record<string, string> = {};
+        const phoneLookups: Array<{ key: string; phone: string }> = [];
+
+        regsToScan.forEach((reg) => {
+          reg.players?.forEach((p: any) => {
+            const clean = (p.playerName || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+
+            const direct =
+              p.photo ||
+              p.photoUrl ||
+              p.avatar ||
+              p.profilePic ||
+              p.userPhoto ||
+              p.image ||
+              p.profileImage;
+
+            if (direct) {
+              resolved[key] =
+                direct.startsWith('http') || direct.startsWith('data:') || direct.startsWith('/')
+                  ? direct
+                  : UserService.getPhotoUrl(direct);
+            } else if (p.phoneNumber) {
+              phoneLookups.push({ key, phone: p.phoneNumber });
+            }
+          });
+        });
+
+        if (phoneLookups.length > 0) {
+          await Promise.all(
+            phoneLookups.map(async ({ key, phone }) => {
+              try {
+                const uRes = await UserService.getUserByPhone(phone);
+                if (uRes?.data?.photo) {
+                  resolved[key] = UserService.getPhotoUrl(uRes.data.photo);
+                }
+              } catch {
+                // ignore lookup failure
+              }
+            })
+          );
+        }
+
+        if (!cancelled && Object.keys(resolved).length > 0) {
+          setPlayerPhotoMap((prev) => ({ ...prev, ...resolved }));
+        }
+      } catch (err) {
+        console.error('Failed to resolve live-score player photos:', err);
+      }
+    };
+
+    if (tourIdFromMatch || tourUuidFromMatch) {
+      loadPlayerPhotos();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    tourIdFromMatch,
+    tourUuidFromMatch,
+    matchDetails?.teamARegistrationId,
+    matchDetails?.teamBRegistrationId,
+    matchDetails?.teamARegistrationUuid,
+    matchDetails?.teamBRegistrationUuid,
+    matchDetails?.teamAId,
+    matchDetails?.teamBId,
+  ]);
+
+  const resolvePlayerAvatar = (rawName?: string): string => {
+    const cleaned = (rawName || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+    if (cleaned) {
+      const exact = playerPhotoMap[cleaned.toLowerCase()];
+      if (exact) return exact;
+    }
+    return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(cleaned || 'Player')}&backgroundColor=0ea5e9,10b981,8b5cf6,f59e0b`;
+  };
 
   const meta = scoreData?.scoreMeta || {};
   const config = meta.config || {};
@@ -365,177 +489,206 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                  ══════════════════════════════════════════════════════════ */}
               {isMatchFinished ? (
                 <section className="space-y-4 animate-in fade-in zoom-in-95 duration-500">
-                  <div className="relative rounded-3xl overflow-hidden border border-primary/30 bg-gradient-to-b from-surface via-surface/95 to-background shadow-2xl">
-                    {/* Atmospheric Victory Glow Aura */}
-                    <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-80 h-44 bg-gradient-to-b from-primary/25 via-emerald-500/15 to-transparent rounded-full blur-3xl pointer-events-none" />
-                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent" />
-
-                    <div className="relative z-10 p-5 space-y-5">
-                      {/* Top Championship Header */}
-                      <div className="flex items-center justify-between">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary text-[10px] font-black uppercase tracking-widest shadow-sm">
-                          <Crown className="w-3.5 h-3.5 text-amber-400" /> Championship Result
+                  <div
+                    className="rounded-3xl border shadow-sm overflow-hidden"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <div className="p-4 sm:p-5 space-y-4">
+                      {/* Top Result Header */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-[10px] font-black uppercase tracking-wider">
+                          <Crown className="w-3.5 h-3.5" />
+                          <span>Final Result</span>
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-wider text-text-muted/70 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
-                          Best of {config.bestOfSets || 3} Sets
-                        </span>
-                      </div>
-
-                      {/* Head-to-Head Hero Duel Arena */}
-                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-1">
-                        {/* Team A Card */}
-                        <div className="flex flex-col items-center text-center space-y-2">
-                          <div className="relative">
-                            <div
-                              className={`w-14 h-14 rounded-2xl flex items-center justify-center border-2 transition-transform ${
-                                matchWinner === 'A'
-                                  ? 'bg-gradient-to-br from-primary/30 to-primary/10 border-primary shadow-[0_0_20px_rgba(84,172,104,0.4)] scale-105'
-                                  : 'bg-white/5 border-white/10 opacity-70'
-                              }`}
-                            >
-                              {matchWinner === 'A' ? (
-                                <Trophy className="w-7 h-7 text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)]" />
-                              ) : (
-                                <span className="text-lg font-black text-foreground/80">{teamAName.charAt(0)}</span>
-                              )}
-                            </div>
-                            {matchWinner === 'A' && (
-                              <div className="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
-                                <Crown className="w-3.5 h-3.5 fill-black" />
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="w-full">
-                            <p className="text-xs font-black text-foreground leading-tight line-clamp-2 px-1">
-                              {teamAName}
-                            </p>
-                          </div>
-
-                          {/* Sets Won Indicator */}
-                          <div className="flex items-center gap-1 pt-0.5">
-                            {Array.from({ length: Math.max(setsWonA, 1) }).map((_, i) => (
-                              <span
-                                key={i}
-                                className={`w-2 h-2 rounded-full transition-all ${
-                                  i < setsWonA
-                                    ? 'bg-primary shadow-[0_0_6px_var(--athlon-primary,#54AC68)]'
-                                    : 'bg-white/15'
-                                }`}
-                              />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Center Score Display */}
-                        <div className="flex flex-col items-center justify-center px-2 py-1">
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className={`text-4xl font-black font-mono tabular-nums tracking-tight ${
-                                matchWinner === 'A' ? 'text-primary' : 'text-text-muted/50'
-                              }`}
-                            >
-                              {scoreA}
-                            </span>
-                            <span className="text-text-muted/30 text-2xl font-light">:</span>
-                            <span
-                              className={`text-4xl font-black font-mono tabular-nums tracking-tight ${
-                                matchWinner === 'B' ? 'text-emerald-400' : 'text-text-muted/50'
-                              }`}
-                            >
-                              {scoreB}
-                            </span>
-                          </div>
-
-                          <div className="mt-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[9px] font-black uppercase tracking-widest text-text-muted">
-                            {setsWonA > setsWonB ? `${setsWonA}–${setsWonB}` : `${setsWonB}–${setsWonA}`} Sets
-                          </div>
-                        </div>
-
-                        {/* Team B Card */}
-                        <div className="flex flex-col items-center text-center space-y-2">
-                          <div className="relative">
-                            <div
-                              className={`w-14 h-14 rounded-2xl flex items-center justify-center border-2 transition-transform ${
-                                matchWinner === 'B'
-                                  ? 'bg-gradient-to-br from-emerald-500/30 to-emerald-500/10 border-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.4)] scale-105'
-                                  : 'bg-white/5 border-white/10 opacity-70'
-                              }`}
-                            >
-                              {matchWinner === 'B' ? (
-                                <Trophy className="w-7 h-7 text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.5)]" />
-                              ) : (
-                                <span className="text-lg font-black text-foreground/80">{teamBName.charAt(0)}</span>
-                              )}
-                            </div>
-                            {matchWinner === 'B' && (
-                              <div className="absolute -top-2.5 -right-2 w-6 h-6 rounded-full bg-amber-400 text-black flex items-center justify-center shadow-lg">
-                                <Crown className="w-3.5 h-3.5 fill-black" />
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="w-full">
-                            <p className="text-xs font-black text-foreground leading-tight line-clamp-2 px-1">
-                              {teamBName}
-                            </p>
-                          </div>
-
-                          {/* Sets Won Indicator */}
-                          <div className="flex items-center gap-1 pt-0.5">
-                            {Array.from({ length: Math.max(setsWonB, 1) }).map((_, i) => (
-                              <span
-                                key={i}
-                                className={`w-2 h-2 rounded-full transition-all ${
-                                  i < setsWonB
-                                    ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]'
-                                    : 'bg-white/15'
-                                }`}
-                              />
-                            ))}
-                          </div>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider text-text-muted tabular-nums"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          >
+                            {setsWonA}–{setsWonB} Sets
+                          </span>
+                          <span
+                            className="px-2.5 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider text-text-muted"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          >
+                            Best of {config.bestOfSets || 3}
+                          </span>
                         </div>
                       </div>
 
-                      {/* Set-by-Set Score Pills Strip */}
-                      {games.length > 0 && (
-                        <div className="pt-3 border-t border-white/10">
-                          <div className="flex items-center justify-center gap-2 flex-wrap">
-                            {games.map((g: any, idx: number) => {
-                              const wonA = g.winner === 'A';
-                              const wonB = g.winner === 'B';
-                              return (
-                                <div
-                                  key={idx}
-                                  className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black border backdrop-blur-sm transition-all ${
-                                    wonA
-                                      ? 'bg-primary/15 border-primary/35 text-primary shadow-sm'
-                                      : wonB
-                                      ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 shadow-sm'
-                                      : 'bg-white/5 border-white/10 text-text-muted'
-                                  }`}
-                                >
-                                  <span className="text-[10px] uppercase tracking-wider opacity-70">Set {idx + 1}</span>
-                                  <span className="font-mono font-black text-foreground">
-                                    {g.scoreA}–{g.scoreB}
-                                  </span>
+                      {/* Full-Width Two-Row Result Panels */}
+                      <div className="space-y-2">
+                        {[
+                          {
+                            key: 'A',
+                            rawName: teamAName,
+                            score: scoreA,
+                            setsWon: setsWonA,
+                            isWinner: matchWinner === 'A',
+                            winBorder: 'border-primary/40 bg-primary/[0.06]',
+                            scoreWinBox: 'bg-primary text-primary-foreground shadow-2xs',
+                            winBadge: 'bg-primary/15 text-primary',
+                          },
+                          {
+                            key: 'B',
+                            rawName: teamBName,
+                            score: scoreB,
+                            setsWon: setsWonB,
+                            isWinner: matchWinner === 'B',
+                            winBorder: 'border-emerald-500/40 bg-emerald-500/[0.06]',
+                            scoreWinBox: 'bg-emerald-500 text-white shadow-2xs',
+                            winBadge: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+                          },
+                        ].map((side) => {
+                          const cleanedName = side.rawName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+                          const players = cleanedName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
+
+                          return (
+                            <div
+                              key={side.key}
+                              className={`rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2.5 transition-all ${
+                                side.isWinner ? side.winBorder : ''
+                              }`}
+                              style={
+                                !side.isWinner
+                                  ? {
+                                      backgroundColor: 'var(--athlon-surface)',
+                                      borderColor: 'var(--athlon-border-subtle)',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              {/* Left: Real Player Avatars + Full Names + Winner Badge */}
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div className="relative shrink-0">
+                                  <div className="flex -space-x-2">
+                                    {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p, idx) => (
+                                      <div
+                                        key={idx}
+                                        className={`w-8 h-8 rounded-full overflow-hidden border-2 bg-surface shadow-2xs ${
+                                          side.isWinner ? 'border-amber-400' : 'border-card'
+                                        }`}
+                                      >
+                                        <img
+                                          src={resolvePlayerAvatar(p)}
+                                          alt={p}
+                                          className="w-full h-full object-cover"
+                                        />
+                                      </div>
+                                    ))}
+                                  </div>
+                                  {side.isWinner && (
+                                    <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-sm">
+                                      <Crown className="w-2.5 h-2.5 fill-slate-950" />
+                                    </span>
+                                  )}
                                 </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
 
-                      {/* Celebration Footer Ribbon */}
-                      {winnerName && (
-                        <div className="bg-gradient-to-r from-primary/10 via-primary/20 to-primary/10 border border-primary/25 rounded-2xl p-3 text-center">
-                          <p className="text-xs font-black text-foreground flex items-center justify-center gap-2">
-                            <Sparkles className="w-4 h-4 text-amber-400" />
-                            <span>{winnerName} wins the match!</span>
-                          </p>
-                        </div>
-                      )}
+                                <div className="min-w-0 flex-1">
+                                  <div className="space-y-0.5">
+                                    {players.length > 1 ? (
+                                      players.map((p, idx) => (
+                                        <p
+                                          key={idx}
+                                          className={`text-[12.5px] font-black leading-tight truncate ${
+                                            side.isWinner ? 'text-foreground' : 'text-foreground/75'
+                                          }`}
+                                        >
+                                          {p}
+                                        </p>
+                                      ))
+                                    ) : (
+                                      <p
+                                        className={`text-[13px] font-black leading-tight truncate ${
+                                          side.isWinner ? 'text-foreground' : 'text-foreground/75'
+                                        }`}
+                                      >
+                                        {cleanedName}
+                                      </p>
+                                    )}
+                                  </div>
+                                  {side.isWinner && (
+                                    <div className={`inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider ${side.winBadge}`}>
+                                      <Trophy className="w-2.5 h-2.5" />
+                                      <span>Winner</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Right: Compact Per-Set Score Columns (scales cleanly for 1, 2, or 3+ sets) */}
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {games.length > 0 ? (
+                                  games.map((g: any, idx: number) => {
+                                    const pts = side.key === 'A' ? g.scoreA : g.scoreB;
+                                    const wonThisSet = g.winner === side.key;
+                                    return (
+                                      <div
+                                        key={idx}
+                                        className={`w-8 h-8 rounded-lg flex items-center justify-center font-mono text-[13px] font-black tabular-nums ${
+                                          wonThisSet ? side.scoreWinBox : 'text-foreground/70 border'
+                                        }`}
+                                        style={
+                                          !wonThisSet
+                                            ? {
+                                                backgroundColor: 'var(--athlon-card)',
+                                                borderColor: 'var(--athlon-border)',
+                                              }
+                                            : undefined
+                                        }
+                                      >
+                                        {pts}
+                                      </div>
+                                    );
+                                  })
+                                ) : (
+                                  <div
+                                    className={`w-9 h-8 rounded-lg flex items-center justify-center font-mono text-sm font-black tabular-nums ${
+                                      side.isWinner ? side.scoreWinBox : 'text-foreground/70 border'
+                                    }`}
+                                    style={
+                                      !side.isWinner
+                                        ? {
+                                            backgroundColor: 'var(--athlon-card)',
+                                            borderColor: 'var(--athlon-border)',
+                                          }
+                                        : undefined
+                                    }
+                                  >
+                                    {side.score}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
+
+                    {/* Victory Footer Ribbon */}
+                    {winnerName && (
+                      <div
+                        className="px-4 py-2.5 border-t flex items-center justify-center gap-2 text-center"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border-subtle)',
+                        }}
+                      >
+                        <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <p className="text-[11.5px] font-black text-foreground leading-snug">
+                          {winnerName.replace(/\s*\([^)]*\)\s*$/, '').trim()} won the match
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </section>
               ) : (
@@ -543,337 +696,466 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                     B. LIVE ONGOING MATCH: Live Broadcast Scoreboard & Court
                    ══════════════════════════════════════════════════════════ */
                 <section className="space-y-4">
-                  {/* Live Duel Scoreboard Card */}
-                  <div className="relative rounded-3xl overflow-hidden border border-border/80 bg-surface/90 shadow-2xl backdrop-blur-xl">
-                    <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-red-500 via-primary to-emerald-400" />
-
-                    <div className="p-5 space-y-4">
+                  {/* Live Broadcast Scoreboard Card */}
+                  <div
+                    className="relative rounded-3xl overflow-hidden border shadow-sm"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <div className="p-4 sm:p-5 space-y-3.5">
                       {/* Top Match Status Header */}
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-[10px] font-black uppercase tracking-widest text-red-400 shadow-[0_0_8px_rgba(239,68,68,0.2)]">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider shadow-2xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
                             Set {currentGameIndex + 1}
                           </span>
-                          <span className="text-[10px] font-bold text-text-muted">
-                            ({setsWonA} – {setsWonB})
+                          <span className="text-[11px] font-mono font-bold text-text-muted tabular-nums">
+                            Sets {setsWonA}–{setsWonB}
                           </span>
                         </div>
-                        <span className="text-[10px] font-black uppercase tracking-widest text-text-muted/70 bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
+                        <span
+                          className="text-[10px] font-black uppercase tracking-wider text-text-muted px-2.5 py-0.5 rounded-full border"
+                          style={{
+                            backgroundColor: 'var(--athlon-surface)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
+                        >
                           Best of {config.bestOfSets || 3}
                         </span>
                       </div>
 
-                      {/* Live Scores Duel Layout */}
-                      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
-                        {/* Team A */}
-                        <div className="flex flex-col items-center text-center space-y-2">
-                          <div className="relative">
+                      {/* Two-Row Full-Width Broadcast Team Score Panels */}
+                      <div className="space-y-2">
+                        {[
+                          {
+                            key: 'A',
+                            rawName: teamAName,
+                            score: scoreA,
+                            setsWon: setsWonA,
+                            isServing: isServeA,
+                            accentBorder: 'border-primary/40 bg-primary/[0.06]',
+                            scoreBoxActive: 'bg-primary text-primary-foreground shadow-sm shadow-primary/25',
+                            dotColor: 'bg-primary',
+                            serveText: 'text-primary',
+                          },
+                          {
+                            key: 'B',
+                            rawName: teamBName,
+                            score: scoreB,
+                            setsWon: setsWonB,
+                            isServing: !isServeA,
+                            accentBorder: 'border-emerald-500/40 bg-emerald-500/[0.06]',
+                            scoreBoxActive: 'bg-emerald-500 text-white shadow-sm shadow-emerald-500/25',
+                            dotColor: 'bg-emerald-500',
+                            serveText: 'text-emerald-700 dark:text-emerald-400',
+                          },
+                        ].map((side) => {
+                          const cleanedName = side.rawName.replace(/\s*\([^)]*\)\s*$/, '').trim();
+                          const players = cleanedName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
+
+                          return (
                             <div
-                              className={`w-13 h-13 rounded-2xl flex items-center justify-center border-2 transition-all ${
-                                isServeA
-                                  ? 'bg-primary/25 border-primary shadow-[0_0_15px_rgba(84,172,104,0.35)] ring-2 ring-primary/40'
-                                  : 'bg-surface border-border/70'
+                              key={side.key}
+                              className={`rounded-2xl border px-3.5 py-3 flex items-center justify-between gap-3 transition-all ${
+                                side.isServing ? side.accentBorder : ''
                               }`}
+                              style={
+                                !side.isServing
+                                  ? {
+                                      backgroundColor: 'var(--athlon-surface)',
+                                      borderColor: 'var(--athlon-border-subtle)',
+                                    }
+                                  : undefined
+                              }
                             >
-                              <span className="text-base font-black text-primary">{teamAName.charAt(0)}</span>
-                            </div>
-                            {isServeA && (
-                              <div className="absolute -bottom-2 -right-1 px-1.5 py-0.5 rounded-md bg-primary text-black text-[8px] font-black uppercase tracking-widest shadow-md flex items-center gap-0.5">
-                                <Zap className="w-2.5 h-2.5 fill-black" /> S
+                              {/* Left: Avatars + Full Player Names + Serving Pill */}
+                              <div className="flex items-center gap-3 min-w-0 flex-1">
+                                <div className="flex -space-x-2 shrink-0">
+                                  {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="w-8 h-8 rounded-full overflow-hidden border-2 border-card bg-surface shadow-2xs"
+                                    >
+                                      <img
+                                        src={resolvePlayerAvatar(p)}
+                                        alt={p}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <div className="min-w-0 flex-1">
+                                  <div className="space-y-0.5">
+                                    {players.length > 1 ? (
+                                      players.map((p, idx) => (
+                                        <p
+                                          key={idx}
+                                          className="text-[13px] font-black text-foreground leading-tight truncate"
+                                        >
+                                          {p}
+                                        </p>
+                                      ))
+                                    ) : (
+                                      <p className="text-sm font-black text-foreground leading-tight truncate">
+                                        {cleanedName}
+                                      </p>
+                                    )}
+                                  </div>
+
+                                  <div className="flex items-center gap-2 mt-1">
+                                    {side.isServing && (
+                                      <span className={`inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider ${side.serveText}`}>
+                                        <span className={`w-1.5 h-1.5 rounded-full ${side.dotColor} animate-pulse`} />
+                                        Serving
+                                      </span>
+                                    )}
+                                    {side.setsWon > 0 && (
+                                      <div className="flex items-center gap-1">
+                                        {Array.from({ length: side.setsWon }).map((_, i) => (
+                                          <span key={i} className={`w-2 h-2 rounded-full ${side.dotColor}`} />
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
-                            )}
-                          </div>
 
-                          <div className="w-full px-1">
-                            <p className="text-xs font-black text-foreground leading-tight line-clamp-2">
-                              {teamAName}
-                            </p>
-                            {isServeA && (
-                              <span className="inline-block mt-1 text-[9px] font-black text-primary uppercase tracking-wider">
-                                Serving 🏸
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1">
-                            {Array.from({ length: setsWonA }).map((_, i) => (
-                              <span key={i} className="w-2 h-2 rounded-full bg-primary shadow-sm" />
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Center Huge LED Score */}
-                        <div className="flex flex-col items-center justify-center px-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-5xl font-black font-mono tabular-nums tracking-tighter text-primary drop-shadow-[0_0_12px_rgba(84,172,104,0.3)]">
-                              {scoreA}
-                            </span>
-                            <span className="text-text-muted/30 text-3xl font-light">:</span>
-                            <span className="text-5xl font-black font-mono tabular-nums tracking-tighter text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.3)]">
-                              {scoreB}
-                            </span>
-                          </div>
-                          <span className="mt-1 text-[9px] font-black uppercase tracking-widest text-text-muted/60">
-                            Current Points
-                          </span>
-                        </div>
-
-                        {/* Team B */}
-                        <div className="flex flex-col items-center text-center space-y-2">
-                          <div className="relative">
-                            <div
-                              className={`w-13 h-13 rounded-2xl flex items-center justify-center border-2 transition-all ${
-                                !isServeA
-                                  ? 'bg-emerald-500/25 border-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.35)] ring-2 ring-emerald-400/40'
-                                  : 'bg-surface border-border/70'
-                              }`}
-                            >
-                              <span className="text-base font-black text-emerald-400">{teamBName.charAt(0)}</span>
-                            </div>
-                            {!isServeA && (
-                              <div className="absolute -bottom-2 -right-1 px-1.5 py-0.5 rounded-md bg-emerald-400 text-black text-[8px] font-black uppercase tracking-widest shadow-md flex items-center gap-0.5">
-                                <Zap className="w-2.5 h-2.5 fill-black" /> S
+                              {/* Right: Huge Tabular Point Box */}
+                              <div
+                                className={`w-13 h-13 rounded-2xl flex items-center justify-center font-mono font-black text-3xl tabular-nums shrink-0 transition-all ${
+                                  side.isServing
+                                    ? side.scoreBoxActive
+                                    : 'border text-foreground'
+                                }`}
+                                style={
+                                  !side.isServing
+                                    ? {
+                                        backgroundColor: 'var(--athlon-card)',
+                                        borderColor: 'var(--athlon-border)',
+                                      }
+                                    : undefined
+                                }
+                              >
+                                {side.score}
                               </div>
-                            )}
-                          </div>
-
-                          <div className="w-full px-1">
-                            <p className="text-xs font-black text-foreground leading-tight line-clamp-2">
-                              {teamBName}
-                            </p>
-                            {!isServeA && (
-                              <span className="inline-block mt-1 text-[9px] font-black text-emerald-400 uppercase tracking-wider">
-                                Serving 🏸
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="flex items-center gap-1">
-                            {Array.from({ length: setsWonB }).map((_, i) => (
-                              <span key={i} className="w-2 h-2 rounded-full bg-emerald-400 shadow-sm" />
-                            ))}
-                          </div>
-                        </div>
+                            </div>
+                          );
+                        })}
                       </div>
 
                       {/* Live Set Chips */}
                       {games.length > 0 && (
-                        <div className="pt-3 border-t border-white/10">
-                          <div className="flex items-center justify-center gap-2 flex-wrap">
-                            {games.map((g: any, idx: number) => {
-                              const isActive = idx === currentGameIndex;
-                              const won = g.winner === 'A' ? 'A' : g.winner === 'B' ? 'B' : null;
-                              return (
-                                <div
-                                  key={idx}
-                                  className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black border transition-all ${
-                                    isActive
-                                      ? 'bg-primary/20 border-primary text-primary shadow-[0_0_10px_rgba(84,172,104,0.2)]'
-                                      : won === 'A'
-                                      ? 'bg-primary/10 border-primary/20 text-primary'
-                                      : won === 'B'
-                                      ? 'bg-emerald-400/10 border-emerald-400/20 text-emerald-400'
-                                      : 'bg-white/5 border-white/10 text-text-muted'
-                                  }`}
-                                >
-                                  <span className="uppercase tracking-wider opacity-60">G{idx + 1}</span>
-                                  <span className="font-mono font-black">{g.scoreA}–{g.scoreB}</span>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Voice Commentary Call Ribbon */}
-                      {umpireCall && (
-                        <div
-                          onClick={() => setIsMuted((prev) => !prev)}
-                          className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 bg-white/[0.03] hover:bg-white/[0.06] -mx-5 -mb-5 px-5 py-3 rounded-b-3xl cursor-pointer transition-all active:scale-[0.99]"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <div
-                              className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 transition-all ${
-                                !isMuted
-                                  ? 'bg-primary/20 text-primary shadow-[0_0_8px_rgba(84,172,104,0.4)]'
-                                  : 'bg-white/10 text-text-muted'
-                              }`}
-                            >
-                              {!isMuted ? (
-                                <Volume2 className="w-3.5 h-3.5 text-primary animate-pulse" />
-                              ) : (
-                                <VolumeX className="w-3.5 h-3.5 text-text-muted" />
-                              )}
-                            </div>
-                            <p className="text-xs font-semibold text-foreground/90 truncate italic tracking-wide">
-                              &ldquo;{umpireCall}&rdquo;
-                            </p>
-                          </div>
-                          <span className="text-[9px] font-black uppercase tracking-wider text-primary/80 flex-shrink-0">
-                            {!isMuted ? 'Voice Live' : 'Muted'}
-                          </span>
+                        <div className="flex items-center justify-center gap-2 flex-wrap pt-0.5">
+                          {games.map((g: any, idx: number) => {
+                            const isActive = idx === currentGameIndex;
+                            const won = g.winner === 'A' ? 'A' : g.winner === 'B' ? 'B' : null;
+                            return (
+                              <div
+                                key={idx}
+                                className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10.5px] font-black border transition-all ${
+                                  isActive
+                                    ? 'bg-primary/12 border-primary/35 text-primary'
+                                    : won === 'A'
+                                    ? 'bg-primary/10 border-primary/20 text-primary'
+                                    : won === 'B'
+                                    ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                                    : 'text-text-muted'
+                                }`}
+                                style={
+                                  !isActive && !won
+                                    ? {
+                                        backgroundColor: 'var(--athlon-surface)',
+                                        borderColor: 'var(--athlon-border)',
+                                      }
+                                    : undefined
+                                }
+                              >
+                                <span className="uppercase tracking-wider opacity-65">G{idx + 1}</span>
+                                <span className="font-mono font-black tabular-nums">{g.scoreA}–{g.scoreB}</span>
+                              </div>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
-                  </div>
 
-                  {/* 3D Tactical Live Court */}
-                  <div className="bg-gradient-to-b from-[#0B3D26] via-[#093320] to-[#072618] border-2 border-emerald-500/35 rounded-3xl p-4 shadow-2xl relative overflow-hidden">
-                    <div className="flex items-center justify-between mb-3 text-[10px] font-black uppercase tracking-widest text-emerald-300">
-                      <span className="flex items-center gap-1.5">
-                        <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" /> Live Court Positions
-                      </span>
-                      <span className="text-[9px] text-emerald-300/60 font-semibold uppercase">Tactical View</span>
-                    </div>
-
-                    <div className="relative w-full aspect-[4/5] bg-[#0E472E] border-4 border-white/90 rounded-2xl overflow-hidden shadow-2xl flex flex-col">
-                      {/* Court Line Markings */}
-                      <div className="absolute inset-0 pointer-events-none z-0">
-                        <div className="absolute top-0 bottom-0 left-[6%] w-[1px] bg-white/70" />
-                        <div className="absolute top-0 bottom-0 right-[6%] w-[1px] bg-white/70" />
-                        <div className="absolute left-0 right-0 top-[6%] h-[1px] bg-white/70" />
-                        <div className="absolute left-0 right-0 bottom-[6%] h-[1px] bg-white/70" />
-                        <div className="absolute top-0 bottom-1/2 left-1/2 w-[1px] bg-white/70" />
-                        <div className="absolute top-1/2 bottom-0 left-1/2 w-[1px] bg-white/70" />
-                        <div className="absolute left-0 right-0 top-[38%] h-[1px] bg-white/70" />
-                        <div className="absolute left-0 right-0 bottom-[38%] h-[1px] bg-white/70" />
-                      </div>
-
-                      {/* TEAM A HALF (Top) */}
-                      <div className="flex-1 relative flex z-10 border-b-2 border-amber-300/90">
-                        <div className="absolute top-2 left-2 z-20 px-2 py-0.5 bg-black/70 backdrop-blur-md text-primary rounded text-[9px] font-black uppercase tracking-wider border border-primary/30 shadow-md">
-                          Team A
+                    {/* Voice Commentary Call Ribbon */}
+                    {umpireCall && (
+                      <div
+                        onClick={() => setIsMuted((prev) => !prev)}
+                        className="border-t flex items-center justify-between gap-3 px-4 py-3 cursor-pointer transition-all hover:bg-foreground/[0.03] active:scale-[0.99]"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div
+                            className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition-all ${
+                              !isMuted
+                                ? 'bg-primary/12 border-primary/25 text-primary'
+                                : 'text-text-muted'
+                            }`}
+                            style={
+                              isMuted
+                                ? {
+                                    backgroundColor: 'var(--athlon-card)',
+                                    borderColor: 'var(--athlon-border)',
+                                  }
+                                : undefined
+                            }
+                          >
+                            {!isMuted ? (
+                              <Volume2 className="w-3.5 h-3.5 animate-pulse" />
+                            ) : (
+                              <VolumeX className="w-3.5 h-3.5" />
+                            )}
+                          </div>
+                          <p className="text-xs font-semibold text-foreground/85 truncate italic">
+                            &ldquo;{umpireCall}&rdquo;
+                          </p>
                         </div>
-
-                        {/* Player A Right */}
-                        <div
-                          className={`flex-1 flex flex-col items-center justify-center p-2 relative transition-all ${
-                            serveFromRightA
-                              ? 'bg-primary/25 ring-2 ring-primary ring-inset'
-                              : receiveRightA
-                              ? 'bg-amber-400/15 ring-2 ring-amber-400/60 ring-inset'
-                              : ''
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 border ${
+                            !isMuted
+                              ? 'bg-primary/12 text-primary border-primary/25'
+                              : 'text-text-muted border-border'
                           }`}
                         >
-                          <div className="w-9 h-9 rounded-full bg-primary/20 border border-primary/50 text-primary font-black text-xs flex items-center justify-center mb-1 shadow-md">
-                            <User className="w-4 h-4" />
-                          </div>
-                          <span className="text-[10px] sm:text-xs font-black text-white text-center leading-tight drop-shadow-md break-words max-w-full px-1">
-                            {playerARight}
-                          </span>
-                          {serveFromRightA && (
-                            <span className="mt-1 px-2 py-0.5 bg-primary text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg animate-bounce">
-                              SERVE 🏸
-                            </span>
-                          )}
-                          {receiveRightA && (
-                            <span className="mt-1 px-2 py-0.5 bg-amber-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg">
-                              RECEIVE
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Player A Left */}
-                        <div
-                          className={`flex-1 flex flex-col items-center justify-center p-2 relative transition-all ${
-                            serveFromLeftA
-                              ? 'bg-primary/25 ring-2 ring-primary ring-inset'
-                              : receiveLeftA
-                              ? 'bg-amber-400/15 ring-2 ring-amber-400/60 ring-inset'
-                              : ''
-                          }`}
-                        >
-                          <div className="w-9 h-9 rounded-full bg-primary/20 border border-primary/50 text-primary font-black text-xs flex items-center justify-center mb-1 shadow-md">
-                            <User className="w-4 h-4" />
-                          </div>
-                          <span className="text-[10px] sm:text-xs font-black text-white text-center leading-tight drop-shadow-md break-words max-w-full px-1">
-                            {playerALeft}
-                          </span>
-                          {serveFromLeftA && (
-                            <span className="mt-1 px-2 py-0.5 bg-primary text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg animate-bounce">
-                              SERVE 🏸
-                            </span>
-                          )}
-                          {receiveLeftA && (
-                            <span className="mt-1 px-2 py-0.5 bg-amber-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg">
-                              RECEIVE
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* BADMINTON NET */}
-                      <div className="h-3.5 bg-white/90 border-y border-black/40 relative z-30 flex items-center justify-center shadow-md">
-                        <span className="text-[8px] font-black text-black uppercase tracking-widest bg-amber-300 px-2 py-0.5 rounded shadow-sm">
-                          NET
+                          {!isMuted ? 'Voice Live' : 'Muted'}
                         </span>
                       </div>
-
-                      {/* TEAM B HALF (Bottom) */}
-                      <div className="flex-1 relative flex z-10">
-                        <div className="absolute bottom-2 right-2 z-20 px-2 py-0.5 bg-black/70 backdrop-blur-md text-emerald-400 rounded text-[9px] font-black uppercase tracking-wider border border-emerald-500/30 shadow-md">
-                          Team B
-                        </div>
-
-                        {/* Player B Left */}
-                        <div
-                          className={`flex-1 flex flex-col items-center justify-center p-2 relative transition-all ${
-                            serveFromLeftB
-                              ? 'bg-emerald-500/25 ring-2 ring-emerald-400 ring-inset'
-                              : receiveLeftB
-                              ? 'bg-amber-400/15 ring-2 ring-amber-400/60 ring-inset'
-                              : ''
-                          }`}
-                        >
-                          <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 font-black text-xs flex items-center justify-center mb-1 shadow-md">
-                            <User className="w-4 h-4" />
-                          </div>
-                          <span className="text-[10px] sm:text-xs font-black text-white text-center leading-tight drop-shadow-md break-words max-w-full px-1">
-                            {playerBLeft}
-                          </span>
-                          {serveFromLeftB && (
-                            <span className="mt-1 px-2 py-0.5 bg-emerald-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg animate-bounce">
-                              SERVE 🏸
-                            </span>
-                          )}
-                          {receiveLeftB && (
-                            <span className="mt-1 px-2 py-0.5 bg-amber-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg">
-                              RECEIVE
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Player B Right */}
-                        <div
-                          className={`flex-1 flex flex-col items-center justify-center p-2 relative transition-all ${
-                            serveFromRightB
-                              ? 'bg-emerald-500/25 ring-2 ring-emerald-400 ring-inset'
-                              : receiveRightB
-                              ? 'bg-amber-400/15 ring-2 ring-amber-400/60 ring-inset'
-                              : ''
-                          }`}
-                        >
-                          <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-400 font-black text-xs flex items-center justify-center mb-1 shadow-md">
-                            <User className="w-4 h-4" />
-                          </div>
-                          <span className="text-[10px] sm:text-xs font-black text-white text-center leading-tight drop-shadow-md break-words max-w-full px-1">
-                            {playerBRight}
-                          </span>
-                          {serveFromRightB && (
-                            <span className="mt-1 px-2 py-0.5 bg-emerald-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg animate-bounce">
-                              SERVE 🏸
-                            </span>
-                          )}
-                          {receiveRightB && (
-                            <span className="mt-1 px-2 py-0.5 bg-amber-400 text-black font-black text-[9px] uppercase tracking-widest rounded-full shadow-lg">
-                              RECEIVE
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                    )}
                   </div>
+
+                  {/* Pro BWF Animated Tactical Live Court */}
+                  {(() => {
+                    const cleanName = (n?: string) => (n || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+                    const pAR = cleanName(playerARight);
+                    const pAL = cleanName(playerALeft);
+                    const pBL = cleanName(playerBLeft);
+                    const pBR = cleanName(playerBRight);
+
+                    const getAvatar = (name: string) => resolvePlayerAvatar(name);
+
+                    // Determine diagonal serve arc coordinates in viewBox 320x460
+                    let servePath = '';
+                    if (serveFromRightA) servePath = 'M 90 125 Q 160 215 230 335';
+                    else if (serveFromLeftA) servePath = 'M 230 125 Q 160 215 90 335';
+                    else if (serveFromLeftB) servePath = 'M 90 335 Q 160 245 230 125';
+                    else if (serveFromRightB) servePath = 'M 230 335 Q 160 245 90 125';
+
+                    const renderCourtPlayer = (
+                      name: string,
+                      isServing: boolean,
+                      isReceiving: boolean,
+                      side: 'A' | 'B'
+                    ) => {
+                      if (!name) return <div className="flex-1" />;
+                      const ringClass = isServing
+                        ? side === 'A'
+                          ? 'ring-2 ring-primary border-white shadow-[0_0_20px_color-mix(in_srgb,var(--athlon-primary)_60%,transparent)]'
+                          : 'ring-2 ring-emerald-400 border-white shadow-[0_0_20px_rgba(52,211,153,0.55)]'
+                        : isReceiving
+                        ? 'ring-2 ring-amber-400/80 border-amber-200 shadow-[0_0_16px_rgba(251,191,36,0.4)]'
+                        : 'border-white/75 shadow-lg';
+
+                      return (
+                        <div
+                          className={`flex-1 flex flex-col items-center justify-center p-2 relative transition-all duration-500 ${
+                            isServing
+                              ? side === 'A'
+                                ? 'bg-primary/[0.14]'
+                                : 'bg-emerald-400/[0.14]'
+                              : isReceiving
+                              ? 'bg-amber-400/[0.08]'
+                              : ''
+                          }`}
+                        >
+                          {/* Avatar with Animated Serve/Receive Halo */}
+                          <div className={`relative mb-1.5 ${isServing ? 'animate-[courtFloat_2.2s_ease-in-out_infinite]' : ''}`}>
+                            {isServing && (
+                              <span
+                                className={`absolute -inset-2 rounded-full opacity-40 animate-ping ${
+                                  side === 'A' ? 'bg-primary' : 'bg-emerald-400'
+                                }`}
+                              />
+                            )}
+                            {isReceiving && (
+                              <span className="absolute -inset-1.5 rounded-full border border-amber-300/60 animate-pulse" />
+                            )}
+                            <div
+                              className={`relative w-12 h-12 rounded-full overflow-hidden border-2 bg-slate-900 transition-all duration-300 ${ringClass}`}
+                            >
+                              <img
+                                src={getAvatar(name)}
+                                alt={name}
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Plain Player Name */}
+                          <span className="text-[11px] font-black text-white text-center leading-tight max-w-[92%] truncate drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">
+                            {name}
+                          </span>
+                        </div>
+                      );
+                    };
+
+                    return (
+                      <div
+                        className="rounded-3xl border p-3.5 sm:p-4 shadow-sm space-y-3"
+                        style={{
+                          backgroundColor: 'var(--athlon-card)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        {/* Court Card Header */}
+                        <div className="flex items-center justify-between px-0.5">
+                          <span className="flex items-center gap-1.5 text-[10.5px] font-black uppercase tracking-wider text-foreground">
+                            <Radio className="w-3.5 h-3.5 text-primary animate-pulse" />
+                            <span>Live Court Positions</span>
+                          </span>
+                          <span
+                            className="px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider text-text-muted"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          >
+                            BWF Tactical
+                          </span>
+                        </div>
+
+                        {/* Precision BWF Court Container */}
+                        <div
+                          className="relative w-full max-w-sm mx-auto rounded-2xl overflow-hidden shadow-lg"
+                          style={{ aspectRatio: '320 / 460' }}
+                        >
+                          {/* SVG BWF Badminton Court Markings + Animated Serve Trajectory */}
+                          <svg
+                            viewBox="0 0 320 460"
+                            preserveAspectRatio="xMidYMid meet"
+                            className="absolute inset-0 w-full h-full pointer-events-none z-0"
+                          >
+                            <defs>
+                              <linearGradient id="bwfApron" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#09291e" />
+                                <stop offset="50%" stopColor="#0b3426" />
+                                <stop offset="100%" stopColor="#08241a" />
+                              </linearGradient>
+                              <radialGradient id="bwfCourtMat" cx="50%" cy="50%" r="70%">
+                                <stop offset="0%" stopColor="#167956" />
+                                <stop offset="65%" stopColor="#106144" />
+                                <stop offset="100%" stopColor="#0c4d36" />
+                              </radialGradient>
+                              <pattern id="bwfNetMesh" width="5" height="5" patternUnits="userSpaceOnUse">
+                                <path d="M 5 0 L 0 0 0 5" fill="none" stroke="rgba(255,255,255,0.45)" strokeWidth="0.7" />
+                              </pattern>
+                            </defs>
+
+                            {/* Arena Apron */}
+                            <rect x="0" y="0" width="320" height="460" fill="url(#bwfApron)" />
+
+                            {/* BWF Emerald PVC Court Mat */}
+                            <rect
+                              x="22"
+                              y="20"
+                              width="276"
+                              height="420"
+                              rx="4"
+                              fill="url(#bwfCourtMat)"
+                              stroke="rgba(255,255,255,0.92)"
+                              strokeWidth="2.2"
+                            />
+
+                            {/* Singles Sidelines (inset 20px) */}
+                            <line x1="42" y1="20" x2="42" y2="440" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+                            <line x1="278" y1="20" x2="278" y2="440" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+
+                            {/* Doubles Long Service Lines (top & bottom) */}
+                            <line x1="22" y1="44" x2="298" y2="44" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+                            <line x1="22" y1="416" x2="298" y2="416" stroke="rgba(255,255,255,0.75)" strokeWidth="1.4" />
+
+                            {/* Short Service Lines (top & bottom) */}
+                            <line x1="22" y1="168" x2="298" y2="168" stroke="rgba(255,255,255,0.85)" strokeWidth="1.6" />
+                            <line x1="22" y1="292" x2="298" y2="292" stroke="rgba(255,255,255,0.85)" strokeWidth="1.6" />
+
+                            {/* Center Service Lines (stopping cleanly at short service lines!) */}
+                            <line x1="160" y1="20" x2="160" y2="168" stroke="rgba(255,255,255,0.8)" strokeWidth="1.6" />
+                            <line x1="160" y1="292" x2="160" y2="440" stroke="rgba(255,255,255,0.8)" strokeWidth="1.6" />
+
+                            {/* Animated Diagonal Serve Flight Arc + Moving Shuttle Dot */}
+                            {servePath && (
+                              <g>
+                                <path
+                                  d={servePath}
+                                  fill="none"
+                                  stroke="rgba(251, 191, 36, 0.85)"
+                                  strokeWidth="2.2"
+                                  strokeDasharray="6 6"
+                                  strokeLinecap="round"
+                                  style={{ animation: 'shuttleServeDash 1.4s linear infinite' }}
+                                />
+                                <circle r="4.5" fill="#ffffff" stroke="#f59e0b" strokeWidth="1.8">
+                                  <animateMotion dur="2s" repeatCount="indefinite" path={servePath} />
+                                </circle>
+                              </g>
+                            )}
+
+                            {/* Center Net Mesh + Posts */}
+                            <rect x="12" y="226" width="296" height="8" rx="2" fill="url(#bwfNetMesh)" stroke="rgba(255,255,255,0.92)" strokeWidth="1.4" />
+                            <line x1="12" y1="230" x2="308" y2="230" stroke="rgba(255,255,255,0.95)" strokeWidth="1.8" />
+                            <circle cx="12" cy="230" r="4" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.2" />
+                            <circle cx="308" cy="230" r="4" fill="#e2e8f0" stroke="#0f172a" strokeWidth="1.2" />
+                          </svg>
+
+                          {/* Interactive / Positioned Player Grid Overlay */}
+                          <div className="relative z-10 w-full h-full flex flex-col">
+                            {/* TEAM A HALF (Top) */}
+                            <div className="flex-1 relative flex">
+                              {renderCourtPlayer(pAR, serveFromRightA, receiveRightA, 'A')}
+                              {renderCourtPlayer(pAL, serveFromLeftA, receiveLeftA, 'A')}
+                            </div>
+
+                            {/* Center Net Pill */}
+                            <div className="h-5 relative z-20 flex items-center justify-center pointer-events-none">
+                              <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[8px] font-black uppercase tracking-widest shadow-md">
+                                NET
+                              </span>
+                            </div>
+
+                            {/* TEAM B HALF (Bottom) */}
+                            <div className="flex-1 relative flex">
+                              {renderCourtPlayer(pBL, serveFromLeftB, receiveLeftB, 'B')}
+                              {renderCourtPlayer(pBR, serveFromRightB, receiveRightB, 'B')}
+                            </div>
+                          </div>
+                        </div>
+
+                        <style jsx>{`
+                          @keyframes shuttleServeDash {
+                            to {
+                              stroke-dashoffset: -24;
+                            }
+                          }
+                          @keyframes courtFloat {
+                            0%, 100% {
+                              transform: translateY(0px);
+                            }
+                            50% {
+                              transform: translateY(-4px);
+                            }
+                          }
+                        `}</style>
+                      </div>
+                    );
+                  })()}
                 </section>
               )}
 
@@ -893,152 +1175,353 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                   </div>
 
                   {/* Points Won Momentum Bar */}
-                  <div className="bg-surface/90 border border-border/80 rounded-2xl p-4 space-y-3 shadow-xl backdrop-blur-sm">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-text-muted flex items-center gap-1.5">
-                        <Percent className="w-3.5 h-3.5 text-primary" /> Points Distribution
+                  <div
+                    className="rounded-3xl border p-4 space-y-3.5 shadow-sm"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    {/* Header */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                        <Percent className="w-3.5 h-3.5 text-primary" />
+                        <span>Points Distribution</span>
                       </span>
-                      <span className="text-[10px] font-bold text-text-muted">
-                        {totalPointsA} pts <span className="opacity-40">vs</span> {totalPointsB} pts
+                      <span
+                        className="px-2.5 py-0.5 rounded-full border text-[10px] font-black tabular-nums text-text-muted"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        {totalPointsA + totalPointsB} total pts
+                      </span>
+                    </div>
+
+                    {/* Sleek Dual-Segment Progress Bar */}
+                    <div
+                      className="w-full h-3 rounded-full overflow-hidden flex gap-0.5 p-0.5 border"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border-subtle)',
+                      }}
+                    >
+                      <div
+                        className="h-full rounded-l-full transition-all duration-700"
+                        style={{
+                          width: `${winPctA}%`,
+                          backgroundColor: 'var(--athlon-primary, #54AC68)',
+                        }}
+                      />
+                      <div
+                        className="h-full rounded-r-full transition-all duration-700 bg-emerald-500"
+                        style={{ width: `${winPctB}%` }}
+                      />
+                    </div>
+
+                    {/* Two-Row Clean Team Breakdown */}
+                    <div className="space-y-2">
+                      {[
+                        {
+                          key: 'A',
+                          name: teamAName.replace(/\s*\([^)]*\)\s*$/, '').trim(),
+                          pts: totalPointsA,
+                          pct: winPctA,
+                          dotStyle: { backgroundColor: 'var(--athlon-primary, #54AC68)' },
+                          pctClass: 'bg-primary/12 text-primary border-primary/25',
+                        },
+                        {
+                          key: 'B',
+                          name: teamBName.replace(/\s*\([^)]*\)\s*$/, '').trim(),
+                          pts: totalPointsB,
+                          pct: winPctB,
+                          dotStyle: { backgroundColor: '#10b981' },
+                          pctClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+                        },
+                      ].map((row) => (
+                        <div
+                          key={row.key}
+                          className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border"
+                          style={{
+                            backgroundColor: 'var(--athlon-surface)',
+                            borderColor: 'var(--athlon-border-subtle)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={row.dotStyle}
+                            />
+                            <span className="text-xs font-bold text-foreground truncate">
+                              {row.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="text-[11px] font-bold font-mono tabular-nums text-text-muted">
+                              {row.pts} pts
+                            </span>
+                            <span
+                              className={`min-w-[44px] text-center px-2 py-0.5 rounded-full border text-[10.5px] font-black font-mono tabular-nums ${row.pctClass}`}
+                            >
+                              {row.pct}%
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Compact 3-Column Match KPI Strip */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {[
+                      {
+                        label: 'Total Pts',
+                        value: String(totalPoints),
+                        sub: `${games.length} set${games.length !== 1 ? 's' : ''}`,
+                        icon: Target,
+                        iconBg: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
+                      },
+                      {
+                        label: 'Avg Rally',
+                        value: formatMs(avgRallyMs),
+                        sub: 'per point',
+                        icon: Timer,
+                        iconBg: 'bg-primary/12 text-primary',
+                      },
+                      {
+                        label: 'Match Time',
+                        value: formatMs(totalRallyTimeMs),
+                        sub: 'active play',
+                        icon: Clock,
+                        iconBg: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
+                      },
+                    ].map((stat) => {
+                      const Icon = stat.icon;
+                      return (
+                        <div
+                          key={stat.label}
+                          className="rounded-2xl border p-3 flex flex-col items-center text-center justify-between gap-2 shadow-sm"
+                          style={{
+                            backgroundColor: 'var(--athlon-card)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
+                        >
+                          <span className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}>
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="space-y-0.5">
+                            <span className="block text-[9px] font-black uppercase tracking-wider text-text-muted leading-tight">
+                              {stat.label}
+                            </span>
+                            <div className="text-xl font-black font-mono tabular-nums text-foreground leading-tight">
+                              {stat.value}
+                            </div>
+                            <p className="text-[9.5px] font-semibold text-text-muted leading-tight">
+                              {stat.sub}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Full-Width Best Scoring Run Card */}
+                  <div
+                    className="rounded-3xl border p-4 space-y-3 shadow-sm"
+                    style={{
+                      backgroundColor: 'var(--athlon-card)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                        <TrendingUp className="w-3.5 h-3.5 text-primary" />
+                        <span>Best Scoring Run</span>
+                      </span>
+                      <span
+                        className="px-2.5 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wider text-text-muted"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        Consecutive Pts
                       </span>
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-center justify-between text-xs font-black">
-                        <span className="text-primary truncate max-w-[45%]">{teamAName}</span>
-                        <span className="text-text-muted font-semibold text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
-                          {winPctA}% — {winPctB}%
-                        </span>
-                        <span className="text-emerald-400 truncate max-w-[45%] text-right">{teamBName}</span>
-                      </div>
-                      <div className="w-full h-3.5 bg-white/5 rounded-full overflow-hidden flex p-0.5 border border-white/10">
+                      {[
+                        {
+                          key: 'A',
+                          name: teamAName.replace(/\s*\([^)]*\)\s*$/, '').trim(),
+                          run: maxContinuousA,
+                          dotStyle: { backgroundColor: 'var(--athlon-primary, #54AC68)' },
+                          badgeClass: 'bg-primary/12 text-primary border-primary/25',
+                        },
+                        {
+                          key: 'B',
+                          name: teamBName.replace(/\s*\([^)]*\)\s*$/, '').trim(),
+                          run: maxContinuousB,
+                          dotStyle: { backgroundColor: '#10b981' },
+                          badgeClass: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+                        },
+                      ].map((row) => (
                         <div
-                          className="h-full rounded-l-full transition-all duration-1000 shadow-sm"
-                          style={{ width: `${winPctA}%`, backgroundColor: 'var(--athlon-primary, #54AC68)' }}
-                        />
-                        <div
-                          className="h-full rounded-r-full transition-all duration-1000 shadow-sm"
-                          style={{ width: `${winPctB}%`, backgroundColor: '#34d399' }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bento Pro Stats 4-Grid */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-surface/90 border border-border/80 rounded-2xl p-3.5 space-y-1 shadow-lg backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 text-text-muted mb-1">
-                        <Timer className="w-3.5 h-3.5 text-primary" />
-                        <span className="text-[10px] font-black uppercase tracking-wider">Avg Rally</span>
-                      </div>
-                      <div className="text-2xl font-black font-mono text-foreground">{formatMs(avgRallyMs)}</div>
-                      <p className="text-[10px] text-text-muted font-medium">duration per point</p>
-                    </div>
-
-                    <div className="bg-surface/90 border border-border/80 rounded-2xl p-3.5 space-y-1 shadow-lg backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 text-text-muted mb-1">
-                        <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                        <span className="text-[10px] font-black uppercase tracking-wider">Match Time</span>
-                      </div>
-                      <div className="text-2xl font-black font-mono text-foreground">{formatMs(totalRallyTimeMs)}</div>
-                      <p className="text-[10px] text-text-muted font-medium">total active rally time</p>
-                    </div>
-
-                    <div className="bg-surface/90 border border-primary/25 rounded-2xl p-3.5 space-y-1 shadow-lg backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 text-primary mb-1">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        <span className="text-[10px] font-black uppercase tracking-wider">Best Run</span>
-                      </div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-xl font-black font-mono text-primary">{maxContinuousA}</span>
-                        <span className="text-[10px] text-text-muted truncate">pts • {teamAName.split(' ')[0]}</span>
-                      </div>
-                      <div className="flex items-baseline gap-1.5 border-t border-primary/10 pt-1 mt-1">
-                        <span className="text-lg font-black font-mono text-emerald-400">{maxContinuousB}</span>
-                        <span className="text-[10px] text-text-muted truncate">pts • {teamBName.split(' ')[0]}</span>
-                      </div>
-                    </div>
-
-                    <div className="bg-surface/90 border border-border/80 rounded-2xl p-3.5 space-y-1 shadow-lg backdrop-blur-sm">
-                      <div className="flex items-center gap-1.5 text-amber-400 mb-1">
-                        <Target className="w-3.5 h-3.5" />
-                        <span className="text-[10px] font-black uppercase tracking-wider text-text-muted">Total Points</span>
-                      </div>
-                      <div className="text-2xl font-black font-mono text-foreground">{totalPoints}</div>
-                      <p className="text-[10px] text-text-muted font-medium">
-                        across {games.length} set{games.length !== 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Set-by-Set Breakdown Table */}
-                  {games.length > 0 && (
-                    <div className="bg-surface/90 border border-border/80 rounded-2xl overflow-hidden shadow-xl backdrop-blur-sm">
-                      <div className="flex items-center gap-2 px-4 py-3 border-b border-border/40 bg-white/[0.02]">
-                        <div className="w-6 h-6 rounded-lg bg-primary/15 flex items-center justify-center">
-                          <Activity className="w-3.5 h-3.5 text-primary" />
-                        </div>
-                        <span className="text-xs font-black uppercase tracking-widest text-foreground">
-                          Set-by-Set Breakdown
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-0 text-[9px] font-black uppercase tracking-wider text-text-muted bg-white/[0.01] px-4 py-2 border-b border-border/30">
-                        <div className="w-8">Set</div>
-                        <div className="text-center">Score</div>
-                        <div className="text-center">Winner</div>
-                        <div className="text-center">Rally</div>
-                        <div className="text-center">Best Run</div>
-                      </div>
-
-                      {games.map((g: any, idx: number) => {
-                        const isWinnerA = g.winner === 'A';
-                        const bestRunA = g.maxContinuousPointsA || 0;
-                        const bestRunB = g.maxContinuousPointsB || 0;
-                        const rallyMs = g.totalRallyTimeMs || 0;
-                        const setPoints = (g.scoreA || 0) + (g.scoreB || 0);
-                        const setAvgRally = setPoints > 0 ? Math.round(rallyMs / setPoints) : 0;
-
-                        return (
-                          <div
-                            key={idx}
-                            className={`grid grid-cols-[auto_1fr_1fr_1fr_1fr] gap-0 px-4 py-3 border-b last:border-0 border-border/20 items-center ${
-                              isWinnerA ? 'bg-primary/[0.04]' : 'bg-emerald-400/[0.04]'
-                            }`}
-                          >
-                            <div className="w-8">
-                              <span className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-black text-text-muted">
-                                {idx + 1}
-                              </span>
-                            </div>
-                            <div className="text-center">
-                              <span
-                                className={`text-sm font-black font-mono ${
-                                  isWinnerA ? 'text-primary' : 'text-emerald-400'
-                                }`}
-                              >
-                                {g.scoreA}–{g.scoreB}
-                              </span>
-                            </div>
-                            <div className="text-center">
-                              <span
-                                className={`text-[9px] font-black px-2 py-0.5 rounded-full ${
-                                  isWinnerA ? 'text-primary bg-primary/15 border border-primary/30' : 'text-emerald-400 bg-emerald-400/15 border border-emerald-400/30'
-                                }`}
-                              >
-                                {isWinnerA ? teamAName.split(' ')[0] : teamBName.split(' ')[0]}
-                              </span>
-                            </div>
-                            <div className="text-center text-[10px] font-bold font-mono text-text-muted">
-                              {formatMs(setAvgRally)}
-                            </div>
-                            <div className="text-center text-[10px] font-black font-mono text-text-muted">
-                              <span className="text-primary">{bestRunA}</span>/
-                              <span className="text-emerald-400">{bestRunB}</span>
-                            </div>
+                          key={row.key}
+                          className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl border"
+                          style={{
+                            backgroundColor: 'var(--athlon-surface)',
+                            borderColor: 'var(--athlon-border-subtle)',
+                          }}
+                        >
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={row.dotStyle}
+                            />
+                            <span className="text-xs font-bold text-foreground truncate">
+                              {row.name}
+                            </span>
                           </div>
-                        );
-                      })}
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full border text-[11px] font-black font-mono tabular-nums shrink-0 ${row.badgeClass}`}
+                          >
+                            {row.run} pts
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Set-by-Set Breakdown */}
+                  {games.length > 0 && (
+                    <div
+                      className="rounded-3xl border p-4 space-y-3 shadow-sm"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10.5px] font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                          <Activity className="w-3.5 h-3.5 text-primary" />
+                          <span>Set-by-Set Breakdown</span>
+                        </span>
+                        <span
+                          className="px-2.5 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wider text-text-muted"
+                          style={{
+                            backgroundColor: 'var(--athlon-surface)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
+                        >
+                          {games.length} Set{games.length !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+
+                      <div className="space-y-2.5">
+                        {games.map((g: any, idx: number) => {
+                          const isWinnerA = g.winner === 'A';
+                          const isWinnerB = g.winner === 'B';
+                          const setWinnerName = isWinnerA
+                            ? teamAName.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                            : isWinnerB
+                            ? teamBName.replace(/\s*\([^)]*\)\s*$/, '').trim()
+                            : 'In Progress';
+                          const bestRunA = g.maxContinuousPointsA || 0;
+                          const bestRunB = g.maxContinuousPointsB || 0;
+                          const rallyMs = g.totalRallyTimeMs || 0;
+                          const setPoints = (g.scoreA || 0) + (g.scoreB || 0);
+                          const setAvgRally = setPoints > 0 ? Math.round(rallyMs / setPoints) : 0;
+
+                          return (
+                            <div
+                              key={idx}
+                              className="rounded-2xl border p-3 space-y-2.5"
+                              style={{
+                                backgroundColor: 'var(--athlon-surface)',
+                                borderColor: 'var(--athlon-border-subtle)',
+                              }}
+                            >
+                              {/* Top Row: Set Badge + Winner Name + Score */}
+                              <div className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider shrink-0 border ${
+                                      isWinnerA
+                                        ? 'bg-primary/12 text-primary border-primary/25'
+                                        : isWinnerB
+                                        ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                                        : 'text-text-muted'
+                                    }`}
+                                    style={
+                                      !isWinnerA && !isWinnerB
+                                        ? {
+                                            backgroundColor: 'var(--athlon-card)',
+                                            borderColor: 'var(--athlon-border)',
+                                          }
+                                        : undefined
+                                    }
+                                  >
+                                    Set {idx + 1}
+                                  </span>
+                                  <div className="flex items-center gap-1 min-w-0">
+                                    {(isWinnerA || isWinnerB) && (
+                                      <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                                    )}
+                                    <span className="text-xs font-bold text-foreground truncate">
+                                      {setWinnerName}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <span
+                                  className={`px-2.5 py-1 rounded-xl border text-xs font-black font-mono tabular-nums shrink-0 ${
+                                    isWinnerA
+                                      ? 'bg-primary/12 text-primary border-primary/25'
+                                      : isWinnerB
+                                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                                      : 'text-foreground'
+                                  }`}
+                                  style={
+                                    !isWinnerA && !isWinnerB
+                                      ? {
+                                          backgroundColor: 'var(--athlon-card)',
+                                          borderColor: 'var(--athlon-border)',
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  {g.scoreA}–{g.scoreB}
+                                </span>
+                              </div>
+
+                              {/* Bottom Micro-Stats Strip */}
+                              <div
+                                className="flex items-center justify-between gap-2 pt-2 border-t text-[10.5px]"
+                                style={{ borderColor: 'var(--athlon-border-subtle)' }}
+                              >
+                                <div className="flex items-center gap-1.5 text-text-muted font-semibold">
+                                  <TrendingUp className="w-3 h-3 text-primary" />
+                                  <span>Best Run</span>
+                                  <span className="font-mono font-black tabular-nums">
+                                    <span className="text-primary">{bestRunA}</span>
+                                    <span className="mx-0.5 text-text-muted/50">/</span>
+                                    <span className="text-emerald-600 dark:text-emerald-400">{bestRunB}</span>
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-text-muted font-semibold">
+                                  <Timer className="w-3 h-3 text-text-muted" />
+                                  <span>Avg Rally</span>
+                                  <span className="font-mono font-black tabular-nums text-foreground">
+                                    {formatMs(setAvgRally)}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   )}
                 </section>
@@ -1177,26 +1660,8 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
           style={{ borderColor: 'var(--athlon-border)' }}
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-red-400 group-hover:scale-105 transition-transform shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  border: '1px solid var(--athlon-border)',
-                  boxShadow: '0 0 20px rgba(239, 68, 68, 0.2)',
-                }}
-              >
-                <Radio className="w-5 h-5 text-red-500 animate-pulse" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-foreground leading-none">ATHLON</span>
-                <span
-                  className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                  style={{ color: 'var(--athlon-primary)' }}
-                >
-                  Sports Platform
-                </span>
-              </div>
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
+              <AthlonLogo height={44} />
             </Link>
 
             <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">

@@ -31,18 +31,21 @@ public class AcademyCentreService {
     private final OrganizationRepository organizationRepository;
     private final AcademyBatchRepository batchRepository;
     private final AcademyStudentRepository studentRepository;
+    private final com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService;
 
     public AcademyCentreService(
             AcademyCentreRepository centreRepository,
             AcademyFacilityRepository facilityRepository,
             OrganizationRepository organizationRepository,
             AcademyBatchRepository batchRepository,
-            AcademyStudentRepository studentRepository) {
+            AcademyStudentRepository studentRepository,
+            com.athlon.identityservice.subscription.service.AcademyEntitlementService academyEntitlementService) {
         this.centreRepository = centreRepository;
         this.facilityRepository = facilityRepository;
         this.organizationRepository = organizationRepository;
         this.batchRepository = batchRepository;
         this.studentRepository = studentRepository;
+        this.academyEntitlementService = academyEntitlementService;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +73,14 @@ public class AcademyCentreService {
     public AcademyCentreResponse createCentre(CreateCentreRequest request) {
         Organization org = organizationRepository.findByOrganizationUuid(request.getOrganizationUuid())
                 .orElse(null);
+
+        if (org != null && "ACADEMY".equalsIgnoreCase(org.getType())) {
+            long existingCentres = centreRepository.countByOrganizationUuid(org.getOrganizationUuid());
+            if (existingCentres >= 1) {
+                academyEntitlementService.assertFeature(org.getOrganizationUuid(), "ACADEMY_MULTI_CENTRE");
+                academyEntitlementService.validateCentreCapacity(org.getOrganizationId());
+            }
+        }
 
         AcademyCentre centre = new AcademyCentre();
         if (org != null) {

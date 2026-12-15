@@ -10,150 +10,123 @@ import {
   Heart,
   Store,
 } from 'lucide-react';
-import { useAthlonTheme } from '@/hooks/use-athlon-theme';
+
+interface MarketNavItem {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties; strokeWidth?: number }>;
+  active: boolean;
+  fillOnActive?: boolean;
+}
 
 export function MarketBottomNav() {
   const pathname = usePathname();
-  const { themeKey } = useAthlonTheme();
 
   const isMarketHome = pathname === '/market';
-  const isCategories = pathname?.startsWith('/market/categories');
-  const isSell = pathname?.startsWith('/market/sell');
-  const isWishlist = pathname?.startsWith('/market/wishlist');
-  const isMyMarket = pathname?.startsWith('/market/my') || pathname?.startsWith('/market/manage');
+  const isCategories = Boolean(pathname?.startsWith('/market/categories'));
+  const isSell = Boolean(pathname?.startsWith('/market/sell'));
+  const isWishlist = Boolean(pathname?.startsWith('/market/wishlist'));
+  const isMyMarket = Boolean(
+    pathname?.startsWith('/market/my') || pathname?.startsWith('/market/manage')
+  );
+
+  const leftItems: MarketNavItem[] = [
+    { label: 'Market', href: '/market', icon: ShoppingBag, active: isMarketHome },
+    { label: 'Categories', href: '/market/categories', icon: LayoutGrid, active: isCategories },
+  ];
+
+  const rightItems: MarketNavItem[] = [
+    { label: 'Wishlist', href: '/market/wishlist', icon: Heart, active: isWishlist, fillOnActive: true },
+    { label: 'My Market', href: '/market/my', icon: Store, active: isMyMarket },
+  ];
+
+  const renderNavItem = (item: MarketNavItem) => {
+    const Icon = item.icon;
+    const isActive = item.active;
+
+    return (
+      <Link
+        key={item.label}
+        href={item.href}
+        aria-current={isActive ? 'page' : undefined}
+        className={`
+          flex-1 min-w-0 h-[50px] flex flex-col items-center justify-center gap-1
+          rounded-[20px] px-1 transition-all duration-200 active:scale-95 group relative
+          ${
+            isActive
+              ? 'floating-pill-item-active'
+              : 'floating-pill-item-inactive hover:bg-foreground/[0.05]'
+          }
+        `}
+      >
+        <Icon
+          className={`w-[21px] h-[21px] transition-transform duration-200 group-hover:scale-105 ${
+            isActive ? '' : 'floating-pill-label-inactive'
+          }`}
+          style={{
+            color: isActive ? 'var(--athlon-primary)' : undefined,
+            fill: isActive && item.fillOnActive ? 'var(--athlon-primary)' : 'none',
+          }}
+          strokeWidth={isActive ? 2.4 : 2}
+        />
+        <span
+          className={`text-[10.5px] leading-none tracking-tight truncate ${
+            isActive
+              ? 'font-extrabold text-primary'
+              : 'font-semibold floating-pill-label-inactive group-hover:text-foreground transition-colors'
+          }`}
+          style={isActive ? { color: 'var(--athlon-primary)' } : undefined}
+        >
+          {item.label}
+        </span>
+      </Link>
+    );
+  };
 
   return (
-    <nav
-      className="md:hidden fixed bottom-0 inset-x-0 h-16 backdrop-blur-xl border-t z-40 px-4 flex items-center justify-around max-w-lg mx-auto fixed-bottom-nav"
+    <div
+      className="md:hidden fixed inset-x-0 px-3.5 z-40 pointer-events-none select-none"
       style={{
-        backgroundColor: 'var(--athlon-navigation, #070D0A)',
-        borderColor: 'var(--athlon-border, rgba(255, 255, 255, 0.08))',
+        bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
         transform: 'translate3d(0, 0, 0)',
         WebkitTransform: 'translate3d(0, 0, 0)',
       }}
     >
-      {/* 1. Market Home */}
-      <Link
-        href="/market"
-        className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-          isMarketHome ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-        }`}
+      <nav
+        aria-label="Market mobile navigation"
+        className="floating-pill-dock pointer-events-auto relative max-w-[440px] mx-auto h-[66px] rounded-[28px] px-2 flex items-center justify-between gap-1 backdrop-blur-2xl transition-all"
       >
-        <ShoppingBag
-          className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-            isMarketHome ? 'text-primary' : 'text-foreground/60'
-          }`}
-          style={{ color: isMarketHome ? 'var(--athlon-primary)' : 'var(--athlon-icon-muted, rgba(255, 255, 255, 0.6))' }}
-          strokeWidth={isMarketHome ? 2.5 : 2}
-        />
-        <span
-          className={`text-[10px] font-bold leading-tight tracking-tight ${
-            isMarketHome ? 'text-primary' : ''
-          }`}
-          style={{ color: isMarketHome ? 'var(--athlon-primary)' : 'var(--athlon-text-muted, rgba(255, 255, 255, 0.5))' }}
-        >
-          Market
-        </span>
-      </Link>
+        {/* Left 2 Navigation Items */}
+        <div className="flex items-center flex-1 min-w-0 gap-0.5">
+          {leftItems.map(renderNavItem)}
+        </div>
 
-      {/* 2. Categories */}
-      <Link
-        href="/market/categories"
-        className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-          isCategories ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-        }`}
-      >
-        <LayoutGrid
-          className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-            isCategories ? 'text-primary' : 'text-foreground/60'
-          }`}
-          style={{ color: isCategories ? 'var(--athlon-primary)' : 'var(--athlon-icon-muted, rgba(255, 255, 255, 0.6))' }}
-          strokeWidth={isCategories ? 2.5 : 2}
-        />
-        <span
-          className={`text-[10px] font-bold leading-tight tracking-tight ${
-            isCategories ? 'text-primary' : ''
-          }`}
-          style={{ color: isCategories ? 'var(--athlon-primary)' : 'var(--athlon-text-muted, rgba(255, 255, 255, 0.5))' }}
-        >
-          Categories
-        </span>
-      </Link>
+        {/* Sleek Centered Sell FAB */}
+        <div className="relative -top-5 shrink-0 mx-1 flex items-center justify-center">
+          <Link
+            href="/market/sell"
+            aria-label="Sell on Athlon Market"
+            aria-current={isSell ? 'page' : undefined}
+            className={`floating-pill-fab w-[56px] h-[56px] rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group relative ${
+              isSell ? 'scale-105' : ''
+            }`}
+          >
+            {/* Subtle top sheen */}
+            <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/30 via-transparent to-black/15 pointer-events-none" />
 
-      {/* 3. Prominent Elevated Circular SELL Button */}
-      <div className="relative -top-5 flex items-center justify-center">
-        <Link
-          href="/market/sell"
-          className="w-[56px] h-[56px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl"
-          style={{
-            backgroundColor: 'var(--athlon-primary, #22C55E)',
-            borderColor: 'var(--athlon-navigation, #070D0A)',
-            boxShadow:
-              '0 8px 24px -2px var(--athlon-primary-glow, rgba(34, 197, 94, 0.5)), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-          }}
-          aria-label="Sell on Athlon Market"
-        >
-          {/* Glass Specular Highlight Arc */}
-          <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/45 via-white/10 to-transparent pointer-events-none" />
+            <Plus
+              className="w-7 h-7 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110"
+              strokeWidth={3}
+            />
+          </Link>
+        </div>
 
-          <Plus
-            className="w-7 h-7 text-black drop-shadow-[0_1px_2px_rgba(255,255,255,0.5)] relative z-10 transition-transform group-hover:rotate-90 group-hover:scale-110"
-            strokeWidth={3}
-          />
-        </Link>
-      </div>
-
-      {/* 4. Wishlist */}
-      <Link
-        href="/market/wishlist"
-        className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-          isWishlist ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-        }`}
-      >
-        <Heart
-          className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-            isWishlist ? 'text-primary fill-primary' : 'text-foreground/60'
-          }`}
-          style={{
-            color: isWishlist ? 'var(--athlon-primary)' : 'var(--athlon-icon-muted, rgba(255, 255, 255, 0.6))',
-            fill: isWishlist ? 'var(--athlon-primary)' : 'none',
-          }}
-          strokeWidth={isWishlist ? 2.5 : 2}
-        />
-        <span
-          className={`text-[10px] font-bold leading-tight tracking-tight ${
-            isWishlist ? 'text-primary' : ''
-          }`}
-          style={{ color: isWishlist ? 'var(--athlon-primary)' : 'var(--athlon-text-muted, rgba(255, 255, 255, 0.5))' }}
-        >
-          Wishlist
-        </span>
-      </Link>
-
-      {/* 5. My Market */}
-      <Link
-        href="/market/my"
-        className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-          isMyMarket ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-        }`}
-      >
-        <Store
-          className={`w-5 h-5 transition-transform group-hover:scale-110 ${
-            isMyMarket ? 'text-primary' : 'text-foreground/60'
-          }`}
-          style={{ color: isMyMarket ? 'var(--athlon-primary)' : 'var(--athlon-icon-muted, rgba(255, 255, 255, 0.6))' }}
-          strokeWidth={isMyMarket ? 2.5 : 2}
-        />
-        <span
-          className={`text-[10px] font-bold leading-tight tracking-tight ${
-            isMyMarket ? 'text-primary' : ''
-          }`}
-          style={{ color: isMyMarket ? 'var(--athlon-primary)' : 'var(--athlon-text-muted, rgba(255, 255, 255, 0.5))' }}
-        >
-          My Market
-        </span>
-      </Link>
-    </nav>
+        {/* Right 2 Navigation Items */}
+        <div className="flex items-center flex-1 min-w-0 gap-0.5">
+          {rightItems.map(renderNavItem)}
+        </div>
+      </nav>
+    </div>
   );
 }
 

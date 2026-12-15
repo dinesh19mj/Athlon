@@ -8,14 +8,16 @@ type AuthState = {
   isAuthenticated: boolean;
   subscriptions: Subscription[];
   userEmail: string | null;
+  userPhone: string | null;
   token: string | null;
   userId: string | null;
   userUuid: string | null;
   role: string | null;
   platformRoles: string[];
-  login: (email: string, token: string, userId: string, userUuid: string, role?: string, platformRoles?: string[]) => Promise<void>;
+  login: (identifier: string, token: string, userId: string, userUuid: string, role?: string, platformRoles?: string[]) => Promise<void>;
   register: (data: any) => Promise<void>;
   logout: () => void;
+  setUserEmail: (email: string | null) => void;
   setSubscriptions: (subs: Subscription[]) => void;
   isSuperAdmin: () => boolean;
 };
@@ -26,13 +28,14 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       subscriptions: ['PLAYER'],
       userEmail: null,
+      userPhone: null,
       token: null,
       userId: null,
       userUuid: null,
       role: null,
       platformRoles: [],
 
-  login: async (email: string, token: string, userId: string, userUuid: string, role?: string, platformRoles?: string[]) => {
+  login: async (identifier: string, token: string, userId: string, userUuid: string, role?: string, platformRoles?: string[]) => {
     try {
       if (typeof window !== 'undefined') {
         const { useWorkspaceStore } = require('./useWorkspaceStore');
@@ -40,14 +43,16 @@ export const useAuthStore = create<AuthState>()(
       }
     } catch {}
 
-    const lowerEmail = email.toLowerCase();
+    const trimmedIdentifier = (identifier || '').trim();
+    const isEmail = trimmedIdentifier.includes('@');
+    const lowerIdentifier = trimmedIdentifier.toLowerCase();
     
     let subs: Subscription[] = ['PLAYER'];
-    if (lowerEmail.includes('organizer')) subs.push('ORGANIZER');
-    if (lowerEmail.includes('academy')) subs.push('ACADEMY');
-    if (lowerEmail.includes('club')) subs.push('CLUB');
-    if (lowerEmail.includes('coach') || lowerEmail.includes('trainer')) subs.push('COACH');
-    if (lowerEmail.includes('court') || lowerEmail.includes('venue')) subs.push('COURT');
+    if (lowerIdentifier.includes('organizer')) subs.push('ORGANIZER');
+    if (lowerIdentifier.includes('academy')) subs.push('ACADEMY');
+    if (lowerIdentifier.includes('club')) subs.push('CLUB');
+    if (lowerIdentifier.includes('coach') || lowerIdentifier.includes('trainer')) subs.push('COACH');
+    if (lowerIdentifier.includes('court') || lowerIdentifier.includes('venue')) subs.push('COURT');
     
     // Determine effective role dynamically from backend
     const effectiveRole = role || 'USER';
@@ -57,7 +62,8 @@ export const useAuthStore = create<AuthState>()(
 
     set({
       isAuthenticated: true,
-      userEmail: email,
+      userEmail: isEmail ? trimmedIdentifier : null,
+      userPhone: isEmail ? null : trimmedIdentifier,
       token: token,
       userId: userId,
       userUuid: userUuid,
@@ -81,8 +87,9 @@ export const useAuthStore = create<AuthState>()(
       console.warn('API Register failed, proceeding with local simulation', error);
     }
     
-    const email = data.email || '';
-    const lowerEmail = email.toLowerCase();
+    const email = data.email || null;
+    const phone = data.phoneNumber || data.phone || null;
+    const lowerEmail = (email || '').toLowerCase();
     
     let subs: Subscription[] = ['PLAYER'];
     if (lowerEmail.includes('organizer')) subs.push('ORGANIZER');
@@ -94,6 +101,7 @@ export const useAuthStore = create<AuthState>()(
     set({
       isAuthenticated: true,
       userEmail: email,
+      userPhone: phone,
       subscriptions: subs,
     });
   },
@@ -110,6 +118,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       subscriptions: ['PLAYER'],
       userEmail: null,
+      userPhone: null,
       token: null,
       userId: null,
       userUuid: null,
@@ -117,6 +126,10 @@ export const useAuthStore = create<AuthState>()(
       platformRoles: [],
     });
   },
+  setUserEmail: (email) =>
+    set({
+      userEmail: email,
+    }),
   setSubscriptions: (subs) =>
     set({
       subscriptions: subs,

@@ -2,11 +2,13 @@
 
 import { useMatchStore, Team } from '@/lib/store/useMatchStore';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState, use } from 'react';
+import { useEffect, useState, useRef, use } from 'react';
 import { Undo2, Redo2, MessageSquare, VolumeX, Volume2, Cast, Menu, RefreshCcw, ArrowLeftRight, ArrowUpDown, Smartphone, Trophy, Camera, Palette } from 'lucide-react';
 import Link from 'next/link';
 import { MatchService } from '@/lib/api/matches';
 import { ScoreService } from '@/lib/api/scores';
+import { TournamentService, RegistrationService, Registration } from '@/lib/api/tournaments';
+import { UserService } from '@/lib/api/user';
 import { usePracticeMatchStore } from '@/lib/store/usePracticeMatchStore';
 import { ThemeModal } from '@/components/theme/ThemeModal';
 
@@ -22,66 +24,150 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
   const hasTournamentContext = Boolean(searchParams.get('tournamentUuid') || searchParams.get('tournamentId') || (config?.tournamentName && !['Practice Match', 'Quick Match', 'Local Match'].includes(config.tournamentName)));
   const isOfficial = matchId !== 'live' && !matchId.startsWith('practice-') && !matchId.startsWith('match-') && !isPracticeParam && hasTournamentContext;
 
+  const hasHydratedRef = useRef<string | null>(null);
+  const hasMarkedLiveRef = useRef<boolean>(false);
+  const [playerPhotoMap, setPlayerPhotoMap] = useState<Record<string, string>>({});
+  const [failedPhotoKeys, setFailedPhotoKeys] = useState<Record<string, boolean>>({});
+
   useEffect(() => {
-    // Fetch match data for official tournament matches if not present in the store
-    if (isOfficial && !config) {
-      MatchService.getById(matchId)
-        .then((res: any) => {
-          if (res && res.data) {
-            const m = res.data;
-            if (m.status === 'COMPLETED') {
-              // Match is already finished: redirect to view score and player details
-              router.replace(`/live-score/${matchId}`);
-              return;
+    if (!isOfficial) return;
+    if (hasHydratedRef.current === matchId) return;
+    hasHydratedRef.current = matchId;
+
+    const loadMatchPlayerPhotos = async (m: any) => {
+      try {
+        let resolvedTourId = typeof m?.tournamentId === 'number' && !isNaN(m.tournamentId) ? m.tournamentId : undefined;
+        if (!resolvedTourId && m?.tournamentUuid) {
+          const tRes = await TournamentService.getByUuid(m.tournamentUuid).catch(() => null);
+          if (tRes?.data?.id) resolvedTourId = tRes.data.id;
+        }
+        if (!resolvedTourId) return;
+
+        const regRes = await RegistrationService.getByTournament(resolvedTourId).catch(() => ({ data: [] as Registration[] }));
+        const regs = Array.isArray(regRes?.data) ? regRes.data : [];
+        if (regs.length === 0) return;
+
+        const matchRegIds = new Set(
+          [m.teamARegistrationId, m.teamBRegistrationId, m.teamAId, m.teamBId].filter(
+            (v): v is number => typeof v === 'number'
+          )
+        );
+        const matchRegUuids = new Set(
+          [m.teamARegistrationUuid, m.teamBRegistrationUuid].filter((v): v is string => Boolean(v))
+        );
+
+        const targetRegs = regs.filter(
+          (r) =>
+            (r.id && matchRegIds.has(r.id)) ||
+            (r.registrationUuid && matchRegUuids.has(r.registrationUuid)) ||
+            (r.uuid && matchRegUuids.has(r.uuid))
+        );
+        const regsToScan = targetRegs.length > 0 ? targetRegs : regs;
+
+        const resolved: Record<string, string> = {};
+        const phoneLookups: Array<{ key: string; phone: string }> = [];
+
+        regsToScan.forEach((reg) => {
+          reg.players?.forEach((p: any) => {
+            const clean = (p.playerName || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+            if (!clean) return;
+            const key = clean.toLowerCase();
+
+            const direct =
+              p.photo ||
+              p.photoUrl ||
+              p.avatar ||
+              p.profilePic ||
+              p.userPhoto ||
+              p.image ||
+              p.profileImage;
+
+            if (direct) {
+              resolved[key] =
+                direct.startsWith('http') || direct.startsWith('data:') || direct.startsWith('/')
+                  ? direct
+                  : UserService.getPhotoUrl(direct);
+            } else if (p.phoneNumber) {
+              phoneLookups.push({ key, phone: p.phoneNumber });
             }
-
-            const teamAParts = m.teamAName ? m.teamAName.split(/\s*&\s*/) : ['Team A'];
-            const teamBParts = m.teamBName ? m.teamBName.split(/\s*&\s*/) : ['Team B'];
-            const category = (teamAParts.length > 1 || teamBParts.length > 1) ? 'Doubles' : 'Singles';
-            
-            store.setupMatch({
-              id: matchId,
-              category: category as any,
-              bestOfSets: 3,
-              pointBreak: 21,
-              deuce: searchParams.get('deuce') === 'true',
-              maxPointCap: searchParams.get('maxPointCap') ? parseInt(searchParams.get('maxPointCap')!) : 30,
-              teamA: teamAParts,
-              teamB: teamBParts,
-              teamAName: m.teamAName,
-              teamBName: m.teamBName,
-              tournamentName: m.tournamentName,
-              courtName: m.courtName || (m.courtId ? `Court ${m.courtId}` : 'Court 1'),
-              sportType: m.sportType || 'Badminton',
-            });
-
-            // Mark match as LIVE
-            MatchService.updateStatus(matchId, 'LIVE').catch(err => console.error("Failed to set match status LIVE", err));
-          }
-        })
-        .catch(err => {
-          console.error("Failed to load match details for scoring:", err);
-          store.setupMatch({
-            id: matchId,
-            category: 'Doubles',
-            bestOfSets: 3,
-            pointBreak: 21,
-            teamA: ['Player 1 (A)', 'Player 2 (A)'],
-            teamB: ['Player 1 (B)', 'Player 2 (B)']
           });
         });
-    } else if (isOfficial && config) {
-      MatchService.getById(matchId).then((res: any) => {
-        if (res && res.data && res.data.status === 'COMPLETED') {
-          router.replace(`/live-score/${matchId}`);
-        } else {
-          MatchService.updateStatus(matchId, 'LIVE').catch(() => {});
+
+        if (phoneLookups.length > 0) {
+          await Promise.all(
+            phoneLookups.map(async ({ key, phone }) => {
+              try {
+                const uRes = await UserService.getUserByPhone(phone);
+                if (uRes?.data?.photo) {
+                  resolved[key] = UserService.getPhotoUrl(uRes.data.photo);
+                }
+              } catch {
+                // ignore
+              }
+            })
+          );
         }
-      }).catch(() => {
-        MatchService.updateStatus(matchId, 'LIVE').catch(() => {});
-      });
-    }
-  }, [isOfficial, config, matchId, store]);
+
+        if (Object.keys(resolved).length > 0) {
+          setPlayerPhotoMap((prev) => ({ ...prev, ...resolved }));
+        }
+      } catch {
+        // ignore photo fetch errors; fallback SVG icon will render
+      }
+    };
+
+    // 1. Check match status & any existing backend live score state first so we never duplicate or reset an ongoing match
+    Promise.all([
+      MatchService.getById(matchId).catch(() => null),
+      ScoreService.getState(matchId).catch(() => null),
+    ]).then(([matchRes, scoreRes]: any[]) => {
+      const m = matchRes?.data;
+      if (m?.status === 'COMPLETED') {
+        router.replace(`/live-score/${matchId}`);
+        return;
+      }
+
+      if (m) {
+        loadMatchPlayerPhotos(m);
+      }
+
+      const existingMeta = scoreRes?.data?.scoreMeta;
+      if (existingMeta && existingMeta.config && Array.isArray(existingMeta.games) && existingMeta.games.length > 0) {
+        hasMarkedLiveRef.current = true;
+        useMatchStore.setState({
+          config: existingMeta.config,
+          games: existingMeta.games,
+          currentGameIndex: existingMeta.currentGameIndex ?? 0,
+          matchWinner: existingMeta.matchWinner ?? null,
+          teamsFlipped: Boolean(existingMeta.teamsFlipped),
+        });
+        return;
+      }
+
+      // 2. If no existing score and no local config yet (e.g. direct URL load), initialize local config without marking LIVE yet
+      if (!config && m) {
+        const teamAParts = m.teamAName ? m.teamAName.split(/\s*&\s*/) : ['Team A'];
+        const teamBParts = m.teamBName ? m.teamBName.split(/\s*&\s*/) : ['Team B'];
+        const category = (teamAParts.length > 1 || teamBParts.length > 1) ? 'Doubles' : 'Singles';
+
+        store.setupMatch({
+          id: matchId,
+          category: category as any,
+          bestOfSets: 3,
+          pointBreak: 21,
+          deuce: searchParams.get('deuce') === 'true',
+          maxPointCap: searchParams.get('maxPointCap') ? parseInt(searchParams.get('maxPointCap')!) : 30,
+          teamA: teamAParts,
+          teamB: teamBParts,
+          teamAName: m.teamAName,
+          teamBName: m.teamBName,
+          tournamentName: m.tournamentName,
+          courtName: m.courtName || (m.courtId ? `Court ${m.courtId}` : 'Court 1'),
+          sportType: m.sportType || 'Badminton',
+        });
+      }
+    });
+  }, [isOfficial, matchId]);
 
   const [orientationOverride, setOrientationOverride] = useState<'auto' | 'portrait' | 'landscape'>('auto');
   const [isWindowPortrait, setIsWindowPortrait] = useState(true);
@@ -92,8 +178,6 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
 
   const [intervalSeconds, setIntervalSeconds] = useState(120);
-  const [isRallyActive, setIsRallyActive] = useState(false);
-  const [rallyStartTime, setRallyStartTime] = useState<number | null>(null);
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -169,9 +253,18 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
     }
   }, [matchWinner, categoryId, isOfficial, config, games, searchParams]);
 
-  // Sync live score state to scores table whenever score changes
+  // Sync live score state to scores table only once scoring actually begins (prevents premature 0-0 live cards if user backs out)
   useEffect(() => {
     if (isOfficial && config && games.length > 0) {
+      const totalScored = games.reduce((sum, g) => sum + (g.scoreA || 0) + (g.scoreB || 0), 0);
+      const hasStarted = totalScored > 0 || currentGameIndex > 0 || Boolean(matchWinner) || hasMarkedLiveRef.current;
+      if (!hasStarted) return;
+
+      if (!hasMarkedLiveRef.current) {
+        hasMarkedLiveRef.current = true;
+        MatchService.updateStatus(matchId, 'LIVE').catch(() => {});
+      }
+
       const currentGame = games[currentGameIndex];
       const stateToSync = {
         config,
@@ -219,10 +312,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
   const currentGame = games[currentGameIndex];
 
   const handleScore = (team: Team) => {
-    const rallyTimeMs = rallyStartTime ? Date.now() - rallyStartTime : 0;
-    store.addPoint(team, rallyTimeMs);
-    setIsRallyActive(false);
-    setRallyStartTime(null);
+    store.addPoint(team, 0);
   };
 
   const isServeA = currentGame?.currentServer === 'A';
@@ -380,22 +470,35 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
         }}
         className={`flex-1 flex items-center justify-center relative transition-colors ${isActive ? (isFirstHalf ? 'border border-primary bg-primary/[0.02]' : 'border border-[#3B82F6] bg-[#3B82F6]/[0.02]') : 'border border-transparent'} ${isZeroZero ? 'cursor-pointer hover:bg-foreground/5' : ''}`}
       >
-        {playerName ? (
-          <div className="flex items-center gap-2 relative z-10 px-1">
-            <div className="w-6 h-6 rounded-full bg-foreground/10 flex items-center justify-center text-foreground/50 shrink-0">
-              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
+        {playerName ? (() => {
+          const cleanKey = playerName.replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase();
+          const photoUrl = cleanKey && !failedPhotoKeys[cleanKey] ? playerPhotoMap[cleanKey] : undefined;
+          return (
+            <div className="flex items-center gap-2 relative z-10 px-1">
+              <div className="w-8 h-8 rounded-full bg-foreground/10 flex items-center justify-center text-foreground/55 shrink-0 overflow-hidden">
+                {photoUrl ? (
+                  <img
+                    src={photoUrl}
+                    alt={playerName}
+                    onError={() => setFailedPhotoKeys((prev) => ({ ...prev, [cleanKey]: true }))}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
+                )}
+              </div>
+              <span className="text-[13px] font-bold text-foreground/90 tracking-tight truncate max-w-[95px] sm:max-w-[130px]">{playerName}</span>
             </div>
-            <span className="text-xs font-bold text-foreground/90 tracking-tight truncate max-w-[85px] sm:max-w-[120px]">{playerName}</span>
-          </div>
-        ) : null}
+          );
+        })() : null}
 
         {isActive && (
           <div className={`absolute 
             ${isPortrait ? (isFirstHalf ? 'bottom-4 left-1/2 -translate-x-1/2' : 'top-4 left-1/2 -translate-x-1/2')
               : (isFirstHalf ? 'right-4 top-1/2 -translate-y-1/2' : 'left-4 top-1/2 -translate-y-1/2')} 
-            w-8 h-8 rounded-full ${isFirstHalf ? 'bg-primary/10 border border-primary/40' : 'bg-[#3B82F6]/10 border border-[#3B82F6]/40'} flex items-center justify-center z-10`}
+            w-9 h-9 rounded-full ${isFirstHalf ? 'bg-primary/10 border border-primary/40' : 'bg-[#3B82F6]/10 border border-[#3B82F6]/40'} flex items-center justify-center z-10`}
           >
-            <div className={`w-3.5 h-3.5 rounded-full ${isFirstHalf ? 'bg-primary shadow-[0_0_10px_var(--athlon-primary)]' : 'bg-[#3B82F6] shadow-[0_0_10px_#3B82F6]'}`} />
+            <div className={`w-4 h-4 rounded-full ${isFirstHalf ? 'bg-primary shadow-[0_0_10px_var(--athlon-primary)]' : 'bg-[#3B82F6] shadow-[0_0_10px_#3B82F6]'}`} />
           </div>
         )}
       </div>
@@ -514,44 +617,44 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
       <button
         onClick={() => setIsThemeModalOpen(true)}
         title="Change Theme & Appearance"
-        className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 text-primary shrink-0`}
+        className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 text-primary shrink-0`}
       >
-        <Palette className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'}`} />
+        <Palette className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'}`} />
       </button>
       <button
         onClick={() => setShowUmpireCall(!showUmpireCall)}
-        className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
+        className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
       >
-        <MessageSquare className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} ${showUmpireCall ? 'text-primary' : 'text-foreground/70'}`} />
+        <MessageSquare className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} ${showUmpireCall ? 'text-primary' : 'text-foreground/70'}`} />
       </button>
       <button
         onClick={() => setIsMuted(!isMuted)}
-        className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
+        className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
       >
-        {isMuted ? <VolumeX className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} /> : <Volume2 className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-primary`} />}
+        {isMuted ? <VolumeX className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} /> : <Volume2 className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-primary`} />}
       </button>
     </>
   );
 
   const TopBarRightActions = () => (
     <>
-      <button onClick={store.undoPoint} disabled={store.history.length === 0 || !!matchWinner || currentGame.isGameOver} className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors disabled:opacity-30 shadow-sm active:scale-95 shrink-0`}>
-        <Undo2 className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
+      <button onClick={store.undoPoint} disabled={store.history.length === 0 || !!matchWinner || currentGame.isGameOver} className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors disabled:opacity-30 shadow-sm active:scale-95 shrink-0`}>
+        <Undo2 className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
       </button>
-      <button className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors opacity-30 cursor-not-allowed shadow-sm shrink-0`}>
-        <Redo2 className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
+      <button className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors opacity-30 cursor-not-allowed shadow-sm shrink-0`}>
+        <Redo2 className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
       </button>
       <button
         onClick={() => setOrientationOverride(prev => {
           if (prev === 'auto') return isWindowPortrait ? 'landscape' : 'portrait';
           return prev === 'portrait' ? 'landscape' : 'portrait';
         })}
-        className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
+        className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}
       >
-        <Smartphone className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} ${isPortrait ? 'text-foreground/70' : 'text-foreground/70 rotate-90'}`} />
+        <Smartphone className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} ${isPortrait ? 'text-foreground/70' : 'text-foreground/70 rotate-90'}`} />
       </button>
-      <button onClick={() => router.push('/')} className={`${isPortrait ? 'w-10 h-10' : 'w-8 h-8 sm:w-9 sm:h-9'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}>
-        <Menu className={`${isPortrait ? 'w-5 h-5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
+      <button onClick={() => router.push('/')} className={`${isPortrait ? 'w-9 h-9' : 'w-8.5 h-8.5 sm:w-9.5 sm:h-9.5'} bg-surface border border-foreground/10 rounded-xl flex items-center justify-center hover:bg-foreground/10 transition-colors shadow-sm active:scale-95 shrink-0`}>
+        <Menu className={`${isPortrait ? 'w-4.5 h-4.5' : 'w-4 h-4 sm:w-4.5 sm:h-4.5'} text-foreground/70`} />
       </button>
     </>
   );
@@ -596,15 +699,15 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
       <div style={containerStyle} className="flex flex-col text-foreground selection:bg-transparent overflow-hidden">
 
         {/* HEADER AREA */}
-        <div className={`flex ${isPortrait ? 'items-start justify-between p-2 lg:p-4' : 'items-center justify-between px-3 pt-2 pb-1 sm:px-4 sm:pt-2.5'} shrink-0 relative z-40`}>
+        <div className={`flex ${isPortrait ? 'items-start justify-between p-2 lg:p-4' : 'items-center justify-between gap-2 px-3 pt-2 pb-1 sm:px-4 sm:pt-2.5'} shrink-0 relative z-40`}>
 
           {/* Landscape Left Actions */}
-          <div className={`${!isPortrait ? 'flex flex-1 items-center justify-start' : 'hidden'} gap-1.5 sm:gap-2 min-w-0`}>
+          <div className={`${!isPortrait ? 'flex items-center justify-start shrink-0' : 'hidden'} gap-1.5 sm:gap-2`}>
             <TopBarActions />
           </div>
 
           {/* CENTER SCOREBOARD PILL (High Contrast & Vibrant Theme Redesign) */}
-          <div className={`${isPortrait ? 'flex-1' : 'shrink-0'} flex flex-col items-center relative ${isPortrait ? 'mt-1' : ''}`}>
+          <div className={`flex-1 min-w-0 flex flex-col items-center relative ${isPortrait ? 'mt-1' : ''}`}>
 
             {/* Timer HUD Pill */}
             <div className={`bg-white dark:bg-[#1a1f2c] border border-foreground/20 dark:border-foreground/15 text-foreground font-mono font-black rounded-full flex items-center shadow-lg relative z-30 ${
@@ -612,7 +715,6 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                 ? 'text-xs px-3.5 py-1 gap-2 -mb-3'
                 : 'text-[10px] sm:text-[11px] px-2.5 py-0.5 gap-1.5 -mb-2 shadow-md'
             }`}>
-              <span className={`${isPortrait ? 'w-2 h-2' : 'w-1.5 h-1.5'} rounded-full bg-primary animate-pulse shadow-[0_0_8px_var(--athlon-primary)]`} />
               <svg className={`${isPortrait ? 'w-3.5 h-3.5' : 'w-3 h-3'} text-primary`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -630,14 +732,14 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
             <div className={`bg-white dark:bg-[#141824] ${
               isPortrait
                 ? 'w-full max-w-[460px] rounded-2xl p-3.5 border-2 gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden'
-                : 'w-max min-w-[260px] rounded-xl py-1.5 pl-3 pr-2.5 border gap-1 shadow-md'
+                : 'w-full max-w-[340px] rounded-xl py-1.5 pl-3 pr-2.5 border gap-1 shadow-md overflow-hidden'
             } border-foreground/15 dark:border-primary/30 relative flex flex-col ring-1 ring-primary/20`}>
               {/* Dynamic Theme Left Accent Strip */}
               <div className={`absolute left-0 top-0 bottom-0 bg-primary shadow-[0_0_14px_var(--athlon-primary)] ${isPortrait ? 'w-2' : 'w-1.5 rounded-l-xl'}`} />
 
               {/* Team A Row */}
-              <div className={`flex items-center justify-between relative ${isPortrait ? 'pl-4 pr-3 py-0.5' : 'pl-2 pr-0.5 py-0.5 gap-4'}`}>
-                <div className={`flex items-center shrink-0 ${isPortrait ? 'gap-2.5 pr-3 min-w-0' : 'gap-1.5 pr-2'}`}>
+              <div className={`flex items-center justify-between relative ${isPortrait ? 'pl-4 pr-3 py-0.5 gap-2' : 'pl-2 pr-0.5 py-0.5 gap-2.5'}`}>
+                <div className={`flex items-center min-w-0 flex-1 ${isPortrait ? 'gap-2.5' : 'gap-1.5'}`}>
                   {isServeA ? (
                     <span className={`flex relative shrink-0 ${isPortrait ? 'h-3 w-3' : 'h-2 w-2'}`}>
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
@@ -646,7 +748,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                   ) : (
                     <span className={`rounded-full bg-foreground/15 shrink-0 ${isPortrait ? 'w-3 h-3' : 'w-2 h-2'}`} />
                   )}
-                  <span className={`font-semibold text-foreground whitespace-nowrap ${isPortrait ? 'text-sm sm:text-base truncate' : 'text-xs'}`}>
+                  <span className={`font-semibold text-foreground truncate ${isPortrait ? 'text-sm sm:text-base' : 'text-xs'}`}>
                     {config.teamA.join(' / ')}
                   </span>
                 </div>
@@ -686,8 +788,8 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
               <div className={`h-[1px] bg-foreground/15 ${isPortrait ? 'w-full ml-4 pr-4 my-0.5' : 'mx-1.5 my-0.5'}`} />
 
               {/* Team B Row */}
-              <div className={`flex items-center justify-between relative ${isPortrait ? 'pl-4 pr-3 py-0.5' : 'pl-2 pr-0.5 py-0.5 gap-4'}`}>
-                <div className={`flex items-center shrink-0 ${isPortrait ? 'gap-2.5 pr-3 min-w-0' : 'gap-1.5 pr-2'}`}>
+              <div className={`flex items-center justify-between relative ${isPortrait ? 'pl-4 pr-3 py-0.5 gap-2' : 'pl-2 pr-0.5 py-0.5 gap-2.5'}`}>
+                <div className={`flex items-center min-w-0 flex-1 ${isPortrait ? 'gap-2.5' : 'gap-1.5'}`}>
                   {isServeB ? (
                     <span className={`flex relative shrink-0 ${isPortrait ? 'h-3 w-3' : 'h-2 w-2'}`}>
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
@@ -696,7 +798,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                   ) : (
                     <span className={`rounded-full bg-foreground/15 shrink-0 ${isPortrait ? 'w-3 h-3' : 'w-2 h-2'}`} />
                   )}
-                  <span className={`font-semibold text-foreground whitespace-nowrap ${isPortrait ? 'text-sm sm:text-base truncate' : 'text-xs'}`}>
+                  <span className={`font-semibold text-foreground truncate ${isPortrait ? 'text-sm sm:text-base' : 'text-xs'}`}>
                     {config.teamB.join(' / ')}
                   </span>
                 </div>
@@ -742,7 +844,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
           </div>
 
           {/* Landscape Right Actions */}
-          <div className={`${!isPortrait ? 'flex flex-1 items-center justify-end' : 'hidden'} gap-1.5 sm:gap-2 min-w-0`}>
+          <div className={`${!isPortrait ? 'flex items-center justify-end shrink-0' : 'hidden'} gap-1.5 sm:gap-2`}>
             <TopBarRightActions />
           </div>
         </div>
@@ -763,10 +865,15 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
           {/* +1 BUTTON LEFT/TOP */}
           <button
             onClick={() => handleScore(leftTeam)}
-            disabled={currentGame.isGameOver || !!matchWinner || (isMatchStarted && !isRallyActive)}
+            disabled={currentGame.isGameOver || !!matchWinner}
             className={`${isPortrait ? 'w-full py-3' : 'h-full w-16'} rounded-2xl bg-surface flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors shadow-lg border border-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed relative overflow-hidden group`}
           >
-            {!isPortrait && <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-primary shadow-[0_0_20px_4px_rgba(27,156,86,0.5)]" />}
+            {!isPortrait && (
+              <div
+                className="absolute left-0 top-0 bottom-0 w-[3px] bg-primary"
+                style={{ boxShadow: '0 0 20px 4px color-mix(in srgb, var(--athlon-primary) 45%, transparent)' }}
+              />
+            )}
             <span className="text-foreground/80 font-bold text-lg relative z-10">+1</span>
           </button>
 
@@ -791,28 +898,6 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                 </button>
               )}
 
-              {/* Start Rally Button */}
-              {isMatchStarted && !isRallyActive && !currentGame.isGameOver && !matchWinner && !currentGame.isIntervalBreak && (
-                <button
-                  onClick={() => {
-                    setIsRallyActive(true);
-                    setRallyStartTime(Date.now());
-                  }}
-                  className={`absolute ${isPortrait ? 'left-1/2 -translate-x-1/2' : 'top-1/2 -translate-y-1/2'} px-6 py-2.5 bg-primary rounded-full flex gap-2 items-center justify-center hover:opacity-90 active:scale-95 transition-all shadow-[0_8px_30px_rgba(27,156,86,0.4)] border border-primary/40 text-black font-black uppercase tracking-widest text-xs z-30 whitespace-nowrap`}
-                >
-                  <div className="w-2 h-2 rounded-full bg-black animate-pulse" />
-                  Start Rally
-                </button>
-              )}
-              {isMatchStarted && isRallyActive && (
-                <div
-                  className={`absolute ${isPortrait ? 'left-1/2 -translate-x-1/2' : 'top-1/2 -translate-y-1/2'} px-6 py-2.5 bg-surface rounded-full flex gap-2 items-center justify-center shadow-lg border border-primary/40 text-primary font-black uppercase tracking-widest text-xs z-30 whitespace-nowrap`}
-                >
-                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                  Rally Active
-                </div>
-              )}
-
             </div>
 
             {/* Right/Bottom Team Half */}
@@ -823,7 +908,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
           {/* +1 BUTTON RIGHT/BOTTOM */}
           <button
             onClick={() => handleScore(rightTeam)}
-            disabled={currentGame.isGameOver || !!matchWinner || (isMatchStarted && !isRallyActive)}
+            disabled={currentGame.isGameOver || !!matchWinner}
             className={`${isPortrait ? 'w-full py-3' : 'h-full w-16'} rounded-2xl bg-surface flex items-center justify-center hover:bg-foreground/5 active:bg-foreground/10 transition-colors shadow-lg border border-foreground/10 disabled:opacity-30 disabled:cursor-not-allowed relative overflow-hidden group`}
           >
             {!isPortrait && <div className="absolute right-0 top-0 bottom-0 w-[3px] bg-[#3B82F6] shadow-[0_0_20px_4px_rgba(59,130,246,0.5)]" />}

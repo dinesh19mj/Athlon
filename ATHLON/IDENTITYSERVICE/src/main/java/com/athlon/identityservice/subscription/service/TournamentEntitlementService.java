@@ -18,6 +18,9 @@ import com.athlon.identityservice.subscription.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.athlon.identityservice.admin.repository.PlatformSubscriptionRequestRepository;
+import com.athlon.identityservice.admin.service.AdminSubscriptionRequestService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,6 +50,8 @@ public class TournamentEntitlementService {
     private final OrganizationCreditTransactionRepository transactionRepository;
     private final TournamentCreditAllocationRepository allocationRepository;
     private final AuctionCreditActivationRepository activationRepository;
+    private final PlatformSubscriptionRequestRepository requestRepository;
+    private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     public TournamentEntitlementService(
             SubscriptionPlanRepository planRepository,
@@ -60,7 +65,9 @@ public class TournamentEntitlementService {
             OrganizationCreditGrantRepository grantRepository,
             OrganizationCreditTransactionRepository transactionRepository,
             TournamentCreditAllocationRepository allocationRepository,
-            AuctionCreditActivationRepository activationRepository
+            AuctionCreditActivationRepository activationRepository,
+            PlatformSubscriptionRequestRepository requestRepository,
+            @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
         this.planRepository = planRepository;
         this.versionRepository = versionRepository;
@@ -74,6 +81,8 @@ public class TournamentEntitlementService {
         this.transactionRepository = transactionRepository;
         this.allocationRepository = allocationRepository;
         this.activationRepository = activationRepository;
+        this.requestRepository = requestRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @PostConstruct
@@ -665,6 +674,17 @@ public class TournamentEntitlementService {
         }).collect(Collectors.toList());
         dto.setActiveGrants(grantSummaries);
 
+        // Attach pending subscription/topup request details if awaiting admin approval
+        requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(org.getOrganizationId(), "PENDING")
+                .ifPresent(pendingReq -> {
+                    adminSubscriptionRequestService.enrichRequestTransientFields(pendingReq);
+                    dto.setPendingRequestStatus(pendingReq.getRequestStatus());
+                    dto.setPendingAmount(pendingReq.getAmount());
+                    dto.setPendingCreatedAt(pendingReq.getCreatedAt());
+                    dto.setPendingTierCode(pendingReq.getPlanCode());
+                    dto.setPendingTierName(pendingReq.getPlanName());
+                });
+
         return dto;
     }
 
@@ -1001,9 +1021,86 @@ public class TournamentEntitlementService {
 
     /**
      * Top-up credits via package purchase, standalone pack, or Super Admin adjustment.
+     * Paid purchases create a PENDING request for Admin review.
+     * Free trials or Admin adjustments activate immediately.
      */
     @Transactional
     public OrganizerCreditWalletDto topupCredits(TopupCreditRequest request) {
+        String sourceType = request.getSourceType();
+        String targetTierCode = request.getTargetTierCode();
+        boolean isAdminOrFree = "ADMIN_APPROVED_PURCHASE".equalsIgnoreCase(sourceType)
+                || "ADMIN_ADJUSTMENT".equalsIgnoreCase(sourceType)
+                || "SYSTEM".equalsIgnoreCase(sourceType)
+                || "FREE_TRIAL".equalsIgnoreCase(sourceType)
+                || "TOURNAMENT_FREE".equalsIgnoreCase(targetTierCode);
+
+        if (isAdminOrFree) {
+            return executeApprovedTopup(request);
+        }
+
+        // Paid topup or package purchase: route to PENDING PlatformSubscriptionRequest
+        BigDecimal amount = BigDecimal.valueOf(499);
+        String planName = "Tournament Credit Top-up";
+        SubscriptionPlan targetPlan = null;
+        SubscriptionPlanVersion targetVersion = null;
+
+        if ("AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())) {
+            int q = request.getQuantity() != null ? request.getQuantity() : 1;
+            amount = BigDecimal.valueOf(499L * q);
+            planName = "Live Auction Activation Pass (" + q + " Event)";
+        } else if (targetTierCode != null && !targetTierCode.isBlank()) {
+            targetPlan = planRepository.findByPlanCode(targetTierCode.trim()).orElse(null);
+            if (targetPlan != null) {
+                planName = targetPlan.getName();
+                targetVersion = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(targetPlan.getPlanId()).orElse(null);
+                if (targetVersion != null) {
+                    List<SubscriptionPlanPrice> prices = priceRepository.findByVersionId(targetVersion.getVersionId());
+                    for (SubscriptionPlanPrice p : prices) {
+                        if (p.getAmount() != null && p.getAmount().compareTo(BigDecimal.ZERO) > 0) {
+                            amount = p.getAmount();
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        String extraDetailsJson = String.format(
+                "{\"quantity\":%d,\"creditType\":\"%s\",\"targetTierCode\":\"%s\",\"validityDays\":%d}",
+                request.getQuantity() != null ? request.getQuantity() : 1,
+                request.getCreditType() != null ? request.getCreditType() : "TOURNAMENT_CREDIT",
+                targetTierCode != null ? targetTierCode : "",
+                request.getValidityDays() != null ? request.getValidityDays() : 365
+        );
+
+        adminSubscriptionRequestService.submitSubscriptionRequest(
+                request.getOrganizationId(),
+                null,
+                null,
+                null,
+                targetPlan != null ? targetPlan.getPlanId() : null,
+                targetPlan != null ? targetPlan.getPlanUuid() : null,
+                "TOURNAMENT_TOPUP",
+                targetTierCode != null ? targetTierCode : "AUCTION_PASS",
+                planName,
+                "TOURNAMENT",
+                "ONETIME",
+                12,
+                amount,
+                "MANUAL_VERIFICATION",
+                request.getNotes() != null ? request.getNotes() : "TOPUP_REQ_" + System.currentTimeMillis(),
+                null,
+                extraDetailsJson
+        );
+
+        return getWalletByOrgId(request.getOrganizationId());
+    }
+
+    /**
+     * Executes the actual credit addition and tier upgrade upon Admin Approval.
+     */
+    @Transactional
+    public OrganizerCreditWalletDto executeApprovedTopup(TopupCreditRequest request) {
         OrganizationCreditAccount account = accountRepository.findByOrganizationIdForUpdate(request.getOrganizationId())
                 .orElseGet(() -> getOrCreateCreditAccount(request.getOrganizationId()));
 

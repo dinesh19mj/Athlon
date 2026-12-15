@@ -35,9 +35,20 @@ export interface CoachEntitlements {
   maxTrainees: number;
   currentTrainees: number;
   traineesRemaining: number;
+  maxPackages?: number;
+  currentPackages?: number;
 
   // Features Map
+  limits?: Record<string, number>;
   features: Record<string, boolean>;
+
+  // Pending Admin Approval Request info
+  pendingPlanCode?: string;
+  pendingPlanName?: string;
+  pendingBillingCycle?: string;
+  pendingRequestStatus?: string;
+  pendingAmount?: number;
+  pendingCreatedAt?: string;
 }
 
 export interface SubscribeCoachPlanRequest {

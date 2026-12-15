@@ -10,8 +10,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.athlon.identityservice.admin.entity.PlatformSubscriptionRequest;
 
 import com.athlon.identityservice.dto.request.SubscribeOrganizationRequest;
 import com.athlon.identityservice.dto.response.ApiResponse;
@@ -99,5 +103,31 @@ public class SubscriptionController {
 
         VenueEntitlementSummaryDto summary = entitlementService.subscribeVenuePlan(orgUuid, planCodeOrUuid, billingCycle, paymentReference);
         return ResponseEntity.ok(ApiResponse.success("Plan updated successfully", summary));
+    }
+
+    @GetMapping("/my-requests")
+    public ResponseEntity<ApiResponse<List<PlatformSubscriptionRequest>>> getMySubscriptionRequests(
+            @RequestHeader(value = "X-User-Uuid", required = false) String userUuidHeader,
+            @RequestParam(value = "userUuid", required = false) String userUuidParam
+    ) {
+        String rawUuid = (userUuidParam != null && !userUuidParam.isBlank()) ? userUuidParam : userUuidHeader;
+        if (rawUuid == null || rawUuid.isBlank()) {
+            return ResponseEntity.ok(ApiResponse.success(java.util.Collections.emptyList()));
+        }
+        try {
+            UUID userUuid = UUID.fromString(rawUuid.trim());
+            List<PlatformSubscriptionRequest> requests = subscriptionService.getRequestsByUserUuid(userUuid);
+            return ResponseEntity.ok(ApiResponse.success(requests));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.ok(ApiResponse.success(java.util.Collections.emptyList()));
+        }
+    }
+
+    @GetMapping("/organizations/{orgUuid}/requests")
+    public ResponseEntity<ApiResponse<List<PlatformSubscriptionRequest>>> getOrganizationSubscriptionRequests(
+            @PathVariable("orgUuid") UUID orgUuid
+    ) {
+        List<PlatformSubscriptionRequest> requests = subscriptionService.getRequestsByOrganizationUuid(orgUuid);
+        return ResponseEntity.ok(ApiResponse.success(requests));
     }
 }

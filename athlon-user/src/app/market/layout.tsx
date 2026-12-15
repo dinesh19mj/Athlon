@@ -17,6 +17,7 @@ import {
 import { AppModeSwitcher } from '@/components/navigation/AppModeSwitcher';
 import { MarketBottomNav } from '@/components/navigation/MarketBottomNav';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 
 export default function MarketLayout({
   children,
@@ -46,27 +47,17 @@ export default function MarketLayout({
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link href="/market" className="flex items-center gap-3 group shrink-0">
-            <div
-              className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg"
+            <AthlonLogo height={44} />
+            <span
+              className="text-[10px] font-mono font-bold tracking-widest uppercase px-2 py-0.5 rounded-full border"
               style={{
+                color: 'var(--athlon-primary)',
+                borderColor: 'var(--athlon-border)',
                 backgroundColor: 'var(--athlon-surface)',
-                border: '1px solid var(--athlon-border)',
-                boxShadow: '0 0 20px var(--athlon-primary-soft)',
               }}
             >
-              <ShoppingBag className="w-5 h-5" style={{ color: 'var(--athlon-primary)' }} />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-black tracking-tight text-foreground leading-none">
-                ATHLON
-              </span>
-              <span
-                className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                style={{ color: 'var(--athlon-primary)' }}
-              >
-                Marketplace
-              </span>
-            </div>
+              Marketplace
+            </span>
           </Link>
 
           {/* Center Navigation Links in Capsule */}

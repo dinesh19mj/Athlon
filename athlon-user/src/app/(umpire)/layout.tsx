@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { Activity, LayoutDashboard, LogOut, Users, Settings, Plus, Home, UserCircle, Menu, User, Calendar } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 
 export default function UmpireLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -114,42 +115,20 @@ export default function UmpireLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
 
-      {/* Mobile Bottom Nav (PWA Style) */}
+      {/* Mobile Bottom Nav (Floating Pill Dock) */}
       {!isScoringLive && (
-        <nav
-          className="md:hidden fixed bottom-0 inset-x-0 h-20 bg-surface/95 backdrop-blur-xl border-t border-border z-50 px-6 flex items-center justify-between max-w-lg mx-auto fixed-bottom-nav"
-          style={{
-            transform: 'translate3d(0, 0, 0)',
-            WebkitTransform: 'translate3d(0, 0, 0)',
-          }}
-        >
-          <Link href="/umpire" className={`flex flex-col items-center gap-1 w-16 transition-opacity ${pathname === '/umpire' ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}>
-            <Home className={`w-6 h-6 ${pathname === '/umpire' ? 'text-red-500' : 'text-foreground'}`} />
-            <span className={`text-[9px] font-bold ${pathname === '/umpire' ? 'text-red-500' : 'text-foreground'}`}>Home</span>
-          </Link>
-
-          <Link href="/match-setup" className={`flex flex-col items-center gap-1 w-16 transition-opacity ${pathname === '/match-setup' ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}>
-            <Activity className={`w-6 h-6 ${pathname === '/match-setup' ? 'text-red-500' : 'text-foreground'}`} />
-            <span className={`text-[9px] font-bold ${pathname === '/match-setup' ? 'text-red-500' : 'text-foreground'}`}>Setup</span>
-          </Link>
-
-          {/* Elevated Center + Button */}
-          <div className="relative -top-6 flex items-center justify-center">
-            <Link href="/match-setup" className="w-16 h-16 rounded-full bg-red-500 text-white shadow-[0_8px_30px_rgba(255,59,48,0.4)] flex items-center justify-center hover:scale-105 active:scale-95 transition-transform border-4 border-surface">
-              <img src="/umpire.png" alt="Umpire" className="w-8 h-8 object-contain drop-shadow-md" />
-            </Link>
-          </div>
-
-          <Link href="/umpire/schedule" className={`flex flex-col items-center gap-1 w-16 transition-opacity ${pathname === '/umpire/schedule' ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}>
-            <Calendar className={`w-6 h-6 ${pathname === '/umpire/schedule' ? 'text-red-500' : 'text-foreground'}`} />
-            <span className={`text-[9px] font-bold ${pathname === '/umpire/schedule' ? 'text-red-500' : 'text-foreground'}`}>Schedule</span>
-          </Link>
-
-          <Link href="/profile" className={`flex flex-col items-center gap-1 w-16 transition-opacity ${pathname === '/profile' ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}>
-            <UserCircle className={`w-6 h-6 ${pathname === '/profile' ? 'text-red-500' : 'text-foreground'}`} />
-            <span className={`text-[9px] font-bold ${pathname === '/profile' ? 'text-red-500' : 'text-foreground'}`}>Profile</span>
-          </Link>
-        </nav>
+        <FloatingBottomNav
+          zIndexClass="z-50"
+          centerHref="/match-setup"
+          leftItems={[
+            { label: 'Home', href: '/umpire', iconType: 'home', active: pathname === '/umpire' },
+            { label: 'Setup', href: '/match-setup', iconType: 'matches', active: pathname === '/match-setup' },
+          ]}
+          rightItems={[
+            { label: 'Schedule', href: '/umpire/schedule', iconType: 'schedule', active: pathname === '/umpire/schedule' },
+            { label: 'Profile', href: '/profile', iconType: 'profile', active: pathname === '/profile' },
+          ]}
+        />
       )}
     </div>
   );

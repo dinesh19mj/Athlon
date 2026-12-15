@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
+import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
 import { CommunityService, CommunityResponse, CreateCommunityRequest } from '@/lib/api/community';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
@@ -435,78 +436,18 @@ export default function CommunitiesDirectoryPage() {
         ariaLabel="Create Circle"
       />
 
-      {/* ─── Mobile Bottom Navigation Bar ─── */}
-      <nav
-        className="md:hidden fixed bottom-0 inset-x-0 h-16 backdrop-blur-xl border-t z-30 px-4 flex items-center justify-around max-w-lg mx-auto fixed-bottom-nav"
-        style={{
-          backgroundColor: 'var(--athlon-navigation)',
-          borderColor: 'var(--athlon-border)',
-          transform: 'translate3d(0, 0, 0)',
-          WebkitTransform: 'translate3d(0, 0, 0)',
-        }}
-      >
-        <Link
-          href={isAuthenticated ? '/home' : '/'}
-          className="flex flex-col items-center justify-center gap-0.5 w-14 group opacity-70 hover:opacity-100 transition-opacity"
-        >
-          <Athlon3DIcon type="home" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight tracking-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Home
-          </span>
-        </Link>
-
-        <Link
-          href={isAuthenticated ? '/home/tournaments' : '/tournaments'}
-          className="flex flex-col items-center justify-center gap-0.5 w-14 group opacity-70 hover:opacity-100 transition-opacity"
-        >
-          <Athlon3DIcon type="tournaments" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight tracking-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Events
-          </span>
-        </Link>
-
-        {/* 3D Circular Elevated Umpire / Play Button */}
-        <div className="relative -top-5 flex items-center justify-center">
-          <Link
-            href="/practice"
-            className="w-[56px] h-[56px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl umpire-center-orb"
-            style={{
-              backgroundColor: 'var(--athlon-primary)',
-              borderColor: 'var(--athlon-navigation)',
-              boxShadow: '0 8px 24px -2px var(--athlon-primary-glow), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-            }}
-          >
-            {/* 3D Glass Specular Reflection Arc */}
-            <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none" />
-
-            <img
-              src="/umpire.png"
-              alt="Play"
-              className="w-7 h-7 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10 transition-transform group-hover:scale-110 group-active:scale-95"
-            />
-          </Link>
-        </div>
-
-        <Link
-          href="/live-score"
-          className="flex flex-col items-center justify-center gap-0.5 w-14 group opacity-70 hover:opacity-100 transition-opacity"
-        >
-          <Athlon3DIcon type="live-score" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight tracking-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Live
-          </span>
-        </Link>
-
-        <Link
-          href={isAuthenticated ? '/profile' : '/login?redirect=/profile'}
-          className="flex flex-col items-center justify-center gap-0.5 w-14 group opacity-70 hover:opacity-100 transition-opacity"
-        >
-          <Athlon3DIcon type="profile" size={26} active={false} />
-          <span className="text-[10px] font-bold leading-tight tracking-tight" style={{ color: 'var(--athlon-text-muted)' }}>
-            Profile
-          </span>
-        </Link>
-      </nav>
+      {/* ─── Mobile Floating Pill Bottom Navigation Bar ─── */}
+      <FloatingBottomNav
+        zIndexClass="z-30"
+        leftItems={[
+          { label: 'Home', href: isAuthenticated ? '/home' : '/', iconType: 'home', active: false },
+          { label: 'Events', href: isAuthenticated ? '/home/tournaments' : '/tournaments', iconType: 'tournaments', active: false },
+        ]}
+        rightItems={[
+          { label: 'Live', href: '/live-score', iconType: 'live-score', active: false },
+          { label: 'Profile', href: isAuthenticated ? '/profile' : '/login?redirect=/profile', iconType: 'profile', active: false },
+        ]}
+      />
 
       {/* ─── Create Community Modal ─── */}
       {showCreateModal && (

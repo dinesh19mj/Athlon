@@ -25,6 +25,7 @@ public class ScoreService {
     private final SportEngine sportEngine;
     private final MatchRepository matchRepository;
     private final TeamEventCategoryMatchRepository teamEventCategoryMatchRepository;
+    private final java.util.concurrent.ConcurrentHashMap<UUID, Object> matchLocks = new java.util.concurrent.ConcurrentHashMap<>();
 
     public ScoreService(ScoreRepository scoreRepository, ScoreEventRepository scoreEventRepository, SportEngine sportEngine, MatchRepository matchRepository, TeamEventCategoryMatchRepository teamEventCategoryMatchRepository) {
         this.scoreRepository = scoreRepository;
@@ -55,92 +56,111 @@ public class ScoreService {
         }
     }
 
+    private Score findLatestActiveScore(UUID uuid, Long matchId, boolean deactivateDuplicates) {
+        List<Score> byUuid = scoreRepository.findAllByMatchUuidAndIsActiveTrueOrderByScoreIdDesc(uuid);
+        List<Score> candidates = !byUuid.isEmpty()
+                ? byUuid
+                : (matchId != null && matchId > 0
+                        ? scoreRepository.findAllByMatchIdAndIsActiveTrueOrderByScoreIdDesc(matchId)
+                        : java.util.Collections.emptyList());
+
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        Score primary = candidates.get(0);
+        if (deactivateDuplicates && candidates.size() > 1) {
+            for (int i = 1; i < candidates.size(); i++) {
+                Score dup = candidates.get(i);
+                dup.setActive(false);
+                scoreRepository.save(dup);
+            }
+        }
+        return primary;
+    }
+
     @Transactional
     public Score recordScoreEvent(String matchUuid, ScoreEvent event, String sportType) {
         Long matchId = getMatchIdFromUuid(matchUuid);
         UUID uuid = parseUuid(matchUuid);
-        
-        Score score = scoreRepository.findByMatchUuidAndIsActiveTrue(uuid).orElseGet(() -> {
-            Score newScore = new Score();
-            newScore.setMatchId(matchId != null ? matchId : 0L);
-            newScore.setMatchUuid(uuid);
-            return scoreRepository.save(newScore);
-        });
 
-        event.setScoreId(score.getScoreId());
-        event.setScoreUuid(score.getScoreUuid());
-        scoreEventRepository.save(event);
+        Object lock = matchLocks.computeIfAbsent(uuid, k -> new Object());
+        synchronized (lock) {
+            Score score = findLatestActiveScore(uuid, matchId, true);
+            if (score == null) {
+                Score newScore = new Score();
+                newScore.setMatchId(matchId != null ? matchId : 0L);
+                newScore.setMatchUuid(uuid);
+                score = scoreRepository.save(newScore);
+            }
 
-        return score;
+            event.setScoreId(score.getScoreId());
+            event.setScoreUuid(score.getScoreUuid());
+            scoreEventRepository.save(event);
+
+            return score;
+        }
     }
 
     public Score getScoreState(String matchUuid) {
         UUID uuid = parseUuid(matchUuid);
-        java.util.Optional<Score> scoreOpt = scoreRepository.findByMatchUuidAndIsActiveTrue(uuid);
-        if (scoreOpt.isEmpty()) {
-            Long matchId = getMatchIdFromUuid(matchUuid);
-            if (matchId != null && matchId > 0) {
-                scoreOpt = scoreRepository.findByMatchIdAndIsActiveTrue(matchId);
-            }
-        }
-        return scoreOpt.orElse(null);
+        Long matchId = getMatchIdFromUuid(matchUuid);
+        return findLatestActiveScore(uuid, matchId, false);
     }
 
     @Transactional
     public Score syncScoreState(String matchUuid, com.fasterxml.jackson.databind.JsonNode state) {
         Long matchId = getMatchIdFromUuid(matchUuid);
         UUID uuid = parseUuid(matchUuid);
-        
-        java.util.Optional<Score> existingOpt = scoreRepository.findByMatchUuidAndIsActiveTrue(uuid);
-        if (existingOpt.isEmpty() && matchId != null && matchId > 0) {
-            existingOpt = scoreRepository.findByMatchIdAndIsActiveTrue(matchId);
-        }
 
-        Score score = existingOpt.orElseGet(() -> {
-            Score newScore = new Score();
-            newScore.setMatchId(matchId != null ? matchId : 0L);
-            newScore.setMatchUuid(uuid);
-            return newScore;
-        });
-        
-        if (score.getMatchUuid() == null) {
-            score.setMatchUuid(uuid);
-        }
-        if (matchId != null && matchId > 0 && (score.getMatchId() == null || score.getMatchId() == 0L)) {
-            score.setMatchId(matchId);
-        }
-
-        score.setScoreMeta(state);
-
-        if (state != null) {
-            if (state.has("teamAScore") && !state.get("teamAScore").isNull()) {
-                score.setTeamAScore(state.get("teamAScore").asText());
+        Object lock = matchLocks.computeIfAbsent(uuid, k -> new Object());
+        synchronized (lock) {
+            Score score = findLatestActiveScore(uuid, matchId, true);
+            if (score == null) {
+                score = new Score();
+                score.setMatchId(matchId != null ? matchId : 0L);
+                score.setMatchUuid(uuid);
             }
-            if (state.has("teamBScore") && !state.get("teamBScore").isNull()) {
-                score.setTeamBScore(state.get("teamBScore").asText());
-            }
-            if (state.has("isFinal") && state.get("isFinal").asBoolean()) {
-                score.setFinal(true);
-                if (uuid != null) {
-                    matchRepository.findByMatchUuid(uuid).ifPresent(m -> {
-                        String matchWinner = state.has("matchWinner") && !state.get("matchWinner").isNull() ? state.get("matchWinner").asText() : null;
-                        Long winnerRegId = "A".equalsIgnoreCase(matchWinner) ? m.getTeamARegistrationId() : ("B".equalsIgnoreCase(matchWinner) ? m.getTeamBRegistrationId() : null);
-                        UUID winnerRegUuid = "A".equalsIgnoreCase(matchWinner) ? m.getTeamARegistrationUuid() : ("B".equalsIgnoreCase(matchWinner) ? m.getTeamBRegistrationUuid() : null);
-                        
-                        m.setStatus("COMPLETED");
-                        if (winnerRegId != null) m.setWinnerRegistrationId(winnerRegId);
-                        if (winnerRegUuid != null) m.setWinnerRegistrationUuid(winnerRegUuid);
-                        matchRepository.save(m);
 
-                        if (m.getNextMatchUuid() != null && m.getWinnerRegistrationId() != null) {
-                            advanceWinnerToNextMatch(m);
-                        }
-                    });
+            if (score.getMatchUuid() == null) {
+                score.setMatchUuid(uuid);
+            }
+            if (matchId != null && matchId > 0 && (score.getMatchId() == null || score.getMatchId() == 0L)) {
+                score.setMatchId(matchId);
+            }
+
+            score.setScoreMeta(state);
+
+            if (state != null) {
+                if (state.has("teamAScore") && !state.get("teamAScore").isNull()) {
+                    score.setTeamAScore(state.get("teamAScore").asText());
+                }
+                if (state.has("teamBScore") && !state.get("teamBScore").isNull()) {
+                    score.setTeamBScore(state.get("teamBScore").asText());
+                }
+                if (state.has("isFinal") && state.get("isFinal").asBoolean()) {
+                    score.setFinal(true);
+                    if (uuid != null) {
+                        matchRepository.findByMatchUuid(uuid).ifPresent(m -> {
+                            String matchWinner = state.has("matchWinner") && !state.get("matchWinner").isNull() ? state.get("matchWinner").asText() : null;
+                            Long winnerRegId = "A".equalsIgnoreCase(matchWinner) ? m.getTeamARegistrationId() : ("B".equalsIgnoreCase(matchWinner) ? m.getTeamBRegistrationId() : null);
+                            UUID winnerRegUuid = "A".equalsIgnoreCase(matchWinner) ? m.getTeamARegistrationUuid() : ("B".equalsIgnoreCase(matchWinner) ? m.getTeamBRegistrationUuid() : null);
+
+                            m.setStatus("COMPLETED");
+                            if (winnerRegId != null) m.setWinnerRegistrationId(winnerRegId);
+                            if (winnerRegUuid != null) m.setWinnerRegistrationUuid(winnerRegUuid);
+                            matchRepository.save(m);
+
+                            if (m.getNextMatchUuid() != null && m.getWinnerRegistrationId() != null) {
+                                advanceWinnerToNextMatch(m);
+                            }
+                        });
+                    }
                 }
             }
-        }
 
-        return scoreRepository.save(score);
+            return scoreRepository.save(score);
+        }
     }
 
     private void advanceWinnerToNextMatch(Match completedMatch) {
@@ -175,12 +195,26 @@ public class ScoreService {
         });
     }
 
+    private List<Score> deduplicateByMatch(List<Score> scores) {
+        java.util.Map<String, Score> latestByKey = new java.util.LinkedHashMap<>();
+        for (Score s : scores) {
+            String key = s.getMatchUuid() != null
+                    ? s.getMatchUuid().toString()
+                    : (s.getMatchId() != null && s.getMatchId() > 0 ? "id-" + s.getMatchId() : "score-" + s.getScoreId());
+            Score existing = latestByKey.get(key);
+            if (existing == null || (s.getScoreId() != null && existing.getScoreId() != null && s.getScoreId() > existing.getScoreId())) {
+                latestByKey.put(key, s);
+            }
+        }
+        return new java.util.ArrayList<>(latestByKey.values());
+    }
+
     public List<Score> getLiveScores() {
-        return scoreRepository.findByIsFinalFalseAndIsActiveTrue();
+        return deduplicateByMatch(scoreRepository.findByIsFinalFalseAndIsActiveTrue());
     }
 
     public List<Score> getAllScores() {
-        return scoreRepository.findByIsActiveTrue();
+        return deduplicateByMatch(scoreRepository.findByIsActiveTrue());
     }
 }
 

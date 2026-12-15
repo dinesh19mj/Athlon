@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   Building2,
@@ -42,11 +42,20 @@ import {
 } from '@/lib/api/venue';
 import { SubscriptionService, VenueEntitlementSummary } from '@/lib/api/subscription';
 import { FeaturePaywallModal } from '@/components/venue/FeaturePaywallModal';
+import { VenueProfileEditor } from '@/components/venue/VenueProfileEditor';
 import { useVenueEntitlementsStore } from '@/store/useVenueEntitlementsStore';
 
 export default function VenueFacilitiesPage() {
   const params = useParams();
+  const searchParams = useSearchParams();
   const orgId = params?.orgId as string;
+
+  const initialTab = searchParams?.get('tab');
+  const [activeSection, setActiveSection] = useState<'courts' | 'setup'>(
+    initialTab === 'amenities' || initialTab === 'hours' || initialTab === 'rules' || initialTab === 'setup'
+      ? 'setup'
+      : 'courts'
+  );
 
   const {
     entitlementsByOrg,
@@ -173,6 +182,30 @@ export default function VenueFacilitiesPage() {
     setSlotDurationMinutes(60);
     setStandardPrice(500);
     setSelectedSports(['Badminton']);
+    setError(null);
+    setIsModalOpen(true);
+  };
+
+  const openCreateModalWithPreset = (preset: {
+    name: string;
+    facilityType: FacilityType;
+    indoorOutdoor: 'INDOOR' | 'OUTDOOR';
+    surfaceType: SurfaceType;
+    sport: string;
+  }) => {
+    if (entitlements && !entitlements.canAddFacility) {
+      setIsPaywallOpen(true);
+      return;
+    }
+    setEditingFacility(null);
+    setName(preset.name);
+    setDescription('');
+    setFacilityType(preset.facilityType);
+    setIndoorOutdoor(preset.indoorOutdoor);
+    setSurfaceType(preset.surfaceType);
+    setSlotDurationMinutes(60);
+    setStandardPrice(500);
+    setSelectedSports([preset.sport]);
     setError(null);
     setIsModalOpen(true);
   };
@@ -391,109 +424,285 @@ export default function VenueFacilitiesPage() {
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
 
       {/* ========================================================================= */}
-      {/* 1. MOBILE VIEW (block md:hidden) - 100% UNTOUCHED ORIGINAL LAYOUT        */}
+      {/* 1. MOBILE VIEW (block md:hidden)                                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden space-y-4">
-        {/* Mobile Header */}
-        <div className="flex flex-col gap-4 bg-card border border-border p-5 rounded-2xl shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary tracking-widest uppercase">
-              <Building2 className="w-4 h-4" /> Courts & Facilities
+      <div className="block md:hidden space-y-4 pb-20">
+        {/* Redesigned Compact Full-Width Editorial Header */}
+        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
+          {/* Row 1: Badge + Actions */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
+              <Building2 className="w-3 h-3" />
+              <span>Courts &amp; Facilities</span>
             </div>
-            <h1 className="text-xl font-black tracking-tight text-foreground">
-              Facility Infrastructure & Multi-Sport
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={handleRefresh}
+                disabled={refreshing}
+                aria-label="Refresh facilities"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+              {activeSection === 'courts' && facilities.length > 0 && (
+                <button
+                  onClick={openCreateModal}
+                  className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
+                >
+                  <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                  <span>Add Court</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Row 2: Full-Width Title & Subtitle */}
+          <div className="space-y-0.5">
+            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
+              {venue?.name ? `${venue.name} Courts` : 'Courts & Turfs'}
             </h1>
-            <p className="text-xs text-muted-foreground">
-              Manage bookable units (Courts, Turfs, Pitches, Pools, Nets) and their sport mappings.
+            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+              Manage courts, sport mappings, amenities, operating hours &amp; court rules.
             </p>
           </div>
 
-          <button
-            onClick={openCreateModal}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-sm hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20 w-full"
-          >
-            <Plus className="w-4 h-4" /> Add New Facility
-          </button>
+          {/* Row 3: 3-Column Live Telemetry Strip */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Courts
+              </span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">{metrics.total}</span>
+                <span className="text-[10px] font-semibold text-muted-foreground">/ {metrics.quotaMax}</span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Sports
+              </span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">{metrics.sportsCount}</span>
+                <span className="text-[10px] font-semibold text-muted-foreground">active</span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Avg Rate
+              </span>
+              <div className="flex items-baseline gap-0.5 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">
+                  {metrics.avgRate > 0 ? `₹${metrics.avgRate}` : '—'}
+                </span>
+                {metrics.avgRate > 0 && (
+                  <span className="text-[9.5px] font-semibold text-muted-foreground">/hr</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 4: Unified Segmented Section Switcher */}
+          <div className="p-1 rounded-2xl bg-surface border border-border/70 grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveSection('courts')}
+              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeSection === 'courts'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span>Courts</span>
+              <span
+                className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                  activeSection === 'courts'
+                    ? 'bg-black/15 text-primary-foreground'
+                    : 'bg-foreground/10 text-foreground/60'
+                }`}
+              >
+                {metrics.total}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveSection('setup')}
+              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                activeSection === 'setup'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+              <span>Venue Setup</span>
+            </button>
+          </div>
         </div>
 
-        {/* Mobile Facility Cards Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 gap-4 animate-pulse">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="h-48 rounded-2xl bg-card border border-border" />
+        {/* Mobile Active Section Content */}
+        {activeSection === 'setup' ? (
+          <div className="animate-in fade-in duration-200">
+            <VenueProfileEditor orgId={orgId} />
+          </div>
+        ) : loading ? (
+          <div className="grid grid-cols-1 gap-3 animate-pulse">
+            {[1, 2].map(i => (
+              <div key={i} className="h-36 rounded-[22px] bg-card border border-border/80" />
             ))}
           </div>
         ) : facilities.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl bg-card border border-border space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
-              <Building2 className="w-6 h-6" />
+          <div className="rounded-[22px] bg-card border border-border/80 p-5 shadow-sm space-y-4">
+            <div className="text-center space-y-1.5">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
+                <Layers className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-black text-foreground tracking-tight">
+                Set Up Your First Court
+              </h3>
+              <p className="text-xs text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
+                Add at least one bookable court or turf to go live on Athlon Bookings.
+              </p>
             </div>
-            <h3 className="text-sm font-black text-foreground">No Facilities Configured</h3>
-            <p className="text-xs text-muted-foreground max-w-xs mx-auto">
-              Start by adding your first Badminton court, Cricket pitch or Football turf.
-            </p>
+
+            {/* Quick-Start 1-Tap Presets */}
+            <div className="space-y-2">
+              <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block px-0.5">
+                Quick Templates
+              </span>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  {
+                    emoji: '🏸',
+                    label: 'Badminton Court',
+                    sub: 'Indoor · Synthetic',
+                    preset: { name: 'Badminton Court 1', facilityType: 'COURT' as FacilityType, indoorOutdoor: 'INDOOR' as const, surfaceType: 'SYNTHETIC' as SurfaceType, sport: 'Badminton' },
+                  },
+                  {
+                    emoji: '⚽',
+                    label: 'Football Turf',
+                    sub: 'Outdoor · Turf',
+                    preset: { name: 'Football Turf 1', facilityType: 'TURF' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ARTIFICIAL_TURF' as SurfaceType, sport: 'Football' },
+                  },
+                  {
+                    emoji: '🏏',
+                    label: 'Cricket Pitch',
+                    sub: 'Outdoor · Net/Turf',
+                    preset: { name: 'Cricket Pitch 1', facilityType: 'PITCH' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ARTIFICIAL_TURF' as SurfaceType, sport: 'Cricket' },
+                  },
+                  {
+                    emoji: '🏓',
+                    label: 'Pickleball Court',
+                    sub: 'Outdoor · Acrylic',
+                    preset: { name: 'Pickleball Court 1', facilityType: 'COURT' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ACRYLIC' as SurfaceType, sport: 'Pickleball' },
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => openCreateModalWithPreset(item.preset)}
+                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/70 hover:border-primary/40 text-left transition-all active:scale-[0.98]"
+                  >
+                    <span className="w-8 h-8 rounded-lg bg-card border border-border/60 flex items-center justify-center text-base shrink-0">
+                      {item.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[11.5px] font-black text-foreground truncate">{item.label}</div>
+                      <div className="text-[9.5px] font-semibold text-muted-foreground truncate">{item.sub}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <button
               onClick={openCreateModal}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110"
+              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-primary/25"
             >
-              <Plus className="w-4 h-4" /> Add Facility
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Add Custom Facility</span>
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4">
+          <div className="grid grid-cols-1 gap-3.5">
             {facilities.map((fac) => {
               const standardRate = fac.pricingRules?.find(p => p.pricingType === 'STANDARD')?.price;
+              const primarySport = fac.sports?.[0]?.sportName;
               return (
                 <div
                   key={fac.facilityId}
-                  className="p-4 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all flex flex-col justify-between space-y-3"
+                  className="rounded-[20px] bg-card border border-border/80 hover:border-primary/40 shadow-sm overflow-hidden transition-all"
                 >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-0.5">
-                        <div className="text-[10px] font-bold text-primary uppercase tracking-wider">
-                          {fac.facilityType} • {fac.indoorOutdoor}
+                  <div className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-xl shrink-0">
+                          {getSportEmoji(primarySport)}
                         </div>
-                        <h3 className="text-base font-black text-foreground">
-                          {fac.name}
-                        </h3>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-black text-foreground truncate tracking-tight">
+                            {fac.name}
+                          </h3>
+                          <div className="flex items-center gap-1.5 mt-0.5 text-[10.5px] font-semibold text-muted-foreground">
+                            <span className="inline-flex items-center gap-1">
+                              {fac.indoorOutdoor === 'INDOOR' ? (
+                                <Umbrella className="w-3 h-3 text-primary" />
+                              ) : (
+                                <Sun className="w-3 h-3 text-amber-500" />
+                              )}
+                              {fac.indoorOutdoor === 'INDOOR' ? 'Indoor' : 'Outdoor'}
+                            </span>
+                            <span>•</span>
+                            <span className="truncate">{getSurfaceLabel(fac.surfaceType)}</span>
+                          </div>
+                        </div>
                       </div>
+
                       <button
                         onClick={() => openEditModal(fac)}
-                        className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground"
+                        aria-label={`Edit ${fac.name}`}
+                        className="w-8 h-8 rounded-xl bg-surface border border-border/70 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 active:scale-95 transition-all shrink-0"
                       >
-                        <Edit2 className="w-4 h-4" />
+                        <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
                     {fac.description && (
-                      <p className="text-xs text-muted-foreground line-clamp-2">
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                         {fac.description}
                       </p>
                     )}
 
                     {/* Sport Badges */}
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {fac.sports?.map((s) => (
-                        <span
-                          key={s.id}
-                          className="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-foreground/80"
-                        >
-                          {s.sportName}
-                        </span>
-                      ))}
-                    </div>
+                    {fac.sports && fac.sports.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {fac.sports.map((s, idx) => (
+                          <span
+                            key={s.id || `${s.sportName}-${idx}`}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-extrabold text-primary"
+                          >
+                            <span>{getSportEmoji(s.sportName)}</span>
+                            <span>{s.sportName}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
-                  {/* Footer Details */}
-                  <div className="pt-2.5 border-t border-border flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                  {/* Footer Band */}
+                  <div className="px-4 py-2.5 bg-surface/55 border-t border-border/70 flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-muted-foreground font-semibold text-[11px]">
                       <Clock className="w-3.5 h-3.5 text-primary" />
                       <span>{fac.slotDurationMinutes} min slot</span>
                     </div>
 
-                    <div className="font-black text-foreground">
-                      {standardRate ? `₹${standardRate}/slot` : 'Custom Rates'}
+                    <div className="flex items-baseline gap-0.5">
+                      <span className="text-sm font-black text-foreground font-mono">
+                        {standardRate ? `₹${standardRate}` : 'Custom'}
+                      </span>
+                      {standardRate && (
+                        <span className="text-[10px] font-semibold text-muted-foreground">/slot</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -514,35 +723,69 @@ export default function VenueFacilitiesPage() {
             <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
               <span>Venue Infrastructure</span>
               <span>/</span>
-              <span className="text-foreground">Courts & Facilities</span>
+              <span className="text-foreground">Courts &amp; Facilities</span>
             </div>
             <h1 className="text-2xl font-black tracking-tight text-foreground">
-              Courts & Facilities
+              Courts &amp; Facilities
             </h1>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Manage courts, turfs, pitches, sport mappings, and base slot rates.
+              Manage courts, sport mappings, amenities, operating hours, and court rules.
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
+            <div className="p-1 rounded-xl bg-card border border-border/80 flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveSection('courts')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'courts'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>Courts ({metrics.total})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection('setup')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'setup'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Amenities, Hours &amp; Rules</span>
+              </button>
+            </div>
+
             <button
               onClick={handleRefresh}
               disabled={refreshing}
               title="Refresh Facilities"
-              className="p-2.5 rounded-xl bg-card border border-border/80 hover:bg-white/5 active:scale-95 text-muted-foreground hover:text-foreground transition-all shadow-sm"
+              className="p-2.5 rounded-xl bg-card border border-border/80 hover:bg-surface active:scale-95 text-muted-foreground hover:text-foreground transition-all shadow-sm"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
 
             <button
               onClick={openCreateModal}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
               New Facility
             </button>
           </div>
         </div>
+
+        {activeSection === 'setup' ? (
+          <div className="animate-in fade-in duration-200">
+            <VenueProfileEditor orgId={orgId} />
+          </div>
+        ) : (
+          <>
 
         {/* 4 Clean Stat Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
@@ -1020,6 +1263,8 @@ export default function VenueFacilitiesPage() {
               </table>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
 

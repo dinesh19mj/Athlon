@@ -356,151 +356,309 @@ export default function VenueBookingsPage() {
     }
   };
 
+  const formatBookingTime12H = (timeStr?: string) => {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    let h = parseInt(hStr, 10);
+    const m = mStr || '00';
+    if (isNaN(h)) return timeStr;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  };
+
+  const formatBookingDateShort = (dateStr?: string) => {
+    if (!dateStr) return '';
+    try {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch {
+      return dateStr;
+    }
+  };
+
   return (
     <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
       {/* ═════════════════════════════════════════════════════════
           MOBILE VIEW: TOUCH-FRIENDLY RESERVATIONS (< md)
       ══════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden space-y-4">
-        {/* Header */}
-        <div className="flex flex-col gap-4 bg-card border border-border p-5 rounded-2xl shadow-sm">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-xs font-bold text-primary tracking-widest uppercase">
-              <ClipboardList className="w-4 h-4" /> Bookings & Ledger
+      <div className="block md:hidden space-y-3.5 pb-20">
+        {/* Compact Full-Width Editorial Header */}
+        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
+          {/* Row 1: Badge + Actions */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
+              <ClipboardList className="w-3 h-3" />
+              <span>Bookings &amp; Ledger</span>
             </div>
-            <h1 className="text-xl font-black tracking-tight text-foreground">
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={handleRefresh}
+                disabled={refreshing}
+                aria-label="Refresh bookings"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+              <button
+                onClick={() => {
+                  setGuestName('');
+                  setGuestPhone('');
+                  setBasePrice(500);
+                  setWalkinError(null);
+                  setIsWalkinModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Walk-In</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Row 2: Full-Width Title & Subtitle */}
+          <div className="space-y-0.5">
+            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
               Reservation Management
             </h1>
-            <p className="text-xs text-muted-foreground">
-              Search, filter, check-in players, process walk-ins and collect payments.
+            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
+              Check in players, log walk-ins &amp; settle court payments.
             </p>
           </div>
 
-          <button
-            onClick={() => {
-              setGuestName('');
-              setGuestPhone('');
-              setBasePrice(500);
-              setWalkinError(null);
-              setIsWalkinModalOpen(true);
-            }}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-sm hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-primary/20 w-full"
-          >
-            <Plus className="w-4 h-4" /> New Walk-In Booking
-          </button>
+          {/* Row 3: 3-Column Live Telemetry Strip */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Bookings
+              </span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-foreground font-mono">{metrics.totalBookings}</span>
+                <span className="text-[9.5px] font-semibold text-muted-foreground">total</span>
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Collected
+              </span>
+              <div className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono mt-0.5 truncate">
+                ₹{metrics.paidRevenue.toLocaleString('en-IN')}
+              </div>
+            </div>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+                Pending
+              </span>
+              <div className="text-sm font-black text-amber-700 dark:text-amber-400 font-mono mt-0.5 truncate">
+                ₹{metrics.pendingRevenue.toLocaleString('en-IN')}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Filters & Search */}
-        <div className="flex flex-col gap-3 bg-card/60 border border-border p-4 rounded-2xl">
+        {/* Compact Search & Status Pills */}
+        <div className="rounded-[20px] bg-card border border-border/80 p-3 shadow-xs space-y-2.5">
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
-              placeholder="Search booking #, name, phone..."
+              placeholder="Search booking #, player, phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-background border border-border text-xs font-medium text-foreground outline-none focus:border-primary"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface border border-border/70 text-xs font-medium text-foreground outline-none focus:border-primary"
             />
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto w-full pb-1 hide-scrollbar">
-            {(['ALL', 'CONFIRMED', 'CHECKED_IN', 'COMPLETED', 'CANCELLED'] as const).map((status) => (
-              <button
-                key={status}
-                onClick={() => setStatusFilter(status)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap shrink-0 ${
-                  statusFilter === status
-                    ? 'border-primary bg-primary/10 text-primary'
-                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {status}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+            {([
+              { id: 'ALL' as const, label: 'All', count: metrics.totalBookings },
+              { id: 'CONFIRMED' as const, label: 'Confirmed', count: metrics.confirmedCount },
+              { id: 'CHECKED_IN' as const, label: 'Checked In', count: metrics.checkedInCount },
+              { id: 'COMPLETED' as const, label: 'Completed', count: metrics.completedCount },
+              { id: 'CANCELLED' as const, label: 'Cancelled', count: metrics.cancelledCount },
+            ]).map((st) => {
+              const isActive = statusFilter === st.id;
+              return (
+                <button
+                  key={st.id}
+                  onClick={() => setStatusFilter(st.id)}
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
+                      : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <span>{st.label}</span>
+                  <span
+                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      isActive ? 'bg-black/15 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                    }`}
+                  >
+                    {st.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Bookings Table / List */}
+        {/* Stylish Mobile Reservation Cards */}
         {loading ? (
-          <div className="h-64 rounded-2xl bg-card border border-border animate-pulse flex items-center justify-center text-muted-foreground font-bold text-sm">
-            Loading reservations...
+          <div className="space-y-3 animate-pulse">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-40 rounded-[20px] bg-card border border-border/80" />
+            ))}
           </div>
         ) : filteredBookings.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl bg-card border border-border space-y-3">
-            <ClipboardList className="w-10 h-10 text-muted-foreground/40 mx-auto" />
-            <h3 className="text-sm font-black text-foreground">No Bookings Found</h3>
-            <p className="text-xs text-muted-foreground">
+          <div className="p-10 text-center rounded-[22px] bg-card border border-border/80 space-y-2.5">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
+              <ClipboardList className="w-6 h-6" />
+            </div>
+            <h3 className="text-sm font-black text-foreground">No Reservations Found</h3>
+            <p className="text-xs text-muted-foreground max-w-xs mx-auto">
               {searchTerm || statusFilter !== 'ALL'
-                ? 'Try adjusting your search criteria.'
-                : 'No reservations booked yet.'}
+                ? 'Try adjusting your search or status filter.'
+                : 'No court reservations logged yet. Add a walk-in booking to get started.'}
             </p>
           </div>
         ) : (
-          <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-background/50">
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Booking #</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Customer</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Facility / Sport</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Date & Time</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Amount</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider">Status</th>
-                    <th className="p-3 font-black text-muted-foreground uppercase tracking-wider text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredBookings.map((b) => {
-                    let statusBg = 'bg-primary/10 text-primary border-primary/30';
-                    if (b.bookingStatus === 'CHECKED_IN') statusBg = 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-                    if (b.bookingStatus === 'COMPLETED') statusBg = 'bg-green-500/10 text-green-400 border-green-500/30';
-                    if (b.bookingStatus === 'CANCELLED') statusBg = 'bg-red-500/10 text-red-400 border-red-500/30';
+          <div className="space-y-3">
+            {filteredBookings.map((b) => {
+              let statusBadge = 'bg-primary/10 text-primary border-primary/25';
+              let statusLabel = b.bookingStatus.replace('_', ' ');
+              if (b.bookingStatus === 'CHECKED_IN') {
+                statusBadge = 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25';
+                statusLabel = 'Checked In';
+              } else if (b.bookingStatus === 'COMPLETED') {
+                statusBadge = 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+                statusLabel = 'Completed';
+              } else if (b.bookingStatus === 'CANCELLED') {
+                statusBadge = 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25';
+                statusLabel = 'Cancelled';
+              } else if (b.bookingStatus === 'CONFIRMED') {
+                statusLabel = 'Confirmed';
+              }
 
-                    return (
-                      <tr key={b.bookingId} className="border-b border-border/50 hover:bg-white/[0.01] transition-colors">
-                        <td className="p-3 font-mono font-bold text-primary">
-                          {b.bookingNumber}
-                        </td>
-                        <td className="p-3">
-                          <div className="font-bold text-foreground">{b.guestName}</div>
-                          {b.guestPhone && <div className="text-[10px] text-muted-foreground">{b.guestPhone}</div>}
-                        </td>
-                        <td className="p-3">
-                          <div className="font-bold text-foreground">{b.facilityName}</div>
-                          <div className="text-[10px] text-muted-foreground">{b.sportName || 'Sport'}</div>
-                        </td>
-                        <td className="p-3">
-                          <div className="font-bold text-foreground">{b.bookingDate}</div>
-                          <div className="text-[10px] text-muted-foreground">
-                            {b.startTime?.slice(0, 5)} - {b.endTime?.slice(0, 5)} ({b.durationMinutes}m)
+              const initials = (b.guestName || 'P')
+                .split(' ')
+                .map((p) => p[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+
+              const isPaid = b.paymentStatus === 'PAID';
+
+              return (
+                <div
+                  key={b.bookingId}
+                  onClick={() => setSelectedBooking(b)}
+                  className="rounded-[20px] bg-card border border-border/80 hover:border-primary/40 shadow-sm overflow-hidden transition-all active:scale-[0.99] cursor-pointer"
+                >
+                  <div className="p-4 space-y-3">
+                    {/* Top Row: Player Avatar + Name/Phone + Status Pill */}
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 text-primary font-black text-xs flex items-center justify-center shrink-0">
+                          {initials}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-black text-foreground truncate leading-tight">
+                            {b.guestName || 'Walk-In Player'}
+                          </h3>
+                          <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-semibold text-muted-foreground">
+                            {b.guestPhone && (
+                              <span className="inline-flex items-center gap-1 font-mono">
+                                <Phone className="w-3 h-3 text-primary" />
+                                {b.guestPhone}
+                              </span>
+                            )}
                           </div>
-                        </td>
-                        <td className="p-3">
-                          <div className="font-bold text-foreground">₹{b.totalAmount}</div>
-                          <div className={`text-[10px] font-bold ${b.paymentStatus === 'PAID' ? 'text-green-400' : 'text-amber-400'}`}>
-                            {b.paymentStatus}
-                          </div>
-                        </td>
-                        <td className="p-3">
-                          <span className={`px-2.5 py-1 rounded-full border text-[10px] font-bold ${statusBg}`}>
-                            {b.bookingStatus}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider ${statusBadge}`}>
+                          {statusLabel}
+                        </span>
+                        <span className="text-[9.5px] font-mono font-bold text-muted-foreground">
+                          #{b.bookingNumber}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Court & Schedule Strip */}
+                    <div className="grid grid-cols-2 gap-2 px-3 py-2 rounded-xl bg-surface/75 border border-border/60">
+                      <div className="min-w-0 space-y-0.5">
+                        <span className="text-[8.5px] font-black uppercase tracking-wider text-muted-foreground block">
+                          Court &amp; Sport
+                        </span>
+                        <div className="text-[11.5px] font-bold text-foreground flex items-center gap-1 truncate">
+                          <Building2 className="w-3 h-3 text-primary shrink-0" />
+                          <span className="truncate">{b.facilityName}</span>
+                          {b.sportName && (
+                            <span className="text-[10px] font-semibold text-muted-foreground truncate">
+                              · {b.sportName}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="min-w-0 space-y-0.5 text-right">
+                        <span className="text-[8.5px] font-black uppercase tracking-wider text-muted-foreground block">
+                          {formatBookingDateShort(b.bookingDate)}
+                        </span>
+                        <div className="text-[11px] font-mono font-bold text-foreground flex items-center justify-end gap-1">
+                          <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="whitespace-nowrap">
+                            {formatBookingTime12H(b.startTime)} – {formatBookingTime12H(b.endTime)}
                           </span>
-                        </td>
-                        <td className="p-3 text-right">
-                          <button
-                            onClick={() => setSelectedBooking(b)}
-                            className="px-3 py-1.5 rounded-lg bg-card border border-border hover:bg-white/5 text-xs font-bold text-foreground transition-all"
-                          >
-                            View
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Tinted Footer Band: Amount + Quick Actions */}
+                  <div className="px-4 py-2.5 bg-surface/60 border-t border-border/70 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-black font-mono text-foreground">
+                        ₹{b.totalAmount}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border ${
+                          isPaid
+                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                            : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                        }`}
+                      >
+                        {b.paymentStatus}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      {b.bookingStatus === 'CONFIRMED' && (
+                        <button
+                          type="button"
+                          onClick={() => handleStatusUpdate(b, 'CHECKED_IN')}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-black text-[10.5px] active:scale-95 transition-all"
+                        >
+                          <UserCheck className="w-3 h-3" />
+                          <span>Check In</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBooking(b)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground font-black text-[10.5px] hover:brightness-110 active:scale-95 transition-all shadow-xs"
+                      >
+                        <span>Manage</span>
+                        <ChevronRight className="w-3 h-3 stroke-[3]" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

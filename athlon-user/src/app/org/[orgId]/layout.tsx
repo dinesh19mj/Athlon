@@ -39,10 +39,14 @@ import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { useOrganizerEntitlementsStore } from '@/store/useOrganizerEntitlementsStore';
 import { useVenueEntitlementsStore } from '@/store/useVenueEntitlementsStore';
+import { useOrgEntitlementsStore, SupportedOrgSubscriptionType } from '@/store/useOrgEntitlementsStore';
 import { OrganizerPaywallModal } from '@/components/organizer/OrganizerPaywallModal';
 import { FeaturePaywallModal } from '@/components/venue/FeaturePaywallModal';
+import { OrgSubscriptionPaywallModal } from '@/components/organization/OrgSubscriptionPaywallModal';
+import { FloatingBottomNav, FloatingBottomNavItem } from '@/components/navigation/FloatingBottomNav';
 import ContextSwitcher from '@/components/ContextSwitcher';
 import { Athlon3DIcon, Athlon3DIconProps } from '@/components/common/Athlon3DIcon';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 
 function getOrg3DIconType(name: string): Athlon3DIconProps['type'] {
   const n = name.toLowerCase();
@@ -162,8 +166,23 @@ export default function OrganizationLayout({ children }: { children: React.React
     openFeaturePaywall: openVenueFeaturePaywall,
   } = useVenueEntitlementsStore();
 
+  const {
+    academyByOrg,
+    clubByOrg,
+    coachByOrg,
+    communityByOrg,
+    fetchOrgEntitlements,
+    hasFeature: hasOrgFeature,
+    openFeaturePaywall: openOrgFeaturePaywall,
+    openTrialExpiredPaywall,
+  } = useOrgEntitlementsStore();
+
   const organizerWallet = orgId ? walletByOrg[orgId] : undefined;
   const venueEntitlements = orgId ? venueEntitlementsByOrg[orgId] : undefined;
+  const academyEntitlements = orgId ? academyByOrg[orgId] : undefined;
+  const clubEntitlements = orgId ? clubByOrg[orgId] : undefined;
+  const coachEntitlements = orgId ? coachByOrg[orgId] : undefined;
+  const communityEntitlements = orgId ? communityByOrg[orgId] : undefined;
 
   useEffect(() => {
     if (orgId && activeOrg?.type === 'ORGANIZER') {
@@ -172,7 +191,14 @@ export default function OrganizationLayout({ children }: { children: React.React
     if (orgId && (activeOrg?.type === 'COURT' || (activeOrg?.type as string) === 'VENUE_MANAGER')) {
       fetchVenueEntitlements(orgId);
     }
-  }, [orgId, activeOrg?.type, fetchEntitlements, fetchVenueEntitlements]);
+    if (
+      orgId &&
+      activeOrg?.type &&
+      ['ACADEMY', 'CLUB', 'COACH', 'COMMUNITY'].includes(String(activeOrg.type).toUpperCase())
+    ) {
+      fetchOrgEntitlements(orgId, String(activeOrg.type).toUpperCase());
+    }
+  }, [orgId, activeOrg?.type, fetchEntitlements, fetchVenueEntitlements, fetchOrgEntitlements]);
 
   // Close mobile menu on scroll
   useEffect(() => {
@@ -234,6 +260,7 @@ export default function OrganizationLayout({ children }: { children: React.React
         { name: 'Students', href: `/org/${orgId}/students`, icon: Users },
         { name: 'Coaches', href: `/org/${orgId}/coaches`, icon: User },
         { name: 'Fees', href: `/org/${orgId}/fees`, icon: CreditCard },
+        { name: 'Subscription & Quotas', href: `/org/${orgId}/academy/subscription`, icon: Shield },
       ];
     }
     if (activeOrg.type === 'ASSOCIATION') {
@@ -256,6 +283,7 @@ export default function OrganizationLayout({ children }: { children: React.React
         { name: 'Inventory', href: `/org/${orgId}/inventory`, icon: Grid },
         { name: 'Finances', href: `/org/${orgId}/finances`, icon: CreditCard },
         { name: 'Analytics', href: `/org/${orgId}/analytics`, icon: TrendingUp },
+        { name: 'Subscription & Pass', href: `/org/${orgId}/club/subscription`, icon: Sparkles },
       ];
     }
     if (activeOrg.type === 'COACH') {
@@ -268,6 +296,7 @@ export default function OrganizationLayout({ children }: { children: React.React
         { name: 'Coaching Fees', href: `/org/${orgId}/fees`, icon: Tag },
         { name: 'Feed & Media', href: `/org/${orgId}/posts`, icon: Newspaper },
         { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy },
+        { name: 'Subscription & Quotas', href: `/org/${orgId}/coach/subscription`, icon: Sparkles },
       ];
     }
     if (activeOrg.type === 'COURT' || (activeOrg.type as string) === 'VENUE_MANAGER') {
@@ -282,7 +311,7 @@ export default function OrganizationLayout({ children }: { children: React.React
         { name: 'Pricing', href: `/org/${orgId}/venue/pricing`, icon: Tag },
         { name: 'Blocks', href: `/org/${orgId}/venue/blocks`, icon: Shield },
         { name: 'Reports', href: `/org/${orgId}/venue/reports`, icon: TrendingUp },
-        { name: 'Finances', href: `/org/${orgId}/finances`, icon: CreditCard },
+        { name: 'Finances', href: `/org/${orgId}/venue/finances`, icon: CreditCard },
         { name: 'Subscription', href: `/org/${orgId}/venue/subscription`, icon: Shield },
         { name: 'Settings', href: `/org/${orgId}/settings`, icon: Settings },
       ];
@@ -296,6 +325,7 @@ export default function OrganizationLayout({ children }: { children: React.React
         { name: 'Matches', href: `/org/${orgId}/teams`, icon: Activity },
         { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy },
         { name: 'Kitty / Expenses', href: `/org/${orgId}/expenses`, icon: CreditCard },
+        { name: 'Subscription & Plan', href: `/org/${orgId}/community/subscription`, icon: Sparkles },
         { name: 'Settings', href: `/org/${orgId}/settings`, icon: Settings },
       ];
     }
@@ -310,6 +340,21 @@ export default function OrganizationLayout({ children }: { children: React.React
   // 2. Desktop Navigation Sections (Structured with categories like Personal Hub)
   const getNavSections = () => {
     if (activeOrg.type === 'COACH') {
+      const traineeQuotaBadge = coachEntitlements
+        ? `${coachEntitlements.currentTrainees ?? 0}/${coachEntitlements.maxTrainees ?? 15}`
+        : null;
+      const pkgQuotaBadge =
+        coachEntitlements && (coachEntitlements.maxPackages ?? 3) < 100
+          ? `${coachEntitlements.currentPackages ?? 0}/${coachEntitlements.maxPackages ?? 3} Plans`
+          : null;
+      const coachPlanBadge = coachEntitlements?.isExpired
+        ? 'EXPIRED'
+        : coachEntitlements?.isTrialActive
+        ? `TRIAL • ${coachEntitlements.daysRemaining ?? 30}D`
+        : coachEntitlements?.activePlanCode === 'COACH_PRO'
+        ? 'PRO'
+        : 'STARTER';
+
       return [
         {
           title: 'Training & Operations',
@@ -322,9 +367,9 @@ export default function OrganizationLayout({ children }: { children: React.React
         {
           title: 'Students & Trainees',
           items: [
-            { name: 'Trainee Enrolment', href: `/org/${orgId}/students`, icon: Users, badge: null, isLive: false },
+            { name: 'Trainee Enrolment', href: `/org/${orgId}/students`, icon: Users, badge: traineeQuotaBadge, isLive: false },
             { name: 'Coach Finances & Treasury', href: `/org/${orgId}/finances`, icon: CreditCard, badge: null, isLive: false },
-            { name: 'Coaching Fee Plans', href: `/org/${orgId}/fees`, icon: Tag, badge: null, isLive: false },
+            { name: 'Coaching Fee Plans', href: `/org/${orgId}/fees`, icon: Tag, badge: pkgQuotaBadge, isLive: false },
           ],
         },
         {
@@ -335,8 +380,9 @@ export default function OrganizationLayout({ children }: { children: React.React
           ],
         },
         {
-          title: 'Profile & Credentials',
+          title: 'Plan, Profile & Credentials',
           items: [
+            { name: 'Subscription & Quotas', href: `/org/${orgId}/coach/subscription`, icon: Sparkles, badge: coachPlanBadge, isLive: false },
             { name: 'Coach Profile & Experience', href: `/org/${orgId}/profile`, icon: Building2, badge: null, isLive: false },
             { name: 'Workspace Settings', href: `/org/${orgId}/settings`, icon: Settings, badge: null, isLive: false },
           ],
@@ -344,12 +390,34 @@ export default function OrganizationLayout({ children }: { children: React.React
       ];
     }
     if (activeOrg.type === 'ACADEMY') {
+      const hasMultiCentre = hasOrgFeature(orgId, 'ACADEMY', 'ACADEMY_MULTI_CENTRE');
+      const hasInternalMatches = hasOrgFeature(orgId, 'ACADEMY', 'ACADEMY_INTERNAL_MATCHES');
+      const hasAcademyInventory = hasOrgFeature(orgId, 'ACADEMY', 'ACADEMY_EQUIPMENT_INVENTORY');
+      const studentsQuotaBadge = academyEntitlements
+        ? `${academyEntitlements.currentStudents ?? 0}/${academyEntitlements.maxStudents ?? 15}`
+        : null;
+      const coachesQuotaBadge = academyEntitlements
+        ? `${academyEntitlements.currentCoaches ?? 0}/${academyEntitlements.maxCoaches ?? 1}`
+        : null;
+      const centresQuotaBadge = academyEntitlements
+        ? `${academyEntitlements.currentCentres ?? 1}/${academyEntitlements.maxCentres ?? 1}`
+        : null;
+      const academyPlanBadge = academyEntitlements?.activePlanName
+        ? academyEntitlements.activePlanName.replace(/^Academy\s+/i, '').replace(/^Grassroots\s+/i, '').toUpperCase()
+        : 'FREE';
+
       return [
         {
           title: 'Operations',
           items: [
             { name: 'Home', href: `/org/${orgId}/dashboard`, icon: Home, badge: null, isLive: false },
-            { name: 'Centres & Campuses', href: `/org/${orgId}/centres`, icon: MapPin, badge: null, isLive: false },
+            {
+              name: 'Centres & Campuses',
+              href: `/org/${orgId}/centres`,
+              icon: MapPin,
+              badge: hasMultiCentre ? centresQuotaBadge : 'PRO',
+              isLive: false,
+            },
             { name: 'Facilities & Courts', href: `/org/${orgId}/facilities`, icon: Building, badge: null, isLive: false },
             { name: 'Coaching & Batches', href: `/org/${orgId}/batches`, icon: Layers, badge: null, isLive: false },
             { name: 'Attendance', href: `/org/${orgId}/attendance`, icon: CalendarDays, badge: null, isLive: false },
@@ -358,8 +426,8 @@ export default function OrganizationLayout({ children }: { children: React.React
         {
           title: 'People',
           items: [
-            { name: 'Students', href: `/org/${orgId}/students`, icon: Users, badge: null, isLive: false },
-            { name: 'Coaches', href: `/org/${orgId}/coaches`, icon: User, badge: null, isLive: false },
+            { name: 'Students', href: `/org/${orgId}/students`, icon: Users, badge: studentsQuotaBadge, isLive: false },
+            { name: 'Coaches', href: `/org/${orgId}/coaches`, icon: User, badge: coachesQuotaBadge, isLive: false },
             { name: 'Staff', href: `/org/${orgId}/staff`, icon: Shield, badge: null, isLive: false },
           ],
         },
@@ -367,7 +435,14 @@ export default function OrganizationLayout({ children }: { children: React.React
           title: 'Competitions & Events',
           items: [
             { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy, badge: null, isLive: false },
-            { name: 'Match Setup', href: `/org/${orgId}/match-setup`, icon: Activity, badge: null, isLive: false },
+            {
+              name: 'Match Setup',
+              href: `/org/${orgId}/match-setup`,
+              icon: Activity,
+              badge: hasInternalMatches ? null : 'PRO',
+              isLive: false,
+              lockedOrgFeature: hasInternalMatches ? undefined : { orgType: 'ACADEMY' as SupportedOrgSubscriptionType, code: 'ACADEMY_INTERNAL_MATCHES' },
+            },
           ],
         },
         {
@@ -380,12 +455,20 @@ export default function OrganizationLayout({ children }: { children: React.React
           title: 'Finance & Gear',
           items: [
             { name: 'Finances & Fees', href: `/org/${orgId}/finances`, icon: CreditCard, badge: null, isLive: false },
-            { name: 'Inventory & Shuttles', href: `/org/${orgId}/inventory`, icon: Grid, badge: null, isLive: false },
+            {
+              name: 'Inventory & Shuttles',
+              href: `/org/${orgId}/inventory`,
+              icon: Grid,
+              badge: hasAcademyInventory ? null : 'PRO',
+              isLive: false,
+              lockedOrgFeature: hasAcademyInventory ? undefined : { orgType: 'ACADEMY' as SupportedOrgSubscriptionType, code: 'ACADEMY_EQUIPMENT_INVENTORY' },
+            },
           ],
         },
         {
-          title: 'Settings & Profile',
+          title: 'Plan, Settings & Profile',
           items: [
+            { name: 'Subscription & Quotas', href: `/org/${orgId}/academy/subscription`, icon: Sparkles, badge: academyPlanBadge, isLive: false },
             { name: 'Academy Profile', href: `/org/${orgId}/profile`, icon: Building2, badge: null, isLive: false },
             { name: 'Workspace Settings', href: `/org/${orgId}/settings`, icon: Settings, badge: null, isLive: false },
           ],
@@ -394,13 +477,22 @@ export default function OrganizationLayout({ children }: { children: React.React
     }
 
     if (activeOrg.type === 'CLUB') {
+      const clubMembersBadge = clubEntitlements
+        ? `${clubEntitlements.currentMembers ?? 0}/${clubEntitlements.maxMembers ?? 100}`
+        : null;
+      const clubPlanBadge = clubEntitlements?.isExpired
+        ? 'EXPIRED'
+        : clubEntitlements?.isTrialActive
+        ? `TRIAL • ${clubEntitlements.daysRemaining ?? 30}D`
+        : 'ACTIVE';
+
       return [
         {
           title: 'Club Operations',
           items: [
             { name: 'Home', href: `/org/${orgId}/dashboard`, icon: Home, badge: null, isLive: false },
             { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy, badge: null, isLive: false },
-            { name: 'Members', href: `/org/${orgId}/members`, icon: Users, badge: null, isLive: false },
+            { name: 'Members', href: `/org/${orgId}/members`, icon: Users, badge: clubMembersBadge, isLive: false },
             { name: 'Matches & Games', href: `/org/${orgId}/matches`, icon: Activity, badge: null, isLive: false },
             { name: 'Attendance', href: `/org/${orgId}/attendance`, icon: CalendarDays, badge: null, isLive: false },
           ],
@@ -415,8 +507,9 @@ export default function OrganizationLayout({ children }: { children: React.React
           ],
         },
         {
-          title: 'Settings & Profile',
+          title: 'Plan, Settings & Profile',
           items: [
+            { name: 'Subscription & Pass', href: `/org/${orgId}/club/subscription`, icon: Sparkles, badge: clubPlanBadge, isLive: false },
             { name: 'Club Profile', href: `/org/${orgId}/profile`, icon: Building2, badge: null, isLive: false },
             { name: 'Workspace Settings', href: `/org/${orgId}/settings`, icon: Settings, badge: null, isLive: false },
           ],
@@ -496,7 +589,7 @@ export default function OrganizationLayout({ children }: { children: React.React
               isLive: false,
               lockedVenueFeature: hasAnalytics ? undefined : 'VENUE_ADVANCED_ANALYTICS',
             },
-            { name: 'Venue Finances', href: `/org/${orgId}/finances`, icon: CreditCard, badge: null, isLive: false },
+            { name: 'Venue Finances', href: `/org/${orgId}/venue/finances`, icon: CreditCard, badge: null, isLive: false },
           ],
         },
         {
@@ -571,27 +664,50 @@ export default function OrganizationLayout({ children }: { children: React.React
     }
 
     if (activeOrg.type === 'COMMUNITY') {
+      const hasKitty = hasOrgFeature(orgId, 'COMMUNITY', 'COMMUNITY_EXPENSE_KITTY');
+      const hasMatchScoring = hasOrgFeature(orgId, 'COMMUNITY', 'COMMUNITY_MATCH_SCORING');
+      const commMembersBadge = communityEntitlements
+        ? `${communityEntitlements.currentMembers ?? 1}/${communityEntitlements.maxMembers ?? 50}`
+        : null;
+      const commPlanBadge =
+        communityEntitlements?.activePlanCode === 'COMMUNITY_PRO' ? 'PRO' : 'FREE';
+
       return [
         {
           title: 'Play & Sessions',
           items: [
             { name: 'Home', href: `/org/${orgId}/dashboard`, icon: Home, badge: null, isLive: false },
             { name: "Let's Play Sessions", href: `/org/${orgId}/sessions`, icon: CalendarDays, badge: 'Live RSVP', isLive: false },
-            { name: 'Members & Roles', href: `/org/${orgId}/community-members`, icon: Users, badge: null, isLive: false },
+            { name: 'Members & Roles', href: `/org/${orgId}/community-members`, icon: Users, badge: commMembersBadge, isLive: false },
           ],
         },
         {
           title: 'Social & Feed',
           items: [
             { name: 'Community Feed & Polls', href: `/org/${orgId}/feed`, icon: Newspaper, badge: null, isLive: false },
-            { name: 'Matches', href: `/org/${orgId}/teams`, icon: Activity, badge: null, isLive: false },
+            {
+              name: 'Matches',
+              href: `/org/${orgId}/teams`,
+              icon: Activity,
+              badge: hasMatchScoring ? null : 'PRO',
+              isLive: false,
+              lockedOrgFeature: hasMatchScoring ? undefined : { orgType: 'COMMUNITY' as SupportedOrgSubscriptionType, code: 'COMMUNITY_MATCH_SCORING' },
+            },
             { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy, badge: 'PRO', isLive: false },
           ],
         },
         {
-          title: 'Kitty & Management',
+          title: 'Kitty, Plan & Management',
           items: [
-            { name: 'Expenses & Kitty', href: `/org/${orgId}/expenses`, icon: CreditCard, badge: null, isLive: false },
+            {
+              name: 'Expenses & Kitty',
+              href: `/org/${orgId}/expenses`,
+              icon: CreditCard,
+              badge: hasKitty ? null : 'PRO',
+              isLive: false,
+              lockedOrgFeature: hasKitty ? undefined : { orgType: 'COMMUNITY' as SupportedOrgSubscriptionType, code: 'COMMUNITY_EXPENSE_KITTY' },
+            },
+            { name: 'Subscription & Plan', href: `/org/${orgId}/community/subscription`, icon: Sparkles, badge: commPlanBadge, isLive: false },
             { name: 'Community Settings', href: `/org/${orgId}/settings`, icon: Settings, badge: null, isLive: false },
           ],
         },
@@ -639,39 +755,24 @@ export default function OrganizationLayout({ children }: { children: React.React
       >
         {/* Header Strip with Athlon Brand Emblem & Collapse Toggle */}
         <div
-          className={`p-4 border-b flex items-center transition-all ${
-            isSidebarCollapsed ? 'justify-center flex-col gap-3 px-2' : 'justify-between'
+          className={`border-b flex items-center transition-all ${
+            isSidebarCollapsed ? 'p-3 justify-center flex-col gap-3' : 'px-4 py-2 h-16 justify-between'
           }`}
           style={{ borderColor: 'var(--athlon-border)' }}
         >
           {!isSidebarCollapsed ? (
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-black text-sm shrink-0 shadow-md shadow-primary/20 bg-primary">
-                <Shield className="w-5 h-5 fill-black text-black" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-black tracking-wider uppercase text-foreground leading-none">
-                  ATHLON
-                </div>
-                <div className="text-[10px] font-bold text-primary tracking-widest uppercase mt-0.5">
-                  {activeOrg.type} HUB
-                </div>
-              </div>
+            <div className="flex items-center min-w-0 flex-1 mr-2">
+              <AthlonLogo height={50} />
             </div>
           ) : (
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-black text-sm shadow-md shadow-primary/20 bg-primary"
-              title="Athlon Sports"
-            >
-              <Shield className="w-5 h-5 fill-black text-black" />
-            </div>
+            <AthlonLogo collapsed />
           )}
 
           {/* Toggle Button */}
           <button
             onClick={toggleSidebar}
             title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            className="p-2 rounded-xl border text-foreground/60 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
+            className="p-2 rounded-xl border text-foreground/60 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all shrink-0"
             style={{ borderColor: 'var(--athlon-border)' }}
           >
             {isSidebarCollapsed ? (
@@ -732,6 +833,14 @@ export default function OrganizationLayout({ children }: { children: React.React
                       if (lockedVenueFeat) {
                         e.preventDefault();
                         openVenueFeaturePaywall(orgId, lockedVenueFeat, item.name);
+                        return;
+                      }
+                      const lockedOrgFeat = (item as any).lockedOrgFeature as
+                        | { orgType: SupportedOrgSubscriptionType; code: string }
+                        | undefined;
+                      if (lockedOrgFeat) {
+                        e.preventDefault();
+                        openOrgFeaturePaywall(orgId, lockedOrgFeat.orgType, lockedOrgFeat.code, item.name);
                       }
                     }}
                     title={isSidebarCollapsed ? item.name : undefined}
@@ -854,127 +963,54 @@ export default function OrganizationLayout({ children }: { children: React.React
       </main>
       <OrganizerPaywallModal />
       <FeaturePaywallModal />
+      <OrgSubscriptionPaywallModal />
 
       {/* ══════════════════════════════════════════════════════════════════════
-          MOBILE BOTTOM NAV
+          MOBILE BOTTOM NAV (Floating Pill Dock)
          ══════════════════════════════════════════════════════════════════════ */}
-      <nav
-        className="md:hidden fixed bottom-0 inset-x-0 h-16 backdrop-blur-xl border-t z-40 px-4 flex items-center justify-around max-w-lg mx-auto fixed-bottom-nav"
-        style={{
-          backgroundColor: 'var(--athlon-navigation)',
-          borderColor: 'var(--athlon-border)',
-          transform: 'translate3d(0, 0, 0)',
-          WebkitTransform: 'translate3d(0, 0, 0)',
-        }}
-      >
-        {/* Item 1 */}
-        {navItems[0] && (
-          <Link
-            href={navItems[0].href}
-            className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-              pathname === navItems[0].href ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-            }`}
-          >
-            <Athlon3DIcon type="home" size={26} active={pathname === navItems[0].href} />
-            <span
-              className={`text-[10px] font-bold leading-tight tracking-tight ${
-                pathname === navItems[0].href ? 'text-primary' : ''
-              }`}
-              style={{ color: pathname === navItems[0].href ? undefined : 'var(--athlon-text-muted)' }}
-            >
-              {navItems[0].name}
-            </span>
-          </Link>
-        )}
-
-        {/* Item 2 */}
-        {navItems[1] && (
-          <Link
-            href={navItems[1].href}
-            className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-              pathname === navItems[1].href ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-            }`}
-          >
-            <Athlon3DIcon
-              type={getOrg3DIconType(navItems[1].name)}
-              size={26}
-              active={pathname === navItems[1].href}
-            />
-            <span
-              className={`text-[10px] font-bold leading-tight tracking-tight ${
-                pathname === navItems[1].href ? 'text-primary' : ''
-              }`}
-              style={{ color: pathname === navItems[1].href ? undefined : 'var(--athlon-text-muted)' }}
-            >
-              {navItems[1].name}
-            </span>
-          </Link>
-        )}
-
-        {/* 3D Circular Elevated Umpire Button */}
-        <div className="relative -top-5 flex items-center justify-center">
-          <Link
-            href="/practice"
-            className="w-[56px] h-[56px] rounded-full flex items-center justify-center hover:scale-105 active:scale-95 transition-all border-[3.5px] group relative overflow-hidden shadow-2xl umpire-center-orb"
-            style={{
-              backgroundColor: 'var(--athlon-primary)',
-              borderColor: 'var(--athlon-navigation)',
-              boxShadow: '0 8px 24px -2px var(--athlon-primary-glow), 0 4px 12px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(0,0,0,0.3)',
-            }}
-          >
-            {/* 3D Glass Specular Reflection Arc */}
-            <div className="absolute inset-x-1 top-0 h-[45%] rounded-t-full bg-gradient-to-b from-white/40 via-white/10 to-transparent pointer-events-none" />
-
-            <img
-              src="/umpire.png"
-              alt="Umpire"
-              className="w-7 h-7 object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] relative z-10 transition-transform group-hover:scale-110 group-active:scale-95"
-            />
-          </Link>
-        </div>
-
-        {/* Item 3 */}
-        {navItems[2] && (
-          <Link
-            href={navItems[2].href}
-            className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-              pathname === navItems[2].href ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-            }`}
-          >
-            <Athlon3DIcon
-              type={getOrg3DIconType(navItems[2].name)}
-              size={26}
-              active={pathname === navItems[2].href}
-            />
-            <span
-              className={`text-[10px] font-bold leading-tight tracking-tight ${
-                pathname === navItems[2].href ? 'text-primary' : ''
-              }`}
-              style={{ color: pathname === navItems[2].href ? undefined : 'var(--athlon-text-muted)' }}
-            >
-              {navItems[2].name}
-            </span>
-          </Link>
-        )}
-
-        {/* Profile */}
-        <Link
-          href={`/org/${orgId}/profile`}
-          className={`flex flex-col items-center justify-center gap-0.5 w-14 group transition-opacity ${
-            pathname === `/org/${orgId}/profile` ? 'opacity-100' : 'opacity-70 hover:opacity-100'
-          }`}
-        >
-          <Athlon3DIcon type="profile" size={26} active={pathname === `/org/${orgId}/profile`} />
-          <span
-            className={`text-[10px] font-bold leading-tight tracking-tight ${
-              pathname === `/org/${orgId}/profile` ? 'text-primary' : ''
-            }`}
-            style={{ color: pathname === `/org/${orgId}/profile` ? undefined : 'var(--athlon-text-muted)' }}
-          >
-            Profile
-          </span>
-        </Link>
-      </nav>
+      <FloatingBottomNav
+        zIndexClass="z-40"
+        leftItems={[
+          ...(navItems[0]
+            ? [
+                {
+                  label: navItems[0].name,
+                  href: navItems[0].href,
+                  iconType: 'home' as const,
+                  active: pathname === navItems[0].href,
+                },
+              ]
+            : []),
+          ...(navItems[1]
+            ? [
+                {
+                  label: navItems[1].name,
+                  href: navItems[1].href,
+                  iconType: getOrg3DIconType(navItems[1].name),
+                  active: pathname === navItems[1].href,
+                },
+              ]
+            : []),
+        ] as FloatingBottomNavItem[]}
+        rightItems={[
+          ...(navItems[2]
+            ? [
+                {
+                  label: navItems[2].name,
+                  href: navItems[2].href,
+                  iconType: getOrg3DIconType(navItems[2].name),
+                  active: pathname === navItems[2].href,
+                },
+              ]
+            : []),
+          {
+            label: 'Profile',
+            href: `/org/${orgId}/profile`,
+            iconType: 'profile',
+            active: pathname === `/org/${orgId}/profile`,
+          },
+        ] as FloatingBottomNavItem[]}
+      />
     </div>
   );
 }

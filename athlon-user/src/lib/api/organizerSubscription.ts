@@ -42,6 +42,11 @@ export interface OrganizerCreditWallet {
   tierFeatures?: Record<string, boolean>;
   activeGrants: CreditGrantSummary[];
   updatedAt: string;
+  pendingTierCode?: string;
+  pendingTierName?: string;
+  pendingRequestStatus?: string;
+  pendingAmount?: number;
+  pendingCreatedAt?: string;
 }
 
 export interface CreditTransaction {

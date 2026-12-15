@@ -405,47 +405,42 @@ export default function VenueCalendarPage() {
     return name.includes(q) || num.includes(q) || sport.includes(q) || reason.includes(q);
   };
 
+  const formatCalTime12H = (timeStr?: string) => {
+    if (!timeStr) return '';
+    const [hStr, mStr] = timeStr.split(':');
+    let h = parseInt(hStr, 10);
+    const m = mStr || '00';
+    if (isNaN(h)) return timeStr;
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  };
+
   return (
-    <div className="min-h-screen space-y-4 md:space-y-6 pb-28 md:pb-16">
+    <div className="min-h-screen space-y-3.5 md:space-y-6 pb-28 md:pb-16">
       {/* ─────────────────────────────────────────────────────────────
           1. TOP NAVIGATION / HEADER
       ────────────────────────────────────────────────────────────── */}
 
       {/* MOBILE APP HEADER (< md) */}
       <div className="block md:hidden">
-        <div className="p-4 rounded-3xl border bg-gradient-to-b from-card via-card/90 to-card/60 backdrop-blur-xl relative overflow-hidden shadow-2xl space-y-4" style={{ borderColor: 'var(--athlon-border)' }}>
-          {/* Ambient Background Glow */}
-          <div className="absolute -top-12 -right-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-10 -left-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-
-          {/* 1. Header Bar: Venue Title & Live Pill */}
-          <div className="relative z-10 flex items-start justify-between gap-2">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20">
-                <span className="flex h-1.5 w-1.5 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                </span>
-                <span className="text-[9px] font-black uppercase tracking-wider text-emerald-400">
-                  Live Operations
-                </span>
-                <span className="text-[9px] text-foreground/30">•</span>
-                <span className="text-[9px] font-bold text-foreground/60">{metrics.occupancyPct}% Booked</span>
-              </div>
-
-              <h1 className="text-2xl font-black tracking-tight text-foreground flex items-center gap-2">
-                <span>{venue?.name || 'Playzone'}</span>
-              </h1>
-              <p className="text-[11px] font-medium text-foreground/50">
-                {formattedDateTitle}
-              </p>
+        <div
+          className="p-4 rounded-[22px] border bg-card shadow-sm space-y-3.5"
+          style={{ borderColor: 'var(--athlon-border)' }}
+        >
+          {/* Row 1: Compact Live Pill + Date Controls */}
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
+                Live · {metrics.occupancyPct}%
+              </span>
             </div>
 
-            {/* Quick Actions Group */}
-            <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 onClick={() => handleDateChange(-1)}
-                className="p-2 rounded-xl bg-surface border border-border text-foreground/70 active:scale-95 transition-all"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all"
                 title="Previous Day"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -453,10 +448,10 @@ export default function VenueCalendarPage() {
 
               <button
                 onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all border ${
+                className={`h-8 px-2.5 rounded-xl text-[11px] font-black transition-all border ${
                   selectedDate === new Date().toISOString().split('T')[0]
-                    ? 'bg-primary text-black border-primary shadow-sm shadow-primary/25'
-                    : 'bg-surface border-border text-foreground/80'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-surface border-border/80 text-foreground/80'
                 }`}
               >
                 Today
@@ -464,7 +459,7 @@ export default function VenueCalendarPage() {
 
               <button
                 onClick={() => handleDateChange(1)}
-                className="p-2 rounded-xl bg-surface border border-border text-foreground/70 active:scale-95 transition-all"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all"
                 title="Next Day"
               >
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -472,71 +467,73 @@ export default function VenueCalendarPage() {
 
               <button
                 onClick={() => venue && fetchAvailability(venue.venueId, selectedDate)}
-                className={`p-2 rounded-xl bg-surface border text-foreground/80 active:scale-95 transition-all ${
-                  refreshing ? 'animate-spin text-primary border-primary/40' : 'border-border'
-                }`}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/75 active:scale-95 transition-all"
                 title="Refresh Matrix"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
               </button>
             </div>
           </div>
 
-          {/* 2. 7-Day Interactive Date Strip */}
-          <div className="relative z-10 flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar -mx-1 px-1">
+          {/* Row 2: Full-Width Venue Name & Date */}
+          <div className="flex items-baseline justify-between gap-2">
+            <h1 className="text-lg font-black tracking-tight text-foreground truncate leading-tight">
+              {venue?.name || 'Court Calendar'}
+            </h1>
+            <p className="text-[11px] font-semibold text-muted-foreground shrink-0">
+              {formattedDateTitle}
+            </p>
+          </div>
+
+          {/* Row 3: Compact 7-Day Date Strip */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             {dateStrip.map((item) => (
               <button
                 key={item.dateStr}
                 onClick={() => setSelectedDate(item.dateStr)}
-                className={`shrink-0 py-2.5 px-3 rounded-2xl text-center transition-all duration-200 flex flex-col items-center min-w-[58px] relative ${
+                className={`shrink-0 py-1.5 px-2.5 rounded-xl text-center transition-all flex flex-col items-center min-w-[50px] border cursor-pointer ${
                   item.isSelected
-                    ? 'bg-gradient-to-b from-emerald-400 via-primary to-emerald-500 text-black font-black shadow-lg shadow-emerald-500/30 scale-105 ring-2 ring-emerald-400/40'
-                    : 'bg-surface/70 text-foreground/70 border border-border/80 hover:border-primary/40 active:scale-95'
+                    ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
+                    : 'bg-surface/75 text-foreground/70 border-border/70 hover:border-primary/40 active:scale-95'
                 }`}
               >
-                <span className={`text-[9px] uppercase tracking-wider font-extrabold leading-none ${item.isSelected ? 'text-black/80 font-black' : 'text-foreground/50'}`}>
+                <span
+                  className={`text-[8.5px] uppercase tracking-wider font-bold leading-none ${
+                    item.isSelected ? 'text-primary-foreground/85' : 'text-foreground/50'
+                  }`}
+                >
                   {item.isToday ? 'Today' : item.dayName}
                 </span>
-                <span className="text-base font-black leading-none my-1">
+                <span className="text-sm font-black font-mono leading-tight mt-0.5">
                   {item.dayNum}
                 </span>
-                <span className={`w-1.5 h-1.5 rounded-full mt-0.5 ${
-                  item.isSelected ? 'bg-black' : 'bg-emerald-400 shadow-sm shadow-emerald-400/50'
-                }`} />
               </button>
             ))}
           </div>
 
-          {/* 3. High-Tech Micro-Stats Bar (3 Glass Widgets) */}
-          <div className="relative z-10 grid grid-cols-3 gap-2 pt-1 border-t border-white/5">
-            {/* Available */}
-            <div className="p-2.5 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/20 text-center space-y-0.5">
-              <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-emerald-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>Available</span>
+          {/* Row 4: 3-Column Live Telemetry Strip */}
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
+              <div className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                Available
               </div>
-              <div className="text-base font-black text-foreground">{metrics.availableCount}</div>
-              <div className="text-[8px] text-foreground/50 font-bold">Ready Slots</div>
+              <div className="text-sm font-black font-mono text-foreground mt-0.5">{metrics.availableCount}</div>
             </div>
 
-            {/* Booked */}
-            <div className="p-2.5 rounded-2xl bg-primary/[0.06] border border-primary/20 text-center space-y-0.5">
-              <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-primary">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                <span>Booked</span>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
+              <div className="text-[9px] font-black uppercase tracking-wider text-primary">
+                Booked
               </div>
-              <div className="text-base font-black text-foreground">{metrics.bookedCount}</div>
-              <div className="text-[8px] text-foreground/50 font-bold">Confirmed</div>
+              <div className="text-sm font-black font-mono text-foreground mt-0.5">{metrics.bookedCount}</div>
             </div>
 
-            {/* Est Revenue */}
-            <div className="p-2.5 rounded-2xl bg-cyan-500/[0.06] border border-cyan-500/20 text-center space-y-0.5">
-              <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-cyan-400">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                <span>Revenue</span>
+            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
+              <div className="text-[9px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                Revenue
               </div>
-              <div className="text-base font-black text-foreground">₹{metrics.estRevenue.toLocaleString()}</div>
-              <div className="text-[8px] text-foreground/50 font-bold">Projected</div>
+              <div className="text-sm font-black font-mono text-foreground mt-0.5 truncate">
+                ₹{metrics.estRevenue.toLocaleString('en-IN')}
+              </div>
             </div>
           </div>
         </div>
@@ -839,15 +836,19 @@ export default function VenueCalendarPage() {
       {/* ─────────────────────────────────────────────────────────────
           MOBILE ONLY: FILTERS & FACILITY SELECTOR (< md)
       ────────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden p-2.5 rounded-2xl border bg-card/40 flex flex-col gap-2.5" style={{ borderColor: 'var(--athlon-border)' }}>
+      {/* MOBILE ONLY: COMPACT COURTS & STATUS FILTER DECK (< md) */}
+      <div
+        className="block md:hidden p-3 rounded-[20px] border bg-card shadow-xs space-y-2.5"
+        style={{ borderColor: 'var(--athlon-border)' }}
+      >
         {/* Facility Filter Pills */}
-        <div className="flex items-center gap-1.5 md:gap-2 overflow-x-auto pb-0.5 md:pb-0 hide-scrollbar -mx-1 px-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedFacilityId('ALL')}
-            className={`px-3 md:px-3.5 py-1.5 rounded-xl text-xs font-black transition-all shrink-0 border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-black transition-all shrink-0 border cursor-pointer ${
               selectedFacilityId === 'ALL'
-                ? 'bg-primary text-black border-primary shadow-sm'
-                : 'bg-background border-border text-foreground/70 hover:text-foreground'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-surface border-border/80 text-foreground/70 hover:text-foreground'
             }`}
           >
             All Courts ({dailyData?.facilities.length || 0})
@@ -857,37 +858,63 @@ export default function VenueCalendarPage() {
             <button
               key={fac.facilityId}
               onClick={() => setSelectedFacilityId(fac.facilityId)}
-              className={`px-3 md:px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 border flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 border flex items-center gap-1.5 cursor-pointer ${
                 selectedFacilityId === fac.facilityId
-                  ? 'bg-primary text-black border-primary font-black shadow-sm'
-                  : 'bg-background border-border text-foreground/70 hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
+                  : 'bg-surface border-border/80 text-foreground/70 hover:text-foreground'
               }`}
             >
               <span>{fac.facilityName}</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-md ${selectedFacilityId === fac.facilityId ? 'bg-black/20 text-black' : 'bg-white/5 text-foreground/50'}`}>
+              <span
+                className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                  selectedFacilityId === fac.facilityId
+                    ? 'bg-black/15 text-primary-foreground'
+                    : 'bg-foreground/10 text-foreground/60'
+                }`}
+              >
                 {fac.slots.filter((s) => s.status === 'AVAILABLE').length} free
               </span>
             </button>
           ))}
         </div>
 
-        {/* Legend Badges */}
-        <div className="flex flex-wrap items-center gap-2.5 md:gap-3 text-[10px] md:text-[11px] font-bold shrink-0">
+        {/* Period Filter Capsule Tabs */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-surface border border-border/70">
+          {(['ALL', 'MORNING', 'AFTERNOON', 'EVENING'] as const).map((t) => {
+            const label = t === 'ALL' ? 'All Day' : t === 'MORNING' ? 'Morning' : t === 'AFTERNOON' ? 'Afternoon' : 'Evening';
+            return (
+              <button
+                key={t}
+                onClick={() => setTimeFilter(t)}
+                className={`py-1.5 px-1 rounded-lg text-[10.5px] font-black transition-all cursor-pointer ${
+                  timeFilter === t
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-foreground/65 hover:text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Compact Status Legend */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] font-bold text-foreground/65">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-500/50" />
-            <span className="text-foreground/70">Available</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span>Available</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary shadow-sm shadow-primary/50" />
-            <span className="text-foreground/70">Booked</span>
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            <span>Booked</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-purple-400 shadow-sm shadow-purple-500/50" />
-            <span className="text-foreground/70">Series</span>
+            <span className="w-2 h-2 rounded-full bg-purple-500" />
+            <span>Series</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-red-400 shadow-sm shadow-red-500/50" />
-            <span className="text-foreground/70">Blocked</span>
+            <span className="w-2 h-2 rounded-full bg-rose-500" />
+            <span>Blocked</span>
           </div>
         </div>
       </div>
@@ -1440,33 +1467,11 @@ export default function VenueCalendarPage() {
           </div>
 
           {/* ═════════════════════════════════════════════════════════
-              B. MOBILE VIEW: PREMIUM NATIVE SPORTS APP SLOTS STREAM (< md)
+              B. MOBILE VIEW: CLEAN SLOTS STREAM (< md)
           ══════════════════════════════════════════════════════════ */}
-          <div className="block md:hidden space-y-3">
-            {/* Period Filter Capsule Tabs */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl bg-card border border-border">
-              {(['ALL', 'MORNING', 'AFTERNOON', 'EVENING'] as const).map((t) => {
-                const label = t === 'ALL' ? 'All Day' : t === 'MORNING' ? 'Morning' : t === 'AFTERNOON' ? 'Afternoon' : 'Evening';
-                const icon = t === 'MORNING' ? '🌅' : t === 'AFTERNOON' ? '☀️' : t === 'EVENING' ? '🌙' : '⚡';
-                return (
-                  <button
-                    key={t}
-                    onClick={() => setTimeFilter(t)}
-                    className={`flex-1 py-1.5 rounded-xl text-[10px] font-black transition-all flex items-center justify-center gap-1 ${
-                      timeFilter === t
-                        ? 'bg-primary text-black shadow-md shadow-primary/20'
-                        : 'text-foreground/60 hover:text-foreground'
-                    }`}
-                  >
-                    <span>{icon}</span>
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
+          <div className="block md:hidden space-y-3.5">
             {/* Mobile Court Feed */}
-            <div className="space-y-3">
+            <div className="space-y-3.5">
               {filteredFacilities.map((fac) => {
                 const slotsToRender = fac.slots.filter((s) => {
                   if (timeFilter === 'ALL') return true;
@@ -1478,30 +1483,35 @@ export default function VenueCalendarPage() {
                 });
 
                 const availableSlotsCount = slotsToRender.filter((s) => s.status === 'AVAILABLE').length;
+                const primarySport = fac.slots[0]?.sportName;
 
                 return (
-                  <div key={fac.facilityId} className="p-3.5 rounded-3xl border bg-card/90 backdrop-blur-md space-y-3 shadow-md" style={{ borderColor: 'var(--athlon-border)' }}>
+                  <div
+                    key={fac.facilityId}
+                    className="p-4 rounded-[22px] border bg-card space-y-3 shadow-sm"
+                    style={{ borderColor: 'var(--athlon-border)' }}
+                  >
                     {/* Court Subhead */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center font-black text-xs">
-                          🏸
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/60">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-base flex items-center justify-center shrink-0">
+                          {getSportEmoji(primarySport, fac.facilityName)}
                         </div>
-                        <div>
-                          <h3 className="text-sm font-black text-foreground">{fac.facilityName}</h3>
-                          <p className="text-[10px] text-foreground/50 font-bold">
-                            {availableSlotsCount} of {slotsToRender.length} slots free
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-black text-foreground truncate">{fac.facilityName}</h3>
+                          <p className="text-[10.5px] text-muted-foreground font-semibold">
+                            {availableSlotsCount} of {slotsToRender.length} slots open
                           </p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-lg bg-surface border border-border text-[9px] font-black text-foreground/70">
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface border border-border/70 text-[10px] font-mono font-bold text-foreground/75 shrink-0">
                         {fac.slotDurationMinutes} min
                       </span>
                     </div>
 
                     {/* Touch-Friendly Slot Cards */}
                     {slotsToRender.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-foreground/40 font-bold">
+                      <div className="p-6 text-center text-xs text-muted-foreground font-semibold rounded-xl bg-surface/60 border border-border/60">
                         No slots in this time period
                       </div>
                     ) : (
@@ -1510,84 +1520,78 @@ export default function VenueCalendarPage() {
                           const isAvail = slot.status === 'AVAILABLE';
                           const isBooked = slot.status === 'BOOKED';
                           const isReserved = slot.status === 'RESERVED';
-                          const isBlocked = slot.status === 'BLOCKED' || slot.status === 'MAINTENANCE';
 
                           return (
                             <div
                               key={sIdx}
                               onClick={() => handleSlotClick(fac, slot)}
-                              className={`p-3 rounded-2xl border transition-all active:scale-[0.98] flex items-center justify-between cursor-pointer relative overflow-hidden ${
+                              className={`px-3 py-2.5 rounded-2xl border transition-all active:scale-[0.99] flex items-center justify-between gap-2.5 cursor-pointer ${
                                 isAvail
-                                  ? 'bg-emerald-500/[0.07] border-emerald-500/30 hover:border-emerald-500'
+                                  ? 'bg-emerald-500/[0.06] border-emerald-500/25 hover:border-emerald-500/50'
                                   : isBooked
-                                  ? 'bg-primary/[0.07] border-primary/30'
+                                  ? 'bg-primary/[0.06] border-primary/25 hover:border-primary/50'
                                   : isReserved
-                                  ? 'bg-purple-500/[0.07] border-purple-500/30'
-                                  : 'bg-red-500/[0.07] border-red-500/30'
+                                  ? 'bg-purple-500/[0.06] border-purple-500/25'
+                                  : 'bg-rose-500/[0.06] border-rose-500/25'
                               }`}
                             >
-                              {/* Left Time & Status Tag */}
-                              <div className="flex items-center gap-3">
-                                <div className={`w-10 h-10 rounded-xl flex flex-col items-center justify-center border font-mono ${
-                                  isAvail
-                                    ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                                    : isBooked
-                                    ? 'bg-primary/10 border-primary/20 text-primary'
-                                    : isReserved
-                                    ? 'bg-purple-500/10 border-purple-500/20 text-purple-400'
-                                    : 'bg-red-500/10 border-red-500/20 text-red-400'
-                                }`}>
-                                  <Clock className="w-3.5 h-3.5" />
-                                  <span className="text-[8px] font-black leading-none mt-0.5">
-                                    {slot.startTime.slice(0, 2)}:00
-                                  </span>
-                                </div>
+                              {/* Left: Status Dot + 12H Time + Player / Price */}
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div
+                                  className={`w-1.5 h-9 rounded-full shrink-0 ${
+                                    isAvail
+                                      ? 'bg-emerald-500'
+                                      : isBooked
+                                      ? 'bg-primary'
+                                      : isReserved
+                                      ? 'bg-purple-500'
+                                      : 'bg-rose-500'
+                                  }`}
+                                />
 
-                                <div className="space-y-0.5">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-black text-foreground">
-                                      {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
-                                    </span>
+                                <div className="min-w-0 space-y-0.5">
+                                  <div className="text-xs font-mono font-black text-foreground whitespace-nowrap">
+                                    {formatCalTime12H(slot.startTime)} – {formatCalTime12H(slot.endTime)}
                                   </div>
 
-                                  <div className="text-[11px] font-bold flex items-center gap-1.5">
+                                  <div className="text-[11px] font-bold flex items-center gap-1.5 truncate">
                                     {isAvail ? (
-                                      <span className="text-emerald-400 font-black">
-                                        ₹{slot.price} • Available
+                                      <span className="text-emerald-700 dark:text-emerald-300 font-black font-mono">
+                                        ₹{slot.price} <span className="font-sans font-semibold opacity-80">· Open</span>
                                       </span>
                                     ) : isBooked ? (
-                                      <span className="text-primary font-bold truncate max-w-[140px]">
-                                        👤 {slot.customerName || 'Confirmed Player'}
+                                      <span className="text-primary font-bold truncate">
+                                        {slot.customerName || 'Confirmed Player'}
                                       </span>
                                     ) : isReserved ? (
-                                      <span className="text-purple-400 font-bold truncate max-w-[140px]">
-                                        🔁 {slot.reason || 'Recurring Series'}
+                                      <span className="text-purple-700 dark:text-purple-300 font-bold truncate">
+                                        {slot.reason || 'Recurring Series'}
                                       </span>
                                     ) : (
-                                      <span className="text-red-400 font-bold">
-                                        🔒 {slot.reason || 'Blocked'}
+                                      <span className="text-rose-600 dark:text-rose-400 font-bold truncate">
+                                        {slot.reason || 'Blocked'}
                                       </span>
                                     )}
                                   </div>
                                 </div>
                               </div>
 
-                              {/* Right Action Button / Indicator */}
-                              <div>
+                              {/* Right Action Pill */}
+                              <div className="shrink-0">
                                 {isAvail ? (
-                                  <button className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 text-black font-black text-xs shadow-md shadow-emerald-500/20 flex items-center gap-1">
+                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-[11px] shadow-xs">
                                     <span>Book</span>
-                                    <Plus className="w-3.5 h-3.5" />
-                                  </button>
+                                    <Plus className="w-3 h-3 stroke-[3]" />
+                                  </span>
                                 ) : isBooked ? (
-                                  <button className="px-3 py-1.5 rounded-xl bg-primary/20 text-primary border border-primary/30 font-bold text-xs flex items-center gap-1">
+                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/15 text-primary border border-primary/25 font-black text-[11px]">
                                     <span>View</span>
                                     <ArrowRight className="w-3 h-3" />
-                                  </button>
+                                  </span>
                                 ) : (
-                                  <div className="p-2 rounded-xl bg-white/5 text-foreground/40">
+                                  <span className="w-8 h-8 rounded-xl bg-surface border border-border/70 flex items-center justify-center text-muted-foreground">
                                     <Lock className="w-3.5 h-3.5" />
-                                  </div>
+                                  </span>
                                 )}
                               </div>
                             </div>

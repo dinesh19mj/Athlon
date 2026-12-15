@@ -43,6 +43,7 @@ import { UserService } from '@/lib/api/user';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 import { useOrgRole } from '@/hooks/use-org-role';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 const EXPENSE_CATEGORIES_CONFIG: Record<
   ExpenseCategory,
@@ -452,7 +453,20 @@ export default function CommunityExpensesPage() {
             <div className="pt-0.5">
               <button
                 type="button"
-                onClick={() => setShowExpenseModal(true)}
+                onClick={() => {
+                  const entStore = useOrgEntitlementsStore.getState();
+                  if (org?.type === 'COMMUNITY' && !entStore.hasFeature(orgId, 'COMMUNITY', 'COMMUNITY_EXPENSE_KITTY')) {
+                    entStore.openFeaturePaywall(
+                      orgId,
+                      'COMMUNITY',
+                      'COMMUNITY_EXPENSE_KITTY',
+                      'Shared Kitty & Treasury Splitter',
+                      'Track court rental charges, shuttles, and per-member splits with Community Pro.'
+                    );
+                    return;
+                  }
+                  setShowExpenseModal(true);
+                }}
                 className="w-full flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.01] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
                 style={{
                   backgroundColor: 'var(--athlon-primary)',

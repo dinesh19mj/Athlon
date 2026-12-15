@@ -69,6 +69,7 @@ export function OrganizerPaywallModal() {
 
       await refreshWallet(paywall.orgId);
       closePaywall();
+      router.push(`/org/${paywall.orgId}/organizer/subscription`);
     } catch (err: any) {
       console.error('Failed to process upgrade:', err);
       handleGoToSubscription();

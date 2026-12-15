@@ -26,6 +26,13 @@ public class ClubEntitlementSummaryDto {
 
     private Map<String, Boolean> features;
 
+    // Pending Admin Approval Request Details
+    private String pendingPlanCode;
+    private String pendingPlanName;
+    private String pendingRequestStatus;
+    private java.math.BigDecimal pendingAmount;
+    private LocalDateTime pendingCreatedAt;
+
     public ClubEntitlementSummaryDto() {
     }
 
@@ -163,6 +170,46 @@ public class ClubEntitlementSummaryDto {
 
     public void setFeatures(Map<String, Boolean> features) {
         this.features = features;
+    }
+
+    public String getPendingPlanCode() {
+        return pendingPlanCode;
+    }
+
+    public void setPendingPlanCode(String pendingPlanCode) {
+        this.pendingPlanCode = pendingPlanCode;
+    }
+
+    public String getPendingPlanName() {
+        return pendingPlanName;
+    }
+
+    public void setPendingPlanName(String pendingPlanName) {
+        this.pendingPlanName = pendingPlanName;
+    }
+
+    public String getPendingRequestStatus() {
+        return pendingRequestStatus;
+    }
+
+    public void setPendingRequestStatus(String pendingRequestStatus) {
+        this.pendingRequestStatus = pendingRequestStatus;
+    }
+
+    public java.math.BigDecimal getPendingAmount() {
+        return pendingAmount;
+    }
+
+    public void setPendingAmount(java.math.BigDecimal pendingAmount) {
+        this.pendingAmount = pendingAmount;
+    }
+
+    public LocalDateTime getPendingCreatedAt() {
+        return pendingCreatedAt;
+    }
+
+    public void setPendingCreatedAt(LocalDateTime pendingCreatedAt) {
+        this.pendingCreatedAt = pendingCreatedAt;
     }
 }
 

@@ -21,6 +21,13 @@ public class OrganizerCreditWalletDto {
     private List<CreditGrantSummaryDto> activeGrants;
     private LocalDateTime updatedAt;
 
+    // Pending Admin Approval Request Details
+    private String pendingTierCode;
+    private String pendingTierName;
+    private String pendingRequestStatus;
+    private java.math.BigDecimal pendingAmount;
+    private LocalDateTime pendingCreatedAt;
+
     public OrganizerCreditWalletDto() {
     }
 
@@ -203,6 +210,46 @@ public class OrganizerCreditWalletDto {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getPendingTierCode() {
+        return pendingTierCode;
+    }
+
+    public void setPendingTierCode(String pendingTierCode) {
+        this.pendingTierCode = pendingTierCode;
+    }
+
+    public String getPendingTierName() {
+        return pendingTierName;
+    }
+
+    public void setPendingTierName(String pendingTierName) {
+        this.pendingTierName = pendingTierName;
+    }
+
+    public String getPendingRequestStatus() {
+        return pendingRequestStatus;
+    }
+
+    public void setPendingRequestStatus(String pendingRequestStatus) {
+        this.pendingRequestStatus = pendingRequestStatus;
+    }
+
+    public java.math.BigDecimal getPendingAmount() {
+        return pendingAmount;
+    }
+
+    public void setPendingAmount(java.math.BigDecimal pendingAmount) {
+        this.pendingAmount = pendingAmount;
+    }
+
+    public LocalDateTime getPendingCreatedAt() {
+        return pendingCreatedAt;
+    }
+
+    public void setPendingCreatedAt(LocalDateTime pendingCreatedAt) {
+        this.pendingCreatedAt = pendingCreatedAt;
     }
 }
 

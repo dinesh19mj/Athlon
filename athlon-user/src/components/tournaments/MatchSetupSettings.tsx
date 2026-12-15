@@ -22,6 +22,9 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Loader2,
+  ChevronDown,
+  List,
+  GalleryHorizontal,
 } from "lucide-react";
 import {
   TournamentService,
@@ -210,11 +213,14 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
   // Filters State
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'UNASSIGNED' | 'READY' | 'COMPLETED'>('ALL');
   const [selectedPool, setSelectedPool] = useState<string>('ALL');
+  const [selectedRound, setSelectedRound] = useState<string>('ALL');
+  const [viewMode, setViewMode] = useState<'slide' | 'list'>('slide');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Local state for editing courts/umpires/schedules before saving
   const [editState, setEditState] = useState<{ [matchUuid: string]: { courtId?: string; umpirePhone?: string; matchDate?: string; matchTime?: string } }>({});
   const [savingMatches, setSavingMatches] = useState<{ [matchUuid: string]: boolean }>({});
+  const [savedMatches, setSavedMatches] = useState<{ [matchUuid: string]: boolean }>({});
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
@@ -353,6 +359,12 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
 
       if (updatedMatch) {
         setMatches(prev => prev.map(m => m.uuid === matchUuid ? updatedMatch! : m));
+        setEditState(prev => {
+          const next = { ...prev };
+          delete next[matchUuid];
+          return next;
+        });
+        setSavedMatches(prev => ({ ...prev, [matchUuid]: true }));
         setFeedback({ type: 'success', message: 'Match settings updated successfully!' });
         setTimeout(() => setFeedback(null), 3000);
       }
@@ -409,6 +421,125 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
     };
   }, [scheduledMatches]);
 
+  // Derive accurate round label & order for every match (using backend roundName/roundNumber OR bracket nextMatchUuid tree)
+  const matchRoundInfoMap = useMemo(() => {
+    const infoMap = new Map<string, { key: string; label: string; order: number }>();
+    const byUuid = new Map<string, Match>();
+    const childrenMap = new Map<string, Match[]>();
+
+    matches.forEach((m) => {
+      byUuid.set(m.uuid, m);
+    });
+    matches.forEach((m) => {
+      if (m.nextMatchUuid && byUuid.has(m.nextMatchUuid)) {
+        if (!childrenMap.has(m.nextMatchUuid)) childrenMap.set(m.nextMatchUuid, []);
+        childrenMap.get(m.nextMatchUuid)!.push(m);
+      }
+    });
+
+    // Compute depthFromRoot and maxDepth per connected knockout tree
+    const depthFromRoot = new Map<string, number>();
+    const treeMaxDepth = new Map<string, number>();
+
+    const roots = matches.filter((m) => !m.nextMatchUuid || !byUuid.has(m.nextMatchUuid));
+    roots.forEach((root) => {
+      const visited: Array<{ uuid: string; depth: number }> = [];
+      const queue: Array<{ uuid: string; depth: number }> = [{ uuid: root.uuid, depth: 0 }];
+      const seen = new Set<string>([root.uuid]);
+      let maxD = 0;
+
+      while (queue.length > 0) {
+        const curr = queue.shift()!;
+        visited.push(curr);
+        if (curr.depth > maxD) maxD = curr.depth;
+        const kids = childrenMap.get(curr.uuid) || [];
+        kids.forEach((k) => {
+          if (!seen.has(k.uuid)) {
+            seen.add(k.uuid);
+            queue.push({ uuid: k.uuid, depth: curr.depth + 1 });
+          }
+        });
+      }
+
+      visited.forEach(({ uuid, depth }) => {
+        depthFromRoot.set(uuid, depth);
+        treeMaxDepth.set(uuid, maxD);
+      });
+    });
+
+    const getNameOrder = (label: string, roundNum?: number | null): number => {
+      if (typeof roundNum === 'number' && !isNaN(roundNum) && roundNum > 0) return roundNum;
+      const l = label.toLowerCase();
+      if (l.includes('round of 64')) return 1;
+      if (l.includes('round of 32')) return 2;
+      if (l.includes('round of 16') || l.includes('pre-quarter')) return 3;
+      const rMatch = l.match(/round\s*(\d+)/);
+      if (rMatch) return parseInt(rMatch[1], 10);
+      if (l.includes('pool') || l.includes('group') || l.includes('league')) return 10;
+      if (l.includes('quarter')) return 90;
+      if (l.includes('semi')) return 95;
+      if (l.includes('3rd') || l.includes('third') || l.includes('bronze')) return 98;
+      if (l.includes('final')) return 100;
+      return 50;
+    };
+
+    matches.forEach((m) => {
+      // 1. Explicit backend roundName
+      if (m.roundName && m.roundName.trim()) {
+        const label = m.roundName.trim();
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: getNameOrder(label, m.roundNumber) });
+        return;
+      }
+
+      // 2. Explicit backend roundNumber
+      if (typeof m.roundNumber === 'number' && !isNaN(m.roundNumber) && m.roundNumber > 0) {
+        const label = `Round ${m.roundNumber}`;
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: m.roundNumber });
+        return;
+      }
+
+      // 3. Derived from knockout bracket tree (nextMatchUuid)
+      const d = depthFromRoot.get(m.uuid);
+      const maxD = treeMaxDepth.get(m.uuid) ?? 0;
+      if (d !== undefined && maxD >= 1) {
+        const roundIdx = maxD - d + 1; // 1 = first round, maxD + 1 = Final
+        let label = `Round ${roundIdx}`;
+        if (d === 0) label = 'Final';
+        else if (d === 1) label = 'Semifinals';
+        else if (d === 2) label = 'Quarterfinals';
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: roundIdx });
+        return;
+      }
+
+      // 4. Pool stage fallback
+      if (m.poolName && m.poolName.trim()) {
+        const label = `${m.poolName.trim()} Stage`;
+        infoMap.set(m.uuid, { key: label.toLowerCase(), label, order: 0 });
+        return;
+      }
+
+      infoMap.set(m.uuid, { key: 'round 1', label: 'Round 1', order: 1 });
+    });
+
+    return infoMap;
+  }, [matches]);
+
+  // Distinct Rounds available across scheduledMatches
+  const availableRounds = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; order: number; count: number }>();
+    scheduledMatches.forEach((m) => {
+      const info = matchRoundInfoMap.get(m.uuid) || { key: 'round 1', label: 'Round 1', order: 1 };
+      if (!map.has(info.key)) {
+        map.set(info.key, { ...info, count: 0 });
+      }
+      map.get(info.key)!.count += 1;
+    });
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.label.localeCompare(b.label);
+    });
+  }, [scheduledMatches, matchRoundInfoMap]);
+
   // Filtered Matches
   const filteredMatches = useMemo(() => {
     return scheduledMatches.filter((match) => {
@@ -427,6 +558,12 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
         if (selectedPool !== 'NO_POOL' && match.poolName !== selectedPool) return false;
       }
 
+      // Round filter
+      if (selectedRound !== 'ALL') {
+        const rInfo = matchRoundInfoMap.get(match.uuid);
+        if (!rInfo || rInfo.key !== selectedRound) return false;
+      }
+
       // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -438,7 +575,7 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
         );
 
         const matchPool = match.poolName?.toLowerCase() || '';
-        const matchRound = match.roundName?.toLowerCase() || '';
+        const matchRound = (matchRoundInfoMap.get(match.uuid)?.label || match.roundName || '').toLowerCase();
         const umpire = match.umpirePhone?.toLowerCase() || '';
         const teamAName = teamA?.teamName?.toLowerCase() || '';
         const teamBName = teamB?.teamName?.toLowerCase() || '';
@@ -485,13 +622,43 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
       const idB = typeof b.id === 'number' ? b.id : (b.matchNumber || 0);
       return idA - idB;
     });
-  }, [scheduledMatches, statusFilter, selectedPool, searchQuery, registrations]);
+  }, [scheduledMatches, statusFilter, selectedPool, selectedRound, searchQuery, registrations, matchRoundInfoMap]);
 
-  const hasActiveFilters = statusFilter !== 'ALL' || selectedPool !== 'ALL' || searchQuery.trim() !== '';
+  const [collapsedRounds, setCollapsedRounds] = useState<Record<string, boolean>>({});
+
+  const toggleRoundCollapse = (roundKey: string) => {
+    setCollapsedRounds((prev) => ({ ...prev, [roundKey]: !prev[roundKey] }));
+  };
+
+  // Group filtered matches cleanly by tournament round in natural progression order
+  const groupedByRound = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; order: number; matches: Match[] }>();
+    filteredMatches.forEach((m) => {
+      const info = matchRoundInfoMap.get(m.uuid) || { key: 'round 1', label: 'Round 1', order: 1 };
+      if (!map.has(info.key)) {
+        map.set(info.key, {
+          key: info.key,
+          label: info.label,
+          order: info.order,
+          matches: [],
+        });
+      }
+      map.get(info.key)!.matches.push(m);
+    });
+
+    return Array.from(map.values()).sort((a, b) => {
+      if (a.order !== b.order) return a.order - b.order;
+      return a.label.localeCompare(b.label);
+    });
+  }, [filteredMatches, matchRoundInfoMap]);
+
+  const hasActiveFilters =
+    statusFilter !== 'ALL' || selectedPool !== 'ALL' || selectedRound !== 'ALL' || searchQuery.trim() !== '';
 
   const resetFilters = () => {
     setStatusFilter('ALL');
     setSelectedPool('ALL');
+    setSelectedRound('ALL');
     setSearchQuery('');
   };
 
@@ -518,9 +685,45 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
             Assign courts, set match dates/times, and add umpire contacts for scheduled matches.
           </p>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3 bg-background/60 px-2.5 py-1 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl border border-border/50 text-[10px] sm:text-xs text-text-muted font-medium self-start sm:self-auto shrink-0">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-          <span>{scheduledMatches.length} Scheduled Matches</span>
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 bg-background/60 px-2.5 py-1 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl border border-border/50 text-[10px] sm:text-xs text-text-muted font-medium shrink-0">
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+            <span>{scheduledMatches.length} Scheduled Matches</span>
+          </div>
+
+          {/* Slide / List Segmented Pill Toggle */}
+          <div
+            className="inline-flex items-center p-1 rounded-full border shadow-xs shrink-0"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              title="List View"
+              className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                viewMode === 'list'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('slide')}
+              title="Slide View"
+              className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                viewMode === 'slide'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              <GalleryHorizontal className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -638,85 +841,132 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
           </button>
         </div>
 
-        {/* 2. Pool Filters & Search Bar Toolbar */}
-        <div className="p-2.5 sm:p-3 bg-surface border border-border/80 rounded-xl sm:rounded-2xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3 shadow-2xs">
-          {/* Pool Selection Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 py-1 shrink-0">
-              <Layers className="w-3.5 h-3.5 text-primary" />
-              <span>Pool:</span>
-            </div>
+        {/* 2. Round / Pool Filters & Search Bar Toolbar */}
+        <div className="p-2.5 sm:p-3 bg-surface border border-border/80 rounded-xl sm:rounded-2xl flex flex-col gap-2.5 sm:gap-3 shadow-2xs">
+          {/* Round Filter Pills */}
+          {availableRounds.length > 0 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+              <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 py-1 shrink-0">
+                <Trophy className="w-3.5 h-3.5 text-primary" />
+                <span>Round:</span>
+              </div>
 
-            <button
-              onClick={() => setSelectedPool('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${selectedPool === 'ALL'
-                ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
-                : 'bg-background hover:bg-white/5 border border-border text-foreground/70'
-                }`}
-            >
-              All ({scheduledMatches.length})
-            </button>
-
-            {pools.map((pool) => {
-              const poolCount = scheduledMatches.filter((m) => m.poolName === pool).length;
-              return (
-                <button
-                  key={pool}
-                  onClick={() => setSelectedPool(pool)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${selectedPool === pool
-                    ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
-                    : 'bg-background hover:bg-white/5 border border-border text-foreground/70'
-                    }`}
-                >
-                  {pool} ({poolCount})
-                </button>
-              );
-            })}
-
-            {hasNonPoolMatches && (
               <button
-                onClick={() => setSelectedPool('NO_POOL')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${selectedPool === 'NO_POOL'
-                  ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
-                  : 'bg-background hover:bg-white/5 border border-border text-foreground/70'
-                  }`}
+                type="button"
+                onClick={() => setSelectedRound('ALL')}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  selectedRound === 'ALL'
+                    ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                    : 'bg-background hover:bg-primary/5 border border-border text-foreground/75'
+                }`}
               >
-                Playoffs / Knockouts ({scheduledMatches.filter((m) => !m.poolName).length})
+                All ({scheduledMatches.length})
               </button>
-            )}
-          </div>
 
-          {/* Search Input & Reset Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="relative flex-1 md:w-64">
-              <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                placeholder="Search team, player, umpire..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-text-muted/60 focus:outline-none focus:border-primary transition-colors"
-              />
-              {searchQuery && (
+              {availableRounds.map((round) => (
                 <button
-                  onClick={() => setSearchQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground"
+                  key={round.key}
+                  type="button"
+                  onClick={() => setSelectedRound(round.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    selectedRound === round.key
+                      ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                      : 'bg-background hover:bg-primary/5 border border-border text-foreground/75'
+                  }`}
                 >
-                  <X className="w-3.5 h-3.5" />
+                  {round.label} ({round.count})
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Pool Filter Pills (Only shown for Pool / League tournaments) + Search Input */}
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 sm:gap-3">
+            {pools.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+                <div className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-text-muted px-2 py-1 shrink-0">
+                  <Layers className="w-3.5 h-3.5 text-primary" />
+                  <span>Pool:</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedPool('ALL')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    selectedPool === 'ALL'
+                      ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                      : 'bg-background hover:bg-primary/5 border border-border text-foreground/75'
+                  }`}
+                >
+                  All ({scheduledMatches.length})
+                </button>
+
+                {pools.map((pool) => {
+                  const poolCount = scheduledMatches.filter((m) => m.poolName === pool).length;
+                  return (
+                    <button
+                      key={pool}
+                      type="button"
+                      onClick={() => setSelectedPool(pool)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                        selectedPool === pool
+                          ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                          : 'bg-background hover:bg-primary/5 border border-border text-foreground/75'
+                      }`}
+                    >
+                      {pool} ({poolCount})
+                    </button>
+                  );
+                })}
+
+                {hasNonPoolMatches && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPool('NO_POOL')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                      selectedPool === 'NO_POOL'
+                        ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                        : 'bg-background hover:bg-primary/5 border border-border text-foreground/75'
+                    }`}
+                  >
+                    Playoffs / Knockouts ({scheduledMatches.filter((m) => !m.poolName).length})
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Search Input & Reset Button */}
+            <div className="flex items-center gap-2 shrink-0 flex-1 md:flex-initial">
+              <div className="relative flex-1 md:w-64">
+                <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search team, player, umpire..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-background border border-border text-xs text-foreground placeholder:text-text-muted/60 focus:outline-none focus:border-primary transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {hasActiveFilters && (
+                <button
+                  onClick={resetFilters}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-background hover:bg-primary/5 text-xs font-bold text-foreground/70 hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                  title="Reset All Filters"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Reset</span>
                 </button>
               )}
             </div>
-
-            {hasActiveFilters && (
-              <button
-                onClick={resetFilters}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-background hover:bg-white/5 text-xs font-bold text-foreground/70 hover:text-foreground transition-colors shrink-0"
-                title="Reset All Filters"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Reset</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -733,6 +983,11 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
           {hasActiveFilters && (
             <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
               <span className="font-semibold text-text-muted">Active Filter:</span>
+              {selectedRound !== 'ALL' && (
+                <span className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-primary font-bold">
+                  {availableRounds.find((r) => r.key === selectedRound)?.label || selectedRound}
+                </span>
+              )}
               {statusFilter !== 'ALL' && (
                 <span className="px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-primary font-bold">
                   {statusFilter}
@@ -753,30 +1008,113 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {scheduledMatches.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-2xl bg-surface/30">
-            <Play className="w-12 h-12 text-text-muted/40 mb-4" />
-            <p className="text-lg font-bold text-foreground">No matches scheduled yet.</p>
-            <p className="text-sm text-text-muted max-w-sm mt-1">Generate the tournament draw first to see matches here.</p>
-          </div>
-        ) : filteredMatches.length === 0 ? (
-          <div className="col-span-full flex flex-col items-center justify-center py-16 text-center border border-dashed border-border rounded-2xl bg-surface/30 p-6">
-            <Filter className="w-10 h-10 text-text-muted/40 mb-3" />
-            <h4 className="text-sm font-bold text-foreground mb-1">No Matches Found</h4>
-            <p className="text-xs text-text-muted max-w-sm mb-4">
-              No matches match your current filter selection. Try changing the status, pool, or search query.
-            </p>
-            <button
-              onClick={resetFilters}
-              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-primary/20 hover:opacity-90 transition-opacity"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset Filters</span>
-            </button>
-          </div>
-        ) : (
-          filteredMatches.map((match, idx) => {
+      {scheduledMatches.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center border-2 border-dashed border-border rounded-2xl bg-surface/30">
+          <Play className="w-12 h-12 text-text-muted/40 mb-4" />
+          <p className="text-lg font-bold text-foreground">No matches scheduled yet.</p>
+          <p className="text-sm text-text-muted max-w-sm mt-1">Generate the tournament draw first to see matches here.</p>
+        </div>
+      ) : filteredMatches.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-border rounded-2xl bg-surface/30 p-6">
+          <Filter className="w-10 h-10 text-text-muted/40 mb-3" />
+          <h4 className="text-sm font-bold text-foreground mb-1">No Matches Found</h4>
+          <p className="text-xs text-text-muted max-w-sm mb-4">
+            No matches match your current filter selection. Try changing the status, pool, or search query.
+          </p>
+          <button
+            onClick={resetFilters}
+            className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-primary/20 hover:opacity-90 transition-opacity"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset Filters</span>
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {groupedByRound.map((roundGroup) => {
+            const isCollapsed = !!collapsedRounds[roundGroup.key];
+            const roundLiveCount = roundGroup.matches.filter((m) => m.status === 'LIVE' || m.status === 'IN_PROGRESS').length;
+            const roundCompletedCount = roundGroup.matches.filter((m) => m.status === 'COMPLETED').length;
+            const roundReadyCount = roundGroup.matches.filter(
+              (m) => m.status !== 'COMPLETED' && Boolean(m.courtId && m.umpirePhone)
+            ).length;
+            const isAllCompleted = roundGroup.matches.length > 0 && roundCompletedCount === roundGroup.matches.length;
+            const isFinalRound = roundGroup.label.toLowerCase().includes('final') && !roundGroup.label.toLowerCase().includes('quarter') && !roundGroup.label.toLowerCase().includes('semi');
+
+            return (
+              <section key={roundGroup.key} className="space-y-3.5">
+                {/* Round Section Header */}
+                <button
+                  type="button"
+                  onClick={() => toggleRoundCollapse(roundGroup.key)}
+                  className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border transition-all hover:border-primary/40 cursor-pointer text-left shadow-2xs"
+                  style={{
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isFinalRound
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25'
+                          : 'bg-primary/12 text-primary border border-primary/20'
+                      }`}
+                    >
+                      {isFinalRound ? <Trophy className="w-4 h-4" /> : <Layers className="w-4 h-4" />}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h3 className="text-sm sm:text-base font-black text-foreground tracking-tight truncate">
+                          {roundGroup.label}
+                        </h3>
+                        <span
+                          className="px-2 py-0.5 rounded-full border text-[10px] font-black font-mono tabular-nums text-text-muted shrink-0"
+                          style={{
+                            backgroundColor: 'var(--athlon-surface)',
+                            borderColor: 'var(--athlon-border)',
+                          }}
+                        >
+                          {roundGroup.matches.length} {roundGroup.matches.length === 1 ? 'Match' : 'Matches'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {roundLiveCount > 0 && (
+                      <span className="px-2 py-0.5 rounded-full bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                        {roundLiveCount} Live
+                      </span>
+                    )}
+                    {isAllCompleted ? (
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[9.5px] font-black uppercase tracking-wider">
+                        Completed
+                      </span>
+                    ) : roundReadyCount > 0 ? (
+                      <span className="hidden xs:inline-flex px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-[9.5px] font-black uppercase tracking-wider">
+                        {roundReadyCount}/{roundGroup.matches.length} Ready
+                      </span>
+                    ) : null}
+                    <ChevronDown
+                      className={`w-4 h-4 text-text-muted transition-transform duration-200 ${
+                        isCollapsed ? '-rotate-90' : 'rotate-0'
+                      }`}
+                    />
+                  </div>
+                </button>
+
+                {/* Round Matches Grid / Slide Carousel */}
+                {!isCollapsed && (
+                  <div
+                    className={
+                      viewMode === 'slide'
+                        ? 'flex gap-3.5 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-2 scrollbar-none items-stretch'
+                        : 'grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5'
+                    }
+                  >
+                    {roundGroup.matches.map((match, idx) => {
             const teamA = registrations.find(r => r.registrationUuid === match.teamARegistrationUuid || r.uuid === match.teamARegistrationUuid);
             const teamB = registrations.find(r => r.registrationUuid === match.teamBRegistrationUuid || r.uuid === match.teamBRegistrationUuid);
             const isLive = match.status === 'LIVE';
@@ -813,7 +1151,9 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
             return (
               <div
                 key={match.uuid || idx}
-                className="group relative bg-surface-elevated border border-border/80 hover:border-primary/40 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 flex flex-col justify-between shadow-2xs sm:shadow-lg hover:shadow-primary/5 transition-all duration-300 overflow-hidden"
+                className={`group relative bg-surface-elevated border border-border/80 hover:border-primary/40 rounded-xl sm:rounded-2xl p-3.5 sm:p-6 flex flex-col justify-between shadow-2xs sm:shadow-lg hover:shadow-primary/5 transition-all duration-300 overflow-hidden ${
+                  viewMode === 'slide' ? 'w-[86vw] max-w-[380px] sm:w-[440px] shrink-0 snap-center sm:snap-start' : ''
+                }`}
               >
                 {/* Gradient Accent Bar */}
                 <div
@@ -882,123 +1222,120 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
                   </div>
 
                   {/* Teams vs Teams Showcase */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 relative">
-
+                  <div
+                    className="rounded-2xl border p-2.5 sm:p-3 mb-5 space-y-2.5"
+                    style={{
+                      backgroundColor: 'var(--athlon-surface)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
                     {/* Team A Card */}
-                    <div className="p-4 bg-background/60 border border-border/60 rounded-xl flex flex-col justify-between space-y-3">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <h4 className={`font-extrabold text-base leading-tight truncate ${teamA ? 'text-foreground' : 'text-text-muted italic'}`}>
-                            {teamA ? teamA.teamName : 'TBD (Winner)'}
-                          </h4>
-                          {teamA && (
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {teamA.players && teamA.players.length >= 2 ? (
-                                <div className="flex -space-x-1.5 items-center">
-                                  {teamA.players.slice(0, 2).map((p, idx) => (
-                                    <img
-                                      key={idx}
-                                      src={resolvePlayerPhoto(p)}
-                                      alt={p.playerName}
-                                      className="w-5 h-5 rounded-full object-cover border border-background shadow-xs"
-                                    />
-                                  ))}
-                                </div>
-                              ) : (
-                                <Users className="w-4 h-4 text-primary" />
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Team A Players */}
-                      {teamA && teamA.players && teamA.players.length > 0 && (
-                        <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+                    <div
+                      className="rounded-xl border px-3 py-2.5 shadow-2xs"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      {teamA && teamA.players && teamA.players.length > 0 ? (
+                        <div className="flex flex-col gap-2">
                           {teamA.players.map((p, pIdx) => {
                             const photoUrl = resolvePlayerPhoto(p);
                             return (
-                              <div key={pIdx} className="flex items-center justify-between text-xs py-0.5">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <div className="w-5 h-5 rounded-full overflow-hidden border border-primary/30 bg-surface shrink-0 shadow-sm">
+                              <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                  <div className="w-7 h-7 rounded-full overflow-hidden border border-primary/25 bg-surface shrink-0 shadow-2xs">
                                     <img
                                       src={photoUrl}
                                       alt={p.playerName}
                                       className="w-full h-full object-cover"
                                     />
                                   </div>
-                                  <span className="font-semibold text-foreground/90 truncate">{p.playerName}</span>
+                                  <span className="text-[13px] font-bold text-foreground truncate">
+                                    {p.playerName}
+                                  </span>
                                 </div>
                                 {p.phoneNumber && (
-                                  <span className="text-[10px] font-mono text-text-muted bg-surface px-1.5 py-0.5 rounded border border-border/40 shrink-0 ml-2">
-                                    {p.phoneNumber}
+                                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-text-muted shrink-0">
+                                    <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                    <span>{p.phoneNumber}</span>
                                   </span>
                                 )}
                               </div>
                             );
                           })}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2.5 py-0.5">
+                          <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                            <Users className="w-3.5 h-3.5 text-primary" />
+                          </div>
+                          <span className={`text-[13px] font-bold truncate ${teamA ? 'text-foreground' : 'text-text-muted italic'}`}>
+                            {teamA ? teamA.teamName : 'TBD (Winner)'}
+                          </span>
                         </div>
                       )}
                     </div>
 
-                    {/* VS Badge */}
-                    <div className="hidden sm:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-surface-elevated border border-border text-primary font-black text-xs items-center justify-center shadow-lg z-10">
-                      VS
+                    {/* Centered VS Divider */}
+                    <div className="flex items-center gap-2.5 px-1">
+                      <div className="h-px flex-1 bg-border/60" />
+                      <span
+                        className="px-2.5 py-0.5 rounded-full text-[10px] font-black italic uppercase tracking-widest border text-emerald-600 dark:text-emerald-400 shadow-2xs"
+                        style={{
+                          backgroundColor: 'var(--athlon-card)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        VS
+                      </span>
+                      <div className="h-px flex-1 bg-border/60" />
                     </div>
 
                     {/* Team B Card */}
-                    <div className="p-4 bg-background/60 border border-border/60 rounded-xl flex flex-col justify-between space-y-3">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 mb-1">
-                          <h4 className={`font-extrabold text-base leading-tight truncate ${teamB ? 'text-foreground' : 'text-text-muted italic'}`}>
-                            {teamB ? teamB.teamName : 'TBD (Winner)'}
-                          </h4>
-                          {teamB && (
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {teamB.players && teamB.players.length >= 2 ? (
-                                <div className="flex -space-x-1.5 items-center">
-                                  {teamB.players.slice(0, 2).map((p, idx) => (
-                                    <img
-                                      key={idx}
-                                      src={resolvePlayerPhoto(p)}
-                                      alt={p.playerName}
-                                      className="w-5 h-5 rounded-full object-cover border border-background shadow-xs"
-                                    />
-                                  ))}
-                                </div>
-                              ) : (
-                                <Users className="w-4 h-4 text-emerald-400" />
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Team B Players */}
-                      {teamB && teamB.players && teamB.players.length > 0 && (
-                        <div className="flex flex-col gap-2 pt-2 border-t border-border/40">
+                    <div
+                      className="rounded-xl border px-3 py-2.5 shadow-2xs"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      {teamB && teamB.players && teamB.players.length > 0 ? (
+                        <div className="flex flex-col gap-2">
                           {teamB.players.map((p, pIdx) => {
                             const photoUrl = resolvePlayerPhoto(p);
                             return (
-                              <div key={pIdx} className="flex items-center justify-between text-xs py-0.5">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <div className="w-5 h-5 rounded-full overflow-hidden border border-emerald-500/30 bg-surface shrink-0 shadow-sm">
+                              <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                  <div className="w-7 h-7 rounded-full overflow-hidden border border-emerald-500/25 bg-surface shrink-0 shadow-2xs">
                                     <img
                                       src={photoUrl}
                                       alt={p.playerName}
                                       className="w-full h-full object-cover"
                                     />
                                   </div>
-                                  <span className="font-semibold text-foreground/90 truncate">{p.playerName}</span>
+                                  <span className="text-[13px] font-bold text-foreground truncate">
+                                    {p.playerName}
+                                  </span>
                                 </div>
                                 {p.phoneNumber && (
-                                  <span className="text-[10px] font-mono text-text-muted bg-surface px-1.5 py-0.5 rounded border border-border/40 shrink-0 ml-2">
-                                    {p.phoneNumber}
+                                  <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-text-muted shrink-0">
+                                    <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                    <span>{p.phoneNumber}</span>
                                   </span>
                                 )}
                               </div>
                             );
                           })}
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2.5 py-0.5">
+                          <div className="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                            <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          </div>
+                          <span className={`text-[13px] font-bold truncate ${teamB ? 'text-foreground' : 'text-text-muted italic'}`}>
+                            {teamB ? teamB.teamName : 'TBD (Winner)'}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -1022,7 +1359,7 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
                         <option value="">Select a court...</option>
                         {courts.map(c => (
                           <option key={c.id} value={c.id}>
-                            {c.name} {c.streamKey ? '(Video Stream)' : '(Score Only)'}
+                            {c.name}
                           </option>
                         ))}
                       </select>
@@ -1108,24 +1445,25 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
                   </div>
 
                   {/* Summary / Save Button */}
-                  <div className="flex items-center justify-between pt-2 border-t border-border/40">
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40">
                     <div className="text-[11px] text-text-muted">
                       {assignedCourt ? (
-                        <span className="text-emerald-400 font-bold flex items-center gap-1">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Assigned to {assignedCourt.name}
                         </span>
                       ) : (
-                        <span className="text-amber-400/90 font-medium flex items-center gap-1">
+                        <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
                           <AlertCircle className="w-3.5 h-3.5" /> Select court to assign
                         </span>
                       )}
                     </div>
 
-                    {isEditing && (
+                    {isEditing ? (
                       <button
+                        type="button"
                         onClick={() => handleSaveMatch(match.uuid)}
                         disabled={isSaving}
-                        className="px-5 py-2 bg-primary hover:bg-primary/90 text-black font-bold text-xs rounded-lg flex items-center gap-2 shadow-md shadow-primary/20 transition-all"
+                        className="px-5 py-2 bg-primary hover:bg-primary/90 text-black font-bold text-xs rounded-lg flex items-center gap-2 shadow-md shadow-primary/20 transition-all disabled:opacity-60"
                       >
                         {isSaving ? (
                           <span className="animate-pulse">Saving...</span>
@@ -1135,15 +1473,28 @@ export function MatchSetupSettings({ tournamentId }: MatchSetupSettingsProps) {
                           </>
                         )}
                       </button>
-                    )}
+                    ) : (savedMatches[match.uuid] || match.courtId || match.umpirePhone || match.scheduledTime) ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="px-4 py-2 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 font-bold text-xs rounded-lg flex items-center gap-1.5 cursor-default"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Saved
+                      </button>
+                    ) : null}
                   </div>
                 </div>
 
               </div>
+                    );
+                  })}
+                  </div>
+                )}
+              </section>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
     </div>
   );

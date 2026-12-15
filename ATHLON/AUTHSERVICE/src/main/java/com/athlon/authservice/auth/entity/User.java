@@ -27,7 +27,7 @@ public class User {
     @Column(name = "useruuid", updatable = false, nullable = false, unique = true)
     private UUID userUuid;
 
-    @Column(name = "email", nullable = false, unique = true, length = 255)
+    @Column(name = "email", nullable = true, unique = true, length = 255)
     private String email;
 
     @Column(name = "isactive")

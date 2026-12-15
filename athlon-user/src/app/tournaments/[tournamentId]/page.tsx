@@ -53,6 +53,7 @@ import {
   Registration,
 } from '@/lib/api/tournaments';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { AthlonLogo } from '@/components/common/AthlonLogo';
 import { BracketViewer } from '@/components/tournaments/BracketViewer';
 import { StandingsTable, PoolStanding } from '@/components/tournaments/StandingsTable';
 import { TournamentWinnersPodium } from '@/components/tournaments/TournamentWinnersPodium';
@@ -1317,25 +1318,8 @@ export default function PublicTournamentDetailsPage() {
           style={{ borderColor: 'var(--athlon-border)' }}
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div
-                className="w-11 h-11 rounded-2xl flex items-center justify-center text-primary group-hover:scale-105 transition-transform shadow-lg shadow-primary/20"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  border: '1px solid var(--athlon-border)',
-                }}
-              >
-                <Trophy className="w-6 h-6 text-primary" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black tracking-tight text-foreground leading-none">ATHLON</span>
-                <span
-                  className="text-[10px] font-mono font-bold tracking-widest uppercase leading-tight mt-0.5"
-                  style={{ color: 'var(--athlon-primary)' }}
-                >
-                  Tournaments
-                </span>
-              </div>
+            <Link href="/" className="flex items-center gap-3 group shrink-0">
+              <AthlonLogo height={44} />
             </Link>
 
             <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">

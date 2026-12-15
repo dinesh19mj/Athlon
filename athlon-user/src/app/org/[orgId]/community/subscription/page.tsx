@@ -32,6 +32,7 @@ import {
   CommunitySubscriptionPlan
 } from '@/lib/api/communitySubscription';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 export default function CommunitySubscriptionHubPage() {
   const params = useParams();
@@ -166,7 +167,12 @@ export default function CommunitySubscriptionHubPage() {
         paymentReference: `WEB_COMMUNITY_${Date.now()}`,
       });
       setEntitlements(updated);
-      setSuccessMessage(`Successfully switched to ${planCode === 'COMMUNITY_PRO' ? 'Community Pro' : 'Community Free'}!`);
+      await useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'COMMUNITY');
+      if (updated?.pendingRequestStatus === 'PENDING') {
+        setSuccessMessage(`Upgrade request for Community Pro submitted for Admin Approval! Your plan will activate once approved.`);
+      } else {
+        setSuccessMessage(`Successfully switched to ${planCode === 'COMMUNITY_PRO' ? 'Community Pro' : 'Community Free'}!`);
+      }
     } catch (err: any) {
       console.error('Subscription failed:', err);
       const msg = err?.data?.message || err?.message || 'Subscription activation failed. Please try again.';
@@ -249,6 +255,24 @@ export default function CommunitySubscriptionHubPage() {
             <button onClick={() => setErrorMessage(null)} className="text-xs opacity-70 hover:opacity-100">
               ✕
             </button>
+          </div>
+        )}
+
+        {/* ── PENDING ADMIN APPROVAL BANNER ──────────────────────────── */}
+        {entitlements?.pendingRequestStatus === 'PENDING' && (
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3 shadow-sm">
+            <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse text-amber-500" />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-foreground">Upgrade Request Pending Admin Approval</span>
+                <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                  PENDING APPROVAL
+                </span>
+              </div>
+              <p className="text-xs text-text-secondary leading-relaxed">
+                You have requested an upgrade to <strong className="text-foreground">{entitlements.pendingPlanName || 'Community Pro'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current tier remains active until the platform administrator approves the request.
+              </p>
+            </div>
           </div>
         )}
 

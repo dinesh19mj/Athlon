@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useParams, useSearchParams, useRouter } from 'next/navigation';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { useOrgRole } from '@/hooks/use-org-role';
 import {
@@ -38,13 +38,13 @@ import { ClubPermissionMatrixView } from '@/components/club/ClubPermissionMatrix
 import OrganizerRolesPermissionsView from '@/components/organizer/OrganizerRolesPermissionsView';
 import VenueRolesPermissionsView from '@/components/venue/VenueRolesPermissionsView';
 import { OrganizationProfileEditor } from '@/components/academy/OrganizationProfileEditor';
-import { VenueProfileEditor } from '@/components/venue/VenueProfileEditor';
 import { OrganizationPaymentsSettings } from '@/components/organization/OrganizationPaymentsSettings';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { CommunityService, CommunityResponse } from '@/lib/api/community';
 import { SubscriptionService, SubscriptionPackage, OrganizationSubscriptionResponse } from '@/lib/api/subscription';
 
 function SettingsContent() {
+  const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const orgId = (params?.orgId as string) || '';
@@ -60,18 +60,18 @@ function SettingsContent() {
 
   const tabQuery = searchParams.get('tab');
   const [activeTab, setActiveTab] = useState<
-    'profile' | 'amenities' | 'permissions' | 'appearance' | 'notifications' | 'payments' | 'billing' | 'danger'
+    'profile' | 'permissions' | 'appearance' | 'notifications' | 'payments' | 'billing' | 'danger'
   >('profile');
 
   useEffect(() => {
     if (tabQuery) {
       if (tabQuery === 'venue-hours' || tabQuery === 'amenities') {
-        setActiveTab('amenities');
+        router.replace(`/org/${org.id}/venue/facilities?tab=amenities`);
       } else if (['profile', 'permissions', 'appearance', 'notifications', 'payments', 'billing', 'danger'].includes(tabQuery)) {
         setActiveTab(tabQuery as any);
       }
     }
-  }, [tabQuery]);
+  }, [tabQuery, org.id, router]);
 
   const isVenueOrg = org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER';
   const isCommunityOrg = org.type === 'COMMUNITY';
@@ -319,17 +319,10 @@ function SettingsContent() {
       items: [
         {
           id: 'profile' as const,
-          label: org.type === 'ACADEMY' ? 'Academy Profile' : org.type === 'COACH' ? 'Coach Credentials' : org.type === 'CLUB' ? 'Club Profile' : 'Organization Profile',
-          description: 'Brand logo, cover photo, sports & address',
+          label: isVenueOrg ? 'Court Profile' : org.type === 'ACADEMY' ? 'Academy Profile' : org.type === 'COACH' ? 'Coach Credentials' : org.type === 'CLUB' ? 'Club Profile' : org.type === 'ORGANIZER' ? 'Organizer Profile' : 'Organization Profile',
+          description: isVenueOrg ? 'Venue logo, cover photo, courts & address' : 'Brand logo, cover photo, sports & address',
           icon: Building2,
           show: true,
-        },
-        {
-          id: 'amenities' as const,
-          label: 'Amenities & Hours',
-          description: 'Facility operating hours & court specs',
-          icon: Clock,
-          show: isVenueOrg,
         },
       ],
     },
@@ -400,7 +393,7 @@ function SettingsContent() {
 
   const currentTabMeta = {
     profile: {
-      title: org.type === 'ACADEMY' ? 'Academy Profile & Identity' : org.type === 'COACH' ? 'Coach Credentials' : org.type === 'CLUB' ? 'Club Profile' : 'Organization Profile',
+      title: isVenueOrg ? 'Court Profile & Identity' : org.type === 'ACADEMY' ? 'Academy Profile & Identity' : org.type === 'COACH' ? 'Coach Credentials' : org.type === 'CLUB' ? 'Club Profile' : org.type === 'ORGANIZER' ? 'Organizer Profile & Identity' : 'Organization Profile',
       category: 'IDENTITY & PREMISES',
       desc: 'Fine-tune your brand logo, cover photos, contact details, geo-location, and featured sports.',
       icon: Building2,
@@ -686,29 +679,19 @@ function SettingsContent() {
             >
               <Building2 className="w-4 h-4 shrink-0" />
               <span className="whitespace-nowrap">
-                {org.type === 'ACADEMY'
-                  ? 'Academy Profile'
-                  : org.type === 'COACH'
-                    ? 'Coach Profile'
-                    : org.type === 'CLUB'
-                      ? 'Club Profile'
-                      : 'Profile'}
+                {isVenueOrg
+                  ? 'Court Profile'
+                  : org.type === 'ACADEMY'
+                    ? 'Academy Profile'
+                    : org.type === 'COACH'
+                      ? 'Coach Profile'
+                      : org.type === 'CLUB'
+                        ? 'Club Profile'
+                        : org.type === 'ORGANIZER'
+                          ? 'Organizer Profile'
+                          : 'Profile'}
               </span>
             </button>
-
-            {/* 2. Venue Amenities & Hours Tab */}
-            {isVenueOrg && (
-              <button
-                onClick={() => setActiveTab('amenities')}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 active:scale-95 ${activeTab === 'amenities'
-                  ? 'bg-primary text-black font-black shadow-md shadow-primary/20'
-                  : 'text-foreground/75 hover:bg-foreground/5 hover:text-foreground border border-transparent'
-                  }`}
-              >
-                <Clock className="w-4 h-4 shrink-0" />
-                <span className="whitespace-nowrap">Amenities</span>
-              </button>
-            )}
 
             {(org.type === 'ACADEMY' || org.type === 'CLUB' || org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || isVenueOrg) && isAdmin && (
               <button
@@ -823,43 +806,39 @@ function SettingsContent() {
                           key={item.id}
                           type="button"
                           onClick={() => setActiveTab(item.id as any)}
-                          className={`w-full text-left p-2.5 rounded-2xl transition-all duration-200 group flex items-center justify-between relative overflow-hidden ${
-                            isActive
+                          className={`w-full text-left p-2.5 rounded-2xl transition-all duration-200 group flex items-center justify-between relative overflow-hidden ${isActive
                               ? isDanger
                                 ? 'bg-red-500/15 text-red-400 border border-red-500/35 shadow-sm'
                                 : 'bg-primary text-black font-black shadow-md shadow-primary/25 border border-primary'
                               : 'text-foreground/75 hover:text-foreground hover:bg-foreground/[0.04] border border-transparent'
-                          }`}
+                            }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${
-                                isActive
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${isActive
                                   ? isDanger
                                     ? 'bg-red-500 text-white'
                                     : 'bg-black text-primary'
                                   : 'bg-foreground/5 text-foreground/70 group-hover:bg-primary/10 group-hover:text-primary'
-                              }`}
+                                }`}
                             >
                               <IconComp className="w-4 h-4" />
                             </div>
 
                             <div className="min-w-0 flex-1">
                               <div
-                                className={`text-xs font-bold truncate leading-tight ${
-                                  isActive ? (isDanger ? 'text-red-400 font-black' : 'text-black font-black') : 'text-foreground font-bold'
-                                }`}
+                                className={`text-xs font-bold truncate leading-tight ${isActive ? (isDanger ? 'text-red-400 font-black' : 'text-black font-black') : 'text-foreground font-bold'
+                                  }`}
                               >
                                 {item.label}
                               </div>
                               <div
-                                className={`text-[10px] truncate leading-tight mt-0.5 font-medium ${
-                                  isActive
+                                className={`text-[10px] truncate leading-tight mt-0.5 font-medium ${isActive
                                     ? isDanger
                                       ? 'text-red-400/80'
                                       : 'text-black/70'
                                     : 'text-foreground/50'
-                                }`}
+                                  }`}
                               >
                                 {item.description}
                               </div>
@@ -867,13 +846,12 @@ function SettingsContent() {
                           </div>
 
                           <ChevronRight
-                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-                              isActive
+                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isActive
                                 ? isDanger
                                   ? 'text-red-400 translate-x-0.5'
                                   : 'text-black translate-x-0.5'
                                 : 'text-foreground/25 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
-                            }`}
+                              }`}
                           />
                         </button>
                       );
@@ -969,13 +947,6 @@ function SettingsContent() {
             </div>
           )}
 
-          {/* 2. Venue Amenities & Hours Tab */}
-          {activeTab === 'amenities' && isVenueOrg && (
-            <div className="animate-in fade-in duration-300">
-              <VenueProfileEditor orgId={org.id} />
-            </div>
-          )}
-
           {/* Permissions Tab */}
           {activeTab === 'permissions' && org.type === 'ACADEMY' && (
             <div className="animate-in fade-in duration-300">
@@ -1002,7 +973,7 @@ function SettingsContent() {
           )}
 
           {/* Other Tabs in Card */}
-          {activeTab !== 'profile' && activeTab !== 'amenities' && !(activeTab === 'permissions' && (org.type === 'ACADEMY' || org.type === 'CLUB' || org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || isVenueOrg)) && (
+          {activeTab !== 'profile' && !(activeTab === 'permissions' && (org.type === 'ACADEMY' || org.type === 'CLUB' || org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || isVenueOrg)) && (
             <div
               className="rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 md:p-9 border shadow-xl relative overflow-hidden backdrop-blur-md transition-all"
               style={{
@@ -1326,166 +1297,281 @@ function SettingsContent() {
                           subscription?.subscriptionPackage ||
                           (Array.isArray(availablePackages)
                             ? availablePackages.find(
-                                (p) =>
-                                  p &&
-                                  ((p.workspaceType && String(p.workspaceType).toUpperCase() === orgTypeStr) ||
-                                    (p.name && p.name.toUpperCase().includes(orgTypeStr)))
-                              )
+                              (p) =>
+                                p &&
+                                ((p.workspaceType && String(p.workspaceType).toUpperCase() === orgTypeStr) ||
+                                  (p.name && p.name.toUpperCase().includes(orgTypeStr)))
+                            )
                             : null) ||
                           null;
-                        const planName = activePkg?.name || `${org.type || 'Workspace'} Pro`;
-                        const planPrice = activePkg?.price !== undefined ? `₹${Number(activePkg.price).toLocaleString('en-IN')}` : '₹2,999';
-                        const planPeriod = activePkg?.durationMonths ? (activePkg.durationMonths === 1 ? '/ month' : `/${activePkg.durationMonths} mo`) : activePkg?.period ? `/${activePkg.period}` : '/ month';
+
+                        // Canonical display name for plan
+                        let planName = activePkg?.name || '';
+                        if (!planName || planName.trim().toLowerCase() === 'pro') {
+                          if (org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' || (org.type as string) === 'VENUE') {
+                            planName = 'Venue Professional';
+                          } else if (org.type === 'ORGANIZER' || org.type === 'TOURNAMENT') {
+                            planName = 'Tournament Professional';
+                          } else if (org.type === 'ACADEMY') {
+                            planName = 'Academy Pro';
+                          } else if (org.type === 'CLUB') {
+                            planName = 'Club Access Pass';
+                          } else if (org.type === 'COACH') {
+                            planName = 'Coach Pro Pass';
+                          } else if (org.type === 'COMMUNITY') {
+                            planName = 'Community Pro';
+                          } else {
+                            planName = 'Athlon Pro';
+                          }
+                        }
+
+                        const nameUpper = planName.toUpperCase();
+                        const isFree = nameUpper.includes('FREE') || nameUpper.includes('GRASSROOTS') || nameUpper.includes('TRIAL');
+                        const isPro = nameUpper.includes('PRO') || nameUpper.includes('PROFESSIONAL');
+                        const isStarter = nameUpper.includes('STARTER');
+                        const isBusiness = nameUpper.includes('BUSINESS');
+                        const isEnterprise = nameUpper.includes('ENTERPRISE');
+
+                        // Numerical price resolution
+                        let numericAmount: number | null = null;
+                        if (activePkg?.price !== null && activePkg?.price !== undefined) {
+                          const n = Number(activePkg.price);
+                          if (!isNaN(n) && (n > 0 || isFree)) {
+                            numericAmount = n;
+                          }
+                        }
+                        if (numericAmount === null && (activePkg as any)?.monthlyPrice !== undefined) {
+                          const n = Number((activePkg as any).monthlyPrice);
+                          if (!isNaN(n) && (n > 0 || isFree)) {
+                            numericAmount = n;
+                          }
+                        }
+
+                        // Fallback to standard price for the vertical if unpopulated or incorrectly 0 for paid plan
+                        if (numericAmount === null || (numericAmount === 0 && !isFree)) {
+                          if (org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' || (org.type as string) === 'VENUE') {
+                            numericAmount = isPro ? 999 : isStarter ? 499 : isBusiness ? 2499 : isEnterprise ? 4999 : 0;
+                          } else if (org.type === 'ORGANIZER' || org.type === 'TOURNAMENT') {
+                            numericAmount = isPro ? 1999 : isStarter ? 499 : 4999;
+                          } else if (org.type === 'ACADEMY') {
+                            numericAmount = isPro ? 1499 : isStarter ? 499 : isBusiness ? 2999 : 0;
+                          } else if (org.type === 'CLUB') {
+                            numericAmount = 249;
+                          } else if (org.type === 'COACH') {
+                            numericAmount = 299;
+                          } else if (org.type === 'COMMUNITY') {
+                            numericAmount = 199;
+                          } else {
+                            numericAmount = isPro ? 999 : 0;
+                          }
+                        }
+
+                        const planPrice = numericAmount !== null && numericAmount > 0 ? `₹${numericAmount.toLocaleString('en-IN')}` : '₹0';
+                        const planPeriod = activePkg?.durationMonths
+                          ? (activePkg.durationMonths === 1 ? '/ month' : `/${activePkg.durationMonths} mo`)
+                          : (org.type === 'ORGANIZER' || org.type === 'TOURNAMENT')
+                            ? '/ pack'
+                            : '/ month';
                         const planStatus = subscription?.status || ((org as any).isActive ? 'ACTIVE' : 'INACTIVE');
                         const isSubActive = planStatus === 'ACTIVE';
                         const renewalDate = subscription?.endDate
                           ? new Date(subscription.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
                           : 'Continuous Active';
-                        const featuresList = activePkg?.features
+
+                        // Feature highlights tailored to plan and vertical
+                        let featuresList = activePkg?.features
                           ? activePkg.features.split(/[,;\n]/).map(f => f.trim()).filter(Boolean)
+                          : [];
+
+                    if (featuresList.length === 0) {
+                          if (org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' || (org.type as string) === 'VENUE') {
+                      featuresList = isPro
+                        ? [
+                          'Up to 10 Bookable Facilities & Turfs',
+                          'Dynamic Peak & Weekend Pricing Rules',
+                          'Customer CRM, VIP Tiers & Play Passes',
+                          'POS Pro-Shop Billing & Inventory',
+                          'Direct UPI & Online Payment Gateway',
+                        ]
+                        : isStarter
+                          ? [
+                            'Up to 3 Bookable Facilities & Turfs',
+                            'Dynamic Peak & Weekend Pricing',
+                            'Recurring Batch Reservations',
+                            'Direct UPI & Payment Gateway',
+                          ]
                           : [
-                              `${org.type === 'ORGANIZER' ? 'Full Tournament Engine & Draws' : org.type === 'ACADEMY' ? 'Student Batch Management' : org.type === 'CLUB' ? 'Member Access & Court Bookings' : 'Full Workspace Suite'}`,
-                              'Role Governance & Staff Permissions',
-                              'Direct UPI & Online Payment Gateway',
-                            ];
+                            'Full Workspace Suite',
+                            'Role Governance & Staff Permissions',
+                            'Direct UPI & Online Payment Gateway',
+                          ];
+                          } else if (org.type === 'ORGANIZER' || org.type === 'TOURNAMENT') {
+                      featuresList = isPro
+                        ? [
+                          '5 Tournament Publication Credits',
+                          'Advanced Bracket Seeding & Draws',
+                          'Broadcast Studio & Live Overlays',
+                          'Team Championships & Auction Engine',
+                        ]
+                        : [
+                          'Single Tournament Credit',
+                          'Online Player Registration',
+                          'Verified UPI Settlements',
+                        ];
+                          } else {
+                      featuresList = [
+                        `${org.type === 'ACADEMY' ? 'Student Batch Management' : org.type === 'CLUB' ? 'Member Access & Court Bookings' : 'Full Workspace Suite'}`,
+                        'Role Governance & Staff Permissions',
+                        'Direct UPI & Online Payment Gateway',
+                      ];
+                          }
+                        }
 
-                        return (
-                          <div
-                            className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 border shadow-md transition-all"
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                              boxShadow: '0 12px 32px -8px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)',
-                            }}
-                          >
-                            {/* Ambient Glow */}
+                    return (
+                    <div
+                      className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 border shadow-md transition-all"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                        boxShadow: '0 12px 32px -8px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)',
+                      }}
+                    >
+                      {/* Ambient Glow */}
+                      <div
+                        className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-25"
+                        style={{ backgroundColor: 'var(--athlon-primary)' }}
+                      />
+
+                      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-2.5">
                             <div
-                              className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-25"
-                              style={{ backgroundColor: 'var(--athlon-primary)' }}
-                            />
+                              className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs"
+                              style={{
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                borderColor: 'var(--athlon-primary)',
+                                color: 'var(--athlon-primary)',
+                              }}
+                            >
+                              <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
+                            </div>
 
-                            <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                              <div className="space-y-3">
-                                <div className="flex items-center gap-2.5">
-                                  <div
-                                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border flex items-center justify-center text-lg sm:text-xl shrink-0 shadow-xs"
-                                    style={{
-                                      backgroundColor: 'var(--athlon-primary-soft)',
-                                      borderColor: 'var(--athlon-primary)',
-                                      color: 'var(--athlon-primary)',
-                                    }}
-                                  >
-                                    <Crown className="w-5 h-5 sm:w-6 sm:h-6" />
-                                  </div>
-
-                                  <div>
-                                    <div className="flex items-center gap-1.5 sm:gap-2">
-                                      <span
-                                        className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border"
-                                        style={{
-                                          backgroundColor: 'var(--athlon-primary-soft)',
-                                          borderColor: 'var(--athlon-primary)',
-                                          color: 'var(--athlon-primary)',
-                                        }}
-                                      >
-                                        {activePkg?.name ? 'ACTIVE PLAN' : 'PRO LICENSE'}
-                                      </span>
-                                      <span
-                                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase border ${
-                                          isSubActive
-                                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25'
-                                            : 'bg-amber-500/10 text-amber-500 border-amber-500/25'
-                                        }`}
-                                      >
-                                        <span className={`w-1.5 h-1.5 rounded-full ${isSubActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
-                                        {planStatus}
-                                      </span>
-                                    </div>
-                                    <h3 className="text-base sm:text-xl font-black text-foreground tracking-tight mt-0.5">
-                                      {planName}
-                                    </h3>
-                                  </div>
-                                </div>
-
-                                {/* Dynamic Pricing & Renewal Telemetry */}
-                                <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
-                                  <span className="text-xl sm:text-2xl font-black text-foreground font-mono">
-                                    {planPrice}
-                                  </span>
-                                  <span className="text-xs font-semibold text-foreground/50">{planPeriod}</span>
-                                  <span className="text-foreground/30">•</span>
-                                  <span className="text-[11px] sm:text-xs font-semibold text-foreground/70">
-                                    Status: <strong className="text-foreground font-bold">{renewalDate}</strong>
-                                  </span>
-                                </div>
-
-                                {/* Dynamic Plan Highlights */}
-                                <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px] sm:text-[11px] text-foreground/75 font-semibold">
-                                  {featuresList.slice(0, 4).map((feat, idx) => (
-                                    <span key={idx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-foreground/5 border border-foreground/10">
-                                      <CheckCircle2 className="w-3 h-3 text-emerald-500" /> {feat}
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* CTA Buttons */}
-                              <div className="shrink-0 self-start md:self-center pt-2 md:pt-0 flex flex-wrap items-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDownloadReceipt({
-                                      invoiceNumber:
-                                        subscription?.paymentReference ||
-                                        `ATH-INV-${String(org?.id || orgId || 'ATHLON').replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}`,
-                                      date: subscription?.startDate
-                                        ? new Date(subscription.startDate).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric',
-                                          })
-                                        : new Date().toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric',
-                                          }),
-                                      planName,
-                                      amount: planPrice,
-                                      period: planPeriod,
-                                      status: planStatus,
-                                    })
-                                  }
-                                  disabled={downloadingReceipt !== null}
-                                  className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl font-bold text-xs border transition-all active:scale-95 flex items-center gap-2 text-foreground hover:border-primary cursor-pointer disabled:opacity-50 shadow-xs"
+                            <div>
+                              <div className="flex items-center gap-1.5 sm:gap-2">
+                                <span
+                                  className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border"
                                   style={{
-                                    backgroundColor: 'var(--athlon-surface)',
-                                    borderColor: 'var(--athlon-border)',
+                                    backgroundColor: 'var(--athlon-primary-soft)',
+                                    borderColor: 'var(--athlon-primary)',
+                                    color: 'var(--athlon-primary)',
                                   }}
                                 >
-                                  {downloadingReceipt ? (
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
-                                  ) : (
-                                    <Download className="w-3.5 h-3.5 text-primary" />
-                                  )}
-                                  <span>{downloadingReceipt ? 'Generating PDF...' : 'Tax Invoice'}</span>
-                                </button>
-
-                                <button
-                                  type="button"
-                                  className="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-primary/25 flex items-center gap-2 hover:brightness-110 cursor-pointer"
-                                  style={{
-                                    backgroundColor: 'var(--athlon-primary)',
-                                    color: '#000000',
-                                  }}
+                                  {activePkg?.name ? 'ACTIVE PLAN' : 'PRO LICENSE'}
+                                </span>
+                                <span
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase border ${isSubActive
+                                      ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25'
+                                      : 'bg-amber-500/10 text-amber-500 border-amber-500/25'
+                                    }`}
                                 >
-                                  <Zap className="w-3.5 h-3.5 fill-black stroke-black" />
-                                  <span>Manage Subscription</span>
-                                  <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
-                                </button>
+                                  <span className={`w-1.5 h-1.5 rounded-full ${isSubActive ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+                                  {planStatus}
+                                </span>
                               </div>
+                              <h3 className="text-base sm:text-xl font-black text-foreground tracking-tight mt-0.5">
+                                {planName}
+                              </h3>
                             </div>
                           </div>
-                        );
+
+                          {/* Dynamic Pricing & Renewal Telemetry */}
+                          <div className="flex flex-wrap items-baseline gap-2 pt-0.5">
+                            <span className="text-xl sm:text-2xl font-black text-foreground font-mono">
+                              {planPrice}
+                            </span>
+                            <span className="text-xs font-semibold text-foreground/50">{planPeriod}</span>
+                            <span className="text-foreground/30">•</span>
+                            <span className="text-[11px] sm:text-xs font-semibold text-foreground/70">
+                              Status: <strong className="text-foreground font-bold">{renewalDate}</strong>
+                            </span>
+                          </div>
+
+                          {/* Dynamic Plan Highlights */}
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[10px] sm:text-[11px] text-foreground/75 font-semibold">
+                            {featuresList.slice(0, 4).map((feat, idx) => (
+                              <span key={idx} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-foreground/5 border border-foreground/10">
+                                <CheckCircle2 className="w-3 h-3 text-emerald-500" /> {feat}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* CTA Buttons */}
+                        <div className="shrink-0 self-start md:self-center pt-2 md:pt-0 flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleDownloadReceipt({
+                                invoiceNumber:
+                                  subscription?.paymentReference ||
+                                  `ATH-INV-${String(org?.id || orgId || 'ATHLON').replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}`,
+                                date: subscription?.startDate
+                                  ? new Date(subscription.startDate).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  })
+                                  : new Date().toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    year: 'numeric',
+                                  }),
+                                planName,
+                                amount: planPrice,
+                                period: planPeriod,
+                                status: planStatus,
+                              })
+                            }
+                            disabled={downloadingReceipt !== null}
+                            className="px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-xl font-bold text-xs border transition-all active:scale-95 flex items-center gap-2 text-foreground hover:border-primary cursor-pointer disabled:opacity-50 shadow-xs"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          >
+                            {downloadingReceipt ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                            ) : (
+                              <Download className="w-3.5 h-3.5 text-primary" />
+                            )}
+                            <span>{downloadingReceipt ? 'Generating PDF...' : 'Tax Invoice'}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (isVenueOrg) router.push(`/org/${orgId}/venue/subscription`);
+                              else if (org.type === 'ORGANIZER' || org.type === 'TOURNAMENT') router.push(`/org/${orgId}/organizer/subscription`);
+                              else if (org.type === 'ACADEMY') router.push(`/org/${orgId}/academy/subscription`);
+                              else if (org.type === 'CLUB') router.push(`/org/${orgId}/club/subscription`);
+                              else if (org.type === 'COACH') router.push(`/org/${orgId}/coach/subscription`);
+                              else if (org.type === 'COMMUNITY') router.push(`/org/${orgId}/community/subscription`);
+                              else router.push(`/home/subscription`);
+                            }}
+                            className="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-primary/25 flex items-center gap-2 hover:brightness-110 cursor-pointer"
+                            style={{
+                              backgroundColor: 'var(--athlon-primary)',
+                              color: '#000000',
+                            }}
+                          >
+                            <Zap className="w-3.5 h-3.5 fill-black stroke-black" />
+                            <span>Manage Subscription</span>
+                            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                    );
                       })()
                     )}
 
@@ -1517,23 +1603,23 @@ function SettingsContent() {
                           `ATH-INV-${(org.id || orgId).replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase()}`;
                         const invDate = subscription?.startDate
                           ? new Date(subscription.startDate).toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            })
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })
                           : new Date().toLocaleDateString('en-US', {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                            });
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          });
                         const currentPlanName =
                           subscription?.subscriptionPackage?.name || activePkg?.name || `${org.type} Pro`;
                         const currentPlanPrice =
                           subscription?.subscriptionPackage?.price !== undefined
                             ? `₹${Number(subscription.subscriptionPackage.price).toLocaleString('en-IN')}`
                             : activePkg?.price !== undefined
-                            ? `₹${Number(activePkg.price).toLocaleString('en-IN')}`
-                            : '₹2,999';
+                              ? `₹${Number(activePkg.price).toLocaleString('en-IN')}`
+                              : '₹2,999';
                         const currentPlanPeriod = activePkg?.durationMonths
                           ? activePkg.durationMonths === 1
                             ? 'Monthly'
@@ -1719,7 +1805,7 @@ function SettingsContent() {
 
                     <div className="border border-red-500/30 bg-red-500/5 rounded-3xl p-5 sm:p-7 relative overflow-hidden">
                       <div className="absolute top-0 right-0 w-48 h-48 bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
-                      
+
                       <div className="relative z-10">
                         <div className="flex items-center gap-2 text-red-500 font-black text-sm sm:text-base mb-2">
                           <ShieldAlert className="w-4 h-4 shrink-0" />

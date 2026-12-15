@@ -58,6 +58,9 @@ public class OrganizationService {
     private final FileStorageUtil fileStorageUtil;
     private final com.athlon.identityservice.admin.service.OrganizationModuleService orgModuleService;
     private final com.athlon.identityservice.subscription.service.TournamentEntitlementService tournamentEntitlementService;
+    private final com.athlon.identityservice.subscription.service.ClubEntitlementService clubEntitlementService;
+    private final com.athlon.identityservice.subscription.repository.SubscriptionPlanPriceRepository priceRepository;
+    private final com.athlon.identityservice.admin.service.AdminSubscriptionRequestService adminSubscriptionRequestService;
 
     @Value("${athlon.org.upload.directory}")
     private String uploadBaseDir;
@@ -74,7 +77,10 @@ public class OrganizationService {
             VenueRepository venueRepository,
             FileStorageUtil fileStorageUtil,
             com.athlon.identityservice.admin.service.OrganizationModuleService orgModuleService,
-            com.athlon.identityservice.subscription.service.TournamentEntitlementService tournamentEntitlementService) {
+            com.athlon.identityservice.subscription.service.TournamentEntitlementService tournamentEntitlementService,
+            com.athlon.identityservice.subscription.service.ClubEntitlementService clubEntitlementService,
+            com.athlon.identityservice.subscription.repository.SubscriptionPlanPriceRepository priceRepository,
+            @org.springframework.context.annotation.Lazy com.athlon.identityservice.admin.service.AdminSubscriptionRequestService adminSubscriptionRequestService) {
         this.organizationRepository = organizationRepository;
         this.organizationProfileRepository = organizationProfileRepository;
         this.organizationMemberRepository = organizationMemberRepository;
@@ -87,6 +93,9 @@ public class OrganizationService {
         this.fileStorageUtil = fileStorageUtil;
         this.orgModuleService = orgModuleService;
         this.tournamentEntitlementService = tournamentEntitlementService;
+        this.clubEntitlementService = clubEntitlementService;
+        this.priceRepository = priceRepository;
+        this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -226,33 +235,103 @@ public class OrganizationService {
             String cycle = request.getBillingCycle() != null && "YEARLY".equalsIgnoreCase(request.getBillingCycle())
                     ? "YEARLY"
                     : "MONTHLY";
+            int billingMonths = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
 
-            boolean isFree = targetPlan.getPlanCode() != null
-                    && targetPlan.getPlanCode().toUpperCase().contains("FREE");
-            LocalDateTime end = isFree ? start.plusYears(10)
-                    : ("YEARLY".equalsIgnoreCase(cycle) ? start.plusYears(1) : start.plusMonths(1));
+            java.math.BigDecimal planPrice = java.math.BigDecimal.ZERO;
+            if (version != null) {
+                List<com.athlon.identityservice.subscription.entity.SubscriptionPlanPrice> prices =
+                        priceRepository.findByVersionId(version.getVersionId());
+                for (com.athlon.identityservice.subscription.entity.SubscriptionPlanPrice p : prices) {
+                    if (p.getAmount() != null && p.getAmount().compareTo(java.math.BigDecimal.ZERO) > 0) {
+                        if (cycle.equalsIgnoreCase(p.getBillingCycle())) {
+                            planPrice = p.getAmount();
+                            break;
+                        } else if (planPrice.compareTo(java.math.BigDecimal.ZERO) == 0) {
+                            planPrice = p.getAmount();
+                        }
+                    }
+                }
+            }
 
-            OrganizationSubscription sub = new OrganizationSubscription(
-                    organization.getOrganizationId(),
-                    targetPlan.getPlanId(),
-                    start,
-                    end,
-                    "INITIAL_ACTIVATION");
-            sub.setVersionId(version != null ? version.getVersionId() : 1L);
-            sub.setBillingCycle(cycle);
-            sub.setStatus("ACTIVE");
-            organizationSubscriptionRepository.save(sub);
+            String upperCode = targetPlan.getPlanCode() != null ? targetPlan.getPlanCode().toUpperCase() : "";
+            boolean isFree = upperCode.contains("FREE")
+                    || (planPrice.compareTo(java.math.BigDecimal.ZERO) == 0
+                        && !upperCode.contains("PRO")
+                        && !upperCode.contains("STARTER")
+                        && !upperCode.contains("BUSINESS")
+                        && !upperCode.contains("ENTERPRISE")
+                        && !upperCode.contains("AUCTION"));
 
-            if ("TOURNAMENT".equalsIgnoreCase(targetPlan.getTargetModule())
-                    || "ORGANIZER".equalsIgnoreCase(targetPlan.getTargetModule())
-                    || "ORGANIZER".equalsIgnoreCase(organization.getType())
-                    || "TOURNAMENT".equalsIgnoreCase(organization.getType())) {
-                tournamentEntitlementService.syncCreditAccountWithPlan(
+            if (!isFree) {
+                // Paid plan selected during workspace creation: send to Admin for verification & approval
+                adminSubscriptionRequestService.submitSubscriptionRequest(
                         organization.getOrganizationId(),
-                        targetPlan,
-                        version,
-                        "INITIAL_WORKSPACE_SETUP"
+                        organization.getOrganizationUuid(),
+                        organization.getUserId(),
+                        organization.getUserUuid(),
+                        targetPlan.getPlanId(),
+                        targetPlan.getPlanUuid(),
+                        "PLAN_SUBSCRIPTION",
+                        targetPlan.getPlanCode(),
+                        targetPlan.getName(),
+                        targetPlan.getTargetModule(),
+                        cycle,
+                        billingMonths,
+                        planPrice,
+                        "MANUAL_VERIFICATION",
+                        "SETUP_REQ_" + System.currentTimeMillis(),
+                        null,
+                        null
                 );
+
+                // Activate the module's FREE base plan temporarily until Admin approves the requested paid plan
+                List<SubscriptionPlan> modulePlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc(
+                        targetPlan.getTargetModule() != null ? targetPlan.getTargetModule() : "VENUE");
+                SubscriptionPlan freeFallback = modulePlans.stream()
+                        .filter(p -> p.getPlanCode() != null && p.getPlanCode().toUpperCase().contains("FREE"))
+                        .findFirst()
+                        .orElse(null);
+
+                if (freeFallback != null) {
+                    SubscriptionPlanVersion freeVersion = versionRepository
+                            .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(freeFallback.getPlanId())
+                            .orElse(null);
+                    OrganizationSubscription baseSub = new OrganizationSubscription(
+                            organization.getOrganizationId(),
+                            freeFallback.getPlanId(),
+                            start,
+                            start.plusYears(10),
+                            "BASE_FREE_UNTIL_APPROVAL");
+                    baseSub.setVersionId(freeVersion != null ? freeVersion.getVersionId() : 1L);
+                    baseSub.setBillingCycle("MONTHLY");
+                    baseSub.setStatus("ACTIVE");
+                    organizationSubscriptionRepository.save(baseSub);
+                }
+            } else {
+                LocalDateTime end = start.plusYears(10);
+
+                OrganizationSubscription sub = new OrganizationSubscription(
+                        organization.getOrganizationId(),
+                        targetPlan.getPlanId(),
+                        start,
+                        end,
+                        "INITIAL_ACTIVATION");
+                sub.setVersionId(version != null ? version.getVersionId() : 1L);
+                sub.setBillingCycle(cycle);
+                sub.setStatus("ACTIVE");
+                organizationSubscriptionRepository.save(sub);
+
+                if ("TOURNAMENT".equalsIgnoreCase(targetPlan.getTargetModule())
+                        || "ORGANIZER".equalsIgnoreCase(targetPlan.getTargetModule())
+                        || "ORGANIZER".equalsIgnoreCase(organization.getType())
+                        || "TOURNAMENT".equalsIgnoreCase(organization.getType())) {
+                    tournamentEntitlementService.syncCreditAccountWithPlan(
+                            organization.getOrganizationId(),
+                            targetPlan,
+                            version,
+                            "INITIAL_WORKSPACE_SETUP"
+                    );
+                }
             }
         }
 
@@ -582,8 +661,25 @@ public class OrganizationService {
         List<OrganizationMember> members = organizationMemberRepository
                 .findByOrganizationId(organization.getOrganizationId());
 
-        return members.stream()
-                .filter(m -> m.getIsActive() != null && m.getIsActive() == 1)
+        // Deduplicate active rows by userId (preferring ADMIN/OWNER, then earliest joinedAt)
+        java.util.Map<Long, OrganizationMember> uniqueActiveByUser = new java.util.LinkedHashMap<>();
+        for (OrganizationMember m : members) {
+            if (m.getIsActive() == null || m.getIsActive() != 1) continue;
+            Long uid = m.getUserId();
+            if (uid == null) continue;
+            OrganizationMember existing = uniqueActiveByUser.get(uid);
+            if (existing == null) {
+                uniqueActiveByUser.put(uid, m);
+            } else {
+                boolean incomingAdmin = "ADMIN".equalsIgnoreCase(m.getRole()) || "OWNER".equalsIgnoreCase(m.getRole());
+                boolean existingAdmin = "ADMIN".equalsIgnoreCase(existing.getRole()) || "OWNER".equalsIgnoreCase(existing.getRole());
+                if (incomingAdmin && !existingAdmin) {
+                    uniqueActiveByUser.put(uid, m);
+                }
+            }
+        }
+
+        return uniqueActiveByUser.values().stream()
                 .map(m -> {
                     OrganizationMemberResponse resp = new OrganizationMemberResponse();
                     resp.setOrganizationMemberUuid(m.getOrganizationMemberUuid());
@@ -620,6 +716,11 @@ public class OrganizationService {
         Organization organization = organizationRepository.findByOrganizationUuid(organizationUuid)
                 .orElseThrow(
                         () -> new ResourceNotFoundException("Organization not found with UUID: " + organizationUuid));
+
+        if ("CLUB".equalsIgnoreCase(organization.getType())) {
+            clubEntitlementService.validateMemberCapacity(organization.getOrganizationId());
+            clubEntitlementService.validateManagerCapacity(organization.getOrganizationId(), request.getRole());
+        }
 
         if (request.getPhone() == null || request.getPhone().trim().isEmpty()) {
             throw new IllegalArgumentException("Phone number is required");

@@ -225,6 +225,7 @@ public class VenueService {
         return venues.stream()
                 .filter(v -> v.getStatus() == VenueStatus.ACTIVE && Boolean.TRUE.equals(v.getBookingEnabled()))
                 .map(this::mapToDto)
+                .filter(dto -> dto.getTotalFacilities() != null && dto.getTotalFacilities() > 0)
                 .collect(Collectors.toList());
     }
 

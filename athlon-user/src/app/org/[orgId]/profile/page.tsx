@@ -142,6 +142,11 @@ export default function OrganizationProfilePage() {
   const isAssociation = type === 'ASSOCIATION' || activeOrg?.type === 'ASSOCIATION';
   const isCoach = type === 'COACH' || activeOrg?.type === 'COACH';
   const isClub = type === 'CLUB' || activeOrg?.type === 'CLUB';
+  const isCourt =
+    String(type).toUpperCase() === 'COURT' ||
+    String(type).toUpperCase() === 'VENUE' ||
+    String(activeOrg?.type).toUpperCase() === 'COURT' ||
+    String(activeOrg?.type).toUpperCase() === 'VENUE';
   const isCommunity =
     type === 'COMMUNITY' ||
     activeOrg?.type === 'COMMUNITY' ||
@@ -201,7 +206,7 @@ export default function OrganizationProfilePage() {
           <Loader2 className="w-12 h-12 animate-spin text-primary absolute inset-0 opacity-70" />
         </div>
         <p className="text-text-muted font-medium text-xs tracking-wider uppercase">
-          Loading {isCommunity ? 'Community' : isOrganizer ? 'Organizer' : isAssociation ? 'Association' : isCoach ? 'Coach' : 'Academy'} Profile...
+          Loading {isCourt ? 'Court' : isCommunity ? 'Community' : isOrganizer ? 'Organizer' : isAssociation ? 'Association' : isCoach ? 'Coach' : 'Academy'} Profile...
         </p>
       </div>
     );
@@ -392,17 +397,17 @@ export default function OrganizationProfilePage() {
                     {admissionStatus === 'OPEN' ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        {isCommunity ? 'Open to All Members' : isOrganizer ? 'Tournament Entries Open' : 'Admissions Open'}
+                        {isCourt ? 'Bookings Open' : isCommunity ? 'Open to All Members' : isOrganizer ? 'Tournament Entries Open' : 'Admissions Open'}
                       </span>
                     ) : admissionStatus === 'LIMITED' ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                        {isCommunity ? 'Limited Spots' : isOrganizer ? 'Limited Entries' : 'Limited Slots'}
+                        {isCourt ? 'Limited Slots' : isCommunity ? 'Limited Spots' : isOrganizer ? 'Limited Entries' : 'Limited Slots'}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                        {isCommunity ? 'Invite Only' : isOrganizer ? 'Registration Closed' : 'Waitlist'}
+                        {isCourt ? 'Bookings Closed' : isCommunity ? 'Invite Only' : isOrganizer ? 'Registration Closed' : 'Waitlist'}
                       </span>
                     )}
 
@@ -419,15 +424,17 @@ export default function OrganizationProfilePage() {
                   </h1>
 
                   <p className="text-xs sm:text-sm text-foreground/70 font-medium leading-relaxed max-w-3xl line-clamp-2">
-                    {bio || (isCommunity
-                      ? 'Set your community mission, sports activities, member meetups, and club spirit.'
-                      : isOrganizer
-                        ? 'Set your organization bio, tournament hosting credentials, and venue details.'
-                        : isAssociation
-                          ? 'Set your association mission, sports governance details, and affiliated zones.'
-                          : isCoach
-                            ? 'Set your coaching philosophy, career achievements, and training methodologies.'
-                            : 'Set your academy tagline, coaching ethos, and public sports facilities.')}
+                    {bio || (isCourt
+                      ? 'Set your venue tagline, court surfaces, operating hours, and booking facilities.'
+                      : isCommunity
+                        ? 'Set your community mission, sports activities, member meetups, and club spirit.'
+                        : isOrganizer
+                          ? 'Set your organization bio, tournament hosting credentials, and venue details.'
+                          : isAssociation
+                            ? 'Set your association mission, sports governance details, and affiliated zones.'
+                            : isCoach
+                              ? 'Set your coaching philosophy, career achievements, and training methodologies.'
+                              : 'Set your academy tagline, coaching ethos, and public sports facilities.')}
                   </p>
                 </div>
               </div>
@@ -457,7 +464,7 @@ export default function OrganizationProfilePage() {
                 </span>
                 <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
                   <Dumbbell className="w-3 h-3 text-emerald-400/70" />
-                  Disciplines Listed
+                  {isCourt ? 'Sports Available' : 'Disciplines Listed'}
                 </span>
               </div>
 
@@ -467,7 +474,7 @@ export default function OrganizationProfilePage() {
                 </span>
                 <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
                   <FileCheck className="w-3 h-3 text-foreground/70" />
-                  {isOrganizer ? 'Reg. / Org ID' : 'Affiliation ID'}
+                  {isCourt ? 'Venue / Reg. ID' : isOrganizer ? 'Reg. / Org ID' : 'Affiliation ID'}
                 </span>
               </div>
 
@@ -685,33 +692,35 @@ export default function OrganizationProfilePage() {
                     {name}
                   </h1>
                   {admissionStatus === 'OPEN' ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                      {isCommunity ? 'Open to All' : isOrganizer ? 'Entries Open' : 'Admissions Open'}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
+                      {isCourt ? 'Bookings Open' : isCommunity ? 'Open to All' : isOrganizer ? 'Entries Open' : 'Admissions Open'}
                     </span>
                   ) : admissionStatus === 'LIMITED' ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-                      {isCommunity ? 'Limited Spots' : isOrganizer ? 'Limited Entries' : 'Limited Slots'}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                      {isCourt ? 'Limited Slots' : isCommunity ? 'Limited Spots' : isOrganizer ? 'Limited Entries' : 'Limited Slots'}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                      {isCommunity ? 'Invite Only' : isOrganizer ? 'Closed' : 'Waitlist'}
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 shrink-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                      {isCourt ? 'Bookings Closed' : isCommunity ? 'Invite Only' : isOrganizer ? 'Closed' : 'Waitlist'}
                     </span>
                   )}
                 </div>
 
                 <p className="text-[11px] text-text-secondary leading-relaxed font-medium line-clamp-2">
-                  {bio || (isCommunity
-                    ? 'Set your community mission, sports activities, member meetups, and club spirit.'
-                    : isOrganizer
-                      ? 'Set your organization bio, tournament hosting credentials, and venue details.'
-                      : isAssociation
-                        ? 'Set your association mission, sports governance details, and affiliated zones.'
-                        : isCoach
-                          ? 'Set your coaching philosophy, career achievements, and training methodologies.'
-                          : 'Set your academy tagline, coaching ethos, and public sports facilities.')}
+                  {bio || (isCourt
+                    ? 'Set your venue tagline, court surfaces, operating hours, and booking facilities.'
+                    : isCommunity
+                      ? 'Set your community mission, sports activities, member meetups, and club spirit.'
+                      : isOrganizer
+                        ? 'Set your organization bio, tournament hosting credentials, and venue details.'
+                        : isAssociation
+                          ? 'Set your association mission, sports governance details, and affiliated zones.'
+                          : isCoach
+                            ? 'Set your coaching philosophy, career achievements, and training methodologies.'
+                            : 'Set your academy tagline, coaching ethos, and public sports facilities.')}
                 </p>
               </div>
             </div>
@@ -740,11 +749,11 @@ export default function OrganizationProfilePage() {
                 className="flex flex-col items-center justify-center text-center px-1"
                 style={{ borderColor: 'var(--athlon-border)' }}
               >
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none truncate max-w-full">
+                <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono leading-none truncate max-w-full">
                   {sportsOffered.length}
                 </span>
                 <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  {isCommunity ? 'Sports' : 'Disciplines'}
+                  {isCourt || isCommunity ? 'Sports' : 'Disciplines'}
                 </span>
               </div>
 
@@ -803,13 +812,15 @@ export default function OrganizationProfilePage() {
                 <div className="border-b border-border pb-3 relative z-10">
                   <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                     <Award className="w-4 h-4 text-primary" />
-                    {isOrganizer
-                      ? 'About Tournament Organization & Event Mission'
-                      : isAssociation
-                        ? 'About Sports Association & Governance'
-                        : isCoach
-                          ? 'About Coach & Training Philosophy'
-                          : 'About Academy & Coaching Philosophy'}
+                    {isCourt
+                      ? 'About Venue & Court Facilities'
+                      : isOrganizer
+                        ? 'About Tournament Organization & Event Mission'
+                        : isAssociation
+                          ? 'About Sports Association & Governance'
+                          : isCoach
+                            ? 'About Coach & Training Philosophy'
+                            : 'About Academy & Coaching Philosophy'}
                   </h2>
                 </div>
 
@@ -819,13 +830,15 @@ export default function OrganizationProfilePage() {
                   </p>
                 ) : (
                   <p className="text-xs sm:text-sm text-text-muted italic relative z-10">
-                    {isOrganizer
-                      ? 'No tournament organization story or background added yet.'
-                      : isAssociation
-                        ? 'No association overview or mission statement added yet.'
-                        : isCoach
-                          ? 'No coach story or training philosophy description added yet.'
-                          : 'No academy story or coaching philosophy description added yet.'}
+                    {isCourt
+                      ? 'No venue overview, court surface details, or facility amenities added yet.'
+                      : isOrganizer
+                        ? 'No tournament organization story or background added yet.'
+                        : isAssociation
+                          ? 'No association overview or mission statement added yet.'
+                          : isCoach
+                            ? 'No coach story or training philosophy description added yet.'
+                            : 'No academy story or coaching philosophy description added yet.'}
                   </p>
                 )}
 
@@ -837,17 +850,17 @@ export default function OrganizationProfilePage() {
                   </div>
                   <div className="p-3 rounded-2xl bg-surface border border-border text-center shadow-xs">
                     <div className="text-[10px] font-bold text-text-muted uppercase">
-                      {isOrganizer ? 'Reg. / Org ID' : 'Affiliation ID'}
+                      {isCourt ? 'Venue / Reg. ID' : isOrganizer ? 'Reg. / Org ID' : 'Affiliation ID'}
                     </div>
                     <div className="text-sm sm:text-base font-black text-foreground mt-0.5 truncate">{registrationNumber || 'ORG-REG'}</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-surface border border-border text-center shadow-xs">
-                    <div className="text-[10px] font-bold text-text-muted uppercase">Org Type</div>
+                    <div className="text-[10px] font-bold text-text-muted uppercase">{isCourt ? 'Venue Type' : 'Org Type'}</div>
                     <div className="text-sm sm:text-base font-black text-primary mt-0.5">{type}</div>
                   </div>
                   <div className="p-3 rounded-2xl bg-surface border border-border text-center shadow-xs">
-                    <div className="text-[10px] font-bold text-text-muted uppercase">Status</div>
-                    <div className="text-sm sm:text-base font-black text-emerald-400 mt-0.5">{admissionStatus}</div>
+                    <div className="text-[10px] font-bold text-text-muted uppercase">{isCourt ? 'Bookings' : 'Status'}</div>
+                    <div className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{admissionStatus}</div>
                   </div>
                 </div>
               </div>
@@ -858,15 +871,17 @@ export default function OrganizationProfilePage() {
               <div className="border-b border-border pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                   <Dumbbell className="w-4 h-4 text-primary" />
-                  {isCommunity
-                    ? `Community Sports (${sportsOffered.length})`
-                    : isOrganizer
-                      ? `Sports & Tournaments Organized (${sportsOffered.length})`
-                      : isAssociation
-                        ? `Sports Disciplines Governed (${sportsOffered.length})`
-                        : isClub
-                          ? `Club Sports (${sportsOffered.length})`
-                          : `Sports Disciplines Trained (${sportsOffered.length})`}
+                  {isCourt
+                    ? `Sports & Courts Available (${sportsOffered.length})`
+                    : isCommunity
+                      ? `Community Sports (${sportsOffered.length})`
+                      : isOrganizer
+                        ? `Sports & Tournaments Organized (${sportsOffered.length})`
+                        : isAssociation
+                          ? `Sports Disciplines Governed (${sportsOffered.length})`
+                          : isClub
+                            ? `Club Sports (${sportsOffered.length})`
+                            : `Sports Disciplines Trained (${sportsOffered.length})`}
                 </h2>
               </div>
 
@@ -884,7 +899,7 @@ export default function OrganizationProfilePage() {
                       <div className="min-w-0 flex-1">
                         <div className="text-xs sm:text-sm font-bold text-foreground truncate">{sport}</div>
                         <div className="text-[10px] font-semibold text-primary">
-                          {isCommunity ? 'Community Sport' : isOrganizer ? 'Active Sport' : 'Active Program'}
+                          {isCourt ? 'Bookable Court' : isCommunity ? 'Community Sport' : isOrganizer ? 'Active Sport' : 'Active Program'}
                         </div>
                       </div>
                     </div>
@@ -1062,18 +1077,76 @@ export default function OrganizationProfilePage() {
                 <div className="border-b border-border pb-3">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-primary flex items-center gap-1.5">
                     <Building2 className="w-3.5 h-3.5" />
-                    {isOrganizer
-                      ? 'Organizer Operations Hub'
-                      : isAssociation
-                        ? 'Association Operations Hub'
-                        : isCoach
-                          ? 'Coach Operations Hub'
-                          : 'Academy Operations Hub'}
+                    {isCourt
+                      ? 'Court Operations Hub'
+                      : isOrganizer
+                        ? 'Organizer Operations Hub'
+                        : isAssociation
+                          ? 'Association Operations Hub'
+                          : isCoach
+                            ? 'Coach Operations Hub'
+                            : 'Academy Operations Hub'}
                   </h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
-                  {isOrganizer ? (
+                  {isCourt ? (
+                    <>
+                      <Link
+                        href={`/org/${orgId}/facilities`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <Building2 className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Courts &amp; Facilities</div>
+                        <div className="text-[10px] text-text-muted">Manage courts &amp; turf</div>
+                      </Link>
+
+                      <Link
+                        href={`/org/${orgId}/court`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <Calendar className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Court Bookings</div>
+                        <div className="text-[10px] text-text-muted">Slots &amp; reservations</div>
+                      </Link>
+
+                      <Link
+                        href={`/org/${orgId}/venue`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <MapPin className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Venue Details</div>
+                        <div className="text-[10px] text-text-muted">Timings &amp; amenities</div>
+                      </Link>
+
+                      <Link
+                        href={`/org/${orgId}/finances`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <Banknote className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Finances</div>
+                        <div className="text-[10px] text-text-muted">Revenue &amp; payouts</div>
+                      </Link>
+
+                      <Link
+                        href={`/org/${orgId}/settings?tab=permissions`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Staff &amp; Access</div>
+                        <div className="text-[10px] text-text-muted">Managers &amp; desk</div>
+                      </Link>
+
+                      <Link
+                        href={`/org/${orgId}/posts`}
+                        className="p-3.5 rounded-2xl bg-surface hover:bg-surface-hover border border-border hover:border-primary/40 transition-all group shadow-xs"
+                      >
+                        <Newspaper className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                        <div className="text-xs font-bold text-foreground mt-2">Media &amp; Updates</div>
+                        <div className="text-[10px] text-text-muted">Photos &amp; offers</div>
+                      </Link>
+                    </>
+                  ) : isOrganizer ? (
                     <>
                       <Link
                         href={`/org/${orgId}/tournaments`}

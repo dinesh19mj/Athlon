@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -15,8 +15,45 @@ import {
   Building2,
 } from 'lucide-react';
 import { VenueDto } from '@/lib/api/venue';
+import { OrganizationService } from '@/lib/api/organization';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
 import { SportCardSkeletonBackground } from '@/components/common/SportCardSkeletonBackground';
+
+interface CachedOrgMedia {
+  banner?: string;
+  logo?: string;
+  city?: string;
+  address?: string;
+}
+
+const orgMediaCache = new Map<string, CachedOrgMedia>();
+const orgMediaInFlight = new Map<string, Promise<CachedOrgMedia | null>>();
+
+async function fetchOrgMedia(orgUuid: string): Promise<CachedOrgMedia | null> {
+  if (orgMediaCache.has(orgUuid)) return orgMediaCache.get(orgUuid)!;
+  if (orgMediaInFlight.has(orgUuid)) return orgMediaInFlight.get(orgUuid)!;
+
+  const p = OrganizationService.getProfileByOrgUuid(orgUuid)
+    .then((res: any) => {
+      const data = res?.data || res;
+      if (!data || typeof data !== 'object') return null;
+      const media: CachedOrgMedia = {
+        banner: data.banner ? OrganizationService.getBannerUrl(data.banner) : undefined,
+        logo: data.logo ? OrganizationService.getLogoUrl(data.logo) : undefined,
+        city: data.city || data.state || undefined,
+        address: data.address || undefined,
+      };
+      orgMediaCache.set(orgUuid, media);
+      return media;
+    })
+    .catch(() => null)
+    .finally(() => {
+      orgMediaInFlight.delete(orgUuid);
+    });
+
+  orgMediaInFlight.set(orgUuid, p);
+  return p;
+}
 
 export interface VenueCardData {
   id?: string | number;
@@ -116,13 +153,18 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
   variant = 'card',
 }) => {
   const router = useRouter();
-  const [showAmenities, setShowAmenities] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
 
   const venueUuid = venue.venueUuid || venue.uuid || String(venue.venueId || venue.id || '');
   const name = venue.name || 'Sports Arena';
 
-  // Extract sports offered
+  // Extract sports offered (strictly real sports, case-insensitive deduped)
   const sportsList: string[] = useMemo(() => {
+    const FACILITY_TERMS = new Set([
+      'court', 'turf', 'field', 'ground', 'pitch', 'practice_net',
+      'track', 'pool', 'table', 'hall', 'arena', 'multi_purpose', 'other',
+      'sports facility', 'multi-sport', 'sport',
+    ]);
     const list: string[] = [];
     if (Array.isArray(venue.sportsOffered)) {
       venue.sportsOffered.forEach((s: any) => {
@@ -137,9 +179,6 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
       venue.facilities.forEach((f: any) => {
         if (f.sportName) list.push(f.sportName);
         if (f.sport) list.push(f.sport);
-        if (f.name && (f.name.toLowerCase().includes('badminton') || f.name.toLowerCase().includes('cricket') || f.name.toLowerCase().includes('football'))) {
-          list.push(f.name);
-        }
         if (Array.isArray(f.sports)) {
           f.sports.forEach((sp: any) => {
             if (typeof sp === 'string') list.push(sp);
@@ -149,98 +188,168 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
       });
     }
 
-    if (venue.sport) list.push(venue.sport);
+    if (venue.sport) {
+      String(venue.sport).split(',').forEach((s: string) => list.push(s.trim()));
+    }
     if (venue.sportType) list.push(venue.sportType);
+    if (venue.profile?.sportsOffered) {
+      String(venue.profile.sportsOffered)
+        .split(',')
+        .forEach((s: string) => list.push(s.trim()));
+    }
 
-    const deduped = Array.from(new Set(list.filter(Boolean)));
-    return deduped.length > 0 ? deduped : ['Badminton'];
+    const seen = new Set<string>();
+    const deduped: string[] = [];
+    list.forEach((raw) => {
+      const cleaned = String(raw || '').trim();
+      if (!cleaned) return;
+      const lower = cleaned.toLowerCase();
+      if (FACILITY_TERMS.has(lower)) return;
+      if (seen.has(lower)) return;
+      seen.add(lower);
+      deduped.push(cleaned);
+    });
+    return deduped.length > 0 ? deduped : ['Multi-Sport'];
   }, [venue]);
 
-  const primarySport = sportsList[0] || 'Badminton';
+  const primarySport = sportsList[0] || 'Multi-Sport';
   const primaryEmoji = getSportEmoji(primarySport);
 
-  // Extract cover photo
-  const coverUrl = useMemo(() => {
+  // Resolve organization cover photo & logo saved in Profile Settings
+  const orgUuid: string = venue.organizationUuid || venue.orgUuid || '';
+  const [orgMedia, setOrgMedia] = useState<CachedOrgMedia | null>(
+    orgUuid && orgMediaCache.has(orgUuid) ? orgMediaCache.get(orgUuid)! : null
+  );
+
+  useEffect(() => {
+    if (!orgUuid) return;
+    let cancelled = false;
+
+    const load = () => {
+      fetchOrgMedia(orgUuid).then((m) => {
+        if (!cancelled && m) setOrgMedia(m);
+      });
+    };
+    load();
+
+    const handleOrgUpdated = () => {
+      orgMediaCache.delete(orgUuid);
+      load();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('athlon-org-updated', handleOrgUpdated);
+    }
+    return () => {
+      cancelled = true;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('athlon-org-updated', handleOrgUpdated);
+      }
+    };
+  }, [orgUuid]);
+
+  const [coverError, setCoverError] = useState(false);
+  const [logoError, setLogoError] = useState(false);
+
+  // Extract cover photo (preferring org/venue profile banner -> venue cover images -> venue image -> sport default)
+  const rawCoverUrl = useMemo(() => {
+    if (venue.banner) return OrganizationService.getBannerUrl(venue.banner);
+    if (venue.profile?.banner) return OrganizationService.getBannerUrl(venue.profile.banner);
+    if (orgMedia?.banner) return orgMedia.banner;
     if (venue.images && venue.images.length > 0) {
       const cover = venue.images.find((img: any) => img.isCover) || venue.images[0];
-      return cover.imageUrl;
+      if (cover?.imageUrl) return cover.imageUrl;
     }
     if (venue.image) return venue.image;
-    if (venue.banner) return venue.banner;
     return getSportCover(primarySport);
-  }, [venue, primarySport]);
+  }, [venue, primarySport, orgMedia]);
+
+  const coverUrl = coverError ? getSportCover(primarySport) : rawCoverUrl;
+
+  // Extract logo (preferring venue logo -> venue profile logo -> organization profile logo)
+  const rawLogoUrl = useMemo(() => {
+    if (venue.logo) return OrganizationService.getLogoUrl(venue.logo);
+    if (venue.profile?.logo) return OrganizationService.getLogoUrl(venue.profile.logo);
+    if (orgMedia?.logo) return orgMedia.logo;
+    return '';
+  }, [venue.logo, venue.profile?.logo, orgMedia]);
+
+  const logoUrl = logoError ? '' : rawLogoUrl;
+
+  useEffect(() => {
+    setCoverError(false);
+  }, [rawCoverUrl]);
+
+  useEffect(() => {
+    setLogoError(false);
+  }, [rawLogoUrl]);
 
   // Location details
-  const city = venue.city || venue.state || '';
-  const address = venue.addressLine1 || venue.address || '';
-  const locationText = address ? (city ? `${address}, ${city}` : address) : (city || 'Sports Complex');
+  const city = venue.city || venue.state || orgMedia?.city || '';
+  const address = venue.addressLine1 || venue.address || orgMedia?.address || '';
+  const locationText = address ? (city ? `${address}, ${city}` : address) : (city || 'Location TBA');
 
-  // Facilities & Court count
+  // Facilities & Court count (strictly dynamic — never fabricate courts)
   const facilityCount = useMemo(() => {
-    if (venue.totalFacilities) return venue.totalFacilities;
-    if (venue.courts) return venue.courts;
+    if (typeof venue.totalFacilities === 'number' && venue.totalFacilities > 0) return venue.totalFacilities;
+    if (typeof venue.courts === 'number' && venue.courts > 0) return venue.courts;
     if (Array.isArray(venue.facilities) && venue.facilities.length > 0) return venue.facilities.length;
-    return 2;
+    return 0;
   }, [venue]);
 
-  // Operating Timing & Slot Times
+  // Operating Timing & Slot Times (strictly dynamic — never fabricate fake slots or hours)
   const { timingText, openSlots } = useMemo(() => {
-    let openStr = '06:00 AM – 11:00 PM';
-    let startHour = 6;
-    let endHour = 23;
+    let openStr = '';
 
-    if (venue.operatingHours && venue.operatingHours.length > 0) {
+    if (Array.isArray(venue.operatingHours) && venue.operatingHours.length > 0) {
       const firstOpen = venue.operatingHours.find((h: any) => !h.isClosed) || venue.operatingHours[0];
       if (firstOpen?.openingTime && firstOpen?.closingTime) {
-        const startH = parseInt(firstOpen.openingTime.split(':')[0], 10);
-        const endH = parseInt(firstOpen.closingTime.split(':')[0], 10);
-        if (!isNaN(startH)) startHour = startH;
-        if (!isNaN(endH)) endHour = endH;
         openStr = `${formatSlotTime12H(firstOpen.openingTime)} – ${formatSlotTime12H(firstOpen.closingTime)}`;
       }
+    } else if (venue.profile?.openingTime && venue.profile?.closingTime) {
+      openStr = `${formatSlotTime12H(venue.profile.openingTime)} – ${formatSlotTime12H(venue.profile.closingTime)}`;
     }
 
-    if (venue.slotsToday && Array.isArray(venue.slotsToday) && venue.slotsToday.length > 0) {
-      return { timingText: openStr, openSlots: venue.slotsToday };
-    }
-
-    // Generate standard hourly slots for today
-    const generated: string[] = [];
-    for (let h = startHour; h < endHour; h++) {
-      const ampm = h >= 12 ? 'PM' : 'AM';
-      let hour12 = h % 12;
-      if (hour12 === 0) hour12 = 12;
-      generated.push(`${String(hour12).padStart(2, '0')}:00 ${ampm}`);
+    let realSlots: string[] = [];
+    if (Array.isArray(venue.slotsToday) && venue.slotsToday.length > 0) {
+      realSlots = venue.slotsToday;
+    } else if (Array.isArray(venue.availableSlots) && venue.availableSlots.length > 0) {
+      realSlots = Array.from(
+        new Set(
+          venue.availableSlots
+            .map((s: any) => s.displayTime || (s.startTime ? formatSlotTime12H(s.startTime) : ''))
+            .filter(Boolean)
+        )
+      ) as string[];
     }
 
     return {
-      timingText: openStr,
-      openSlots: generated.length > 0 ? generated : ['06:00 AM', '07:00 AM', '08:00 AM', '09:00 AM', '10:00 AM', '04:00 PM', '05:00 PM', '06:00 PM'],
+      timingText: openStr || 'Hours TBA',
+      openSlots: realSlots,
     };
   }, [venue]);
 
-  // Amenities list
+  // Amenities list (strictly dynamic)
   const amenitiesList: string[] = useMemo(() => {
     const raw = venue.amenities || [];
-    const list = raw
+    return raw
       .map((a: any) => (typeof a === 'string' ? a : a.amenityName || ''))
       .filter(Boolean);
-    return list.length > 0
-      ? list
-      : ['Floodlights', 'Drinking Water', 'Parking', 'Changing Rooms'];
   }, [venue]);
 
-  // Starting Price
+  // Starting Price (strictly dynamic — never fabricate ₹400/hr)
   const startingPriceText = useMemo(() => {
-    if (venue.startingPrice) {
-      return String(venue.startingPrice).startsWith('₹') ? venue.startingPrice : `₹${venue.startingPrice}/hr`;
+    if (venue.startingPrice && Number(String(venue.startingPrice).replace(/[^\d.]/g, '')) > 0) {
+      return String(venue.startingPrice).startsWith('₹') ? String(venue.startingPrice) : `₹${venue.startingPrice}/hr`;
+    }
+    if (typeof venue.price === 'number' && venue.price > 0) {
+      return `₹${venue.price}/hr`;
     }
     if (Array.isArray(venue.facilities) && venue.facilities.length > 0) {
       const prices: number[] = [];
       venue.facilities.forEach((f: any) => {
         if (Array.isArray(f.pricingRules)) {
           f.pricingRules.forEach((p: any) => {
-            if (p.price && !isNaN(p.price)) prices.push(Number(p.price));
+            if (p.price && !isNaN(p.price) && Number(p.price) > 0) prices.push(Number(p.price));
           });
         }
       });
@@ -248,7 +357,10 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
         return `₹${Math.min(...prices)}/hr`;
       }
     }
-    return '₹400/hr';
+    if (venue.profile?.pricePerHour && Number(venue.profile.pricePerHour) > 0) {
+      return `₹${venue.profile.pricePerHour}/hr`;
+    }
+    return 'Price on request';
   }, [venue]);
 
   const handleSlotClick = (e: React.MouseEvent, slotTime: string) => {
@@ -286,13 +398,14 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
           <img
             src={coverUrl}
             alt={name}
+            onError={() => setCoverError(true)}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20" />
 
-          {venue.logo ? (
+          {logoUrl ? (
             <div className="absolute bottom-1 left-1 w-6 h-6 rounded-lg overflow-hidden border border-white/40 shadow-sm bg-black/60">
-              <img src={venue.logo} alt={name} className="w-full h-full object-cover" />
+              <img src={logoUrl} alt={name} onError={() => setLogoError(true)} className="w-full h-full object-cover" />
             </div>
           ) : (
             <div className="absolute bottom-1 left-1 w-5 h-5 rounded-lg bg-black/70 border border-primary/40 flex items-center justify-center text-primary">
@@ -353,170 +466,176 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
     <Link
       href={detailHref}
       onClick={handleCardClick}
-      className={`group relative rounded-[18px] overflow-hidden border border-border/80 bg-card hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 select-none flex flex-col justify-between h-full w-full ${className}`}
+      className={`group relative rounded-[22px] overflow-hidden border border-border/80 bg-card hover:border-primary/45 transition-all duration-300 hover:shadow-xl hover:shadow-primary/10 hover:-translate-y-0.5 select-none flex flex-col justify-between h-full w-full ${className}`}
     >
-      {/* Sport Blueprint Skeleton Background */}
-      <SportCardSkeletonBackground sport={primarySport} />
+      {/* ── TOP HERO COVER BANNER (Adaptive full-image fit with ambient blurred backdrop) ── */}
+      <div className="relative h-40 sm:h-44 w-full bg-surface overflow-hidden shrink-0 flex items-center justify-center">
+        {/* Ambient blurred fill so any aspect ratio blends seamlessly with no harsh letterbox bars */}
+        <img
+          src={coverUrl}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-40 dark:opacity-35 pointer-events-none select-none"
+        />
 
-      {/* ── TOP HERO COVER AREA ── */}
-      <div className="relative h-32 sm:h-40 w-full bg-surface-hover overflow-hidden z-10">
-        {/* Cover Photo */}
+        {/* Full uncropped uploaded image */}
         <img
           src={coverUrl}
           alt={name}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          onError={() => setCoverError(true)}
+          className="relative z-10 max-w-full max-h-full w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
 
-        {/* Ambient Dark Gradient Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-black/30" />
-        <div className="absolute inset-0 bg-primary/5 backdrop-blur-[0.5px]" />
-
-        {/* Top Badges Floating Bar */}
-        <div className="absolute top-2.5 inset-x-2.5 flex items-center justify-between z-10">
-          {/* Structure / Sport Badge */}
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider bg-black/70 text-primary border border-primary/40 backdrop-blur-md shadow-sm">
-            <span>{primaryEmoji}</span>
-            <span>{primarySport}</span>
-          </span>
-
-          {/* Instant Booking Badge */}
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] font-black tracking-wide bg-emerald-500/25 text-emerald-300 border border-emerald-500/50 backdrop-blur-md shadow-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]" />
-            Instant Booking
-          </span>
-        </div>
-
-        {/* Overlaid Bottom Identity Pod */}
-        <div className="absolute bottom-2.5 inset-x-2.5 flex items-center gap-2.5 z-10">
-          {/* Logo / Venue Icon Box */}
-          <div className="w-9 h-9 rounded-xl border border-emerald-400/50 overflow-hidden shadow-lg flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-primary transition-all bg-black/80 backdrop-blur-md">
-            {venue.logo ? (
-              <img src={venue.logo} alt={name} className="w-full h-full object-cover" />
-            ) : (
-              <Athlon3DIcon type="facilities" size={20} active={true} />
-            )}
-          </div>
-
-          {/* Venue Name & Location */}
-          <div className="min-w-0 flex-1 drop-shadow-md">
-            <h4 className="text-xs sm:text-[13px] font-black text-white leading-tight truncate group-hover:text-primary transition-colors tracking-tight">
-              {name}
-            </h4>
-            <p className="text-[10px] text-white/85 font-semibold flex items-center gap-1 mt-0.5 truncate">
-              <MapPin className="w-3 h-3 text-primary shrink-0" />
-              <span className="truncate">{locationText}</span>
-            </p>
-          </div>
-        </div>
+        {/* Subtle bottom seam vignette */}
+        <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/15 to-transparent pointer-events-none z-10" />
       </div>
 
       {/* ── CARD BODY ── */}
-      <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between relative z-10">
-        <div className="space-y-2">
-          {/* Facilities & Timing Meta Row */}
-          <div className="flex items-center justify-between text-[10px] font-bold text-foreground/70 pb-1.5 border-b border-border/70">
-            <div className="flex items-center gap-1 text-foreground font-extrabold">
-              <Layers className="w-3 h-3 text-primary" />
-              <span>{facilityCount} {facilityCount === 1 ? 'Court / Turf' : 'Courts & Turfs'}</span>
-            </div>
-            <div className="flex items-center gap-1 font-mono text-[10px] text-foreground/80 font-bold">
-              <Clock className="w-3 h-3 text-emerald-400" />
-              <span>{timingText}</span>
-            </div>
+      <div className="px-4 pt-0 pb-3.5 flex-1 flex flex-col gap-3 relative z-20">
+        {/* Identity Header Row (overlapping framed logo + crisp legible name, sport pill & location) */}
+        <div className="flex items-end gap-3 -mt-6">
+          <div className="w-12 h-12 rounded-2xl ring-[3px] ring-card border border-border/80 overflow-hidden shadow-md flex items-center justify-center shrink-0 bg-card group-hover:scale-105 transition-transform duration-300">
+            {logoUrl ? (
+              <img
+                src={logoUrl}
+                alt={name}
+                onError={() => setLogoError(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <Athlon3DIcon type="facilities" size={24} active={true} />
+            )}
           </div>
 
-          {/* ── OPEN SLOTS TODAY SECTION (From Mockup Reference) ── */}
-          <div className="rounded-lg bg-surface/50 border border-border/70 p-2 space-y-1 shadow-inner">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1 text-emerald-400">
-                <Clock className="w-3 h-3 shrink-0 stroke-[2.5]" />
-                <span className="text-[9.5px] font-black uppercase tracking-wider">
-                  OPEN SLOTS TODAY:
-                </span>
+          <div className="min-w-0 flex-1 pt-6">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <h4 className="text-[15px] sm:text-base font-black text-foreground leading-tight truncate group-hover:text-primary transition-colors tracking-tight">
+                  {name}
+                </h4>
+                <p className="text-[11px] text-foreground/65 font-semibold flex items-center gap-1 mt-0.5 truncate">
+                  <MapPin className="w-3 h-3 text-primary shrink-0" />
+                  <span className="truncate">{locationText}</span>
+                </p>
               </div>
-              <span className="text-[9.5px] font-extrabold text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <span>{primaryEmoji}</span>
+                <span className="truncate max-w-[90px]">{primarySport}</span>
+                {sportsList.length > 1 && (
+                  <span className="text-[8.5px] opacity-80">+{sportsList.length - 1}</span>
+                )}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Single-Line Compact Summary Bar with Expand Icon */}
+        <div className="space-y-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowDetails((prev) => !prev);
+            }}
+            aria-expanded={showDetails}
+            className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/60 hover:border-primary/35 transition-all cursor-pointer"
+          >
+            <div className="flex items-center gap-2 min-w-0 overflow-hidden text-[10.5px]">
+              <span className="inline-flex items-center gap-1 font-bold text-foreground whitespace-nowrap shrink-0">
+                <Layers className="w-3 h-3 text-primary shrink-0" />
                 {facilityCount} {facilityCount === 1 ? 'Court' : 'Courts'}
+              </span>
+              <span className="text-foreground/25 shrink-0">•</span>
+              <span className="inline-flex items-center gap-1 font-mono font-bold text-foreground/80 whitespace-nowrap truncate">
+                <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                {timingText}
               </span>
             </div>
 
-            {/* Horizontal Scrollable Time Slot Pills */}
-            <div className="flex items-center gap-1 overflow-x-auto pt-0.5 pb-0.5 scrollbar-none no-scrollbar">
-              {openSlots.slice(0, 8).map((slotTime: string, idx: number) => (
-                <button
-                  key={`${slotTime}-${idx}`}
-                  type="button"
-                  onClick={(e) => handleSlotClick(e, slotTime)}
-                  className="px-2 py-0.5 rounded-full bg-background/80 hover:bg-emerald-500/25 active:bg-emerald-500/40 text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 hover:border-emerald-400 text-[9.5px] font-mono font-bold tracking-tight whitespace-nowrap transition-all shadow-sm shrink-0 cursor-pointer"
-                >
-                  {slotTime}
-                </button>
-              ))}
-              {openSlots.length > 8 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-surface text-[9px] font-mono font-bold text-foreground/60 shrink-0 border border-border/60">
-                  +{openSlots.length - 8} more
-                </span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">
+              {openSlots.length > 0 && (
+                <span className="hidden xs:inline">{openSlots.length} slots</span>
               )}
-            </div>
-          </div>
+              <span className="w-5 h-5 rounded-lg bg-card border border-border/70 flex items-center justify-center text-foreground/70">
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    showDetails ? 'rotate-180 text-primary' : ''
+                  }`}
+                />
+              </span>
+            </span>
+          </button>
 
-          {/* ── EXPANDABLE COURT AMENITIES & FEATURES ── */}
-          <div className="pt-0.5">
-            <button
-              type="button"
+          {/* Expandable Full Details (Today's Open Slots) */}
+          {showDetails && (
+            <div
+              className="rounded-xl bg-surface/45 border border-border/60 p-2.5 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                setShowAmenities((prev) => !prev);
               }}
-              className="w-full flex items-center justify-between px-2 py-1 rounded-lg bg-surface/40 hover:bg-surface/80 border border-border/60 hover:border-primary/40 text-[10px] font-bold text-foreground/75 transition-all hover:text-foreground cursor-pointer group/amenity"
             >
-              <div className="flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-primary" />
-                <span className="tracking-tight">Court Amenities &amp; Features</span>
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-wider text-foreground/65 flex items-center gap-1.5">
+                  <span className={`w-1.5 h-1.5 rounded-full ${openSlots.length > 0 ? 'bg-emerald-500' : 'bg-foreground/30'}`} />
+                  Open Slots Today
+                </span>
+                <span className={`text-[10px] font-bold ${openSlots.length > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground/50'}`}>
+                  {openSlots.length > 0 ? `${openSlots.length} available` : 'None available'}
+                </span>
               </div>
-              <div className="flex items-center gap-0.5 text-[9.5px] text-primary font-black">
-                <span>{amenitiesList.length} Features</span>
-                <ChevronDown
-                  className={`w-3 h-3 transition-transform duration-200 group-hover/amenity:translate-y-0.5 ${
-                    showAmenities ? 'rotate-180' : ''
-                  }`}
-                />
-              </div>
-            </button>
 
-            {/* Expanded Amenities View */}
-            {showAmenities && (
-              <div
-                className="flex flex-wrap gap-1 pt-1.5 animate-in fade-in slide-in-from-top-1 duration-200"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-              >
-                {amenitiesList.map((amenity) => (
-                  <span
-                    key={amenity}
-                    className="px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/25 text-[9.5px] font-bold tracking-tight shadow-sm"
-                  >
-                    {amenity}
-                  </span>
-                ))}
-              </div>
+              {openSlots.length > 0 ? (
+                <div className="relative">
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pr-4 scrollbar-none no-scrollbar">
+                    {openSlots.slice(0, 8).map((slotTime: string, idx: number) => (
+                      <button
+                        key={`${slotTime}-${idx}`}
+                        type="button"
+                        onClick={(e) => handleSlotClick(e, slotTime)}
+                        className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white border border-emerald-500/25 hover:border-emerald-600 text-[10px] font-mono font-bold tracking-tight whitespace-nowrap transition-all shrink-0 cursor-pointer"
+                      >
+                        {slotTime}
+                      </button>
+                    ))}
+                    {openSlots.length > 8 && (
+                      <span className="px-2 py-1 rounded-lg bg-card text-[10px] font-bold text-foreground/60 shrink-0 border border-border/60">
+                        +{openSlots.length - 8}
+                      </span>
+                    )}
+                  </div>
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-surface/90 to-transparent" />
+                </div>
+              ) : (
+                <p className="text-[11px] font-semibold text-foreground/55">
+                  No open slots available for today. Tap Book Court to check upcoming dates.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── ELEVATED PRICING & CTA FOOTER ── */}
+      <div className="px-4 py-3 bg-surface/55 border-t border-border/70 flex items-center justify-between gap-3 relative z-10">
+        <div className="flex flex-col">
+          <span className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider leading-none">
+            Starts From
+          </span>
+          <div className="flex items-baseline gap-0.5 mt-1">
+            <span className="text-base font-black text-foreground font-mono tracking-tight leading-none">
+              {startingPriceText.replace('/hr', '')}
+            </span>
+            {startingPriceText.includes('/hr') && (
+              <span className="text-[10.5px] font-semibold text-foreground/55">/hr</span>
             )}
           </div>
         </div>
 
-        {/* ── FOOTER ROW ── */}
-        <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
-          <div className="flex flex-col">
-            <span className="text-[8.5px] font-bold text-foreground/50 uppercase tracking-wider">Slots From</span>
-            <span className="text-xs sm:text-[13px] font-black text-emerald-400 font-mono tracking-tight">{startingPriceText}</span>
-          </div>
-
-          <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground font-black text-xs group-hover:brightness-110 shadow-sm shadow-primary/25 transition-all">
-            <span>Book Court</span>
-            <ChevronRight className="w-3 h-3 stroke-[3] group-hover:translate-x-0.5 transition-transform" />
-          </div>
+        <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs group-hover:brightness-110 shadow-sm shadow-primary/25 transition-all">
+          <span>Book Court</span>
+          <ChevronRight className="w-3.5 h-3.5 stroke-[3] group-hover:translate-x-0.5 transition-transform" />
         </div>
       </div>
     </Link>

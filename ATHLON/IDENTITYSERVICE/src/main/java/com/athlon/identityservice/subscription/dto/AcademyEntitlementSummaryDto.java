@@ -20,18 +20,32 @@ public class AcademyEntitlementSummaryDto {
     // Quotas & Usages
     private Long currentStudents;
     private Integer maxStudents;
+    private Long studentsRemaining;
     private Long currentCoaches;
     private Integer maxCoaches;
+    private Long coachesRemaining;
     private Long currentCentres;
     private Integer maxCentres;
+    private Long centresRemaining;
+    private Long currentBatches;
+    private Integer maxBatches;
+    private Boolean isExpired;
 
     // Add-on allowances
     private Integer addonStudents;
     private Integer addonCoaches;
     private Integer addonCentres;
 
+    private Map<String, Integer> limits;
     private Map<String, Boolean> features;
     private List<AddonSummaryDto> activeAddons;
+
+    // Pending Admin Approval Request Details
+    private String pendingPlanCode;
+    private String pendingPlanName;
+    private String pendingRequestStatus;
+    private java.math.BigDecimal pendingAmount;
+    private LocalDateTime pendingCreatedAt;
 
     public AcademyEntitlementSummaryDto() {
     }
@@ -253,6 +267,102 @@ public class AcademyEntitlementSummaryDto {
 
     public void setActiveAddons(List<AddonSummaryDto> activeAddons) {
         this.activeAddons = activeAddons;
+    }
+
+    public Long getStudentsRemaining() {
+        return studentsRemaining;
+    }
+
+    public void setStudentsRemaining(Long studentsRemaining) {
+        this.studentsRemaining = studentsRemaining;
+    }
+
+    public Long getCoachesRemaining() {
+        return coachesRemaining;
+    }
+
+    public void setCoachesRemaining(Long coachesRemaining) {
+        this.coachesRemaining = coachesRemaining;
+    }
+
+    public Long getCentresRemaining() {
+        return centresRemaining;
+    }
+
+    public void setCentresRemaining(Long centresRemaining) {
+        this.centresRemaining = centresRemaining;
+    }
+
+    public Long getCurrentBatches() {
+        return currentBatches;
+    }
+
+    public void setCurrentBatches(Long currentBatches) {
+        this.currentBatches = currentBatches;
+    }
+
+    public Integer getMaxBatches() {
+        return maxBatches;
+    }
+
+    public void setMaxBatches(Integer maxBatches) {
+        this.maxBatches = maxBatches;
+    }
+
+    public Boolean getIsExpired() {
+        return isExpired;
+    }
+
+    public void setIsExpired(Boolean isExpired) {
+        this.isExpired = isExpired;
+    }
+
+    public Map<String, Integer> getLimits() {
+        return limits;
+    }
+
+    public void setLimits(Map<String, Integer> limits) {
+        this.limits = limits;
+    }
+
+    public String getPendingPlanCode() {
+        return pendingPlanCode;
+    }
+
+    public void setPendingPlanCode(String pendingPlanCode) {
+        this.pendingPlanCode = pendingPlanCode;
+    }
+
+    public String getPendingPlanName() {
+        return pendingPlanName;
+    }
+
+    public void setPendingPlanName(String pendingPlanName) {
+        this.pendingPlanName = pendingPlanName;
+    }
+
+    public String getPendingRequestStatus() {
+        return pendingRequestStatus;
+    }
+
+    public void setPendingRequestStatus(String pendingRequestStatus) {
+        this.pendingRequestStatus = pendingRequestStatus;
+    }
+
+    public java.math.BigDecimal getPendingAmount() {
+        return pendingAmount;
+    }
+
+    public void setPendingAmount(java.math.BigDecimal pendingAmount) {
+        this.pendingAmount = pendingAmount;
+    }
+
+    public LocalDateTime getPendingCreatedAt() {
+        return pendingCreatedAt;
+    }
+
+    public void setPendingCreatedAt(LocalDateTime pendingCreatedAt) {
+        this.pendingCreatedAt = pendingCreatedAt;
     }
 }
 

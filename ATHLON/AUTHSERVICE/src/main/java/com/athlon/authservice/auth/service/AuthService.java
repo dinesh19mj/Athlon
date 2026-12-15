@@ -93,7 +93,14 @@ public class AuthService {
 	@Transactional
 	public LoginResponse register(RegisterRequest request, String ipAddress, String userAgent) {
 		String effectivePhone = request.getPhone();
-		if (request.getEmail() != null && credentialsRepository.existsByEmail(request.getEmail())) {
+		String effectiveEmail = (request.getEmail() != null && !request.getEmail().trim().isEmpty())
+				? request.getEmail().trim()
+				: null;
+
+		if ((effectivePhone == null || effectivePhone.isBlank()) && effectiveEmail == null) {
+			throw new BadRequestException("Phone number is required.");
+		}
+		if (effectiveEmail != null && credentialsRepository.existsByEmail(effectiveEmail)) {
 			throw new ConflictException("Email is already in use.");
 		}
 		if (effectivePhone != null && credentialsRepository.existsByPhone(effectivePhone)) {
@@ -101,7 +108,7 @@ public class AuthService {
 		}
 
 		// 1. Create User
-		User user = new User(request.getEmail(), null);
+		User user = new User(effectiveEmail, null);
 		user.setUserUuid(UUID.randomUUID());
 		user.setIsActive(1);
 		user = userRepository.save(user);
@@ -119,7 +126,7 @@ public class AuthService {
 		// 3. Create Credentials
 		Credentials credentials = new Credentials();
 		credentials.setUserUuid(user.getUserUuid());
-		credentials.setEmail(request.getEmail());
+		credentials.setEmail(effectiveEmail);
 		credentials.setPhone(effectivePhone);
 		credentials.setPasswordHash(passwordService.encodePassword(request.getPassword()));
 		credentials.setCredentialUuid(UUID.randomUUID());
@@ -128,7 +135,7 @@ public class AuthService {
 		credentials.setEmailVerified(false);
 		credentials = credentialsRepository.save(credentials);
 
-		if (request.getEmail() != null) {
+		if (effectiveEmail != null) {
 			try {
 				String token = TokenGenerator.generateUniqueToken();
 				EmailVerificationToken verificationToken = new EmailVerificationToken(
@@ -137,8 +144,8 @@ public class AuthService {
 						token,
 						LocalDateTime.now().plusHours(24));
 				emailVerificationTokenRepository.save(verificationToken);
-				emailService.sendWelcomeEmail(request.getEmail());
-				emailService.sendEmailVerification(request.getEmail(), token);
+				emailService.sendWelcomeEmail(effectiveEmail);
+				emailService.sendEmailVerification(effectiveEmail, token);
 			} catch (Exception ignored) {
 			}
 		}
@@ -157,7 +164,7 @@ public class AuthService {
 	public LoginResponse login(LoginRequest request, String ipAddress, String userAgent) {
 		Optional<Credentials> optCreds = credentialsRepository.findByEmailOrPhone(request.getIdentifier());
 		if (optCreds.isEmpty()) {
-			throw new AuthenticationException("Invalid email or password");
+			throw new AuthenticationException("Invalid mobile number or password");
 		}
 		Credentials creds = optCreds.get();
 		if (creds.isAccountLocked()) {
@@ -174,7 +181,7 @@ public class AuthService {
 			credentialsRepository.save(creds);
 			loginHistoryRepository.save(new LoginHistory(creds.getCredentialId(), creds.getCredentialUuid(), ipAddress,
 					userAgent, "FAILED_BAD_CREDENTIALS"));
-			throw new AuthenticationException("Invalid email or password");
+			throw new AuthenticationException("Invalid mobile number or password");
 		}
 
 		creds.setFailedLoginAttempts(0);

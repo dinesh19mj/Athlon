@@ -62,6 +62,7 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
   const [showKeys, setShowKeys] = useState<{ [key: number]: boolean }>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState<{ [key: number]: boolean }>({});
+  const [isSavingAll, setIsSavingAll] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState<{ [key: number]: boolean }>({});
 
   useEffect(() => {
@@ -147,18 +148,24 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
     }
   };
 
+  const handleEditCourt = (id: number) => {
+    setEditingCourts((prev) => new Set(prev).add(id));
+  };
+
   const handleSaveAll = async () => {
     try {
+      setIsSavingAll(true);
       const tRes = await TournamentService.getById(tournamentId);
       if (tRes && tRes.data && tRes.data.tournamentUuid) {
         const savedCourts = await StreamConfigService.saveConfigs(tRes.data.tournamentUuid, courts);
         setCourts(savedCourts || courts);
         setEditingCourts(new Set());
-        alert('All court configurations saved successfully!');
       }
     } catch (e) {
       console.error('Failed to save stream configurations', e);
       alert('Failed to save stream configurations.');
+    } finally {
+      setIsSavingAll(false);
     }
   };
 
@@ -214,10 +221,24 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
             {courts.length > 1 && (
               <button
                 onClick={handleSaveAll}
-                className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
+                disabled={isSavingAll}
+                className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all active:scale-95 disabled:opacity-60 ${
+                  editingCourts.size === 0
+                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
+                    : 'bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:scale-105'
+                }`}
               >
-                <Save className="w-4 h-4" />
-                <span>Save All</span>
+                {editingCourts.size === 0 ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>All Saved</span>
+                  </>
+                ) : (
+                  <>
+                    <Save className="w-4 h-4" />
+                    <span>{isSavingAll ? 'Saving...' : 'Save All'}</span>
+                  </>
+                )}
               </button>
             )}
           </div>
@@ -366,12 +387,13 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                     {/* Score Only Option */}
                     <button
                       type="button"
+                      disabled={!isEditing}
                       onClick={() => handleUpdateCourt(court.id, 'enableStream', false)}
                       className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                         !court.enableStream
                           ? 'border-primary bg-primary/10 shadow-sm'
                           : 'border-white/5 bg-white/[0.02] hover:bg-white/[0.05] text-foreground/60'
-                      }`}
+                      } ${!isEditing ? 'opacity-75 cursor-default' : ''}`}
                     >
                       <Activity
                         className={`w-4 h-4 mt-0.5 shrink-0 ${!court.enableStream ? 'text-primary' : 'text-foreground/40'}`}
@@ -391,12 +413,13 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                     {/* YouTube Stream Option */}
                     <button
                       type="button"
+                      disabled={!isEditing}
                       onClick={() => handleUpdateCourt(court.id, 'enableStream', true)}
                       className={`p-3 rounded-xl border text-left transition-all flex items-start gap-2.5 ${
                         court.enableStream
                           ? 'border-red-500 bg-red-500/10 shadow-sm'
                           : 'border-white/5 bg-white/[0.02] hover:bg-white/[0.05] text-foreground/60'
-                      }`}
+                      } ${!isEditing ? 'opacity-75 cursor-default' : ''}`}
                     >
                       <Tv className={`w-4 h-4 mt-0.5 shrink-0 ${court.enableStream ? 'text-red-400' : 'text-foreground/40'}`} />
                       <div>
@@ -431,9 +454,10 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                       <input
                         type={isKeyVisible ? 'text' : 'password'}
                         value={court.streamKey || ''}
+                        readOnly={!isEditing}
                         onChange={(e) => handleUpdateCourt(court.id, 'streamKey', e.target.value)}
                         placeholder="Paste your YouTube stream key here..."
-                        className="w-full pl-3 pr-16 py-2 rounded-lg border text-xs font-mono bg-black/30 border-white/10 text-foreground focus:outline-none focus:border-red-500 transition-colors"
+                        className={`w-full pl-3 pr-16 py-2 rounded-lg border text-xs font-mono bg-black/5 dark:bg-black/30 border-border text-foreground focus:outline-none focus:border-red-500 transition-colors ${!isEditing ? 'opacity-75 cursor-default' : ''}`}
                       />
 
                       <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -489,24 +513,41 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                     </a>
                   )}
 
-                  <button
-                    type="button"
-                    onClick={() => handleSaveCourt(court.id)}
-                    disabled={isCourtSaving}
-                    className="w-full py-2.5 bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-                  >
-                    {isSuccess ? (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                        <span>Saved Successfully!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4" />
-                        <span>{isCourtSaving ? 'Saving...' : 'Save Configuration'}</span>
-                      </>
-                    )}
-                  </button>
+                  {isEditing ? (
+                    <button
+                      type="button"
+                      onClick={() => handleSaveCourt(court.id)}
+                      disabled={isCourtSaving}
+                      className="w-full py-2.5 bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl shadow-md hover:scale-[1.01] active:scale-95 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{isCourtSaving ? 'Saving...' : 'Save Configuration'}</span>
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled
+                        className="flex-1 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 cursor-default"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>{isSuccess ? 'Saved Successfully!' : 'Saved'}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleEditCourt(court.id)}
+                        className="px-4 py-2.5 rounded-xl border font-bold text-xs uppercase tracking-wider text-foreground hover:bg-foreground/5 active:scale-95 transition-all flex items-center justify-center gap-1.5 shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        <Edit2 className="w-3.5 h-3.5 text-primary" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -593,10 +634,24 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
               {courts.length > 1 && (
                 <button
                   onClick={handleSaveAll}
-                  className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground font-bold text-[10.5px] uppercase tracking-wider flex items-center gap-1 shadow-2xs active:scale-95 transition-all"
+                  disabled={isSavingAll}
+                  className={`h-7 px-2.5 rounded-lg font-bold text-[10.5px] uppercase tracking-wider flex items-center gap-1 shadow-2xs active:scale-95 transition-all disabled:opacity-60 ${
+                    editingCourts.size === 0
+                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
+                      : 'bg-primary text-primary-foreground'
+                  }`}
                 >
-                  <Save className="w-3 h-3" />
-                  <span>Save All</span>
+                  {editingCourts.size === 0 ? (
+                    <>
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>All Saved</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-3 h-3" />
+                      <span>{isSavingAll ? 'Saving...' : 'Save All'}</span>
+                    </>
+                  )}
                 </button>
               )}
             </div>
@@ -607,22 +662,22 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
             className="grid grid-cols-3 gap-1.5 p-1 rounded-lg border text-center"
             style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border-subtle)' }}
           >
-            <div className="p-1 rounded-md bg-black/20">
-              <span className="text-[8.5px] font-bold uppercase text-foreground/40 block leading-tight">Courts</span>
+            <div className="p-1.5 rounded-md bg-foreground/[0.03] dark:bg-white/[0.04]">
+              <span className="text-[8.5px] font-bold uppercase text-foreground/50 block leading-tight">Courts</span>
               <span className="text-xs font-bold text-foreground font-mono block mt-0.5">{courts.length}</span>
-              <span className="text-[8px] text-foreground/40">Total</span>
+              <span className="text-[8px] text-foreground/45">Total</span>
             </div>
 
-            <div className="p-1 rounded-md bg-black/20">
-              <span className="text-[8.5px] font-bold uppercase text-red-400/70 block leading-tight">Streams</span>
-              <span className="text-xs font-bold text-red-400 font-mono block mt-0.5">{videoStreamCourtsCount}</span>
-              <span className="text-[8px] text-red-400/50">YouTube</span>
+            <div className="p-1.5 rounded-md bg-foreground/[0.03] dark:bg-white/[0.04]">
+              <span className="text-[8.5px] font-bold uppercase text-red-600/80 dark:text-red-400/75 block leading-tight">Streams</span>
+              <span className="text-xs font-bold text-red-600 dark:text-red-400 font-mono block mt-0.5">{videoStreamCourtsCount}</span>
+              <span className="text-[8px] text-red-600/60 dark:text-red-400/55">YouTube</span>
             </div>
 
-            <div className="p-1 rounded-md bg-black/20">
-              <span className="text-[8.5px] font-bold uppercase text-emerald-400/70 block leading-tight">Scores</span>
-              <span className="text-xs font-bold text-emerald-400 font-mono block mt-0.5">{scoreOnlyCourtsCount}</span>
-              <span className="text-[8px] text-emerald-400/50">Digital</span>
+            <div className="p-1.5 rounded-md bg-foreground/[0.03] dark:bg-white/[0.04]">
+              <span className="text-[8.5px] font-bold uppercase text-emerald-600/80 dark:text-emerald-400/75 block leading-tight">Scores</span>
+              <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono block mt-0.5">{scoreOnlyCourtsCount}</span>
+              <span className="text-[8px] text-emerald-600/60 dark:text-emerald-400/55">Digital</span>
             </div>
           </div>
         </div>
@@ -630,6 +685,7 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
         {/* Mobile Courts List */}
         <div className="space-y-3">
           {courts.map((court) => {
+            const isEditing = editingCourts.has(court.id);
             const isKeyVisible = showKeys[court.id];
             const isCourtSaving = isSaving[court.id];
             const isSuccess = savedSuccess[court.id];
@@ -654,13 +710,20 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                       <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground/70 block leading-tight">
                         Court Name
                       </span>
-                      <input
-                        type="text"
-                        value={court.name}
-                        onChange={(e) => handleUpdateCourt(court.id, 'name', e.target.value)}
-                        className="bg-transparent border-0 text-sm font-black text-foreground outline-none p-0 w-full focus:ring-0 placeholder:text-muted-foreground/40 leading-tight"
-                        placeholder="Court name..."
-                      />
+                      {isEditing ? (
+                        <input
+                          type="text"
+                          value={court.name}
+                          onChange={(e) => handleUpdateCourt(court.id, 'name', e.target.value)}
+                          className="bg-transparent border-0 border-b border-primary/50 text-sm font-black text-foreground outline-none py-0.5 px-0 w-full focus:border-primary placeholder:text-muted-foreground/40 leading-tight"
+                          placeholder="Court name..."
+                          autoFocus
+                        />
+                      ) : (
+                        <h4 className="text-sm font-black text-foreground truncate leading-tight pt-0.5">
+                          {court.name}
+                        </h4>
+                      )}
                     </div>
                   </div>
 
@@ -735,9 +798,10 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                       <input
                         type={isKeyVisible ? 'text' : 'password'}
                         value={court.streamKey || ''}
+                        readOnly={!isEditing}
                         onChange={(e) => handleUpdateCourt(court.id, 'streamKey', e.target.value)}
                         placeholder="Paste YouTube stream key..."
-                        className="w-full pl-2.5 pr-14 py-1.5 rounded-lg border text-xs font-mono bg-black/40 border-white/10 text-foreground focus:outline-none focus:border-red-500 transition-colors"
+                        className={`w-full pl-2.5 pr-14 py-1.5 rounded-lg border text-xs font-mono bg-black/5 dark:bg-black/40 border-border text-foreground focus:outline-none focus:border-red-500 transition-colors ${!isEditing ? 'opacity-75 cursor-default' : ''}`}
                       />
 
                       <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
@@ -762,29 +826,42 @@ export function LiveStreamSettings({ tournamentId, tournamentName }: LiveStreamS
                   </div>
                 )}
 
-                {/* Save Court Button */}
-                <button
-                  type="button"
-                  onClick={() => handleSaveCourt(court.id)}
-                  disabled={isCourtSaving}
-                  className={`w-full h-8.5 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.98] ${
-                    isSuccess
-                      ? 'bg-emerald-500 text-white'
-                      : 'bg-primary text-primary-foreground hover:opacity-95'
-                  }`}
-                >
-                  {isSuccess ? (
-                    <>
+                {/* Save / Saved + Edit Action Row */}
+                {isEditing ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSaveCourt(court.id)}
+                    disabled={isCourtSaving}
+                    className="w-full h-9 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.98] bg-primary text-primary-foreground hover:opacity-95 disabled:opacity-50"
+                  >
+                    <Save className="w-3.5 h-3.5" />
+                    <span>{isCourtSaving ? 'Saving...' : 'Save Court'}</span>
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled
+                      className="flex-1 h-9 py-1.5 rounded-xl font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 cursor-default"
+                    >
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Court Saved</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-3.5 h-3.5" />
-                      <span>{isCourtSaving ? 'Saving...' : 'Save Court'}</span>
-                    </>
-                  )}
-                </button>
+                      <span>{isSuccess ? 'Court Saved' : 'Saved'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleEditCourt(court.id)}
+                      className="h-9 px-3.5 rounded-xl border font-bold text-xs uppercase tracking-wider text-foreground hover:bg-foreground/5 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 shrink-0 shadow-2xs"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      <Edit2 className="w-3.5 h-3.5 text-primary" />
+                      <span>Edit</span>
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })}

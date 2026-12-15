@@ -36,6 +36,7 @@ import {
   ArrowRight,
   Navigation,
   Maximize2,
+  Home,
 } from 'lucide-react';
 import { TournamentService, Tournament, RegistrationService, Registration } from '@/lib/api/tournaments';
 import { UserService, UserResponse } from '@/lib/api/user';
@@ -582,43 +583,201 @@ export default function RegistrationPage() {
   // ── SUCCESS STATE ─────────────────────────────────────────────────────────
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-primary/20 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-1/4 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-[80px] pointer-events-none" />
+      <div className="min-h-[100dvh] bg-background flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden">
+        {/* Ambient Arena Glows */}
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-[340px] h-[340px] bg-primary/20 rounded-full blur-[110px] pointer-events-none" />
+        <div className="absolute -bottom-24 right-0 w-72 h-72 bg-emerald-500/15 rounded-full blur-[90px] pointer-events-none" />
 
+        {/* Stylish Ticket-Style Confirmation Modal */}
         <div
-          className="max-w-sm w-full rounded-3xl p-8 text-center space-y-6 relative overflow-hidden border shadow-2xl animate-in zoom-in-95 duration-300"
-          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          className="w-full max-w-[380px] rounded-[28px] relative overflow-hidden border shadow-2xl animate-in zoom-in-95 fade-in duration-300"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+            boxShadow: '0 24px 56px -12px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--athlon-border)',
+          }}
         >
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-emerald-400 to-primary" />
-
-          <div className="w-20 h-20 mx-auto rounded-3xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-2 shadow-lg shadow-primary/10">
-            <Trophy className="w-10 h-10 text-primary" />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-2xl font-black text-foreground tracking-tight">You're Registered!</h2>
-            <p className="text-xs text-foreground/60 leading-relaxed">
-              Your entry for <span className="text-primary font-bold">{tournament?.name}</span> has been submitted. The organizer will confirm your spot shortly.
-            </p>
-          </div>
-
+          {/* Top Celebration Hero Header */}
           <div
-            className="p-3.5 rounded-2xl border flex items-center gap-3 text-left"
-            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+            className="relative px-6 pt-7 pb-6 text-center overflow-hidden"
+            style={{
+              background: 'linear-gradient(160deg, color-mix(in srgb, var(--athlon-primary) 16%, transparent) 0%, color-mix(in srgb, var(--athlon-primary) 4%, transparent) 60%, transparent 100%)',
+            }}
           >
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span className="text-xs font-semibold text-foreground/80 leading-snug">
-              Confirmation notification will be sent once approved by tournament desk.
-            </span>
+            {/* Top Energy Rail */}
+            <div
+              className="absolute top-0 inset-x-0 h-[3px]"
+              style={{
+                background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
+              }}
+            />
+
+            {/* Subtle Dot-Matrix Texture */}
+            <div
+              className="absolute inset-0 opacity-[0.14] pointer-events-none"
+              style={{
+                backgroundImage: 'radial-gradient(circle, var(--athlon-primary) 1.2px, transparent 1.2px)',
+                backgroundSize: '14px 14px',
+              }}
+            />
+
+            {/* Status Pill */}
+            <div className="relative z-10 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-[10px] font-black uppercase tracking-widest text-primary mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span>Entry Submitted</span>
+            </div>
+
+            {/* Layered Trophy Emblem with Verified Badge */}
+            <div className="relative z-10 w-20 h-20 mx-auto mb-4">
+              <div className="absolute inset-0 rounded-[24px] bg-primary/20 blur-xl animate-pulse" />
+              <div
+                className="relative w-full h-full rounded-[24px] p-[3px] bg-white dark:bg-white/10 border border-black/[0.06] dark:border-white/15 shadow-lg"
+              >
+                <div
+                  className="w-full h-full rounded-[21px] flex items-center justify-center border"
+                  style={{
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  <Trophy className="w-9 h-9 text-primary drop-shadow-sm" />
+                </div>
+              </div>
+              <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-emerald-500 border-[3px] border-white dark:border-slate-900 flex items-center justify-center shadow-md">
+                <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
+              </div>
+            </div>
+
+            <div className="relative z-10 space-y-1.5">
+              <h2 className="text-2xl font-black text-foreground tracking-tight leading-none">
+                You&apos;re Registered!
+              </h2>
+              <p className="text-xs text-foreground/65 leading-relaxed max-w-[270px] mx-auto">
+                Your entry for <span className="text-primary font-extrabold">{tournament?.name}</span> has been submitted to the organizer.
+              </p>
+            </div>
           </div>
 
-          <button
-            onClick={() => router.push(`/home/tournaments/${tournamentUuid}`)}
-            className="w-full py-3.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-primary/25 active:scale-95 transition-all"
-          >
-            View Tournament Portal
-          </button>
+          {/* Perforated Ticket Divider with Side Notches */}
+          <div className="relative flex items-center px-5">
+            <div
+              className="w-5 h-5 rounded-full -ml-7.5 border-r shrink-0"
+              style={{ backgroundColor: 'var(--athlon-bg)', borderColor: 'var(--athlon-border)' }}
+            />
+            <div className="flex-1 border-t-2 border-dashed mx-2 opacity-60" style={{ borderColor: 'var(--athlon-border)' }} />
+            <div
+              className="w-5 h-5 rounded-full -mr-7.5 border-l shrink-0"
+              style={{ backgroundColor: 'var(--athlon-bg)', borderColor: 'var(--athlon-border)' }}
+            />
+          </div>
+
+          {/* Bottom Ticket Details & Action Stack */}
+          <div className="px-6 pt-5 pb-6 space-y-4">
+            {/* Compact Event Pass Details */}
+            <div
+              className="rounded-2xl border p-3.5 space-y-2.5"
+              style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+            >
+              {(selectedCategory || teamName || player1.name) && (
+                <div className="grid grid-cols-2 gap-2 text-left">
+                  <div className="min-w-0">
+                    <span className="text-[9.5px] font-bold uppercase tracking-wider text-foreground/45 block">
+                      {teamName ? 'Team / Squad' : 'Athlete'}
+                    </span>
+                    <span className="text-xs font-black text-foreground truncate block">
+                      {teamName || player1.name || 'Registered Player'}
+                    </span>
+                  </div>
+                  {selectedCategory && (
+                    <div className="min-w-0 text-right">
+                      <span className="text-[9.5px] font-bold uppercase tracking-wider text-foreground/45 block">
+                        Category
+                      </span>
+                      <span className="text-xs font-black text-primary truncate block">
+                        {selectedCategory}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {(tournament?.location || tournament?.startDate) && (
+                <div
+                  className="pt-2 border-t flex items-center justify-between gap-2 text-[11px] text-foreground/65"
+                  style={{ borderColor: 'var(--athlon-border)' }}
+                >
+                  {tournament?.location && (
+                    <span className="flex items-center gap-1 min-w-0 truncate">
+                      <MapPin className="w-3 h-3 text-primary shrink-0" />
+                      <span className="truncate font-semibold">{tournament.location}</span>
+                    </span>
+                  )}
+                  {tournament?.startDate && (
+                    <span className="flex items-center gap-1 shrink-0 text-[10.5px] font-bold text-foreground/75">
+                      <Calendar className="w-3 h-3 text-primary shrink-0" />
+                      <span>
+                        {(() => {
+                          const d = new Date(tournament.startDate);
+                          if (Number.isNaN(d.getTime())) return tournament.startDate;
+                          const hasTime = tournament.startDate.includes('T');
+                          return hasTime
+                            ? d.toLocaleString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                                hour: 'numeric',
+                                minute: '2-digit',
+                                hour12: true,
+                              })
+                            : d.toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              });
+                        })()}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Desk Verification Info */}
+              <div
+                className="pt-2 border-t flex items-center gap-2.5 text-left"
+                style={{ borderColor: 'var(--athlon-border)' }}
+              >
+                <div className="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                </div>
+                <span className="text-[11px] font-semibold text-foreground/75 leading-snug">
+                  Confirmation alert will be sent once approved by the tournament desk.
+                </span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => router.push(`/home/tournaments/${tournamentUuid}`)}
+                className="w-full py-3.5 px-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                style={{ boxShadow: '0 6px 20px -4px var(--athlon-primary-glow)' }}
+              >
+                <span>View Tournament Portal</span>
+                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => router.push('/home')}
+                className="w-full py-3 px-4 rounded-2xl border font-extrabold text-xs uppercase tracking-wider text-foreground/80 hover:text-foreground active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+              >
+                <Home className="w-4 h-4 text-primary" />
+                <span>Go to Home</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );

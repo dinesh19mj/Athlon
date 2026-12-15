@@ -51,7 +51,7 @@ import { RewardsService } from '@/lib/api/rewards';
 import { MatchService, Match } from '@/lib/api/matches';
 
 export default function ProfilePage() {
-  const { userId: playerId, userUuid, token, logout, userEmail, isSuperAdmin, role } = useAuthStore();
+  const { userId: playerId, userUuid, token, logout, userEmail, userPhone, setUserEmail, isSuperAdmin, role } = useAuthStore();
   const {
     activeWorkspaceId,
     organizations: storeOrgs,
@@ -153,6 +153,7 @@ export default function ProfilePage() {
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editFirstName, setEditFirstName] = useState('');
   const [editLastName, setEditLastName] = useState('');
+  const [editEmail, setEditEmail] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
   const [editDistrict, setEditDistrict] = useState('');
@@ -222,6 +223,7 @@ export default function ProfilePage() {
         uuid: userUuid,
         firstName: editFirstName,
         lastName: editLastName,
+        email: editEmail.trim() || undefined,
         phone: editPhone,
         city: editCity,
         district: editDistrict,
@@ -231,6 +233,7 @@ export default function ProfilePage() {
       });
       if (res.success && res.data) {
         setProfile(res.data);
+        setUserEmail(res.data.email || null);
         if (personalProfile) {
           setPersonalProfile({
             ...personalProfile,
@@ -295,7 +298,8 @@ export default function ProfilePage() {
   const openEditProfile = () => {
     setEditFirstName(profile?.firstName || '');
     setEditLastName(profile?.lastName || '');
-    setEditPhone(profile?.phone || '');
+    setEditEmail(profile?.email || userEmail || '');
+    setEditPhone(profile?.phone || userPhone || '');
     setEditCity(profile?.city || '');
     setEditDistrict(profile?.district || '');
     setEditState(profile?.state || '');
@@ -551,15 +555,7 @@ export default function ProfilePage() {
                   <button
                     onClick={() => {
                       setIsSettingsOpen(false);
-                      setEditFirstName(profile?.firstName || '');
-                      setEditLastName(profile?.lastName || '');
-                      setEditPhone(profile?.phone || '');
-                      setEditCity(profile?.city || '');
-                      setEditDistrict(profile?.district || '');
-                      setEditState(profile?.state || '');
-                      setEditDob(profile?.dob || '');
-                      setEditGender(profile?.gender || '');
-                      setIsEditingProfile(true);
+                      openEditProfile();
                     }}
                     className="flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-bold text-foreground hover:bg-foreground/5 transition-colors text-left border-b border-foreground/5"
                   >
@@ -706,6 +702,13 @@ export default function ProfilePage() {
                   placeholder="Phone Number"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full bg-surface border border-foreground/10 rounded-lg p-2.5 text-xs text-foreground focus:border-primary outline-none"
+                />
+                <input
+                  type="email"
+                  placeholder="Email for notifications (optional)"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
                   className="w-full bg-surface border border-foreground/10 rounded-lg p-2.5 text-xs text-foreground focus:border-primary outline-none"
                 />
 
@@ -1303,14 +1306,16 @@ export default function ProfilePage() {
 
                     {/* Metadata & Demographic Pill Badges */}
                     <div className="flex items-center gap-3 text-xs text-foreground/65 font-medium flex-wrap">
-                      <span className="flex items-center gap-1.5 shrink-0">
-                        <Mail className="w-3.5 h-3.5 text-primary" />
-                        <span>{profile?.email || userEmail || 'athlete@athlon.com'}</span>
-                      </span>
-                      {profile?.phone && (
+                      {(profile?.phone || userPhone) && (
                         <span className="flex items-center gap-1.5 shrink-0">
                           <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>{profile.phone}</span>
+                          <span>{profile?.phone || userPhone}</span>
+                        </span>
+                      )}
+                      {(profile?.email || userEmail) && (
+                        <span className="flex items-center gap-1.5 shrink-0">
+                          <Mail className="w-3.5 h-3.5 text-primary" />
+                          <span>{profile?.email || userEmail}</span>
                         </span>
                       )}
                       {(profile?.city || profile?.district || profile?.state) && (
@@ -1996,12 +2001,14 @@ export default function ProfilePage() {
                   style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
                 >
                   <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Contact Email
+                    Notification Email (Optional)
                   </span>
                   <div className="text-sm font-black text-foreground truncate">
-                    {profile?.email || userEmail || 'Not Provided'}
+                    {profile?.email || userEmail || 'Not Added'}
                   </div>
-                  <span className="text-[10px] text-emerald-400 font-mono block">Primary Notification Channel</span>
+                  <span className="text-[10px] text-emerald-400 font-mono block">
+                    {profile?.email || userEmail ? 'Email Notifications Enabled' : 'Add in Edit Profile for email alerts'}
+                  </span>
                 </div>
 
                 {/* Contact Phone */}
@@ -2115,6 +2122,20 @@ export default function ProfilePage() {
                   type="text"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full p-3 rounded-xl border text-xs font-bold text-foreground bg-surface outline-none focus:border-primary"
+                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-bold uppercase text-foreground/50 block mb-1">
+                  Email Address <span className="text-foreground/40 font-normal normal-case">(optional, for notifications)</span>
+                </label>
+                <input
+                  type="email"
+                  placeholder="athlete@example.com"
+                  value={editEmail}
+                  onChange={(e) => setEditEmail(e.target.value)}
                   className="w-full p-3 rounded-xl border text-xs font-bold text-foreground bg-surface outline-none focus:border-primary"
                   style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
                 />

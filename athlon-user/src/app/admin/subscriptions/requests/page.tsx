@@ -240,8 +240,18 @@ export default function AdminSubscriptionRequestsPage() {
                         <Building2 className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-xs truncate" style={{ color: 'var(--athlon-text)' }}>
-                          Org #{req.organizationId}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-xs truncate" style={{ color: 'var(--athlon-text)' }}>
+                            {req.organizationName || `Org #${req.organizationId}`}
+                          </span>
+                          {req.organizationType && (
+                            <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
+                              {req.organizationType}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] font-semibold text-primary truncate mt-0.5">
+                          {req.planName || req.planCode || `Package #${req.packageId}`}
                         </div>
                         <div className="text-[9.5px] font-mono truncate" style={{ color: 'var(--athlon-text-muted)' }}>
                           {req.organizationUuid}
@@ -504,7 +514,8 @@ export default function AdminSubscriptionRequestsPage() {
                     color: 'var(--athlon-text-muted)',
                   }}
                 >
-                  <th className="py-3.5 px-4">Request / Org</th>
+                  <th className="py-3.5 px-4">Organization</th>
+                  <th className="py-3.5 px-4">Requested Plan</th>
                   <th className="py-3.5 px-4">Billing / Amount</th>
                   <th className="py-3.5 px-4">Payment Method</th>
                   <th className="py-3.5 px-4">Payment Ref</th>
@@ -520,7 +531,7 @@ export default function AdminSubscriptionRequestsPage() {
                 {loading ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-12 text-center"
                       style={{ color: 'var(--athlon-text-muted)' }}
                     >
@@ -534,7 +545,7 @@ export default function AdminSubscriptionRequestsPage() {
                 ) : !requestsPage?.content || requestsPage.content.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="py-12 text-center"
                       style={{ color: 'var(--athlon-text-muted)' }}
                     >
@@ -565,11 +576,18 @@ export default function AdminSubscriptionRequestsPage() {
                               <Building2 className="w-4 h-4" />
                             </div>
                             <div>
-                              <div
-                                className="font-bold leading-tight"
-                                style={{ color: 'var(--athlon-text)' }}
-                              >
-                                Org #{req.organizationId}
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span
+                                  className="font-bold leading-tight"
+                                  style={{ color: 'var(--athlon-text)' }}
+                                >
+                                  {req.organizationName || `Org #${req.organizationId}`}
+                                </span>
+                                {req.organizationType && (
+                                  <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/25">
+                                    {req.organizationType}
+                                  </span>
+                                )}
                               </div>
                               <div
                                 className="text-[10px] font-mono mt-0.5 truncate max-w-[150px]"
@@ -581,10 +599,20 @@ export default function AdminSubscriptionRequestsPage() {
                           </div>
                         </td>
 
+                        {/* Requested Plan */}
+                        <td className="py-3.5 px-4">
+                          <div className="font-bold text-xs text-primary">
+                            {req.planName || req.planCode || `Package #${req.packageId}`}
+                          </div>
+                          <div className="text-[10px]" style={{ color: 'var(--athlon-text-muted)' }}>
+                            {req.billingPeriodMonths >= 12 ? 'Yearly (12 Mo)' : `${req.billingPeriodMonths} Month(s)`}
+                          </div>
+                        </td>
+
                         {/* Billing & Amount */}
                         <td className="py-3.5 px-4">
                           <div
-                            className="font-bold text-[13px]"
+                            className="font-bold text-[13px] font-mono"
                             style={{ color: 'var(--athlon-text)' }}
                           >
                             ₹{req.amount} {req.currency}

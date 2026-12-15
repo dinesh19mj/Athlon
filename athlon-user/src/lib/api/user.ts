@@ -22,7 +22,7 @@ export interface SportsProfileResponse {
 
 export interface UserResponse {
   uuid: string;
-  email: string;
+  email?: string;
   firstName: string;
   lastName: string;
   phone: string;
@@ -57,6 +57,7 @@ export interface UpdateUserRequest {
   uuid: string;
   firstName: string;
   lastName?: string;
+  email?: string;
   phone?: string;
   photo?: string;
   city?: string;

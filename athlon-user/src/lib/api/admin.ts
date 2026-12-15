@@ -236,8 +236,14 @@ export interface PlatformSubscriptionRequestItem {
   userUuid: string;
   organizationId: number;
   organizationUuid: string;
+  organizationName?: string;
+  organizationType?: string;
   packageId: number;
   packageUuid: string;
+  packageSnapshot?: string;
+  planCode?: string;
+  planName?: string;
+  requestType?: string;
   billingPeriodMonths: number;
   amount: number;
   currency: string;

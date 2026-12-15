@@ -2,6 +2,8 @@ package com.athlon.identityservice.admin.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -36,9 +38,11 @@ public class PlatformAdminAuditLog {
     @Column(name = "entity_id", nullable = false, length = 100)
     private String entityId;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "previous_state", columnDefinition = "jsonb")
     private String previousState;
 
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "new_state", columnDefinition = "jsonb")
     private String newState;
 

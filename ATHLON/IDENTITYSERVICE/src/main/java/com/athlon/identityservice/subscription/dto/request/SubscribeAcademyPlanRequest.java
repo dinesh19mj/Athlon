@@ -1,12 +1,11 @@
 package com.athlon.identityservice.subscription.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 public class SubscribeAcademyPlanRequest {
 
-    @NotNull
     private Long organizationId;
+    private String organizationUuid;
 
     @NotBlank
     private String planCode; // ACADEMY_FREE, ACADEMY_STARTER, ACADEMY_PRO, ACADEMY_BUSINESS
@@ -23,6 +22,14 @@ public class SubscribeAcademyPlanRequest {
 
     public void setOrganizationId(Long organizationId) {
         this.organizationId = organizationId;
+    }
+
+    public String getOrganizationUuid() {
+        return organizationUuid;
+    }
+
+    public void setOrganizationUuid(String organizationUuid) {
+        this.organizationUuid = organizationUuid;
     }
 
     public String getPlanCode() {

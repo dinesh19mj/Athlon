@@ -483,15 +483,11 @@ export default function ClubAnalyticsPage() {
         {/* ══════════════════════════════════════════════════════════════════════
             MOBILE-FIRST HEADER & GLOBAL TIME FILTER
            ══════════════════════════════════════════════════════════════════════ */}
-        <div className="bg-surface/90 border border-white/10 p-4 sm:p-7 rounded-2xl sm:rounded-[32px] shadow-2xl backdrop-blur-2xl relative overflow-hidden space-y-3.5 sm:space-y-4">
-          {/* Ambient Glows */}
-          <div className="absolute top-0 right-0 w-60 sm:w-80 h-60 sm:h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-60 sm:w-80 h-60 sm:h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
-
+        <div className="p-1 sm:p-2 relative space-y-3.5 sm:space-y-4">
           {/* Top Title Row */}
           <div className="flex items-center justify-between gap-2 relative z-10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/15 text-primary border border-primary/30 flex items-center justify-center shrink-0 shadow-inner">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/12 text-primary border border-primary/25 flex items-center justify-center shrink-0">
                 <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <div className="min-w-0">
@@ -499,11 +495,11 @@ export default function ClubAnalyticsPage() {
                   <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-foreground tracking-tight truncate">
                     Club Analytics
                   </h1>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25">
                     {dateLabel}
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-foreground/50 truncate font-medium">
+                <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
                   Matches, attendance, stock & ledger telemetry
                 </p>
               </div>
@@ -514,7 +510,7 @@ export default function ClubAnalyticsPage() {
               onClick={handleRefresh}
               disabled={refreshing}
               title="Refresh"
-              className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-surface border border-white/10 hover:bg-white/5 text-foreground/70 transition-all cursor-pointer active:scale-95 shrink-0"
+              className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-card border border-border/80 hover:bg-surface text-foreground/70 transition-all cursor-pointer active:scale-95 shrink-0"
             >
               <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
             </button>
@@ -523,7 +519,7 @@ export default function ClubAnalyticsPage() {
           {/* Time Filter Engine (Horizontal Scroll on Mobile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pt-1 relative z-10">
             {/* Quick Presets */}
-            <div className="bg-background/90 p-1 rounded-xl sm:rounded-2xl border border-white/10 flex items-center gap-1 shrink-0 shadow-inner">
+            <div className="bg-card p-1 rounded-xl sm:rounded-2xl border border-border/80 flex items-center gap-1 shrink-0 shadow-xs">
               {(
                 [
                   { id: 'THIS_MONTH', label: 'This Month' },
@@ -538,8 +534,8 @@ export default function ClubAnalyticsPage() {
                   onClick={() => setTimeRange(preset.id)}
                   className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
                     timeRange === preset.id
-                      ? 'bg-primary text-black shadow-md shadow-primary/25 scale-[1.02]'
-                      : 'text-foreground/60 hover:text-foreground hover:bg-white/5'
+                      ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
+                      : 'text-foreground/65 hover:text-foreground hover:bg-surface'
                   }`}
                 >
                   {preset.label}
@@ -548,7 +544,7 @@ export default function ClubAnalyticsPage() {
             </div>
 
             {/* Custom Month Picker */}
-            <div className="flex items-center gap-1.5 bg-background/90 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl border border-white/10 shadow-inner shrink-0">
+            <div className="flex items-center gap-1.5 bg-card px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl border border-border/80 shadow-xs shrink-0">
               <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
               <input
                 type="month"

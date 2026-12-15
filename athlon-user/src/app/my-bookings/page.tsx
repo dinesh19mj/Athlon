@@ -37,7 +37,8 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
-import { bookingApi, BookingDto } from '@/lib/api/venue';
+import { bookingApi, venueApi, BookingDto } from '@/lib/api/venue';
+import { OrganizationService } from '@/lib/api/organization';
 
 function formatSlotTime12H(timeStr: string): string {
   if (!timeStr) return '';
@@ -158,6 +159,16 @@ export default function MyBookingsPage() {
   const [bookingToCancel, setBookingToCancel] = useState<BookingDto | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [copiedRefId, setCopiedRefId] = useState<string | null>(null);
+  const [venueMediaMap, setVenueMediaMap] = useState<Record<string, { banner?: string; logo?: string; city?: string }>>({});
+
+  const getBookingMedia = (b: BookingDto) => {
+    return (
+      (b.venueUuid && venueMediaMap[b.venueUuid]) ||
+      (b.venueId && venueMediaMap[String(b.venueId)]) ||
+      (b.venueName && venueMediaMap[b.venueName.trim().toLowerCase()]) ||
+      {}
+    );
+  };
 
   // Fetch Bookings
   const loadMyBookings = async () => {
@@ -166,6 +177,108 @@ export default function MyBookingsPage() {
       const res = await bookingApi.getMyBookings(userUuid || undefined);
       if (res.success && res.data) {
         setBookings(res.data);
+
+        // Resolve venue cover banner & logo via venueUuid, venueId, or venueName -> org profile
+        const [publicVenuesRes, allOrgsRes] = await Promise.all([
+          venueApi.getPublicVenues().catch(() => ({ data: [] })),
+          OrganizationService.getAll().catch(() => ({ data: [] })),
+        ]);
+
+        const publicVenues: any[] = Array.isArray(publicVenuesRes?.data)
+          ? publicVenuesRes.data
+          : Array.isArray(publicVenuesRes)
+          ? (publicVenuesRes as any)
+          : [];
+        const allOrgs: any[] = Array.isArray(allOrgsRes?.data)
+          ? allOrgsRes.data
+          : Array.isArray(allOrgsRes)
+          ? (allOrgsRes as any)
+          : [];
+
+        const venueByUuid = new Map<string, any>();
+        const venueById = new Map<string, any>();
+        const venueByName = new Map<string, any>();
+        publicVenues.forEach((v: any) => {
+          if (v.venueUuid) venueByUuid.set(String(v.venueUuid), v);
+          if (v.venueId) venueById.set(String(v.venueId), v);
+          if (v.name) venueByName.set(String(v.name).trim().toLowerCase(), v);
+        });
+
+        const orgByUuid = new Map<string, any>();
+        const orgById = new Map<string, any>();
+        const orgByName = new Map<string, any>();
+        allOrgs.forEach((o: any) => {
+          if (o.uuid) orgByUuid.set(String(o.uuid).toLowerCase(), o);
+          if (o.organizationUuid) orgByUuid.set(String(o.organizationUuid).toLowerCase(), o);
+          if (o.id) orgById.set(String(o.id).toLowerCase(), o);
+          if (o.orgId) orgById.set(String(o.orgId).toLowerCase(), o);
+          if (o.organizationId) orgById.set(String(o.organizationId).toLowerCase(), o);
+          if (o.name) orgByName.set(String(o.name).trim().toLowerCase(), o);
+        });
+
+        const nextMediaMap: Record<string, { banner?: string; logo?: string; city?: string }> = {};
+        const processedKeys = new Set<string>();
+
+        await Promise.all(
+          res.data.map(async (b) => {
+            const dedupeKey = b.venueUuid || String(b.venueId || '') || (b.venueName || '').trim().toLowerCase();
+            if (!dedupeKey || processedKeys.has(dedupeKey)) return;
+            processedKeys.add(dedupeKey);
+
+            let v: any =
+              (b.venueUuid && venueByUuid.get(String(b.venueUuid))) ||
+              (b.venueId && venueById.get(String(b.venueId))) ||
+              (b.venueName && venueByName.get(b.venueName.trim().toLowerCase())) ||
+              null;
+
+            if (!v && b.venueUuid) {
+              try {
+                const vRes = await venueApi.getVenueByUuid(b.venueUuid);
+                v = vRes?.data || null;
+              } catch {
+                v = null;
+              }
+            }
+
+            const matchedOrg =
+              (v?.organizationUuid && orgByUuid.get(String(v.organizationUuid).toLowerCase())) ||
+              (v?.organizationId && orgById.get(String(v.organizationId).toLowerCase())) ||
+              (v?.name && orgByName.get(String(v.name).trim().toLowerCase())) ||
+              (b.venueName && orgByName.get(b.venueName.trim().toLowerCase())) ||
+              null;
+
+            const resolvedOrgUuid =
+              v?.organizationUuid || matchedOrg?.uuid || matchedOrg?.organizationUuid || '';
+
+            let banner = v?.images?.find((img: any) => img.isCover)?.imageUrl || v?.images?.[0]?.imageUrl || '';
+            let logo = '';
+            let city = v?.city || v?.state || matchedOrg?.city || matchedOrg?.state || '';
+
+            if (resolvedOrgUuid) {
+              try {
+                const pRes = await OrganizationService.getProfileByOrgUuid(resolvedOrgUuid);
+                const p = pRes?.data || pRes;
+                if (p?.banner) banner = OrganizationService.getBannerUrl(p.banner);
+                if (p?.logo) logo = OrganizationService.getLogoUrl(p.logo);
+                if (!city && (p?.city || p?.state)) city = p.city || p.state;
+              } catch {
+                // ignore profile lookup error
+              }
+            }
+
+            const media = {
+              banner: banner || undefined,
+              logo: logo || undefined,
+              city: city || undefined,
+            };
+
+            if (b.venueUuid) nextMediaMap[b.venueUuid] = media;
+            if (b.venueId) nextMediaMap[String(b.venueId)] = media;
+            if (b.venueName) nextMediaMap[b.venueName.trim().toLowerCase()] = media;
+          })
+        );
+
+        setVenueMediaMap(nextMediaMap);
       }
     } catch (err) {
       console.error('Failed to load my bookings:', err);
@@ -281,250 +394,324 @@ export default function MyBookingsPage() {
   }, [bookings, today]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-black pb-28">
+    <div className="min-h-screen bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground pb-28">
       {/* ══════════════════════════════════════════════════════════════════════
-          HERO BANNER & QUICK STATS
+          COMPACT EDITORIAL HEADER & TELEMETRY STRIP
          ══════════════════════════════════════════════════════════════════════ */}
-      <div
-        className="border-b relative overflow-hidden pt-6 pb-8 md:pt-10 md:pb-12 px-4 sm:px-6 md:px-8"
-        style={{
-          backgroundColor: 'var(--athlon-surface)',
-          borderColor: 'var(--athlon-border)',
-        }}
-      >
-        {/* Ambient Glow Gradient */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
-        <div className="absolute bottom-0 left-10 w-72 h-72 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
+      <div className="max-w-5xl mx-auto px-3.5 sm:px-6 md:px-8 pt-5 sm:pt-8 space-y-5">
+        <div
+          className="rounded-[22px] border p-4 sm:p-5 shadow-sm space-y-4"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          {/* Top Utility Row: Badge + Actions */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <Ticket className="w-3 h-3" />
+                Court Passes
+              </span>
 
-        <div className="max-w-5xl mx-auto space-y-6 relative z-10">
-          {/* Top Bar: Title & Book New CTA */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/20 text-primary border border-primary/30 flex items-center gap-1">
-                  <Ticket className="w-3 h-3" />
-                  Court Reservations
-                </span>
-                {personalProfile?.name && (
-                  <span className="text-[11px] font-semibold text-foreground/60">
-                    Welcome back, {personalProfile.name.split(' ')[0]}
-                  </span>
-                )}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  onClick={loadMyBookings}
+                  className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/65 hover:text-foreground active:scale-95 transition-all cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                  title="Refresh Bookings"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : ''}`} />
+                </button>
+
+                <Link
+                  href="/bookings"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <span>Book Slot</span>
+                </Link>
               </div>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight">
-                My Court Passes
-              </h1>
-              <p className="text-xs sm:text-[13px] text-foreground/60 max-w-lg leading-relaxed">
-                Access your digital tickets, manage upcoming court bookings, and track all your match sessions in one place.
-              </p>
             </div>
 
-            <div className="flex items-center gap-2.5 self-start sm:self-auto">
-              <button
-                onClick={loadMyBookings}
-                className="w-10 h-10 rounded-2xl border flex items-center justify-center text-foreground/70 hover:text-foreground transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-card)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-                title="Refresh Bookings"
-              >
-                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-primary' : ''}`} />
-              </button>
-
-              <Link
-                href="/bookings"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary text-black font-black text-xs shadow-lg shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
-              >
-                <CalendarPlus className="w-4 h-4" />
-                <span>Book Court Slot</span>
-              </Link>
+            {/* Full-Width Title & Subtitle */}
+            <div className="space-y-0.5">
+              <div className="flex items-baseline justify-between gap-2">
+                <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight leading-tight">
+                  My Court Passes
+                </h1>
+              </div>
+              <p className="text-xs text-foreground/60 leading-relaxed">
+                Digital entry tickets, upcoming court reservations, and session history.
+              </p>
             </div>
           </div>
 
-          {/* Quick Stats Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-2">
+          {/* Compact 2x2 / 4-Col Telemetry Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {[
               {
                 label: 'Active Passes',
                 value: stats.upcomingCount,
                 unit: 'upcoming',
                 icon: Flame,
-                color: 'text-amber-400 bg-amber-400/10 border-amber-400/20'
+                color: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
               },
               {
-                label: 'Hours On Court',
+                label: 'Hours Played',
                 value: stats.totalHours,
-                unit: 'hrs played',
+                unit: 'hrs on court',
                 icon: Activity,
-                color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
+                color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
               },
               {
                 label: 'Total Sessions',
                 value: stats.totalBookings,
                 unit: 'all-time',
                 icon: Trophy,
-                color: 'text-primary bg-primary/10 border-primary/20'
+                color: 'text-primary bg-primary/10 border-primary/20',
               },
               {
-                label: 'Total Investment',
+                label: 'Total Fees',
                 value: `₹${stats.totalSpent}`,
-                unit: 'court fees',
+                unit: 'court spend',
                 icon: CreditCard,
-                color: 'text-cyan-400 bg-cyan-400/10 border-cyan-400/20'
+                color: 'text-sky-600 dark:text-sky-400 bg-sky-500/10 border-sky-500/20',
               },
             ].map((stat, i) => {
               const Icon = stat.icon;
               return (
                 <div
                   key={i}
-                  className="p-3 sm:p-3.5 rounded-2xl border transition-all hover:scale-[1.01]"
+                  className="px-3 py-2.5 rounded-xl border transition-colors"
                   style={{
-                    backgroundColor: 'var(--athlon-card)',
+                    backgroundColor: 'var(--athlon-surface)',
                     borderColor: 'var(--athlon-border)',
                   }}
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="text-[10px] sm:text-[11px] font-bold text-foreground/50 truncate">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-[10px] font-bold text-foreground/55 truncate">
                       {stat.label}
                     </span>
                     <span className={`w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 ${stat.color}`}>
-                      <Icon className="w-3.5 h-3.5" />
+                      <Icon className="w-3 h-3" />
                     </span>
                   </div>
-                  <div className="text-lg sm:text-xl font-black font-mono text-foreground tracking-tight">
-                    {stat.value}
-                  </div>
-                  <div className="text-[9.5px] font-medium text-foreground/50">
-                    {stat.unit}
+                  <div className="flex items-baseline gap-1.5 mt-1">
+                    <span className="text-base sm:text-lg font-black font-mono text-foreground tracking-tight leading-none">
+                      {stat.value}
+                    </span>
+                    <span className="text-[9.5px] font-semibold text-foreground/45 truncate">
+                      {stat.unit}
+                    </span>
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
-      </div>
 
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 md:px-8 pt-6 sm:pt-8 space-y-6">
         {/* ══════════════════════════════════════════════════════════════════════
-            SPOTLIGHT: NEXT UPCOMING PASS HERO CARD
+            SPOTLIGHT: NEXT UPCOMING COURT ENTRY TICKET
            ══════════════════════════════════════════════════════════════════════ */}
-        {nextUpcomingBooking && (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-primary" />
-                Next Match / Court Session
-              </span>
-              <span className="text-[10.5px] font-bold text-foreground/50 font-mono">
-                {getRelativeDayLabel(nextUpcomingBooking.bookingDate)}
-              </span>
-            </div>
+        {nextUpcomingBooking && (() => {
+          const heroMedia = getBookingMedia(nextUpcomingBooking);
+          return (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="text-[10.5px] font-black uppercase tracking-wider text-primary flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-primary" />
+                  Next Court Session
+                </span>
+                <span className="text-[10.5px] font-bold text-foreground/55 font-mono">
+                  {getRelativeDayLabel(nextUpcomingBooking.bookingDate)}
+                </span>
+              </div>
 
-            {/* Boarding Pass Hero Ticket */}
-            <div
-              className="rounded-2xl sm:rounded-3xl border shadow-xl relative overflow-hidden group transition-all"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              {/* Top Accent Strip */}
-              <div className="h-1.5 w-full bg-gradient-to-r from-primary via-emerald-400 to-primary" />
-
-              <div className="p-4 sm:p-6 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-5">
-                {/* Left Ticket Info */}
-                <div className="space-y-3 flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      Pass Ready
-                    </span>
-                    <span className="text-xs font-mono font-black text-primary">
-                      #{nextUpcomingBooking.bookingNumber}
-                    </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-foreground/5 text-foreground/60">
-                      {nextUpcomingBooking.sportName || 'Badminton'}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h3 className="text-lg sm:text-2xl font-black text-foreground tracking-tight">
-                      {nextUpcomingBooking.venueName || 'Sports Arena'}
-                    </h3>
-                    <p className="text-xs sm:text-[13px] text-foreground/60 flex items-center gap-1.5 mt-0.5 font-medium">
-                      <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                      <span>{nextUpcomingBooking.facilityName}</span>
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-3 sm:gap-6 pt-1 text-xs sm:text-sm font-bold text-foreground font-mono">
-                    <div className="flex items-center gap-1.5">
-                      <CalendarDays className="w-4 h-4 text-primary shrink-0" />
-                      <span>{formatDateFormatted(nextUpcomingBooking.bookingDate)}</span>
+              {/* Authentic VIP Entry Ticket Card */}
+              <div
+                className="rounded-[24px] border shadow-md overflow-hidden transition-all"
+                style={{
+                  backgroundColor: 'var(--athlon-card)',
+                  borderColor: 'var(--athlon-border)',
+                }}
+              >
+                {/* Top Venue Image Banner Strip */}
+                <div className="relative h-28 sm:h-36 w-full bg-surface overflow-hidden flex items-center justify-center">
+                  {heroMedia.banner ? (
+                    <>
+                      <img
+                        src={heroMedia.banner}
+                        alt=""
+                        aria-hidden="true"
+                        className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-45 dark:opacity-35 pointer-events-none"
+                      />
+                      <img
+                        src={heroMedia.banner}
+                        alt={nextUpcomingBooking.venueName || 'Venue'}
+                        className="relative z-10 w-full h-full object-contain"
+                      />
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-surface to-emerald-500/10 flex items-center justify-center">
+                      <Ticket className="w-10 h-10 text-primary/25" />
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-4 h-4 text-primary shrink-0" />
-                      <span>
-                        {formatSlotTime12H(nextUpcomingBooking.startTime)} – {formatSlotTime12H(nextUpcomingBooking.endTime)}
-                      </span>
-                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 pointer-events-none z-10" />
+
+                  {/* Floating Sport Pill */}
+                  <div className="absolute top-2.5 inset-x-3 flex items-center justify-end gap-2 z-20">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-black/70 text-white border border-white/15 backdrop-blur-md shadow-sm">
+                      {nextUpcomingBooking.sportName || 'Court'}
+                    </span>
                   </div>
                 </div>
 
-                {/* Perforated Divider (Hidden on mobile) */}
-                <div className="hidden md:flex flex-col items-center justify-center px-4 self-stretch">
-                  <div className="w-[1px] h-full border-r border-dashed border-border" />
-                </div>
-
-                {/* Right Action & Quick QR view */}
-                <div className="flex sm:flex-row md:flex-col items-center sm:items-center md:items-end justify-between gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-border">
-                  <div className="text-left md:text-right">
-                    <span className="text-[10px] uppercase font-bold text-foreground/50">Total Paid</span>
-                    <div className="text-xl sm:text-2xl font-black font-mono text-primary">
-                      ₹{nextUpcomingBooking.totalAmount}
-                    </div>
-                    <span className="text-[9.5px] font-bold text-emerald-400 uppercase">
-                      {nextUpcomingBooking.paymentStatus}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setSelectedBookingForPass(nextUpcomingBooking)}
-                      className="px-4 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:scale-105 active:scale-95 transition-all shadow-md shadow-primary/20 flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <QrCode className="w-3.5 h-3.5" />
-                      <span>View Pass</span>
-                    </button>
-
-                    <button
-                      onClick={() => copyToClipboard(nextUpcomingBooking.bookingNumber, 'hero')}
-                      className="p-2.5 rounded-xl border text-foreground/70 hover:text-primary transition-all cursor-pointer"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                      title="Copy Reference"
-                    >
-                      {copiedRefId === 'hero' ? (
-                        <Check className="w-4 h-4 text-primary" />
+                {/* Main Ticket Body */}
+                <div className="px-4 sm:px-5 pt-0 pb-4 space-y-3.5 relative z-20">
+                  {/* Overlapping Venue Logo + Venue & Court Title */}
+                  <div className="flex items-end gap-3 -mt-6">
+                    <div className="w-12 h-12 rounded-2xl ring-[3px] ring-card border border-border/80 bg-card shadow-md overflow-hidden flex items-center justify-center shrink-0">
+                      {heroMedia.logo ? (
+                        <img
+                          src={heroMedia.logo}
+                          alt={nextUpcomingBooking.venueName || 'Venue'}
+                          className="w-full h-full object-cover"
+                        />
                       ) : (
-                        <Copy className="w-4 h-4" />
+                        <Building2 className="w-5 h-5 text-primary" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 pt-6">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight truncate leading-tight">
+                            {nextUpcomingBooking.venueName || 'Sports Arena'}
+                          </h3>
+                          <p className="text-[11px] font-semibold text-foreground/60 flex items-center gap-1 mt-0.5 truncate">
+                            <Building2 className="w-3 h-3 text-primary shrink-0" />
+                            <span>{nextUpcomingBooking.facilityName}</span>
+                            {heroMedia.city && (
+                              <>
+                                <span className="opacity-40">•</span>
+                                <span className="truncate">{heroMedia.city}</span>
+                              </>
+                            )}
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 mt-1 rounded-md text-[9px] font-black uppercase tracking-widest bg-primary/10 text-primary border border-primary/20 shrink-0">
+                          ENTRY PASS
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Boarding-Pass Manifest Grid */}
+                  <div
+                    className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 rounded-2xl border"
+                    style={{
+                      backgroundColor: 'var(--athlon-surface)',
+                      borderColor: 'var(--athlon-border)',
+                    }}
+                  >
+                    <div className="space-y-0.5">
+                      <span className="text-[8.5px] font-black uppercase tracking-widest text-foreground/45 block">
+                        Date
+                      </span>
+                      <div className="text-[11.5px] font-mono font-bold text-foreground flex items-center gap-1">
+                        <CalendarDays className="w-3 h-3 text-primary shrink-0" />
+                        <span className="truncate">{formatDateFormatted(nextUpcomingBooking.bookingDate)}</span>
+                      </div>
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <span className="text-[8.5px] font-black uppercase tracking-widest text-foreground/45 block">
+                        Time Slot
+                      </span>
+                      <div className="text-[11.5px] font-mono font-bold text-foreground flex items-center gap-1">
+                        <Clock className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="truncate">
+                          {formatSlotTime12H(nextUpcomingBooking.startTime)} – {formatSlotTime12H(nextUpcomingBooking.endTime)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="col-span-2 sm:col-span-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/60 flex sm:block items-center justify-between">
+                      <span className="text-[8.5px] font-black uppercase tracking-widest text-foreground/45 block">
+                        Court Fee
+                      </span>
+                      <div className="flex items-baseline gap-1.5 mt-0.5">
+                        <span className="text-sm font-black font-mono text-foreground">
+                          ₹{nextUpcomingBooking.totalAmount}
+                        </span>
+                        <span className="text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-400">
+                          {nextUpcomingBooking.paymentStatus}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Authentic Perforated Ticket Tear Line with Left & Right Punch-Out Notches */}
+                <div className="relative flex items-center">
+                  <div
+                    className="w-5 h-5 rounded-full bg-background border -ml-2.5 shrink-0 z-10"
+                    style={{ borderColor: 'var(--athlon-border)' }}
+                  />
+                  <div
+                    className="flex-1 border-t-2 border-dashed mx-1"
+                    style={{ borderColor: 'var(--athlon-border)' }}
+                  />
+                  <div
+                    className="w-5 h-5 rounded-full bg-background border -mr-2.5 shrink-0 z-10"
+                    style={{ borderColor: 'var(--athlon-border)' }}
+                  />
+                </div>
+
+                {/* Ticket Stub Footer: Barcode + Copyable Ref + View Pass QR */}
+                <div
+                  className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3"
+                  style={{ backgroundColor: 'var(--athlon-surface)' }}
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="max-w-[140px]">
+                      <BarcodePattern code={nextUpcomingBooking.bookingNumber || 'ATHLON'} />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyToClipboard(nextUpcomingBooking.bookingNumber, 'hero')}
+                      className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-foreground/65 hover:text-primary transition-colors cursor-pointer"
+                      title="Copy Booking Reference"
+                    >
+                      <span className="truncate">#{nextUpcomingBooking.bookingNumber}</span>
+                      {copiedRefId === 'hero' ? (
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      ) : (
+                        <Copy className="w-3 h-3 opacity-60 shrink-0" />
                       )}
                     </button>
                   </div>
+
+                  <button
+                    onClick={() => setSelectedBookingForPass(nextUpcomingBooking)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer shrink-0"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>View Pass</span>
+                  </button>
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          );
+        })()}
 
         {/* ══════════════════════════════════════════════════════════════════
-            SEARCH, SPORT TABS & STATUS FILTER
+            FILTER TABS & SEARCH
            ══════════════════════════════════════════════════════════════════ */}
-        <div className="space-y-3">
-          {/* Status Tabs */}
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
               {(
@@ -532,7 +719,7 @@ export default function MyBookingsPage() {
                   { id: 'UPCOMING' as const, label: 'Upcoming' },
                   { id: 'COMPLETED' as const, label: 'Completed' },
                   { id: 'CANCELLED' as const, label: 'Cancelled' },
-                  { id: 'ALL' as const, label: 'All Bookings' },
+                  { id: 'ALL' as const, label: 'All' },
                 ] as const
               ).map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -540,7 +727,7 @@ export default function MyBookingsPage() {
                   if (tab.id === 'ALL') return true;
                   if (tab.id === 'CANCELLED') return b.bookingStatus === 'CANCELLED';
                   if (tab.id === 'COMPLETED') return b.bookingStatus === 'COMPLETED' || (b.bookingDate < today && b.bookingStatus !== 'CANCELLED');
-                  if (tab.id === 'UPCOMING') return (b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'CHECKED_IN') && b.bookingDate >= today;
+                  if (tab.id === 'UPCOMING') return (b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'CHECKED_IN' || b.bookingStatus === 'PENDING') && b.bookingDate >= today;
                   return true;
                 }).length;
 
@@ -548,21 +735,19 @@ export default function MyBookingsPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
-                      isActive
-                        ? 'bg-primary text-black border-primary shadow-sm font-black scale-[1.01]'
-                        : 'text-foreground/70 hover:bg-foreground/5'
-                    }`}
+                    className={`px-3 py-1.5 rounded-full text-[11.5px] font-bold border transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${isActive
+                        ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black'
+                        : 'text-foreground/70 hover:text-foreground'
+                      }`}
                     style={{
-                      backgroundColor: isActive ? undefined : 'var(--athlon-surface)',
+                      backgroundColor: isActive ? undefined : 'var(--athlon-card)',
                       borderColor: isActive ? undefined : 'var(--athlon-border)',
                     }}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                        isActive ? 'bg-black/20 text-black' : 'bg-foreground/10 text-foreground/60'
-                      }`}
+                      className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${isActive ? 'bg-black/15 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                        }`}
                     >
                       {count}
                     </span>
@@ -571,16 +756,14 @@ export default function MyBookingsPage() {
               })}
             </div>
 
-            {/* Sport Filter Chips (if multiple sports) */}
             {availableSports.length > 1 && (
               <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
                 <button
                   onClick={() => setSelectedSport('ALL')}
-                  className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer ${
-                    selectedSport === 'ALL'
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-all cursor-pointer ${selectedSport === 'ALL'
                       ? 'border-primary text-primary bg-primary/10'
-                      : 'border-border text-foreground/50 hover:text-foreground'
-                  }`}
+                      : 'border-border text-foreground/55 hover:text-foreground'
+                    }`}
                 >
                   All Sports
                 </button>
@@ -588,11 +771,10 @@ export default function MyBookingsPage() {
                   <button
                     key={sport}
                     onClick={() => setSelectedSport(sport)}
-                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-all cursor-pointer ${
-                      selectedSport === sport
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-bold border transition-all cursor-pointer ${selectedSport === sport
                         ? 'border-primary text-primary bg-primary/10'
-                        : 'border-border text-foreground/50 hover:text-foreground'
-                    }`}
+                        : 'border-border text-foreground/55 hover:text-foreground'
+                      }`}
                   >
                     {sport}
                   </button>
@@ -601,17 +783,17 @@ export default function MyBookingsPage() {
             )}
           </div>
 
-          {/* Search Box */}
+          {/* Search Input */}
           <div className="relative">
             <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by venue name, court, or booking ref..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs font-medium outline-none focus:border-primary text-foreground placeholder:text-foreground/40"
+              placeholder="Search by venue, court, or booking ref..."
+              className="w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs font-medium outline-none focus:border-primary text-foreground placeholder:text-foreground/45"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
+                backgroundColor: 'var(--athlon-card)',
                 borderColor: 'var(--athlon-border)',
               }}
             />
@@ -627,14 +809,14 @@ export default function MyBookingsPage() {
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════
-            BOOKINGS LIST CARDS (STYLED PASS VIEW)
+            BOOKINGS LIST CARDS
            ══════════════════════════════════════════════════════════════════ */}
         {loading ? (
           <div className="space-y-3 animate-pulse">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-32 rounded-2xl border"
+                className="h-36 rounded-[20px] border"
                 style={{
                   backgroundColor: 'var(--athlon-card)',
                   borderColor: 'var(--athlon-border)',
@@ -644,129 +826,167 @@ export default function MyBookingsPage() {
           </div>
         ) : filteredBookings.length === 0 ? (
           <div
-            className="p-12 sm:p-16 text-center rounded-3xl border space-y-4"
+            className="p-10 sm:p-14 text-center rounded-[22px] border space-y-3.5"
             style={{
-              backgroundColor: 'var(--athlon-surface)',
+              backgroundColor: 'var(--athlon-card)',
               borderColor: 'var(--athlon-border)',
             }}
           >
-            <div className="w-16 h-16 rounded-2xl bg-card border border-border flex items-center justify-center text-primary mx-auto shadow-sm">
-              <Ticket className="w-8 h-8 opacity-70" />
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+              <Ticket className="w-7 h-7" />
             </div>
-            <div className="space-y-1 max-w-sm mx-auto">
-              <h3 className="text-base sm:text-lg font-black text-foreground">
-                No Bookings Found
+            <div className="space-y-1 max-w-xs mx-auto">
+              <h3 className="text-base font-black text-foreground">
+                No Court Passes Found
               </h3>
-              <p className="text-xs text-foreground/50">
+              <p className="text-xs text-foreground/55 leading-relaxed">
                 {searchQuery
-                  ? `No reservations match "${searchQuery}". Try clearing search filter.`
-                  : `You don't have any ${activeTab.toLowerCase()} court passes at the moment.`}
+                  ? `No reservations match "${searchQuery}". Try clearing your search.`
+                  : `You don't have any ${activeTab.toLowerCase()} court passes yet.`}
               </p>
             </div>
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
                 href="/bookings"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:scale-105 transition-all shadow-md shadow-primary/20"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
               >
                 <CalendarPlus className="w-4 h-4" />
-                <span>Explore & Book Courts</span>
+                <span>Explore &amp; Book Courts</span>
               </Link>
             </div>
           </div>
         ) : (
-          <div className="space-y-3.5">
+          <div className="space-y-3">
             {filteredBookings.map((b) => {
               const isCancelled = b.bookingStatus === 'CANCELLED';
               const isConfirmed = b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'CHECKED_IN';
               const isPast = b.bookingDate < today;
+              const media = getBookingMedia(b);
 
               return (
                 <div
                   key={b.bookingUuid || b.bookingId}
-                  className="rounded-2xl border p-4 sm:p-5 transition-all hover:border-primary/40 hover:shadow-lg relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-4"
+                  className="rounded-[22px] border overflow-hidden transition-all hover:border-primary/40 shadow-sm"
                   style={{
                     backgroundColor: 'var(--athlon-card)',
                     borderColor: 'var(--athlon-border)',
                   }}
                 >
-                  {/* Left Ticket Details */}
-                  <div className="space-y-2.5 flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-black text-primary">
-                        #{b.bookingNumber}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                          isCancelled
-                            ? 'bg-rose-500/10 text-rose-400 border border-rose-500/25'
-                            : isConfirmed && !isPast
-                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/25'
-                            : 'bg-foreground/10 text-foreground/60 border border-foreground/15'
-                        }`}
-                      >
-                        {isPast && isConfirmed ? 'Completed' : b.bookingStatus}
-                      </span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-foreground/5 text-foreground/60">
-                        {b.sportName || 'Court'}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight">
-                        {b.venueName || 'Sports Arena'}
-                      </h3>
-                      <p className="text-xs text-foreground/60 flex items-center gap-1.5 mt-0.5">
-                        <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>{b.facilityName}</span>
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold text-foreground/80">
-                      <div className="flex items-center gap-1.5">
-                        <CalendarDays className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>{formatDateFormatted(b.bookingDate)}</span>
+                  <div className="p-4 space-y-3">
+                    {/* Top Row: Venue Logo/Thumb + Venue Title + Status */}
+                    <div className="flex items-start gap-3">
+                      <div className="w-12 h-12 rounded-xl border border-border/80 bg-surface overflow-hidden shrink-0 flex items-center justify-center shadow-xs">
+                        {media.logo ? (
+                          <img src={media.logo} alt={b.venueName || 'Venue'} className="w-full h-full object-cover" />
+                        ) : media.banner ? (
+                          <img src={media.banner} alt={b.venueName || 'Venue'} className="w-full h-full object-cover" />
+                        ) : (
+                          <Building2 className="w-5 h-5 text-primary" />
+                        )}
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-[15px] font-black text-foreground tracking-tight truncate leading-tight">
+                            {b.venueName || 'Sports Arena'}
+                          </h3>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border shrink-0 ${
+                              isCancelled
+                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                                : isConfirmed && !isPast
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                                  : 'bg-foreground/8 text-foreground/65 border-foreground/15'
+                            }`}
+                          >
+                            {isPast && isConfirmed ? 'Completed' : b.bookingStatus}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground/60 flex-wrap">
+                          <span>{b.facilityName}</span>
+                          <span className="opacity-35">•</span>
+                          <span className="text-[10px] font-extrabold text-primary">
+                            {b.sportName || 'Court'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Schedule Manifest Strip */}
+                    <div
+                      className="grid grid-cols-2 gap-2 px-3 py-2 rounded-xl border text-[11px] font-mono font-bold text-foreground/85"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <CalendarDays className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span className="truncate">{formatDateFormatted(b.bookingDate)}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 min-w-0 justify-end">
+                        <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span className="truncate">
                           {formatSlotTime12H(b.startTime)} – {formatSlotTime12H(b.endTime)}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Right Price & Actions */}
-                  <div className="flex items-center justify-between md:flex-col md:items-end gap-3 pt-3 md:pt-0 border-t md:border-t-0 border-border">
-                    <div className="text-left md:text-right">
-                      <div className="text-[10px] uppercase font-bold text-foreground/50">Fee</div>
-                      <div className="text-lg font-black font-mono text-primary">₹{b.totalAmount}</div>
-                      <div className="text-[9px] font-bold text-emerald-400 uppercase">
-                        {b.paymentStatus}
+                  {/* Perforated Ticket Notch Divider */}
+                  <div className="relative flex items-center">
+                    <div
+                      className="w-4 h-4 rounded-full bg-background border -ml-2 shrink-0 z-10"
+                      style={{ borderColor: 'var(--athlon-border)' }}
+                    />
+                    <div
+                      className="flex-1 border-t border-dashed mx-1"
+                      style={{ borderColor: 'var(--athlon-border)' }}
+                    />
+                    <div
+                      className="w-4 h-4 rounded-full bg-background border -mr-2 shrink-0 z-10"
+                      style={{ borderColor: 'var(--athlon-border)' }}
+                    />
+                  </div>
+
+                  {/* Ticket Stub Footer */}
+                  <div
+                    className="px-4 py-2.5 flex items-center justify-between gap-3"
+                    style={{ backgroundColor: 'var(--athlon-surface)' }}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-baseline gap-1.5">
+                        <span className="text-sm font-black font-mono text-foreground">
+                          ₹{b.totalAmount}
+                        </span>
+                        <span className="text-[9px] font-black uppercase text-emerald-600 dark:text-emerald-400">
+                          {b.paymentStatus}
+                        </span>
                       </div>
+                      <span className="font-mono text-[9.5px] font-bold text-foreground/50 block truncate">
+                        #{b.bookingNumber}
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => setSelectedBookingForPass(b)}
-                        className="px-3 py-1.5 rounded-xl border text-[11px] font-bold text-foreground hover:text-primary transition-all flex items-center gap-1 cursor-pointer"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
-                      >
-                        <QrCode className="w-3.5 h-3.5" />
-                        <span>Pass</span>
-                      </button>
-
                       {isConfirmed && !isPast && (
                         <button
                           onClick={() => setBookingToCancel(b)}
-                          className="px-2.5 py-1.5 rounded-xl border border-rose-500/25 text-rose-400 hover:bg-rose-500/10 text-[11px] font-bold transition-all cursor-pointer"
+                          className="px-3 py-1.5 rounded-xl border border-rose-500/25 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 text-[11px] font-bold transition-all cursor-pointer"
                           title="Cancel Reservation"
                         >
                           Cancel
                         </button>
                       )}
+
+                      <button
+                        onClick={() => setSelectedBookingForPass(b)}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-xs cursor-pointer"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                        <span>View Pass</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -900,7 +1120,7 @@ export default function MyBookingsPage() {
                       navigator.share({
                         title: `Athlon Court Pass - ${selectedBookingForPass.venueName}`,
                         text: `Court reservation for ${selectedBookingForPass.facilityName} on ${selectedBookingForPass.bookingDate} at ${formatSlotTime12H(selectedBookingForPass.startTime)}. Ref: #${selectedBookingForPass.bookingNumber}`,
-                      }).catch(() => {});
+                      }).catch(() => { });
                     } else {
                       copyToClipboard(selectedBookingForPass.bookingNumber, 'modal');
                     }

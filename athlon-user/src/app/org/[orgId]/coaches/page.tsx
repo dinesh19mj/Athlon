@@ -40,6 +40,7 @@ import { AcademyStaffService, AcademyStaffResponse } from '@/lib/api/academyStaf
 import { OrganizationService } from '@/lib/api/organization';
 import { AcademyStudentService, AcademyBatch } from '@/lib/api/academyStudent';
 import { UserService } from '@/lib/api/user';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 /* ─── Coach Role Config ─── */
 const COACH_ROLES = [
@@ -208,6 +209,25 @@ export default function CoachesPage() {
   };
 
   const openAddCoachModal = () => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (activeOrg?.type === 'ACADEMY') {
+      if (entStore.isExpired(orgUuid, 'ACADEMY')) {
+        entStore.openTrialExpiredPaywall(orgUuid, 'ACADEMY');
+        return;
+      }
+      if (!entStore.canAddCoach(orgUuid, coaches.length)) {
+        entStore.openQuotaPaywall(
+          orgUuid,
+          'ACADEMY',
+          'MAX_COACHES',
+          'Coach Staff Capacity Reached',
+          entStore.academyByOrg[orgUuid]?.currentCoaches ?? coaches.length,
+          entStore.academyByOrg[orgUuid]?.maxCoaches ?? 1
+        );
+        return;
+      }
+    }
+
     setAddPhone('');
     setAddRole('COACH');
     setAddSport(orgSports[0] || 'Badminton');
@@ -235,9 +255,12 @@ export default function CoachesPage() {
       setAddPhone('');
       setVerifiedUser(null);
       await loadData();
+      if (activeOrg?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'ACADEMY');
+      }
     } catch (err: any) {
       console.error('Failed to add coach:', err);
-      const msg = err?.response?.data?.message || err?.message || 'Could not add coach to staff.';
+      const msg = err?.data?.message || err?.response?.data?.message || err?.message || 'Could not add coach to staff.';
       showToast(msg, true);
     } finally {
       setSubmittingAdd(false);
@@ -254,6 +277,9 @@ export default function CoachesPage() {
       }
       setCoaches((prev) => prev.filter((m) => m.staffUuid !== idToRemove && (m as any).organizationMemberUuid !== idToRemove));
       showToast(`${coach.fullName} removed from coaching staff.`);
+      if (activeOrg?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgUuid, 'ACADEMY');
+      }
     } catch (err: any) {
       console.error('Failed to remove coach:', err);
       const msg = err?.response?.data?.message || err?.message || 'Could not remove coach.';

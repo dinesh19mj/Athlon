@@ -18,6 +18,7 @@ import {
 } from '@/lib/api/location';
 import { usePermissions } from '@/hooks/use-permissions';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 import { useOrgSports, getSportEmoji } from '@/lib/hooks/useOrgSports';
 
@@ -182,7 +183,38 @@ export default function AcademyCentresPage() {
     setManagerPhone('');
   };
 
-  const openCreate = () => { resetForm(); setShowModal(true); };
+  const openCreate = () => {
+    const entStore = useOrgEntitlementsStore.getState();
+    if (org?.type === 'ACADEMY') {
+      if (entStore.isExpired(orgId, 'ACADEMY')) {
+        entStore.openTrialExpiredPaywall(orgId, 'ACADEMY');
+        return;
+      }
+      if (!entStore.canAddCentre(orgId, centres.length)) {
+        if (centres.length >= 1 && !entStore.hasFeature(orgId, 'ACADEMY', 'ACADEMY_MULTI_CENTRE') && (entStore.academyByOrg[orgId]?.maxCentres ?? 1) <= 1) {
+          entStore.openFeaturePaywall(
+            orgId,
+            'ACADEMY',
+            'ACADEMY_MULTI_CENTRE',
+            'Multi-Campus Branch Management',
+            'Adding multiple campuses requires Professional Academy or a +1 Campus booster pack.'
+          );
+          return;
+        }
+        entStore.openQuotaPaywall(
+          orgId,
+          'ACADEMY',
+          'MAX_CENTRES',
+          'Campus Branch Limit Reached',
+          entStore.academyByOrg[orgId]?.currentCentres ?? centres.length,
+          entStore.academyByOrg[orgId]?.maxCentres ?? 1
+        );
+        return;
+      }
+    }
+    resetForm();
+    setShowModal(true);
+  };
   const openEdit = (c: AcademyCentre) => {
     setEditingCentre(c);
     setName(c.name || '');
@@ -260,9 +292,12 @@ export default function AcademyCentresPage() {
       }
       setShowModal(false);
       await loadCentres();
+      if (org?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      }
       setTimeout(() => setSuccessMsg(''), 3500);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to save. Try again.');
+      setErrorMsg(err?.data?.message || err.message || 'Failed to save. Try again.');
     } finally {
       setSaving(false);
     }
@@ -273,6 +308,9 @@ export default function AcademyCentresPage() {
     try {
       await AcademyService.deleteCentre(centreUuid);
       setCentres(prev => prev.filter(c => c.centreUuid !== centreUuid));
+      if (org?.type === 'ACADEMY') {
+        useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      }
       setSuccessMsg(`"${centreName}" removed`);
       setTimeout(() => setSuccessMsg(''), 3000);
     } catch { alert('Could not delete centre.'); }

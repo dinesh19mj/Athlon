@@ -273,554 +273,684 @@ export default function FootballScoringBoard() {
       : null;
 
   return (
-    <div className="h-[100dvh] max-h-[100dvh] w-full bg-background text-foreground flex flex-col justify-between p-2.5 sm:p-3.5 select-none overflow-hidden font-sans">
+    <div className="h-[100dvh] max-h-[100dvh] w-full bg-background text-foreground flex flex-col select-none overflow-hidden font-sans">
       
-      {/* 1. Header (Ultra-Compact) */}
-      <header className="flex items-center justify-between shrink-0 py-0.5 px-1">
-        <div className="flex items-center gap-2">
-          <Link 
-            href="/practice" 
-            className="p-1.5 rounded-xl bg-surface border border-border text-foreground hover:bg-surface-hover active:scale-95 transition-all"
+      {/* 1. Compact Sticky Header */}
+      <header
+        className="flex items-center justify-between shrink-0 px-3 py-2.5 border-b backdrop-blur-md z-30"
+        style={{
+          backgroundColor: 'var(--athlon-card)',
+          borderColor: 'var(--athlon-border)',
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            href="/practice"
+            className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/5 active:scale-95 transition-all shrink-0"
+            style={{
+              backgroundColor: 'var(--athlon-surface)',
+              borderColor: 'var(--athlon-border)',
+            }}
             title="Return to Hub"
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          
-          <div className="flex items-center gap-1.5">
-            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1 border ${
-              store.isTimerRunning 
-                ? 'bg-rose-500/15 border-rose-500/40 text-rose-500 animate-pulse' 
-                : store.isMatchOver
-                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
+
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider inline-flex items-center gap-1 border shrink-0 ${
+                store.isTimerRunning
+                  ? 'bg-rose-500/12 border-rose-500/30 text-rose-600 dark:text-rose-400 animate-pulse'
+                  : store.isMatchOver
+                  ? 'bg-emerald-500/12 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                  : 'bg-amber-500/12 border-amber-500/30 text-amber-700 dark:text-amber-400'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  store.isTimerRunning
+                    ? 'bg-rose-500 animate-ping'
+                    : store.isMatchOver
+                    ? 'bg-emerald-500'
+                    : 'bg-amber-500'
+                }`}
+              />
+              {store.isMatchOver
+                ? 'Full Time'
                 : store.isHalftimeBreak
-                ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 animate-pulse'
-                : 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-            }`}>
-              <span className={`w-1.5 h-1.5 rounded-full ${store.isTimerRunning ? 'bg-rose-500 animate-ping' : store.isMatchOver ? 'bg-emerald-500' : 'bg-amber-400'}`}></span>
-              {store.isMatchOver ? 'Full Time' : store.isHalftimeBreak ? 'Half-Time Break' : store.isTimerRunning ? 'Live' : 'Paused'}
+                ? 'HT Break'
+                : store.isTimerRunning
+                ? 'Live'
+                : 'Paused'}
             </span>
-            
-            <span className="text-[11px] font-bold text-text-muted">
-              {getHalfString(store.currentHalf)} ({halfLengthMinutes}m half) • {store.config.playersPerTeam}v{store.config.playersPerTeam}
+
+            <span className="text-[11px] font-bold text-text-muted truncate">
+              {getHalfString(store.currentHalf)} · {store.config.playersPerTeam}v{store.config.playersPerTeam}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <button 
+        <div className="flex items-center gap-1 shrink-0">
+          <button
             onClick={() => setIsCustomTimeModalOpen(true)}
             title="Add Custom Stoppage/Penalty Time"
-            className="p-1.5 rounded-xl bg-surface border border-border text-text-secondary hover:text-foreground active:scale-95 transition-all flex items-center gap-1 text-[10px] font-black"
+            className="h-8 px-2 rounded-xl border text-foreground/75 hover:text-foreground hover:bg-foreground/5 active:scale-95 transition-all flex items-center gap-1 text-[10px] font-black"
+            style={{
+              backgroundColor: 'var(--athlon-surface)',
+              borderColor: 'var(--athlon-border)',
+            }}
           >
             <Clock className="w-3.5 h-3.5 text-primary" />
             <span className="hidden sm:inline">Added Time</span>
           </button>
 
-          <button 
+          <button
             onClick={store.undoLastAction}
             title="Undo"
-            className="p-1.5 rounded-xl bg-surface border border-border text-text-secondary hover:text-foreground active:scale-95 transition-all"
+            className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/5 active:scale-95 transition-all"
+            style={{
+              backgroundColor: 'var(--athlon-surface)',
+              borderColor: 'var(--athlon-border)',
+            }}
           >
-            <RotateCcw className="w-4 h-4" />
-          </button>
-          
-          <button 
-            onClick={() => setIsRosterOpen(true)}
-            title="Lineups"
-            className="p-1.5 rounded-xl bg-surface border border-border text-text-secondary hover:text-foreground active:scale-95 transition-all"
-          >
-            <Users className="w-4 h-4" />
+            <RotateCcw className="w-3.5 h-3.5" />
           </button>
 
-          <button 
-            onClick={() => setIsThemeModalOpen(true)}
-            title="Theme" 
-            className="p-1.5 rounded-xl bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 active:scale-95 transition-all"
+          <button
+            onClick={() => setIsRosterOpen(true)}
+            title="Lineups"
+            className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/5 active:scale-95 transition-all"
+            style={{
+              backgroundColor: 'var(--athlon-surface)',
+              borderColor: 'var(--athlon-border)',
+            }}
           >
-            <Palette className="w-4 h-4" />
+            <Users className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            onClick={() => setIsThemeModalOpen(true)}
+            title="Theme"
+            className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/25 text-primary hover:bg-primary/20 active:scale-95 transition-all flex items-center justify-center"
+          >
+            <Palette className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>
 
-      {/* 2. Hero Scoreboard & Clock Management Card (Fixed height) */}
-      <section className="bg-card rounded-2xl border border-border p-3 sm:p-3.5 shadow-md flex flex-col justify-between shrink-0 space-y-2 relative overflow-hidden">
-        
-        {/* Teams & Score Row */}
-        <div className="flex items-center justify-between gap-2">
-          
-          {/* Team A */}
-          <div 
-            onClick={() => setSelectedTeam('A')}
-            className={`flex-1 flex flex-col items-end text-right cursor-pointer p-1.5 rounded-xl transition-all ${
-              selectedTeam === 'A' ? 'bg-primary/10 border border-primary/30 ring-1 ring-primary/20' : 'hover:bg-surface/50'
-            }`}
-          >
-            <div className="font-black text-xs sm:text-sm text-primary truncate max-w-[120px] sm:max-w-[160px]">
-              {teamAName}
-            </div>
-            <div className="text-[10px] text-text-muted font-bold">
-              {store.yellowCardsA > 0 && <span className="text-amber-400 mr-1">🟨{store.yellowCardsA}</span>}
-              {store.redCardsA > 0 && <span className="text-rose-400 mr-1">🟥{store.redCardsA}</span>}
-              <span>({store.subsUsedA}/{maxSubs} sub)</span>
-            </div>
+      {/* Scrollable Main Console */}
+      <div className="flex-1 overflow-y-auto px-3 py-2.5 flex flex-col justify-between gap-2.5 max-w-lg w-full mx-auto">
 
-            {/* Team A Goal Scorers & Penalty Info */}
-            {teamAGoals.length > 0 && (
-              <div className="mt-1 flex flex-col items-end space-y-0.5 text-[10px] font-bold text-foreground">
-                {teamAGoals.map((g) => (
-                  <div key={g.id} className="flex items-center gap-1 flex-wrap justify-end">
-                    <span className="text-text-muted font-mono text-[9px]">{formatMatchMinute(g.timeStr)}</span>
-                    {g.goalType === 'Penalty' && (
-                      <span className="text-[8px] px-1 py-0.2 bg-amber-500/20 text-amber-400 rounded font-black border border-amber-500/30">PEN</span>
-                    )}
-                    {g.goalType === 'Own Goal' && (
-                      <span className="text-[8px] px-1 py-0.2 bg-rose-500/20 text-rose-400 rounded font-black border border-rose-500/30">OG</span>
-                    )}
-                    <span className="truncate max-w-[80px] sm:max-w-[110px]">{g.scorerName || 'Goal'}</span>
-                    {g.assistName && <span className="text-[8px] text-text-muted hidden sm:inline">({g.assistName})</span>}
-                    {g.goalType === 'Penalty' && g.foulingPlayerName && (
-                      <span className="text-[8px] text-rose-400 hidden sm:inline">(Foul: {g.foulingPlayerName})</span>
-                    )}
-                    <span>⚽</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {teamAPenaltyMisses.length > 0 && (
-              <div className="mt-0.5 flex flex-col items-end space-y-0.5 text-[9px] font-bold text-rose-400">
-                {teamAPenaltyMisses.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 flex-wrap justify-end">
-                    <span className="text-text-muted font-mono text-[8px]">{formatMatchMinute(p.timeStr)}</span>
-                    <span className="px-1 py-0.2 bg-rose-500/15 text-rose-400 rounded text-[8px] font-black border border-rose-500/30">
-                      {p.penaltyOutcome === 'Saved' ? 'PEN SAVED' : 'PEN MISSED'}
-                    </span>
-                    <span className="truncate max-w-[70px] sm:max-w-[90px]">{p.scorerName || 'Taker'}</span>
-                    {p.foulingPlayerName && (
-                      <span className="text-[8px] text-text-muted hidden sm:inline">({p.foulingPlayerName})</span>
-                    )}
-                    <span>❌</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* 2. Hero Broadcast Scoreboard & Clock Card */}
+        <section
+          className="rounded-3xl border p-3.5 shadow-xs flex flex-col justify-between shrink-0 space-y-2.5 relative overflow-hidden"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          {/* Subtle Ambient Theme Glow */}
+          <div
+            className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-12 pointer-events-none"
+            style={{ backgroundColor: 'var(--athlon-primary)' }}
+          />
 
-          {/* Center Digital Score */}
-          <div className="flex items-center justify-center gap-2 font-mono font-black text-3xl sm:text-4xl text-foreground px-2">
-            <span className={store.goalsA > store.goalsB ? 'text-primary' : 'text-foreground'}>{store.goalsA}</span>
-            <span className="text-text-muted/30 font-light text-xl sm:text-2xl">—</span>
-            <span className={store.goalsB > store.goalsA ? 'text-primary' : 'text-foreground'}>{store.goalsB}</span>
-          </div>
-
-          {/* Team B */}
-          <div 
-            onClick={() => setSelectedTeam('B')}
-            className={`flex-1 flex flex-col items-start text-left cursor-pointer p-1.5 rounded-xl transition-all ${
-              selectedTeam === 'B' ? 'bg-primary/10 border border-primary/30 ring-1 ring-primary/20' : 'hover:bg-surface/50'
-            }`}
-          >
-            <div className="font-black text-xs sm:text-sm text-foreground truncate max-w-[120px] sm:max-w-[160px]">
-              {teamBName}
-            </div>
-            <div className="text-[10px] text-text-muted font-bold">
-              {store.yellowCardsB > 0 && <span className="text-amber-400 mr-1">🟨{store.yellowCardsB}</span>}
-              {store.redCardsB > 0 && <span className="text-rose-400 mr-1">🟥{store.redCardsB}</span>}
-              <span>({store.subsUsedB}/{maxSubs} sub)</span>
-            </div>
-
-            {/* Team B Goal Scorers & Penalty Info */}
-            {teamBGoals.length > 0 && (
-              <div className="mt-1 flex flex-col items-start space-y-0.5 text-[10px] font-bold text-foreground">
-                {teamBGoals.map((g) => (
-                  <div key={g.id} className="flex items-center gap-1 flex-wrap justify-start">
-                    <span>⚽</span>
-                    <span className="truncate max-w-[80px] sm:max-w-[110px]">{g.scorerName || 'Goal'}</span>
-                    {g.assistName && <span className="text-[8px] text-text-muted hidden sm:inline">({g.assistName})</span>}
-                    {g.goalType === 'Penalty' && g.foulingPlayerName && (
-                      <span className="text-[8px] text-rose-400 hidden sm:inline">(Foul: {g.foulingPlayerName})</span>
-                    )}
-                    {g.goalType === 'Penalty' && (
-                      <span className="text-[8px] px-1 py-0.2 bg-amber-500/20 text-amber-400 rounded font-black border border-amber-500/30">PEN</span>
-                    )}
-                    {g.goalType === 'Own Goal' && (
-                      <span className="text-[8px] px-1 py-0.2 bg-rose-500/20 text-rose-400 rounded font-black border border-rose-500/30">OG</span>
-                    )}
-                    <span className="text-text-muted font-mono text-[9px]">{formatMatchMinute(g.timeStr)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {teamBPenaltyMisses.length > 0 && (
-              <div className="mt-0.5 flex flex-col items-start space-y-0.5 text-[9px] font-bold text-rose-400">
-                {teamBPenaltyMisses.map((p) => (
-                  <div key={p.id} className="flex items-center gap-1 flex-wrap justify-start">
-                    <span>❌</span>
-                    <span className="truncate max-w-[70px] sm:max-w-[90px]">{p.scorerName || 'Taker'}</span>
-                    {p.foulingPlayerName && (
-                      <span className="text-[8px] text-text-muted hidden sm:inline">({p.foulingPlayerName})</span>
-                    )}
-                    <span className="px-1 py-0.2 bg-rose-500/15 text-rose-400 rounded text-[8px] font-black border border-rose-500/30">
-                      {p.penaltyOutcome === 'Saved' ? 'PEN SAVED' : 'PEN MISSED'}
-                    </span>
-                    <span className="text-text-muted font-mono text-[8px]">{formatMatchMinute(p.timeStr)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-        </div>
-
-        {/* Center Clock + Stoppage row */}
-        <div className="flex flex-col items-center justify-center gap-1.5">
-          <div className="flex items-center gap-2">
-            {isOverRegularTime ? (
-              <div className="flex items-baseline gap-1 font-mono font-black">
-                <span className="text-xl sm:text-2xl text-foreground">
-                  {formatTime(currentHalfExpectedTargetSecs)}
-                </span>
-                <span className="text-xl sm:text-2xl text-amber-400 font-black animate-pulse">
-                  +{formatTime(currentStoppageElapsedSecs)}
-                </span>
-              </div>
-            ) : (
-              <span className="font-mono font-black text-xl sm:text-2xl tracking-wider text-foreground">
-                {formatTime(displaySeconds)}
-              </span>
-            )}
-
-            {stoppageMinutesAllocated > 0 && (
-              <span className="text-[11px] font-black text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/30 animate-pulse flex items-center gap-1">
-                <Clock className="w-3 h-3 text-amber-400" />
-                +{stoppageMinutesAllocated}&apos;
-              </span>
-            )}
-
-            <span className="text-[10px] text-text-muted font-mono font-bold">
-              / {formatTime(currentHalfExpectedTargetSecs)}
-            </span>
-          </div>
-
-          {/* If currently in extra time, show live running stoppage breakdown */}
-          {isOverRegularTime && stoppageMinutesAllocated > 0 && (
-            <div className="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-xl text-[10px] text-amber-400 font-bold animate-in fade-in">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-              <span>Running Added Time: <strong className="font-mono text-foreground font-black">+{formatTime(currentStoppageElapsedSecs)}</strong> / {formatTime(stoppageTargetSecs)} (+{stoppageMinutesAllocated}&apos;)</span>
-            </div>
-          )}
-
-          {/* Stoppage / Extra Added Time Quick Selector Bar inside Scoreboard */}
-          <div className="flex items-center gap-1 bg-surface/70 border border-border/60 px-2 py-0.5 rounded-xl text-[10px]">
-            <span className="font-bold text-text-muted text-[10px] mr-0.5">Extra Time:</span>
-            {[1, 2, 3, 5].map((m) => (
-              <button
-                key={m}
-                onClick={() => {
-                  const nextVal = stoppageMinutesAllocated === m ? 0 : m;
-                  setAddedStoppage(nextVal);
-                  store.setAddedStoppageMinutes(nextVal);
-                  if (nextVal > 0) {
-                    store.addMatchEvent({
-                      timeStr,
-                      team: null,
-                      type: 'VAR',
-                      details: `+${nextVal}' added stoppage/penalty time for ${getHalfString(store.currentHalf)}`
-                    });
-                  }
-                }}
-                className={`px-1.5 py-0.5 rounded text-[10px] font-black transition-all ${
-                  stoppageMinutesAllocated === m ? 'bg-primary text-black' : 'hover:bg-surface text-text-muted'
-                }`}
-              >
-                +{m}&apos;
-              </button>
-            ))}
-            <button
-              onClick={() => setIsCustomTimeModalOpen(true)}
-              className="px-1.5 py-0.5 rounded text-[10px] font-black bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 active:scale-95"
-            >
-              +Custom
-            </button>
-          </div>
-        </div>
-
-        {/* Timer Control Buttons */}
-        <div className="flex items-center justify-between gap-1.5 pt-0.5">
-          {store.isHalftimeBreak ? (
-            <div className="flex items-center gap-2 w-full animate-in fade-in duration-200">
-              <button 
-                onClick={() => setIsBreakModalOpen(true)}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-black uppercase tracking-wider hover:bg-amber-500/25 active:scale-95 transition-all shadow-sm"
-              >
-                <Clock className="w-3.5 h-3.5" /> View Break Card
-              </button>
-              
-              <button 
-                onClick={() => {
-                  setIsBreakModalOpen(false);
-                  setAddedStoppage(0);
-                  store.setAddedStoppageMinutes(0);
-                  store.startHalf();
-                }}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500 text-black text-[11px] font-black uppercase tracking-wider hover:bg-emerald-400 active:scale-95 transition-all shadow-md shadow-emerald-500/20"
-              >
-                <PlayCircle className="w-3.5 h-3.5" /> Start {getHalfString(store.currentHalf)}
-              </button>
-            </div>
-          ) : (!store.isTimerRunning && store.matchStartTime === null) ? (
-            <button 
-              onClick={store.startHalf}
-              className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-emerald-500 text-black text-[11px] font-black uppercase tracking-wider hover:bg-emerald-400 active:scale-95 transition-all shadow-md shadow-emerald-500/20"
-            >
-              <PlayCircle className="w-3.5 h-3.5" /> Start {getHalfString(store.currentHalf)}
-            </button>
-          ) : (
-            <button 
-              onClick={store.togglePause}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 shadow-md ${
-                store.isTimerRunning 
-                  ? 'bg-amber-400 text-black hover:bg-amber-300 shadow-amber-400/20' 
-                  : 'bg-emerald-500 text-black hover:bg-emerald-400 shadow-emerald-500/20'
+          {/* Teams & Score Row */}
+          <div className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            {/* Team A */}
+            <div
+              onClick={() => setSelectedTeam('A')}
+              className={`flex flex-col items-end text-right cursor-pointer p-2 rounded-2xl border transition-all min-w-0 ${
+                selectedTeam === 'A'
+                  ? 'bg-primary/[0.07] border-primary/35 shadow-2xs'
+                  : 'border-transparent hover:bg-foreground/[0.03]'
               }`}
             >
-              {store.isTimerRunning ? <PauseCircle className="w-3.5 h-3.5" /> : <PlayCircle className="w-3.5 h-3.5" />}
-              {store.isTimerRunning ? 'Pause Clock' : 'Resume Clock'}
-            </button>
-          )}
+              <div className="flex items-center gap-1.5 max-w-full">
+                {selectedTeam === 'A' && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+                <span className={`font-black text-xs sm:text-sm uppercase tracking-tight truncate ${selectedTeam === 'A' ? 'text-primary' : 'text-foreground'}`}>
+                  {teamAName}
+                </span>
+              </div>
+              <div className="text-[10px] text-text-muted font-mono font-bold mt-0.5 flex items-center gap-1">
+                {store.yellowCardsA > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+                    <span className="w-1.5 h-2.5 rounded-[2px] bg-amber-400 inline-block" />
+                    {store.yellowCardsA}
+                  </span>
+                )}
+                {store.redCardsA > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400">
+                    <span className="w-1.5 h-2.5 rounded-[2px] bg-rose-500 inline-block" />
+                    {store.redCardsA}
+                  </span>
+                )}
+                <span>{store.subsUsedA}/{maxSubs} sub</span>
+              </div>
 
-          {!store.isHalftimeBreak && (
-            <>
-              <button 
-                onClick={() => {
-                  store.endHalf();
-                  setAddedStoppage(0);
-                  store.setAddedStoppageMinutes(0);
-                  setIsBreakModalOpen(true);
-                }}
-                className="px-3 py-2 rounded-xl bg-surface border border-border text-text-secondary hover:text-foreground hover:bg-surface-hover text-[11px] font-bold uppercase tracking-wider transition-all active:scale-95"
-              >
-                End Half
-              </button>
+              {/* Team A Goal Scorers & Penalty Info */}
+              {teamAGoals.length > 0 && (
+                <div className="mt-1 flex flex-col items-end space-y-0.5 text-[9.5px] font-bold text-foreground">
+                  {teamAGoals.map((g) => (
+                    <div key={g.id} className="flex items-center gap-1 flex-wrap justify-end">
+                      <span className="text-text-muted font-mono text-[9px]">{formatMatchMinute(g.timeStr)}</span>
+                      {g.goalType === 'Penalty' && (
+                        <span className="text-[8px] px-1 bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded font-black border border-amber-500/30">PEN</span>
+                      )}
+                      {g.goalType === 'Own Goal' && (
+                        <span className="text-[8px] px-1 bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded font-black border border-rose-500/30">OG</span>
+                      )}
+                      <span className="truncate max-w-[80px] sm:max-w-[110px]">{g.scorerName || 'Goal'}</span>
+                      {g.assistName && <span className="text-[8px] text-text-muted hidden sm:inline">({g.assistName})</span>}
+                      {g.goalType === 'Penalty' && g.foulingPlayerName && (
+                        <span className="text-[8px] text-rose-500 hidden sm:inline">(Foul: {g.foulingPlayerName})</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {teamAPenaltyMisses.length > 0 && (
+                <div className="mt-0.5 flex flex-col items-end space-y-0.5 text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                  {teamAPenaltyMisses.map((p) => (
+                    <div key={p.id} className="flex items-center gap-1 flex-wrap justify-end">
+                      <span className="text-text-muted font-mono text-[8px]">{formatMatchMinute(p.timeStr)}</span>
+                      <span className="px-1 bg-rose-500/15 rounded text-[8px] font-black border border-rose-500/30">
+                        {p.penaltyOutcome === 'Saved' ? 'SAVED' : 'MISSED'}
+                      </span>
+                      <span className="truncate max-w-[70px] sm:max-w-[90px]">{p.scorerName || 'Taker'}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
-              <button 
-                onClick={() => setShowEndMatchConfirm(true)}
-                className="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 text-[11px] font-black uppercase tracking-wider transition-all active:scale-95"
-              >
-                End Match
-              </button>
-            </>
-          )}
-        </div>
+            {/* Center Digital Score Pill */}
+            <div
+              className="flex items-center justify-center gap-2 font-mono font-black text-3xl sm:text-4xl px-3.5 py-2 rounded-2xl border shadow-2xs tabular-nums"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border)',
+              }}
+            >
+              <span className={store.goalsA > store.goalsB ? 'text-primary' : 'text-foreground'}>{store.goalsA}</span>
+              <span className="text-text-muted/35 font-light text-xl">—</span>
+              <span className={store.goalsB > store.goalsA ? 'text-primary' : 'text-foreground'}>{store.goalsB}</span>
+            </div>
 
-      </section>
+            {/* Team B */}
+            <div
+              onClick={() => setSelectedTeam('B')}
+              className={`flex flex-col items-start text-left cursor-pointer p-2 rounded-2xl border transition-all min-w-0 ${
+                selectedTeam === 'B'
+                  ? 'bg-primary/[0.07] border-primary/35 shadow-2xs'
+                  : 'border-transparent hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="flex items-center gap-1.5 max-w-full">
+                <span className={`font-black text-xs sm:text-sm uppercase tracking-tight truncate ${selectedTeam === 'B' ? 'text-primary' : 'text-foreground'}`}>
+                  {teamBName}
+                </span>
+                {selectedTeam === 'B' && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
+              </div>
+              <div className="text-[10px] text-text-muted font-mono font-bold mt-0.5 flex items-center gap-1">
+                {store.yellowCardsB > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
+                    <span className="w-1.5 h-2.5 rounded-[2px] bg-amber-400 inline-block" />
+                    {store.yellowCardsB}
+                  </span>
+                )}
+                {store.redCardsB > 0 && (
+                  <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-rose-400">
+                    <span className="w-1.5 h-2.5 rounded-[2px] bg-rose-500 inline-block" />
+                    {store.redCardsB}
+                  </span>
+                )}
+                <span>{store.subsUsedB}/{maxSubs} sub</span>
+              </div>
 
-      {/* 3. Tactical 2 Cards (Possession + Cards/Fouls) - Compact & Fixed */}
-      <section className="grid grid-cols-2 gap-2 shrink-0">
-        
-        {/* Left Card: Possession & Shots */}
-        <div className="bg-card rounded-2xl border border-border p-2.5 flex flex-col justify-between shadow-sm space-y-1.5">
-          <div className="text-[10px] text-text-muted font-black uppercase tracking-wider">
-            Possession
+              {/* Team B Goal Scorers & Penalty Info */}
+              {teamBGoals.length > 0 && (
+                <div className="mt-1 flex flex-col items-start space-y-0.5 text-[9.5px] font-bold text-foreground">
+                  {teamBGoals.map((g) => (
+                    <div key={g.id} className="flex items-center gap-1 flex-wrap justify-start">
+                      <span className="truncate max-w-[80px] sm:max-w-[110px]">{g.scorerName || 'Goal'}</span>
+                      {g.assistName && <span className="text-[8px] text-text-muted hidden sm:inline">({g.assistName})</span>}
+                      {g.goalType === 'Penalty' && (
+                        <span className="text-[8px] px-1 bg-amber-500/15 text-amber-700 dark:text-amber-400 rounded font-black border border-amber-500/30">PEN</span>
+                      )}
+                      {g.goalType === 'Own Goal' && (
+                        <span className="text-[8px] px-1 bg-rose-500/15 text-rose-600 dark:text-rose-400 rounded font-black border border-rose-500/30">OG</span>
+                      )}
+                      <span className="text-text-muted font-mono text-[9px]">{formatMatchMinute(g.timeStr)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {teamBPenaltyMisses.length > 0 && (
+                <div className="mt-0.5 flex flex-col items-start space-y-0.5 text-[9px] font-bold text-rose-600 dark:text-rose-400">
+                  {teamBPenaltyMisses.map((p) => (
+                    <div key={p.id} className="flex items-center gap-1 flex-wrap justify-start">
+                      <span className="truncate max-w-[70px] sm:max-w-[90px]">{p.scorerName || 'Taker'}</span>
+                      <span className="px-1 bg-rose-500/15 rounded text-[8px] font-black border border-rose-500/30">
+                        {p.penaltyOutcome === 'Saved' ? 'SAVED' : 'MISSED'}
+                      </span>
+                      <span className="text-text-muted font-mono text-[8px]">{formatMatchMinute(p.timeStr)}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs font-black">
-            <span className="text-primary">{store.possessionA}%</span>
-            <span className="text-foreground">{store.possessionB}%</span>
-          </div>
+          {/* Center Clock + Stoppage Strip */}
+          <div className="flex flex-col items-center justify-center gap-2">
+            <div className="flex items-center gap-2">
+              {isOverRegularTime ? (
+                <div className="flex items-baseline gap-1 font-mono font-black tabular-nums">
+                  <span className="text-2xl text-foreground">
+                    {formatTime(currentHalfExpectedTargetSecs)}
+                  </span>
+                  <span className="text-2xl text-amber-600 dark:text-amber-400 font-black animate-pulse">
+                    +{formatTime(currentStoppageElapsedSecs)}
+                  </span>
+                </div>
+              ) : (
+                <span className="font-mono font-black text-2xl tracking-wider text-foreground tabular-nums">
+                  {formatTime(displaySeconds)}
+                </span>
+              )}
 
-          <div className="h-2 rounded-full overflow-hidden bg-surface flex border border-border/60">
-            <div 
-              className="bg-primary h-full transition-all duration-300"
-              style={{ width: `${store.possessionA}%` }}
-            />
-            <div 
-              className="bg-foreground/30 h-full transition-all duration-300"
-              style={{ width: `${store.possessionB}%` }}
-            />
-          </div>
+              {stoppageMinutesAllocated > 0 && (
+                <span className="text-[10.5px] font-black text-amber-700 dark:text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/30 animate-pulse flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  +{stoppageMinutesAllocated}&apos;
+                </span>
+              )}
 
-          <div className="flex items-center justify-between pt-0.5">
-            <div className="flex gap-1">
-              <button 
-                onClick={() => store.setPossession(store.possessionA + 5)}
-                className="px-2 py-0.5 rounded-lg bg-surface border border-border text-[10px] font-black text-primary hover:bg-surface-hover active:scale-95"
+              <span className="text-[11px] text-text-muted font-mono font-bold tabular-nums">
+                / {formatTime(currentHalfExpectedTargetSecs)}
+              </span>
+            </div>
+
+            {isOverRegularTime && stoppageMinutesAllocated > 0 && (
+              <div className="flex items-center gap-1.5 bg-amber-500/12 border border-amber-500/30 px-2.5 py-0.5 rounded-full text-[10px] text-amber-700 dark:text-amber-400 font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
+                <span>
+                  Added Time: <strong className="font-mono text-foreground font-black">+{formatTime(currentStoppageElapsedSecs)}</strong> / {formatTime(stoppageTargetSecs)}
+                </span>
+              </div>
+            )}
+
+            {/* Extra Time Quick Selector */}
+            <div
+              className="flex items-center gap-1 border px-2 py-1 rounded-xl text-[10px]"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <span className="font-bold text-text-muted uppercase tracking-wider text-[9px] mr-1">Extra</span>
+              {[1, 2, 3, 5].map((m) => (
+                <button
+                  key={m}
+                  onClick={() => {
+                    const nextVal = stoppageMinutesAllocated === m ? 0 : m;
+                    setAddedStoppage(nextVal);
+                    store.setAddedStoppageMinutes(nextVal);
+                    if (nextVal > 0) {
+                      store.addMatchEvent({
+                        timeStr,
+                        team: null,
+                        type: 'VAR',
+                        details: `+${nextVal}' added stoppage/penalty time for ${getHalfString(store.currentHalf)}`
+                      });
+                    }
+                  }}
+                  className={`px-2 py-0.5 rounded-lg text-[10px] font-mono font-black transition-all ${
+                    stoppageMinutesAllocated === m
+                      ? 'bg-primary text-primary-foreground shadow-2xs'
+                      : 'hover:bg-foreground/5 text-text-muted'
+                  }`}
+                >
+                  +{m}&apos;
+                </button>
+              ))}
+              <button
+                onClick={() => setIsCustomTimeModalOpen(true)}
+                className="px-2 py-0.5 rounded-lg text-[10px] font-black bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 active:scale-95 transition-all"
               >
-                +
-              </button>
-              <button 
-                onClick={() => store.setPossession(store.possessionA - 5)}
-                className="px-2 py-0.5 rounded-lg bg-surface border border-border text-[10px] font-black text-foreground hover:bg-surface-hover active:scale-95"
-              >
-                -
+                +Custom
               </button>
             </div>
-            
-            <div className="text-[10px] font-bold text-text-muted truncate">
-              Shots {store.shotsA} ({store.shotsOnTargetA}) • {store.shotsB} ({store.shotsOnTargetB})
-            </div>
-          </div>
-        </div>
-
-        {/* Right Card: Cards, Fouls, Corners */}
-        <div className="bg-card rounded-2xl border border-border p-2.5 flex flex-col justify-between shadow-sm space-y-1.5">
-          <div className="text-[10px] text-text-muted font-black uppercase tracking-wider">
-            Cards / Fouls
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-bold">
-            <div className="flex items-center gap-1">
-              <span className="w-2.5 h-3.5 bg-amber-400 rounded-sm inline-block shadow-sm"></span>
-              <span>{store.yellowCardsA} - {store.yellowCardsB}</span>
-            </div>
-            <span className="text-text-muted font-medium">Fouls {store.foulsA} - {store.foulsB}</span>
-          </div>
+          {/* Timer Control Buttons */}
+          <div className="flex items-center justify-between gap-1.5 pt-0.5">
+            {store.isHalftimeBreak ? (
+              <div className="flex items-center gap-2 w-full">
+                <button
+                  onClick={() => setIsBreakModalOpen(true)}
+                  className="flex-1 h-10 flex items-center justify-center gap-1.5 rounded-xl bg-amber-500/12 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-[11px] font-black uppercase tracking-wider hover:bg-amber-500/20 active:scale-95 transition-all"
+                >
+                  <Clock className="w-3.5 h-3.5" /> View Break
+                </button>
 
-          <div className="flex items-center justify-between text-[11px] font-bold">
-            <div className="flex items-center gap-1">
-              <span className="w-2.5 h-3.5 bg-rose-500 rounded-sm inline-block shadow-sm"></span>
-              <span>{store.redCardsA} - {store.redCardsB}</span>
-            </div>
-            <span className="text-text-muted font-medium">Corners {store.cornersA} - {store.cornersB}</span>
-          </div>
+                <button
+                  onClick={() => {
+                    setIsBreakModalOpen(false);
+                    setAddedStoppage(0);
+                    store.setAddedStoppageMinutes(0);
+                    store.startHalf();
+                  }}
+                  className="flex-1 h-10 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider hover:bg-emerald-600 active:scale-95 transition-all shadow-sm shadow-emerald-500/25"
+                >
+                  <PlayCircle className="w-4 h-4" /> Start {getHalfString(store.currentHalf)}
+                </button>
+              </div>
+            ) : (!store.isTimerRunning && store.matchStartTime === null) ? (
+              <button
+                onClick={store.startHalf}
+                className="flex-1 h-10 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 text-white text-[11px] font-black uppercase tracking-wider hover:bg-emerald-600 active:scale-95 transition-all shadow-sm shadow-emerald-500/25"
+              >
+                <PlayCircle className="w-4 h-4" /> Start {getHalfString(store.currentHalf)}
+              </button>
+            ) : (
+              <button
+                onClick={store.togglePause}
+                className={`flex-1 h-10 flex items-center justify-center gap-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider transition-all active:scale-95 shadow-sm ${
+                  store.isTimerRunning
+                    ? 'bg-amber-500 text-black hover:bg-amber-400 shadow-amber-500/20'
+                    : 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-emerald-500/25'
+                }`}
+              >
+                {store.isTimerRunning ? <PauseCircle className="w-4 h-4" /> : <PlayCircle className="w-4 h-4" />}
+                {store.isTimerRunning ? 'Pause Clock' : 'Resume Clock'}
+              </button>
+            )}
 
-          <div className="flex items-center justify-between text-[10px] text-text-muted pt-0.5 border-t border-border/40">
-            <span>Substitutions:</span>
-            <span className="font-bold text-foreground">
-              {store.subsUsedA}/{maxSubs} • {store.subsUsedB}/{maxSubs}
+            {!store.isHalftimeBreak && (
+              <>
+                <button
+                  onClick={() => {
+                    store.endHalf();
+                    setAddedStoppage(0);
+                    store.setAddedStoppageMinutes(0);
+                    setIsBreakModalOpen(true);
+                  }}
+                  className="h-10 px-3 rounded-xl border text-foreground/80 hover:text-foreground hover:bg-foreground/5 text-[10.5px] font-black uppercase tracking-wider transition-all active:scale-95 shrink-0"
+                  style={{
+                    backgroundColor: 'var(--athlon-surface)',
+                    borderColor: 'var(--athlon-border)',
+                  }}
+                >
+                  End Half
+                </button>
+
+                <button
+                  onClick={() => setShowEndMatchConfirm(true)}
+                  className="h-10 px-3 rounded-xl bg-rose-500/12 border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-[10.5px] font-black uppercase tracking-wider transition-all active:scale-95 shrink-0"
+                >
+                  End Match
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* 3. Discipline & Match Stats Card */}
+        <section
+          className="rounded-3xl border p-3.5 shadow-xs space-y-2.5 shrink-0"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] text-text-muted font-black uppercase tracking-widest">
+              Discipline &amp; Stats
+            </span>
+            <span className="text-[10px] font-bold text-text-muted">
+              Subs{' '}
+              <strong className="font-mono font-black text-foreground">
+                {store.subsUsedA}/{maxSubs} · {store.subsUsedB}/{maxSubs}
+              </strong>
             </span>
           </div>
+
+          <div className="grid grid-cols-4 gap-1.5">
+            <div
+              className="px-2 py-1.5 rounded-xl border text-center"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-text-muted">
+                <span className="w-2 h-2.5 bg-amber-400 rounded-[2px] inline-block" />
+                <span>Yellow</span>
+              </div>
+              <span className="text-xs font-mono font-black text-foreground block mt-0.5 tabular-nums">
+                {store.yellowCardsA} - {store.yellowCardsB}
+              </span>
+            </div>
+
+            <div
+              className="px-2 py-1.5 rounded-xl border text-center"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <div className="flex items-center justify-center gap-1 text-[9px] font-black uppercase tracking-wider text-text-muted">
+                <span className="w-2 h-2.5 bg-rose-500 rounded-[2px] inline-block" />
+                <span>Red</span>
+              </div>
+              <span className="text-xs font-mono font-black text-foreground block mt-0.5 tabular-nums">
+                {store.redCardsA} - {store.redCardsB}
+              </span>
+            </div>
+
+            <div
+              className="px-2 py-1.5 rounded-xl border text-center"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <span className="text-[9px] font-black uppercase tracking-wider text-text-muted block">
+                Fouls
+              </span>
+              <span className="text-xs font-mono font-black text-foreground block mt-0.5 tabular-nums">
+                {store.foulsA} - {store.foulsB}
+              </span>
+            </div>
+
+            <div
+              className="px-2 py-1.5 rounded-xl border text-center"
+              style={{
+                backgroundColor: 'var(--athlon-surface)',
+                borderColor: 'var(--athlon-border-subtle)',
+              }}
+            >
+              <span className="text-[9px] font-black uppercase tracking-wider text-text-muted block">
+                Corners
+              </span>
+              <span className="text-xs font-mono font-black text-foreground block mt-0.5 tabular-nums">
+                {store.cornersA} - {store.cornersB}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. Active Target Selector Pill */}
+        <div
+          className="flex items-center gap-1.5 border p-1 rounded-2xl shrink-0 shadow-2xs"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          <button
+            onClick={() => setSelectedTeam('A')}
+            className={`flex-1 py-2 px-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all truncate ${
+              selectedTeam === 'A'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+            <span className="truncate">{teamAName} Action</span>
+          </button>
+          <button
+            onClick={() => setSelectedTeam('B')}
+            className={`flex-1 py-2 px-2.5 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all truncate ${
+              selectedTeam === 'B'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
+            <span className="truncate">{teamBName} Action</span>
+          </button>
         </div>
 
-      </section>
+        {/* 5. Primary 3 Action Tiles (Goal, Card, Sub) */}
+        <section className="grid grid-cols-3 gap-2 shrink-0">
+          <button
+            onClick={() => setActiveModal('goal')}
+            className="flex flex-col items-center justify-center gap-1.5 bg-emerald-500/10 hover:bg-emerald-500/18 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 py-3 px-2 rounded-2xl font-black text-[11px] uppercase tracking-wider active:scale-95 transition-all shadow-2xs"
+          >
+            <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm shadow-emerald-500/30">
+              <Target className="w-4.5 h-4.5" />
+            </div>
+            <span>Goal</span>
+          </button>
 
-      {/* 4. Active Target Selector Pill */}
-      <div className="flex items-center justify-between gap-2 bg-surface border border-border p-1 rounded-2xl shrink-0 shadow-sm">
-        <button
-          onClick={() => setSelectedTeam('A')}
-          className={`flex-1 py-1.5 px-2 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all truncate ${
-            selectedTeam === 'A' 
-              ? 'bg-primary text-black shadow-sm' 
-              : 'text-text-muted hover:text-foreground'
-          }`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-          <span className="truncate">{teamAName} Action</span>
-        </button>
-        <button
-          onClick={() => setSelectedTeam('B')}
-          className={`flex-1 py-1.5 px-2 rounded-xl font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all truncate ${
-            selectedTeam === 'B' 
-              ? 'bg-primary text-black shadow-sm' 
-              : 'text-text-muted hover:text-foreground'
-          }`}
-        >
-          <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-          <span className="truncate">{teamBName} Action</span>
-        </button>
-      </div>
+          <button
+            onClick={() => setActiveModal('card')}
+            className="flex flex-col items-center justify-center gap-1.5 bg-amber-500/10 hover:bg-amber-500/18 border border-amber-500/30 text-amber-700 dark:text-amber-400 py-3 px-2 rounded-2xl font-black text-[11px] uppercase tracking-wider active:scale-95 transition-all shadow-2xs"
+          >
+            <div className="w-9 h-9 rounded-xl bg-amber-400 text-slate-900 flex items-center justify-center shadow-sm shadow-amber-500/30">
+              <span className="w-3.5 h-4.5 rounded-[3px] bg-slate-900/85 inline-block" />
+            </div>
+            <span>Card</span>
+          </button>
 
-      {/* 5. Primary 3 Action Buttons (Goal, Card, Sub) */}
-      <section className="grid grid-cols-3 gap-2 shrink-0">
-        <button 
-          onClick={() => setActiveModal('goal')}
-          className="flex flex-col items-center justify-center gap-1 bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 p-2.5 rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-emerald-500/25 active:scale-95 transition-all shadow-sm"
-        >
-          <div className="w-8 h-8 rounded-xl bg-emerald-500 text-black flex items-center justify-center text-lg shadow-sm">
-            ⚽
-          </div>
-          <span>Goal</span>
-        </button>
+          <button
+            onClick={() => setActiveModal('sub')}
+            className="flex flex-col items-center justify-center gap-1.5 bg-sky-500/10 hover:bg-sky-500/18 border border-sky-500/30 text-sky-700 dark:text-sky-400 py-3 px-2 rounded-2xl font-black text-[11px] uppercase tracking-wider active:scale-95 transition-all shadow-2xs"
+          >
+            <div className="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center shadow-sm shadow-sky-500/30">
+              <RefreshCw className="w-4.5 h-4.5" />
+            </div>
+            <span>Sub ({selectedTeam === 'A' ? store.subsUsedA : store.subsUsedB}/{maxSubs})</span>
+          </button>
+        </section>
 
-        <button 
-          onClick={() => setActiveModal('card')}
-          className="flex flex-col items-center justify-center gap-1 bg-amber-500/15 border border-amber-500/30 text-amber-400 p-2.5 rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-amber-500/25 active:scale-95 transition-all shadow-sm"
-        >
-          <div className="w-8 h-8 rounded-xl bg-amber-400 text-black flex items-center justify-center text-lg shadow-sm">
-            🟨
-          </div>
-          <span>Card</span>
-        </button>
+        {/* 6. Secondary 4 Tactical Buttons */}
+        <section className="grid grid-cols-4 gap-1.5 shrink-0">
+          <button
+            onClick={() => handleQuickStat('corners')}
+            className="py-2.5 px-1.5 rounded-2xl border hover:bg-foreground/5 text-foreground active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-2xs"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            <Flag className="w-3.5 h-3.5 text-primary" />
+            <span className="text-[10.5px] font-black leading-none">Corner</span>
+            <span className="text-[10px] text-primary font-mono font-black leading-none">
+              {selectedTeam === 'A' ? store.cornersA : store.cornersB}
+            </span>
+          </button>
 
-        <button 
-          onClick={() => setActiveModal('sub')}
-          className="flex flex-col items-center justify-center gap-1 bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 p-2.5 rounded-2xl font-black text-xs uppercase tracking-wider hover:bg-cyan-500/25 active:scale-95 transition-all shadow-sm"
-        >
-          <div className="w-8 h-8 rounded-xl bg-cyan-400 text-black flex items-center justify-center text-lg shadow-sm">
-            🔄
-          </div>
-          <span>Sub ({selectedTeam === 'A' ? store.subsUsedA : store.subsUsedB}/{maxSubs})</span>
-        </button>
-      </section>
+          <button
+            onClick={() => handleQuickStat('fouls')}
+            className="py-2.5 px-1.5 rounded-2xl border hover:bg-foreground/5 text-foreground active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-2xs"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <span className="text-[10.5px] font-black leading-none">Foul</span>
+            <span className="text-[10px] text-amber-600 dark:text-amber-400 font-mono font-black leading-none">
+              {selectedTeam === 'A' ? store.foulsA : store.foulsB}
+            </span>
+          </button>
 
-      {/* 6. Secondary 4 Tactical Buttons */}
-      <section className="grid grid-cols-4 gap-1.5 shrink-0">
-        <button 
-          onClick={() => handleQuickStat('corners')}
-          className="p-2.5 rounded-xl bg-surface border border-border hover:bg-surface-hover text-foreground text-xs font-bold active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5"
-        >
-          <span>🚩 Corner</span>
-          <span className="text-[10px] text-primary font-mono font-black">{selectedTeam === 'A' ? store.cornersA : store.cornersB}</span>
-        </button>
+          <button
+            onClick={() => handleQuickStat('offside')}
+            className="py-2.5 px-1.5 rounded-2xl border hover:bg-foreground/5 text-foreground active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-2xs"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            <Shield className="w-3.5 h-3.5 text-text-muted" />
+            <span className="text-[10.5px] font-black leading-none">Offside</span>
+            <span className="text-[10px] text-text-muted font-mono font-black leading-none">
+              {selectedTeam === 'A' ? offsidesA : offsidesB}
+            </span>
+          </button>
 
-        <button 
-          onClick={() => handleQuickStat('fouls')}
-          className="p-2.5 rounded-xl bg-surface border border-border hover:bg-surface-hover text-foreground text-xs font-bold active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5"
-        >
-          <span>⚠️ Foul</span>
-          <span className="text-[10px] text-amber-400 font-mono font-black">{selectedTeam === 'A' ? store.foulsA : store.foulsB}</span>
-        </button>
+          <button
+            onClick={() => handleQuickStat('penalty')}
+            className="py-2.5 px-1.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 hover:bg-rose-500/18 active:scale-95 transition-all flex flex-col items-center justify-center gap-1 shadow-2xs"
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span className="text-[10.5px] font-black leading-none">Penalty</span>
+            <span className="text-[9.5px] font-mono font-black uppercase leading-none opacity-80">Kick</span>
+          </button>
+        </section>
 
-        <button 
-          onClick={() => handleQuickStat('offside')}
-          className="p-2.5 rounded-xl bg-surface border border-border hover:bg-surface-hover text-foreground text-xs font-bold active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5"
-        >
-          <span>🚫 Offside</span>
-          <span className="text-[10px] text-text-muted font-mono font-black">Flag</span>
-        </button>
-
-        <button 
-          onClick={() => handleQuickStat('penalty')}
-          className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-400 hover:bg-rose-500/20 text-xs font-black active:scale-95 transition-all flex flex-col items-center justify-center gap-0.5"
-        >
-          <span>🥅 Penalty</span>
-          <span className="text-[10px] text-rose-400 font-mono font-black">Kick</span>
-        </button>
-      </section>
-
-      {/* 7. Bottom Utility Bar (VAR Review & Timeline Drawer) */}
-      <footer className="grid grid-cols-2 gap-2 shrink-0 pt-0.5">
-        <button 
-          onClick={() => {
-            const next = !isVarReview;
-            setIsVarReview(next);
-            store.addMatchEvent({ 
-              timeStr, 
-              team: null, 
-              type: 'VAR', 
-              details: next ? 'VAR Review initiated' : 'VAR Review concluded' 
-            });
-            if (next && store.isTimerRunning) {
-              store.togglePause();
+        {/* 7. Bottom Utility Bar (VAR Review & Timeline Drawer) */}
+        <footer className="grid grid-cols-2 gap-2 shrink-0 pb-1">
+          <button
+            onClick={() => {
+              const next = !isVarReview;
+              setIsVarReview(next);
+              store.addMatchEvent({
+                timeStr,
+                team: null,
+                type: 'VAR',
+                details: next ? 'VAR Review initiated' : 'VAR Review concluded'
+              });
+              if (next && store.isTimerRunning) {
+                store.togglePause();
+              }
+            }}
+            className={`h-10 px-3 rounded-2xl text-[11px] font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 ${
+              isVarReview
+                ? 'bg-rose-500 text-white border-rose-600 animate-pulse'
+                : 'text-foreground/80 hover:text-foreground hover:bg-foreground/5'
+            }`}
+            style={
+              !isVarReview
+                ? {
+                    backgroundColor: 'var(--athlon-card)',
+                    borderColor: 'var(--athlon-border)',
+                  }
+                : undefined
             }
-          }}
-          className={`py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider border transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 ${
-            isVarReview 
-              ? 'bg-rose-500 text-white border-rose-600 animate-pulse' 
-              : 'bg-surface border-border text-text-muted hover:text-foreground'
-          }`}
-        >
-          <Camera className="w-3.5 h-3.5" />
-          {isVarReview ? 'Conclude VAR' : 'VAR Review'}
-        </button>
+          >
+            <Camera className="w-3.5 h-3.5" />
+            <span>{isVarReview ? 'Conclude VAR' : 'VAR Review'}</span>
+          </button>
 
-        <button 
-          onClick={() => setIsTimelineOpen(true)}
-          className="py-2 px-3 rounded-xl text-xs font-black uppercase tracking-wider bg-surface border border-border text-text-muted hover:text-foreground transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95"
-        >
-          <History className="w-3.5 h-3.5 text-primary" />
-          Timeline ({store.matchEvents.length})
-        </button>
-      </footer>
+          <button
+            onClick={() => setIsTimelineOpen(true)}
+            className="h-10 px-3 rounded-2xl text-[11px] font-black uppercase tracking-wider border text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95"
+            style={{
+              backgroundColor: 'var(--athlon-card)',
+              borderColor: 'var(--athlon-border)',
+            }}
+          >
+            <History className="w-3.5 h-3.5 text-primary" />
+            <span>Timeline ({store.matchEvents.length})</span>
+          </button>
+        </footer>
+      </div>
 
       {/* Stoppage / Extra / Penalty Time Expiry Prompt Modal */}
       {isStoppagePromptOpen && (

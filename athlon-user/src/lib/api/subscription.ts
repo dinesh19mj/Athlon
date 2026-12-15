@@ -42,6 +42,12 @@ export interface VenueEntitlementSummary {
   canAddFacility: boolean;
   canAddStaff: boolean;
   canAddVenue: boolean;
+  pendingPlanCode?: string;
+  pendingPlanName?: string;
+  pendingBillingCycle?: string;
+  pendingRequestStatus?: string;
+  pendingAmount?: number;
+  pendingCreatedAt?: string;
 }
 
 export interface VenueSubscriptionPlan {
@@ -77,6 +83,33 @@ export interface SaveSubscriptionPlanPayload {
   features?: Record<string, boolean>;
 }
 
+export interface UserSubscriptionRequest {
+  requestId?: number;
+  requestUuid: string;
+  userId?: number;
+  userUuid?: string;
+  organizationId?: number;
+  organizationUuid?: string;
+  packageId?: number;
+  packageUuid?: string;
+  packageSnapshot?: string;
+  billingPeriodMonths?: number;
+  amount?: number;
+  currency?: string;
+  paymentMethod?: string;
+  paymentReference?: string;
+  paymentStatus?: string;
+  requestStatus: 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | string;
+  rejectionReason?: string | null;
+  createdAt?: string;
+  reviewedAt?: string | null;
+  organizationName?: string;
+  organizationType?: string;
+  planCode?: string;
+  planName?: string;
+  requestType?: string;
+}
+
 export const SubscriptionService = {
   getAll: () =>
     api.get<any>('/api/identity/subscriptions/plans/venue'),
@@ -84,7 +117,17 @@ export const SubscriptionService = {
   getActiveForOrg: (orgUuid: string) =>
     api.get<any>(`/api/identity/subscriptions/organizations/${orgUuid}/active`),
 
-  subscribeOrg: (data: { organizationUuid: string; packageUuid: string; paymentReference?: string }) =>
+  getMySubscriptionRequests: (userUuid: string) =>
+    api.get<{ success?: boolean; data: UserSubscriptionRequest[] }>(
+      `/api/identity/subscriptions/my-requests?userUuid=${encodeURIComponent(userUuid)}`
+    ),
+
+  getOrgSubscriptionRequests: (orgUuid: string) =>
+    api.get<{ success?: boolean; data: UserSubscriptionRequest[] }>(
+      `/api/identity/subscriptions/organizations/${orgUuid}/requests`
+    ),
+
+  subscribeOrg: (data: { organizationUuid: string; packageUuid: string; billingCycle?: string; paymentReference?: string }) =>
     api.post<any>('/api/identity/subscriptions/organizations/subscribe', data),
 
   getVenueEntitlements: (orgUuid: string) =>

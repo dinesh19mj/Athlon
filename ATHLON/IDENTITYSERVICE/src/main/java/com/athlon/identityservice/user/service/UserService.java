@@ -124,6 +124,22 @@ public class UserService {
         if (request.getLastName() != null) {
             profile.setLastName(request.getLastName());
         }
+        if (request.getEmail() != null) {
+            String trimmedEmail = request.getEmail().trim();
+            String normalizedEmail = trimmedEmail.isEmpty() ? null : trimmedEmail;
+            if (normalizedEmail != null && !normalizedEmail.equalsIgnoreCase(user.getEmail())) {
+                if (userRepository.existsByEmail(normalizedEmail)) {
+                    throw new DuplicateResourceException("Email is already in use: " + normalizedEmail);
+                }
+                user.setEmail(normalizedEmail);
+                user.setUpdatedBy(currentUserId);
+                userRepository.save(user);
+            } else if (normalizedEmail == null && user.getEmail() != null) {
+                user.setEmail(null);
+                user.setUpdatedBy(currentUserId);
+                userRepository.save(user);
+            }
+        }
         if (request.getPhone() != null) {
             profile.setPhone(request.getPhone());
         }

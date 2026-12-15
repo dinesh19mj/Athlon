@@ -33,6 +33,7 @@ import {
   AcademySubscriptionPlan
 } from '@/lib/api/academySubscription';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
+import { useOrgEntitlementsStore } from '@/store/useOrgEntitlementsStore';
 
 export default function AcademySubscriptionHubPage() {
   const params = useParams();
@@ -116,7 +117,12 @@ export default function AcademySubscriptionHubPage() {
         paymentReference: `WEB_ACADEMY_${Date.now()}`,
       });
       setEntitlements(updated);
-      setSuccessMessage(`Successfully switched to ${planCode.replace('ACADEMY_', '')} plan!`);
+      await useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      if (updated?.pendingRequestStatus === 'PENDING') {
+        setSuccessMessage(`Upgrade request for ${planCode.replace('ACADEMY_', '')} submitted for Admin Approval! Your plan will activate once approved.`);
+      } else {
+        setSuccessMessage(`Successfully switched to ${planCode.replace('ACADEMY_', '')} plan!`);
+      }
     } catch (err: any) {
       setErrorMessage(err?.data?.message || err?.message || 'Failed to update academy subscription.');
     } finally {
@@ -137,7 +143,12 @@ export default function AcademySubscriptionHubPage() {
         paymentReference: `ADDON_${addonType}_${Date.now()}`,
       });
       setEntitlements(updated);
-      setSuccessMessage(`Added capacity booster pack successfully!`);
+      await useOrgEntitlementsStore.getState().refreshOrgEntitlements(orgId, 'ACADEMY');
+      if (updated?.pendingRequestStatus === 'PENDING') {
+        setSuccessMessage(`Capacity booster request submitted for Admin Approval! It will be activated once verified.`);
+      } else {
+        setSuccessMessage(`Added capacity booster pack successfully!`);
+      }
     } catch (err: any) {
       setErrorMessage(err?.data?.message || err?.message || 'Failed to purchase add-on.');
     } finally {
@@ -220,6 +231,24 @@ export default function AcademySubscriptionHubPage() {
         <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMessage}</span>
+        </div>
+      )}
+
+      {/* ── PENDING ADMIN APPROVAL BANNER ──────────────────────────── */}
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3 shadow-sm">
+          <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse text-amber-500" />
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm text-foreground">Upgrade Request Pending Admin Approval</span>
+              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
+                PENDING APPROVAL
+              </span>
+            </div>
+            <p className="text-xs text-text-secondary leading-relaxed">
+              You have requested an upgrade to <strong className="text-foreground">{entitlements.pendingPlanName || 'New Tier'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current tier remains active until the platform administrator approves the request.
+            </p>
+          </div>
         </div>
       )}
 

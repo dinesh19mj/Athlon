@@ -44,10 +44,11 @@ import {
   Filter,
   Vote,
   Megaphone,
+  Phone,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore, Organization } from '@/lib/store/useWorkspaceStore';
-import { TournamentService, Tournament } from '@/lib/api/tournaments';
+import { TournamentService, Tournament, RegistrationService, Registration, RegistrationPlayer } from '@/lib/api/tournaments';
 import { TournamentAnnouncementService, TournamentAnnouncement } from '@/lib/api/tournamentAnnouncement';
 import { TeamChampionshipService, TeamChampionship } from '@/lib/api/teamChampionship';
 import { PublicTournamentCard } from '@/components/tournaments/PublicTournamentCard';
@@ -152,6 +153,8 @@ export default function PersonalHomePage() {
   const [userMatches, setUserMatches] = useState<any[]>([]);
   const [rawUserMatches, setRawUserMatches] = useState<Match[]>([]);
   const [umpireMatches, setUmpireMatches] = useState<Match[]>([]);
+  const [umpireRegistrations, setUmpireRegistrations] = useState<Registration[]>([]);
+  const [umpirePlayerPhotos, setUmpirePlayerPhotos] = useState<Record<string, string>>({});
   const [playerStats, setPlayerStats] = useState<SportsProfileResponse | null>(null);
 
   // Refs for horizontal scroll controls
@@ -195,6 +198,22 @@ export default function PersonalHomePage() {
         const list = Array.isArray(orgRes) ? orgRes : orgRes?.data || [];
         const rawAcademies = list.filter((o: any) => o.type === 'ACADEMY');
         const rawCoaches = list.filter((o: any) => o.type === 'COACH');
+
+        // Build lookup maps for COURT/VENUE organizations (to attach profile banner & logo)
+        const venueOrgByUuid = new Map<string, any>();
+        const venueOrgById = new Map<string, any>();
+        const venueOrgByName = new Map<string, any>();
+        list.forEach((o: any) => {
+          const type = (o.type || '').toUpperCase();
+          if (type === 'COURT' || type === 'VENUE' || type === 'VENUE_MANAGER') {
+            if (o.uuid) venueOrgByUuid.set(String(o.uuid).toLowerCase(), o);
+            if (o.organizationUuid) venueOrgByUuid.set(String(o.organizationUuid).toLowerCase(), o);
+            if (o.id) venueOrgById.set(String(o.id).toLowerCase(), o);
+            if (o.orgId) venueOrgById.set(String(o.orgId).toLowerCase(), o);
+            if (o.organizationId) venueOrgById.set(String(o.organizationId).toLowerCase(), o);
+            if (o.name) venueOrgByName.set(o.name.trim().toLowerCase(), o);
+          }
+        });
 
         // Build set of all non-venue organization IDs, UUIDs, and names (coaches & academies)
         const nonVenueOrgUuids = new Set<string>();
@@ -332,8 +351,6 @@ export default function PersonalHomePage() {
                 if (f.sportName) sportsSet.add(f.sportName);
                 if (f.sport) sportsSet.add(f.sport);
                 if (f.sportType) sportsSet.add(f.sportType);
-                if (f.name) sportsSet.add(f.name);
-                if (f.facilityType) sportsSet.add(f.facilityType);
               });
 
               if (Array.isArray(v.sportsOffered)) {
@@ -344,20 +361,83 @@ export default function PersonalHomePage() {
               if (v.sport) sportsSet.add(v.sport);
               if (v.sportType) sportsSet.add(v.sportType);
 
+              // Resolve matching Court/Venue organization profile for cover banner & logo
+              const matchedOrg =
+                (v.organizationUuid && venueOrgByUuid.get(String(v.organizationUuid).toLowerCase())) ||
+                (v.organizationId && venueOrgById.get(String(v.organizationId).toLowerCase())) ||
+                (v.name && venueOrgByName.get(String(v.name).trim().toLowerCase())) ||
+                null;
+              const resolvedOrgUuid = v.organizationUuid || matchedOrg?.uuid || matchedOrg?.organizationUuid || '';
+              let orgProfile: any = matchedOrg?.profile || null;
+              if (!orgProfile && resolvedOrgUuid) {
+                try {
+                  const pRes = await OrganizationService.getProfileByOrgUuid(resolvedOrgUuid);
+                  orgProfile = pRes?.data || pRes || null;
+                } catch {
+                  orgProfile = null;
+                }
+              }
+
+              // Fetch real today's availability slots & starting price when facilities exist
+              let slotsToday: string[] = [];
+              let minPrice: number | undefined = undefined;
+              const realFacilityCount = facilities.length > 0 ? facilities.length : (v.totalFacilities || 0);
+              if (realFacilityCount > 0 && venueId) {
+                try {
+                  const todayStr = new Date().toISOString().split('T')[0];
+                  const availRes = await venueApi.getVenueAvailability(venueId, todayStr);
+                  const availFacilities = availRes?.data?.facilities || [];
+                  const allOpenSlots = availFacilities.flatMap((fac: any) =>
+                    (fac.slots || []).filter((s: any) => s.isAvailable)
+                  );
+                  const prices = allOpenSlots
+                    .map((s: any) => Number(s.price))
+                    .filter((p: number) => !isNaN(p) && p > 0);
+                  if (prices.length > 0) minPrice = Math.min(...prices);
+                  slotsToday = Array.from(
+                    new Set(
+                      allOpenSlots
+                        .map((s: any) => {
+                          if (!s.startTime) return '';
+                          const parts = String(s.startTime).split(':');
+                          let h = parseInt(parts[0], 10);
+                          const m = parts[1] || '00';
+                          const ampm = h >= 12 ? 'PM' : 'AM';
+                          h = h % 12 || 12;
+                          return `${String(h).padStart(2, '0')}:${m} ${ampm}`;
+                        })
+                        .filter(Boolean)
+                    )
+                  ) as string[];
+                } catch {
+                  // keep empty
+                }
+              }
+
               return {
                 ...v,
                 venueId: venueId || v.venueId,
+                organizationUuid: resolvedOrgUuid || v.organizationUuid,
+                banner: v.banner || orgProfile?.banner || matchedOrg?.banner || undefined,
+                logo: v.logo || orgProfile?.logo || matchedOrg?.logo || undefined,
+                city: v.city || orgProfile?.city || matchedOrg?.city || undefined,
+                addressLine1: v.addressLine1 || orgProfile?.address || matchedOrg?.address || undefined,
+                profile: orgProfile || v.profile,
                 facilities: facilities.length > 0 ? facilities : (v.facilities || []),
+                totalFacilities: realFacilityCount,
+                slotsToday,
+                startingPrice: minPrice ?? v.startingPrice,
                 sportsOffered: Array.from(sportsSet).filter(Boolean),
               };
             })
           );
 
-          // Only keep venues with actual facilities or valid venue structures
+          // Only keep configured venues with at least 1 real court/facility
           const validVenues = enriched.filter((v) => {
             const vName = (v.name || '').toLowerCase().trim();
             if (nonVenueOrgNames.has(vName)) return false;
-            return true;
+            const count = v.totalFacilities || v.facilities?.length || 0;
+            return count > 0;
           });
 
           setPublicVenues(validVenues);
@@ -412,8 +492,8 @@ export default function PersonalHomePage() {
             ? Array.isArray(sessRes.value)
               ? sessRes.value
               : Array.isArray((sessRes.value as any)?.data)
-              ? (sessRes.value as any).data
-              : []
+                ? (sessRes.value as any).data
+                : []
             : [];
 
         const myComms: CommunityResponse[] =
@@ -421,8 +501,8 @@ export default function PersonalHomePage() {
             ? Array.isArray(myCommsRes.value)
               ? myCommsRes.value
               : Array.isArray((myCommsRes.value as any)?.data)
-              ? (myCommsRes.value as any).data
-              : []
+                ? (myCommsRes.value as any).data
+                : []
             : [];
 
         setMyCommunities(myComms);
@@ -462,8 +542,8 @@ export default function PersonalHomePage() {
                   const cList: SessionResponse[] = Array.isArray(cSessRes.value)
                     ? cSessRes.value
                     : Array.isArray((cSessRes.value as any)?.data)
-                    ? (cSessRes.value as any).data
-                    : [];
+                      ? (cSessRes.value as any).data
+                      : [];
                   cList.forEach((s) => {
                     if (s.sessionUuid) {
                       if (!s.communityName) s.communityName = comm.name;
@@ -475,8 +555,8 @@ export default function PersonalHomePage() {
                   const pList: CommunityPoll[] = Array.isArray(pollRes.value)
                     ? pollRes.value
                     : Array.isArray((pollRes.value as any)?.data)
-                    ? (pollRes.value as any).data
-                    : [];
+                      ? (pollRes.value as any).data
+                      : [];
                   pList.forEach((poll) => {
                     if (poll.pollId) {
                       pollsAccumulator.push({ poll, communityName: comm.name });
@@ -680,6 +760,105 @@ export default function PersonalHomePage() {
     return () => clearInterval(iv);
   }, [userId, userUuid, token]);
 
+  // Resolve tournament registrations & player photos for Matches and Umpiring Assignments
+  useEffect(() => {
+    const allMatches = [...rawUserMatches, ...umpireMatches];
+    if (allMatches.length === 0) return;
+
+    let cancelled = false;
+
+    const loadMatchRegistrations = async () => {
+      try {
+        const numericIds = new Set<number>();
+        const uuidsToResolve = new Set<string>();
+
+        allMatches.forEach((m: any) => {
+          const numId = Number(m.tournamentId);
+          if (!isNaN(numId) && numId > 0) {
+            numericIds.add(numId);
+          } else if (m.tournamentUuid) {
+            uuidsToResolve.add(String(m.tournamentUuid));
+          }
+        });
+
+        if (uuidsToResolve.size > 0) {
+          const resolvedTours = await Promise.all(
+            Array.from(uuidsToResolve).map((u) => TournamentService.getById(u).catch(() => null))
+          );
+          resolvedTours.forEach((res: any) => {
+            const tId = Number(res?.data?.tournamentId);
+            if (!isNaN(tId) && tId > 0) numericIds.add(tId);
+          });
+        }
+
+        if (numericIds.size === 0 || cancelled) return;
+
+        const regResults = await Promise.all(
+          Array.from(numericIds).map((tId) =>
+            RegistrationService.getByTournament(tId).catch(() => ({ data: [] as Registration[] }))
+          )
+        );
+
+        const combined: Registration[] = [];
+        const seen = new Set<string | number>();
+        regResults.forEach((res) => {
+          if (res?.data && Array.isArray(res.data)) {
+            res.data.forEach((r) => {
+              const key = r.registrationUuid || r.uuid || (r as any).id;
+              if (key && !seen.has(key)) {
+                seen.add(key);
+                combined.push(r);
+              }
+            });
+          }
+        });
+
+        if (cancelled) return;
+        if (combined.length > 0) {
+          setUmpireRegistrations(combined);
+
+          const phones = new Set<string>();
+          combined.forEach((r) =>
+            r.players?.forEach((p) => {
+              if (p.phoneNumber) phones.add(p.phoneNumber);
+            })
+          );
+
+          if (phones.size > 0) {
+            const entries = await Promise.all(
+              Array.from(phones).map(async (phone) => {
+                try {
+                  const res = await UserService.getUserByPhone(phone);
+                  if (res?.data?.photo) {
+                    return [phone, UserService.getPhotoUrl(res.data.photo)] as const;
+                  }
+                } catch {
+                  // ignore
+                }
+                return null;
+              })
+            );
+            if (cancelled) return;
+            const photoMap: Record<string, string> = {};
+            entries.forEach((e) => {
+              if (e) photoMap[e[0]] = e[1];
+            });
+            if (Object.keys(photoMap).length > 0) {
+              setUmpirePlayerPhotos((prev) => ({ ...prev, ...photoMap }));
+            }
+          }
+        }
+      } catch {
+        // ignore
+      }
+    };
+
+    loadMatchRegistrations();
+    return () => {
+      cancelled = true;
+    };
+  }, [rawUserMatches, umpireMatches]);
+
   const displayName = personalProfile?.name || (userEmail ? userEmail.split('@')[0] : 'Athlete');
   const athlonId = personalProfile?.athlonId || 'ATH-0000000';
 
@@ -742,6 +921,99 @@ export default function PersonalHomePage() {
       (m) => m.status === 'SCHEDULED' || m.status === 'WAITING_FOR_LINEUPS'
     ).length;
   }, [rawUserMatches]);
+
+  // Dynamic player telemetry combining backend sports profile + live completed tournament matches
+  const effectivePlayerStats = useMemo<SportsProfileResponse>(() => {
+    const completedMatches = (rawUserMatches || []).filter((m) => {
+      const s = (m.status || '').toUpperCase();
+      return s === 'COMPLETED' || s === 'FINISHED';
+    });
+
+    const userRegIds = new Set<number>();
+    const userRegUuids = new Set<string>();
+    const normalizedName = (displayName || '').trim().toLowerCase();
+
+    umpireRegistrations.forEach((reg) => {
+      const matchesUser =
+        (userId && Number((reg as any).userId) === Number(userId)) ||
+        (userUuid && (reg as any).userUuid === userUuid) ||
+        reg.players?.some(
+          (p: any) =>
+            (userId && Number(p.userId) === Number(userId)) ||
+            (userUuid && (p.userUuid === userUuid || p.playerUuid === userUuid)) ||
+            (normalizedName &&
+              normalizedName !== 'athlete' &&
+              (p.playerName || '').replace(/\s*\([^)]*\)\s*$/, '').trim().toLowerCase() === normalizedName)
+        );
+      if (matchesUser) {
+        if (typeof reg.id === 'number') userRegIds.add(reg.id);
+        if (reg.registrationUuid) userRegUuids.add(reg.registrationUuid);
+        if (reg.uuid) userRegUuids.add(reg.uuid);
+      }
+    });
+
+    let computedWins = 0;
+    completedMatches.forEach((m) => {
+      const winRegId = m.winnerRegistrationId;
+      const winRegUuid = m.winnerRegistrationUuid;
+
+      if (
+        (typeof winRegId === 'number' && userRegIds.has(winRegId)) ||
+        (winRegUuid && userRegUuids.has(winRegUuid))
+      ) {
+        computedWins += 1;
+        return;
+      }
+
+      if (normalizedName && normalizedName !== 'athlete' && (winRegId || winRegUuid)) {
+        const cleanA = (m.teamAName || '').replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+        const cleanB = (m.teamBName || '').replace(/\s*\([^)]*\)\s*$/, '').toLowerCase();
+        const onSideA = cleanA.includes(normalizedName);
+        const onSideB = cleanB.includes(normalizedName);
+
+        if (onSideA && !onSideB) {
+          const teamAIds = [m.teamARegistrationId, m.teamAId].filter((v): v is number => typeof v === 'number');
+          if (
+            (typeof winRegId === 'number' && teamAIds.includes(winRegId)) ||
+            (winRegUuid && m.teamARegistrationUuid === winRegUuid)
+          ) {
+            computedWins += 1;
+          }
+        } else if (onSideB && !onSideA) {
+          const teamBIds = [m.teamBRegistrationId, m.teamBId].filter((v): v is number => typeof v === 'number');
+          if (
+            (typeof winRegId === 'number' && teamBIds.includes(winRegId)) ||
+            (winRegUuid && m.teamBRegistrationUuid === winRegUuid)
+          ) {
+            computedWins += 1;
+          }
+        }
+      }
+    });
+
+    const computedTotal = completedMatches.length;
+    const apiTotal = playerStats?.totalMatches ?? 0;
+    const apiWins = playerStats?.matchesWon ?? 0;
+
+    const totalMatches = Math.max(apiTotal, computedTotal);
+    const matchesWon = computedTotal >= apiTotal && computedTotal > 0 ? computedWins : apiWins;
+    const winRate =
+      totalMatches > 0
+        ? Math.round((matchesWon / totalMatches) * 100)
+        : playerStats?.winRate
+          ? Math.round(playerStats.winRate)
+          : 0;
+
+    return {
+      uuid: playerStats?.uuid || userUuid || '',
+      sportName: playerStats?.sportName || 'Badminton',
+      ...(playerStats || {}),
+      totalMatches,
+      matchesWon,
+      matchesLost: Math.max(0, totalMatches - matchesWon),
+      winRate,
+    };
+  }, [rawUserMatches, umpireRegistrations, playerStats, userId, userUuid, displayName]);
 
   const pendingLineups = rawUserMatches.filter((m) => m.status === 'WAITING_FOR_LINEUPS');
   const liveAuctionChampionships = publicChampionships.filter(
@@ -886,12 +1158,12 @@ export default function PersonalHomePage() {
             const pList: CommunityPoll[] = Array.isArray(pollRes)
               ? pollRes
               : Array.isArray(pollRes?.data)
-              ? pollRes.data
-              : [];
+                ? pollRes.data
+                : [];
             pList.forEach((poll) => {
               if (poll.pollId) pollsAccumulator.push({ poll, communityName: comm.name });
             });
-          } catch {}
+          } catch { }
         })
       );
       pollsAccumulator.sort((a, b) => {
@@ -964,7 +1236,7 @@ export default function PersonalHomePage() {
             backgroundVideo={backgroundVideo}
             activeRole={activeRole}
             activeOrg={activeOrg}
-            playerStats={playerStats}
+            playerStats={effectivePlayerStats}
             playerTournamentCount={playerTournamentCount}
             playerUpcomingMatchesCount={playerUpcomingMatchesCount}
             organizerStats={organizerHeroStats}
@@ -1039,7 +1311,7 @@ export default function PersonalHomePage() {
                         WIN RATE
                       </span>
                       <span className="text-primary font-black text-xs sm:text-sm leading-none font-mono">
-                        {playerStats?.winRate ? `${Math.round(playerStats.winRate)}%` : '0%'}
+                        {effectivePlayerStats?.winRate ? `${Math.round(effectivePlayerStats.winRate)}%` : '0%'}
                       </span>
                     </div>
                     <TrendingUp className="w-3 h-3 text-primary shrink-0 opacity-90" />
@@ -1055,9 +1327,9 @@ export default function PersonalHomePage() {
                   }}
                 >
                   {[
-                    { label: 'MATCHES', icon: Activity, value: String(playerStats?.totalMatches ?? 0) },
-                    { label: 'WINS', icon: Trophy, value: String(playerStats?.matchesWon ?? 0) },
-                    { label: 'WIN RATE', icon: TrendingUp, value: `${playerStats?.winRate ? Math.round(playerStats.winRate) : 0}%` },
+                    { label: 'MATCHES', icon: Activity, value: String(effectivePlayerStats?.totalMatches ?? 0) },
+                    { label: 'WINS', icon: Trophy, value: String(effectivePlayerStats?.matchesWon ?? 0) },
+                    { label: 'WIN RATE', icon: TrendingUp, value: `${effectivePlayerStats?.winRate ? Math.round(effectivePlayerStats.winRate) : 0}%` },
                   ].map((s) => (
                     <div
                       key={s.label}
@@ -1076,15 +1348,22 @@ export default function PersonalHomePage() {
             </div>
 
             {/* Quick Actions */}
-            <div className="px-4 pt-1 pb-3 mb-1.5 overflow-hidden">
+            <div className="px-4 pt-1 pb-3 mb-1.5">
               <section className="flex items-center justify-between">
                 {quickActions.map((action) => (
                   <Link href={action.id} key={action.id} className="flex flex-col items-center gap-1.5 shrink-0 group">
                     <div
-                      className="w-[66px] h-[66px] sm:w-[72px] sm:h-[72px] rounded-[18px] flex flex-col items-center justify-center transition-all shadow-md cursor-pointer hover:scale-105 active:scale-95 border"
-                      style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                      className="w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] rounded-[22px] sm:rounded-[24px] p-[3.5px] bg-white border border-black/[0.08] shadow-[0_6px_16px_-4px_rgba(0,0,0,0.14),0_2px_6px_-2px_rgba(0,0,0,0.08)] dark:p-0 dark:bg-transparent dark:border-0 dark:shadow-none transition-all duration-300 cursor-pointer hover:scale-105 active:scale-95"
                     >
-                      <Athlon3DIcon type={action.icon3d} size={36} active={true} />
+                      <div
+                        className="w-full h-full rounded-[18.5px] sm:rounded-[20.5px] dark:rounded-[18px] flex flex-col items-center justify-center border dark:shadow-md"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                        }}
+                      >
+                        <Athlon3DIcon type={action.icon3d} size={36} active={true} />
+                      </div>
                     </div>
                     <span className="text-[11px] font-bold transition-colors group-hover:text-primary" style={{ color: 'var(--athlon-text-secondary)' }}>
                       {action.label}
@@ -1094,101 +1373,132 @@ export default function PersonalHomePage() {
               </section>
             </div>
 
-            {/* My Clubs & Workspaces (Role-Aware) */}
-            {organizations && organizations.length > 0 && (
-              <div className="px-4 pb-3.5 pt-0.5 overflow-hidden">
-                <div className="flex items-center justify-between mb-2 pl-0.5 pr-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <Building className="w-3.5 h-3.5 text-primary" />
-                    <h2 className="text-[10.5px] font-black text-foreground/80 uppercase tracking-wider">
-                      Membership
-                    </h2>
+            {/* My Memberships (Hidden for Admin / Owner / Creator since their workspace is already shown above) */}
+            {(() => {
+              const membershipOrganizations = (organizations || []).filter((orgItem) => {
+                const roleUpper = (orgItem.role || 'MEMBER').toUpperCase();
+                return roleUpper !== 'ADMIN' && roleUpper !== 'OWNER' && roleUpper !== 'CREATOR';
+              });
+              if (membershipOrganizations.length === 0) return null;
+
+              return (
+                <div className="px-4 pb-3.5 pt-0.5 overflow-hidden">
+                  <div className="flex items-center justify-between mb-2 pl-0.5 pr-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <Building className="w-3.5 h-3.5 text-primary" />
+                      <h2 className="text-[10.5px] font-black text-foreground/80 uppercase tracking-wider">
+                        Membership
+                      </h2>
+                    </div>
+                    <span className="text-[9.5px] font-bold text-foreground/45 uppercase tracking-wider">
+                      {membershipOrganizations.length} {membershipOrganizations.length === 1 ? 'Org' : 'Orgs'}
+                    </span>
                   </div>
-                  <span className="text-[9.5px] font-bold text-foreground/45 uppercase tracking-wider">
-                    {organizations.length} {organizations.length === 1 ? 'Org' : 'Orgs'}
-                  </span>
-                </div>
 
-                <div className="flex items-stretch gap-2.5 overflow-x-auto pb-1 snap-x scroll-px-4 hide-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-                  {organizations.map((orgItem) => {
-                    const roleUpper = (orgItem.role || 'MEMBER').toUpperCase();
-                    const isAdmin = roleUpper === 'ADMIN' || roleUpper === 'OWNER' || roleUpper === 'MANAGER';
-                    const isCoach = roleUpper === 'COACH';
-                    const isStudent = roleUpper === 'STUDENT';
+                  <div className="flex items-start gap-3 overflow-x-auto pb-2 pt-1 snap-x scroll-px-4 hide-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
+                    {membershipOrganizations.map((orgItem) => {
+                      const roleUpper = (orgItem.role || 'MEMBER').toUpperCase();
+                      const isManager = roleUpper === 'MANAGER' || roleUpper === 'STAFF';
+                      const isCoach = roleUpper === 'COACH';
+                      const isStudent = roleUpper === 'STUDENT';
 
-                    return (
-                      <div
-                        key={orgItem.id}
-                        className="snap-start shrink-0 w-[200px] sm:w-[220px]"
-                      >
+                      const orgTypeStr = String(orgItem.type || '');
+                      const studioPalette =
+                        orgTypeStr === 'COURT' || orgTypeStr === 'VENUE_MANAGER'
+                          ? { wall: '#DDF6F8', floor: '#AEE8EE' }
+                          : orgTypeStr === 'ACADEMY'
+                            ? { wall: '#DCEEFF', floor: '#B3D7FA' }
+                            : orgTypeStr === 'CLUB'
+                              ? { wall: '#E4F3D8', floor: '#C2E3A8' }
+                              : orgTypeStr === 'COACH'
+                                ? { wall: '#ECE6FF', floor: '#D1C4FA' }
+                                : { wall: '#DEF7E8', floor: '#B0ECC9' };
+
+                      const orgTypeLabel =
+                        orgTypeStr === 'COURT' || orgTypeStr === 'VENUE_MANAGER'
+                          ? 'Venue Manager'
+                          : orgTypeStr === 'COACH'
+                            ? 'Freelance Coach'
+                            : orgItem.type;
+
+                      return (
                         <button
+                          key={orgItem.id}
+                          type="button"
                           onClick={() => {
                             setActiveWorkspace(orgItem.id);
                             router.push(`/org/${orgItem.id}/dashboard`);
                           }}
-                          className="w-full text-left p-3 rounded-[16px] border bg-gradient-to-br from-surface via-surface to-background/60 hover:border-primary/50 transition-all group shadow-sm flex flex-col justify-between h-full space-y-2"
-                          style={{
-                            borderColor: 'var(--athlon-border)',
-                          }}
+                          className="snap-start shrink-0 w-[108px] sm:w-[118px] flex flex-col items-center gap-1.5 group cursor-pointer active:scale-95 transition-transform"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 dark:bg-primary/20 border border-primary/20 dark:border-primary/30 overflow-hidden flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform text-primary">
-                              {orgItem.logo ? (
-                                <img src={orgItem.logo} alt={orgItem.name} className="w-full h-full object-cover" />
-                              ) : (
-                                <Athlon3DIcon
-                                  type={
-                                    orgItem.type === 'CLUB'
-                                      ? 'members'
-                                      : orgItem.type === 'ACADEMY'
-                                        ? 'students'
-                                        : orgItem.type === 'COACH'
-                                          ? 'coaches'
-                                          : orgItem.type === 'COURT' || (orgItem.type as string) === 'VENUE_MANAGER'
-                                            ? 'facilities'
-                                            : 'tournaments'
-                                  }
-                                  size={20}
-                                  active={true}
-                                />
-                              )}
-                            </div>
-
-                            {/* Role Badge */}
-                            <span
-                              className={`px-1.5 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border ${isAdmin
-                                ? 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30'
-                                : isCoach
-                                  ? 'bg-purple-100 text-purple-900 border-purple-300 dark:bg-purple-500/20 dark:text-purple-400 dark:border-purple-500/30'
-                                  : isStudent
-                                    ? 'bg-blue-100 text-blue-900 border-blue-300 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-500/30'
-                                    : 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30'
-                                }`}
+                          {/* Framed Pastel Two-Tone Squircle (Consistent in Light & Dark Theme) */}
+                          <div className="w-[100px] h-[90px] sm:w-[110px] sm:h-[96px] rounded-[22px] p-[3.5px] bg-white border border-black/[0.08] shadow-[0_6px_16px_-4px_rgba(0,0,0,0.14),0_2px_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[0_10px_24px_-6px_rgba(0,0,0,0.65)] transition-all duration-300 group-hover:scale-[1.04]">
+                            <div
+                              className="relative w-full h-full rounded-[18.5px] overflow-hidden flex flex-col items-center justify-center"
+                              style={{
+                                background: `linear-gradient(to bottom, ${studioPalette.wall} 0%, ${studioPalette.wall} 58%, ${studioPalette.floor} 58%, ${studioPalette.floor} 100%)`,
+                              }}
                             >
-                              {isAdmin ? '👑 Admin' : isCoach ? '🧢 Coach' : isStudent ? '🎓 Student' : '👤 Member'}
-                            </span>
+                              {/* Compact Role Pill */}
+                              <span
+                                className={`absolute top-1.5 right-1.5 z-20 px-1.5 py-[1px] rounded-full text-[7px] font-black uppercase tracking-wider border shadow-sm ${isManager
+                                  ? 'bg-amber-100/95 text-amber-900 border-amber-300/90'
+                                  : isCoach
+                                    ? 'bg-purple-100/95 text-purple-900 border-purple-300/90'
+                                    : isStudent
+                                      ? 'bg-blue-100/95 text-blue-900 border-blue-300/90'
+                                      : 'bg-emerald-100/95 text-emerald-900 border-emerald-300/90'
+                                  }`}
+                              >
+                                {isManager ? '🛡️ Staff' : isCoach ? '🧢 Coach' : isStudent ? '🎓 Student' : `👤 ${orgItem.role || 'Member'}`}
+                              </span>
+
+                              {/* Miniature 3D Icon + Circular Podium Disc */}
+                              <div className="relative z-10 flex flex-col items-center justify-end mt-2.5">
+                                <div className="relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-105">
+                                  {orgItem.logo ? (
+                                    <div className="w-10 h-10 rounded-xl overflow-hidden border-2 border-white/90 shadow-md bg-white">
+                                      <img src={orgItem.logo} alt={orgItem.name} className="w-full h-full object-cover" />
+                                    </div>
+                                  ) : (
+                                    <Athlon3DIcon
+                                      type={
+                                        orgItem.type === 'CLUB'
+                                          ? 'members'
+                                          : orgItem.type === 'ACADEMY'
+                                            ? 'students'
+                                            : orgItem.type === 'COACH'
+                                              ? 'coaches'
+                                              : orgTypeStr === 'COURT' || orgTypeStr === 'VENUE_MANAGER'
+                                                ? 'facilities'
+                                                : 'tournaments'
+                                      }
+                                      size={38}
+                                      active={true}
+                                    />
+                                  )}
+                                </div>
+                                <div className="w-12 h-3 -mt-1.5 rounded-full bg-white/85 border border-black/[0.06] shadow-[0_3px_6px_rgba(0,0,0,0.14)]" />
+                              </div>
+                            </div>
                           </div>
 
-                          <div>
-                            <h4 className="text-xs font-black text-foreground truncate group-hover:text-primary transition-colors">
+                          {/* Centered Name & Org Type Below */}
+                          <div className="w-full text-center px-0.5">
+                            <h4 className="text-[11.5px] font-extrabold text-foreground truncate group-hover:text-primary transition-colors leading-tight">
                               {orgItem.name}
                             </h4>
-                            <span className="text-[9px] font-bold text-foreground/70 dark:text-foreground/40 uppercase tracking-wider block mt-0.5">
-                              {orgItem.type === 'COURT' || (orgItem.type as string) === 'VENUE_MANAGER' ? 'Venue Manager' : orgItem.type === 'COACH' ? 'Freelance Coach' : orgItem.type}
+                            <span className="text-[8.5px] font-bold text-foreground/55 uppercase tracking-wider block truncate mt-0.5">
+                              {orgTypeLabel}
                             </span>
                           </div>
-
-                          <div className="pt-1.5 border-t border-foreground/5 flex items-center justify-between text-[9.5px] font-extrabold text-primary">
-                            <span>Open</span>
-                            <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-                          </div>
                         </button>
-                      </div>
-                    );
-                  })}
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* 🔍 DISCOVERY SEARCH & FILTRATION (SPORTS & LOCATION) ────────────── */}
             <div className="px-4 pb-1.5 pt-0.5">
@@ -1701,113 +2011,169 @@ export default function PersonalHomePage() {
                   {filteredFinishedScores.map((score) => {
                     const meta = score.scoreMeta || {};
                     const config = meta.config || {};
+                    const cleanName = (raw?: string) => (raw || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
                     const teamAPlayers = config.teamA || [];
                     const teamBPlayers = config.teamB || [];
-                    const teamAName = config.teamAName || (teamAPlayers.length ? teamAPlayers.join(' & ') : 'Team A');
-                    const teamBName = config.teamBName || (teamBPlayers.length ? teamBPlayers.join(' & ') : 'Team B');
+                    const teamAName = cleanName(config.teamAName || (teamAPlayers.length ? teamAPlayers.join(' & ') : 'Team A'));
+                    const teamBName = cleanName(config.teamBName || (teamBPlayers.length ? teamBPlayers.join(' & ') : 'Team B'));
+                    const playersA = teamAName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
+                    const playersB = teamBName.split(/\s*(?:&|\/)\s*/).filter(Boolean);
                     const games = meta.games || [];
                     const setsWonA = games.filter((g: any) => g.winner === 'A').length;
                     const setsWonB = games.filter((g: any) => g.winner === 'B').length;
                     const winner = setsWonA > setsWonB ? 'A' : setsWonB > setsWonA ? 'B' : null;
+                    const categoryLabel = config.category || '';
 
                     return (
                       <div
                         key={score.scoreId}
-                        className="snap-start shrink-0 w-[calc(100vw-2.5rem)] sm:w-[300px] md:w-[320px] max-w-[340px]"
+                        className="snap-start shrink-0 w-[calc(100vw-2.5rem)] sm:w-[300px] md:w-[320px] max-w-[350px]"
                       >
                         <Link
                           href={`/live-score/${score.matchUuid}`}
-                          className="block h-full rounded-[18px] overflow-hidden shadow-sm border relative transition-all hover:border-primary/50 group"
+                          className="group h-full rounded-3xl overflow-hidden shadow-xs border transition-all hover:border-primary/45 flex flex-col justify-between"
                           style={{
                             backgroundColor: 'var(--athlon-card)',
                             borderColor: 'var(--athlon-border)',
                           }}
                         >
-                          <SportCardSkeletonBackground sport={config.sport || config.category || (score as any).sport || 'Badminton'} />
-                          <div className="p-3.5 space-y-2.5 flex flex-col justify-between h-full relative z-10">
-                            <div className="flex items-center justify-between">
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
-                                <CheckCircle2 className="w-2.5 h-2.5 text-primary" /> Completed
-                              </span>
-                              <span className="text-[8.5px] font-bold text-foreground/75 dark:text-foreground/45 uppercase tracking-wider truncate max-w-[150px]">
+                          {/* Main Body */}
+                          <div className="p-4 space-y-3">
+                            {/* Header: Tournament + Category */}
+                            <div className="min-w-0">
+                              <p className="text-[12.5px] font-black text-foreground truncate leading-tight">
                                 {config.tournamentName || 'Tournament Match'}
-                              </span>
-                            </div>
-
-                            {/* Teams & Scores */}
-                            <div
-                              className="rounded-lg p-2.5 border space-y-1.5"
-                              style={{
-                                backgroundColor: 'var(--athlon-surface)',
-                                borderColor: 'var(--athlon-border-subtle)',
-                              }}
-                            >
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <div className="w-5 h-5 rounded bg-primary/10 border border-primary/20 flex items-center justify-center text-[9px] font-black text-primary shrink-0">
-                                    {teamAName.charAt(0)}
-                                  </div>
-                                  <span
-                                    className={`text-xs truncate ${winner === 'A' ? 'font-black text-foreground' : 'font-medium text-foreground/70'
-                                      }`}
-                                  >
-                                    {teamAName}
-                                  </span>
-                                </div>
-                                <span
-                                  className={`text-xs font-black font-mono tabular-nums ${winner === 'A' ? 'text-primary font-black' : 'text-foreground/60'
-                                    }`}
-                                >
-                                  {setsWonA}
+                              </p>
+                              {categoryLabel && (
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/55 block mt-0.5">
+                                  {categoryLabel}
                                 </span>
-                              </div>
-
-                              <div
-                                className="flex items-center justify-between gap-2 border-t pt-1.5"
-                                style={{ borderColor: 'var(--athlon-border-subtle)' }}
-                              >
-                                <div className="flex items-center gap-1.5 min-w-0">
-                                  <div className="w-5 h-5 rounded bg-surface border border-border flex items-center justify-center text-[9px] font-bold text-foreground/70 shrink-0">
-                                    {teamBName.charAt(0)}
-                                  </div>
-                                  <span
-                                    className={`text-xs truncate ${winner === 'B' ? 'font-black text-foreground' : 'font-medium text-foreground/70'
-                                      }`}
-                                  >
-                                    {teamBName}
-                                  </span>
-                                </div>
-                                <span
-                                  className={`text-xs font-black font-mono tabular-nums ${winner === 'B' ? 'text-primary font-black' : 'text-foreground/60'
-                                    }`}
-                                >
-                                  {setsWonB}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Sets breakdown & CTA */}
-                            <div
-                              className="flex items-center justify-between pt-1.5 border-t text-[9.5px]"
-                              style={{ borderColor: 'var(--athlon-border-subtle)' }}
-                            >
-                              {games.length > 0 ? (
-                                <div className="flex items-center gap-1 flex-wrap text-foreground/80 dark:text-foreground/60">
-                                  <span className="font-bold text-foreground/60 dark:text-foreground/40 text-[8.5px] uppercase">Sets:</span>
-                                  {games.map((g: any, gIdx: number) => (
-                                    <span key={gIdx} className="px-1 py-0.2 rounded bg-surface border border-border font-mono font-bold text-[8.5px] text-foreground">
-                                      {g.scoreA ?? 0}–{g.scoreB ?? 0}
-                                    </span>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[8.5px] text-foreground/60 dark:text-foreground/40 font-bold uppercase">Finished</span>
                               )}
-
-                              <span className="text-[8.5px] font-bold text-primary flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform shrink-0 ml-2">
-                                Scorecard <ChevronRight className="w-2.5 h-2.5" />
-                              </span>
                             </div>
+
+                            {/* Two-Row Team & Per-Set Scoreboard */}
+                            <div className="space-y-2">
+                              {[
+                                {
+                                  key: 'A' as const,
+                                  players: playersA,
+                                  fallback: teamAName,
+                                  isWinner: winner === 'A',
+                                  setsWon: setsWonA,
+                                },
+                                {
+                                  key: 'B' as const,
+                                  players: playersB,
+                                  fallback: teamBName,
+                                  isWinner: winner === 'B',
+                                  setsWon: setsWonB,
+                                },
+                              ].map((side) => (
+                                <div
+                                  key={side.key}
+                                  className={`rounded-2xl border px-3 py-2.5 flex items-center justify-between gap-2.5 transition-all ${side.isWinner ? 'border-primary/35 bg-primary/[0.06]' : ''
+                                    }`}
+                                  style={
+                                    !side.isWinner
+                                      ? {
+                                        backgroundColor: 'var(--athlon-surface)',
+                                        borderColor: 'var(--athlon-border-subtle)',
+                                      }
+                                      : undefined
+                                  }
+                                >
+                                  {/* Stacked Clean Player Names + Winner Trophy */}
+                                  <div className="min-w-0 flex-1 space-y-0.5">
+                                    {side.players.length > 1 ? (
+                                      side.players.map((p, pIdx) => (
+                                        <div key={pIdx} className="flex items-center gap-1.5 min-w-0">
+                                          <span
+                                            className={`text-[12.5px] leading-tight truncate ${side.isWinner ? 'font-black text-foreground' : 'font-semibold text-foreground/70'
+                                              }`}
+                                          >
+                                            {p}
+                                          </span>
+                                          {side.isWinner && (
+                                            <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                                          )}
+                                        </div>
+                                      ))
+                                    ) : (
+                                      <div className="flex items-center gap-1.5 min-w-0">
+                                        <span
+                                          className={`text-[12.5px] leading-tight truncate ${side.isWinner ? 'font-black text-foreground' : 'font-semibold text-foreground/70'
+                                            }`}
+                                        >
+                                          {side.fallback}
+                                        </span>
+                                        {side.isWinner && (
+                                          <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {/* Compact Per-Set Score Tiles */}
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    {games.length > 0 ? (
+                                      games.map((g: any, gIdx: number) => {
+                                        const pts = side.key === 'A' ? (g.scoreA ?? 0) : (g.scoreB ?? 0);
+                                        const wonSet = g.winner === side.key;
+                                        return (
+                                          <span
+                                            key={gIdx}
+                                            className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-black tabular-nums ${wonSet ? 'bg-primary text-primary-foreground shadow-2xs' : 'text-foreground/65 border'
+                                              }`}
+                                            style={
+                                              !wonSet
+                                                ? {
+                                                  backgroundColor: 'var(--athlon-card)',
+                                                  borderColor: 'var(--athlon-border)',
+                                                }
+                                                : undefined
+                                            }
+                                          >
+                                            {pts}
+                                          </span>
+                                        );
+                                      })
+                                    ) : (
+                                      <span
+                                        className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-black tabular-nums ${side.isWinner ? 'bg-primary text-primary-foreground' : 'text-foreground/65 border'
+                                          }`}
+                                        style={
+                                          !side.isWinner
+                                            ? {
+                                              backgroundColor: 'var(--athlon-card)',
+                                              borderColor: 'var(--athlon-border)',
+                                            }
+                                            : undefined
+                                        }
+                                      >
+                                        {side.setsWon}
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Sleek Footer Band */}
+                          <div
+                            className="px-4 py-2.5 border-t flex items-center justify-between text-[11px]"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border-subtle)',
+                            }}
+                          >
+                            <span className="font-bold font-mono text-foreground/60">
+                              {setsWonA}–{setsWonB} Sets
+                            </span>
+                            <span className="font-black text-primary inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                              <span>View Scorecard</span>
+                              <ChevronRight className="w-3.5 h-3.5" />
+                            </span>
                           </div>
                         </Link>
                       </div>
@@ -2076,90 +2442,243 @@ export default function PersonalHomePage() {
                 <div className="flex items-center justify-between mb-2.5 pl-0.5 pr-0.5">
                   <div className="flex items-center gap-1.5">
                     <Activity className="w-3.5 h-3.5 text-primary" />
-                    <h2 className="text-[10.5px] font-black text-foreground/80 uppercase tracking-wider">
+                    <h2 className="text-[11px] font-black text-foreground/85 uppercase tracking-wider">
                       Matches ({userMatches.length})
                     </h2>
                   </div>
                   <Link
                     href="/home/matches"
-                    className="text-[9.5px] font-bold text-primary uppercase tracking-wider flex items-center hover:underline"
+                    className="text-[10px] font-bold text-primary uppercase tracking-wider flex items-center hover:underline"
                   >
                     View All <ChevronRight className="w-3 h-3 ml-0.5" />
                   </Link>
                 </div>
                 <div className="flex items-stretch gap-3 overflow-x-auto pb-2 snap-x scroll-px-4 hide-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
-                  {userMatches.map((match) => (
-                    <div
-                      key={match.id}
-                      className="snap-start shrink-0 w-[calc(100vw-2.5rem)] sm:w-[320px] md:w-[340px] max-w-[360px]"
-                    >
+                  {userMatches.map((match) => {
+                    const rawMatch = rawUserMatches.find(
+                      (rm) => rm.uuid === match.matchUuid || `match-${rm.id}` === match.id
+                    );
+                    const isLive = match.status === 'LIVE' || match.status === 'IN_PROGRESS';
+                    const isCompleted = match.status === 'COMPLETED';
+                    const dateStr = rawMatch?.scheduledTime || rawMatch?.matchDate;
+                    let formattedTime = match.date || 'Time TBA';
+                    if (dateStr) {
+                      const d = new Date(dateStr);
+                      if (!isNaN(d.getTime())) {
+                        formattedTime = d.toLocaleString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        });
+                      }
+                    }
+
+                    const cleanTeamName = (raw?: string, fallback: string = 'Team') =>
+                      (raw || fallback).replace(/\s*\([^)]*\)\s*$/, '').trim() || fallback;
+
+                    const findReg = (side: 'A' | 'B'): Registration | undefined => {
+                      const regUuid = side === 'A' ? rawMatch?.teamARegistrationUuid : rawMatch?.teamBRegistrationUuid;
+                      const regId =
+                        side === 'A'
+                          ? (rawMatch?.teamARegistrationId ?? rawMatch?.teamAId)
+                          : (rawMatch?.teamBRegistrationId ?? rawMatch?.teamBId);
+                      const rawName = side === 'A' ? match.teamAName : match.teamBName;
+
+                      if (regUuid) {
+                        const hit = umpireRegistrations.find((r) => r.registrationUuid === regUuid || r.uuid === regUuid);
+                        if (hit) return hit;
+                      }
+                      if (regId) {
+                        const hit = umpireRegistrations.find((r) => (r as any).id === regId || (r as any).registrationId === regId);
+                        if (hit) return hit;
+                      }
+                      if (rawName) {
+                        const target = cleanTeamName(rawName, '').toLowerCase();
+                        const hit = umpireRegistrations.find(
+                          (r) =>
+                            (!rawMatch?.tournamentId || r.tournamentId === rawMatch.tournamentId) &&
+                            cleanTeamName(r.teamName, '').toLowerCase() === target
+                        );
+                        if (hit) return hit;
+                      }
+                      return undefined;
+                    };
+
+                    const resolvePhoto = (p: RegistrationPlayer | { playerName: string; phoneNumber?: string }) => {
+                      const anyP = p as any;
+                      const direct = anyP.photo || anyP.photoUrl || anyP.avatar || anyP.profilePic || anyP.userPhoto;
+                      if (direct) {
+                        return direct.startsWith('http') || direct.startsWith('data:') || direct.startsWith('/')
+                          ? direct
+                          : UserService.getPhotoUrl(direct);
+                      }
+                      if (p.phoneNumber && umpirePlayerPhotos[p.phoneNumber]) {
+                        return umpirePlayerPhotos[p.phoneNumber];
+                      }
+                      return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(p.playerName || 'Player')}&backgroundColor=0ea5e9,10b981,8b5cf6,f59e0b`;
+                    };
+
+                    const regA = findReg('A');
+                    const regB = findReg('B');
+                    const teamAPlayers: Array<{ playerName: string; phoneNumber?: string; photo?: string }> =
+                      regA?.players && regA.players.length > 0
+                        ? regA.players.map((p) => ({
+                          playerName: cleanTeamName(p.playerName, 'Player'),
+                          phoneNumber: p.phoneNumber,
+                          photo: resolvePhoto(p),
+                        }))
+                        : cleanTeamName(match.teamAName, 'Team A')
+                          .split(/\s*&\s*/)
+                          .map((name) => ({ playerName: name, photo: resolvePhoto({ playerName: name }) }));
+
+                    const teamBPlayers: Array<{ playerName: string; phoneNumber?: string; photo?: string }> =
+                      regB?.players && regB.players.length > 0
+                        ? regB.players.map((p) => ({
+                          playerName: cleanTeamName(p.playerName, 'Player'),
+                          phoneNumber: p.phoneNumber,
+                          photo: resolvePhoto(p),
+                        }))
+                        : cleanTeamName(match.teamBName, 'Team B')
+                          .split(/\s*&\s*/)
+                          .map((name) => ({ playerName: name, photo: resolvePhoto({ playerName: name }) }));
+
+                    return (
                       <div
-                        className="relative rounded-[18px] overflow-hidden shadow-sm border h-full flex flex-col justify-between"
-                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                        key={match.id}
+                        className="snap-start shrink-0 w-[calc(100vw-2.5rem)] sm:w-[320px] md:w-[340px] max-w-[360px]"
                       >
-                        <div className="h-[2px] w-full bg-gradient-to-r from-primary via-amber-400 to-emerald-400" />
-                        <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                          <div className="flex items-start justify-between gap-2 border-b border-foreground/5 pb-2">
-                            <div className="space-y-0.5 min-w-0 flex-1">
-                              <span className="text-[9px] font-black text-foreground/40 uppercase tracking-wider block truncate">
+                        <div
+                          className="rounded-2xl shadow-xs border h-full flex flex-col justify-between p-4 space-y-3 transition-all"
+                          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                        >
+                          {/* Header: Tournament, Court, Time & Status */}
+                          <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-border/50">
+                            <div className="space-y-1 min-w-0 flex-1">
+                              <h3 className="text-[13.5px] font-black text-foreground tracking-tight leading-snug truncate">
                                 {match.tournament}
-                              </span>
-                              <div className="flex items-center gap-1 text-xs font-bold text-primary">
-                                <MapPin className="w-3 h-3 shrink-0" />
-                                <span className="truncate">{match.court}</span>
+                              </h3>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10.5px] font-bold text-primary"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-surface)',
+                                    borderColor: 'var(--athlon-border-subtle)',
+                                  }}
+                                >
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">{match.court}</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-muted-foreground">
+                                  <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                                  <span>{formattedTime}</span>
+                                </span>
                               </div>
                             </div>
+
                             <span
-                              className={`px-1.5 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border shrink-0 ${match.status === 'LIVE' || match.status === 'IN_PROGRESS'
-                                ? 'bg-red-500/10 text-red-400 border-red-500/20 animate-pulse'
-                                : 'bg-primary/10 text-primary border-primary/20'
+                              className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border shrink-0 ${isLive
+                                  ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30 animate-pulse'
+                                  : isCompleted
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                                    : 'bg-primary/12 text-primary border-primary/25'
                                 }`}
                             >
-                              {match.status === 'LIVE' || match.status === 'IN_PROGRESS' ? '● LIVE' : match.status}
+                              {isLive ? '● LIVE' : match.status}
                             </span>
                           </div>
+
+                          {/* Matchup Container */}
                           <div
-                            className="rounded-lg p-2.5 border space-y-1.5"
+                            className="rounded-2xl p-2.5 border space-y-2"
                             style={{
                               backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border-subtle)',
+                              borderColor: 'var(--athlon-border)',
                             }}
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                <div className="w-6 h-6 rounded bg-primary/15 border border-primary/30 flex items-center justify-center text-primary font-black text-[10px] shrink-0">
-                                  {match.teamAName.charAt(0)}
+                            {/* Team A */}
+                            <div
+                              className="rounded-xl border px-3 py-2.5 shadow-2xs space-y-2"
+                              style={{
+                                backgroundColor: 'var(--athlon-card)',
+                                borderColor: 'var(--athlon-border)',
+                              }}
+                            >
+                              {teamAPlayers.map((player, pIdx) => (
+                                <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <div className="w-7 h-7 rounded-full overflow-hidden border border-primary/25 bg-surface shrink-0 shadow-2xs">
+                                      <img
+                                        src={player.photo}
+                                        alt={player.playerName}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <span className="text-[13px] font-bold text-foreground truncate">
+                                      {player.playerName}
+                                    </span>
+                                  </div>
+                                  {player.phoneNumber && (
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-muted-foreground shrink-0">
+                                      <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                      <span>{player.phoneNumber}</span>
+                                    </span>
+                                  )}
                                 </div>
-                                <span className="text-xs font-extrabold text-foreground truncate">{match.teamAName}</span>
-                              </div>
+                              ))}
                             </div>
-                            <div className="flex items-center gap-2 my-0.5">
-                              <div className="h-[1px] flex-1 bg-foreground/10" />
-                              <span className="text-[8px] font-black text-primary uppercase tracking-wider bg-surface px-1.5 py-0.2 rounded-full border border-foreground/10 shrink-0">
+
+                            {/* Centered VS Divider */}
+                            <div className="flex items-center gap-2 px-1">
+                              <div className="h-px flex-1 bg-border/60" />
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[9.5px] font-black italic uppercase tracking-widest border text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0"
+                                style={{
+                                  backgroundColor: 'var(--athlon-card)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
+                              >
                                 VS
                               </span>
-                              <div className="h-[1px] flex-1 bg-foreground/10" />
+                              <div className="h-px flex-1 bg-border/60" />
                             </div>
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                <div className="w-6 h-6 rounded bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 font-black text-[10px] shrink-0">
-                                  {match.teamBName.charAt(0)}
+
+                            {/* Team B */}
+                            <div
+                              className="rounded-xl border px-3 py-2.5 shadow-2xs space-y-2"
+                              style={{
+                                backgroundColor: 'var(--athlon-card)',
+                                borderColor: 'var(--athlon-border)',
+                              }}
+                            >
+                              {teamBPlayers.map((player, pIdx) => (
+                                <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <div className="w-7 h-7 rounded-full overflow-hidden border border-emerald-500/25 bg-surface shrink-0 shadow-2xs">
+                                      <img
+                                        src={player.photo}
+                                        alt={player.playerName}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <span className="text-[13px] font-bold text-foreground truncate">
+                                      {player.playerName}
+                                    </span>
+                                  </div>
+                                  {player.phoneNumber && (
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-muted-foreground shrink-0">
+                                      <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                      <span>{player.phoneNumber}</span>
+                                    </span>
+                                  )}
                                 </div>
-                                <span className="text-xs font-extrabold text-foreground truncate">{match.teamBName}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center justify-between text-xs pt-1 border-t border-foreground/5">
-                            <span className="text-[8.5px] font-bold text-foreground/40 uppercase tracking-wider">Time</span>
-                            <div className="flex items-center gap-1 text-foreground/80 font-bold bg-background px-2 py-0.5 rounded border border-foreground/5 text-[10.5px]">
-                              <Clock className="w-2.5 h-2.5 text-primary" />
-                              <span>{match.date}</span>
+                              ))}
                             </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -2169,14 +2688,14 @@ export default function PersonalHomePage() {
               <div className="px-4 pb-6">
                 <div className="flex items-center justify-between mb-2.5 pl-0.5 pr-0.5">
                   <div className="flex items-center gap-1.5">
-                    <Shield className="w-3.5 h-3.5 text-red-400" />
-                    <h2 className="text-[10.5px] font-black text-foreground/80 uppercase tracking-wider">
+                    <Shield className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                    <h2 className="text-[11px] font-black text-foreground/85 uppercase tracking-wider">
                       Umpiring Assignments ({umpireMatches.length})
                     </h2>
                   </div>
                   <Link
                     href="/home/matches"
-                    className="text-[9.5px] font-bold text-red-400 uppercase tracking-wider flex items-center hover:underline"
+                    className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider flex items-center hover:underline"
                   >
                     View All <ChevronRight className="w-3 h-3 ml-0.5" />
                   </Link>
@@ -2191,9 +2710,79 @@ export default function PersonalHomePage() {
                     if (dateStr) {
                       const d = new Date(dateStr);
                       if (!isNaN(d.getTime())) {
-                        formattedTime = d.toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });
+                        formattedTime = d.toLocaleString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        });
                       }
                     }
+
+                    const cleanTeamName = (raw?: string, fallback: string = 'Team') =>
+                      (raw || fallback).replace(/\s*\([^)]*\)\s*$/, '').trim() || fallback;
+
+                    const findReg = (side: 'A' | 'B'): Registration | undefined => {
+                      const regUuid = side === 'A' ? match.teamARegistrationUuid : match.teamBRegistrationUuid;
+                      const regId = side === 'A' ? (match.teamARegistrationId ?? match.teamAId) : (match.teamBRegistrationId ?? match.teamBId);
+                      const rawName = side === 'A' ? match.teamAName : match.teamBName;
+                      if (regUuid) {
+                        const hit = umpireRegistrations.find((r) => r.registrationUuid === regUuid || r.uuid === regUuid);
+                        if (hit) return hit;
+                      }
+                      if (regId) {
+                        const hit = umpireRegistrations.find((r) => (r as any).id === regId || (r as any).registrationId === regId);
+                        if (hit) return hit;
+                      }
+                      if (rawName) {
+                        const target = cleanTeamName(rawName, '').toLowerCase();
+                        const hit = umpireRegistrations.find(
+                          (r) =>
+                            (!match.tournamentId || r.tournamentId === match.tournamentId) &&
+                            cleanTeamName(r.teamName, '').toLowerCase() === target
+                        );
+                        if (hit) return hit;
+                      }
+                      return undefined;
+                    };
+
+                    const resolvePhoto = (p: RegistrationPlayer | { playerName: string; phoneNumber?: string }) => {
+                      const anyP = p as any;
+                      const direct = anyP.photo || anyP.photoUrl || anyP.avatar || anyP.profilePic || anyP.userPhoto;
+                      if (direct) {
+                        return direct.startsWith('http') || direct.startsWith('data:') || direct.startsWith('/')
+                          ? direct
+                          : UserService.getPhotoUrl(direct);
+                      }
+                      if (p.phoneNumber && umpirePlayerPhotos[p.phoneNumber]) {
+                        return umpirePlayerPhotos[p.phoneNumber];
+                      }
+                      return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(p.playerName || 'Player')}&backgroundColor=0ea5e9,10b981,8b5cf6,f59e0b`;
+                    };
+
+                    const regA = findReg('A');
+                    const regB = findReg('B');
+                    const teamAPlayers: Array<{ playerName: string; phoneNumber?: string; photo?: string }> =
+                      regA?.players && regA.players.length > 0
+                        ? regA.players.map((p) => ({
+                          playerName: cleanTeamName(p.playerName, 'Player'),
+                          phoneNumber: p.phoneNumber,
+                          photo: resolvePhoto(p),
+                        }))
+                        : cleanTeamName(match.teamAName, 'Team A')
+                          .split(/\s*&\s*/)
+                          .map((name) => ({ playerName: name, photo: resolvePhoto({ playerName: name }) }));
+
+                    const teamBPlayers: Array<{ playerName: string; phoneNumber?: string; photo?: string }> =
+                      regB?.players && regB.players.length > 0
+                        ? regB.players.map((p) => ({
+                          playerName: cleanTeamName(p.playerName, 'Player'),
+                          phoneNumber: p.phoneNumber,
+                          photo: resolvePhoto(p),
+                        }))
+                        : cleanTeamName(match.teamBName, 'Team B')
+                          .split(/\s*&\s*/)
+                          .map((name) => ({ playerName: name, photo: resolvePhoto({ playerName: name }) }));
 
                     return (
                       <div
@@ -2201,149 +2790,201 @@ export default function PersonalHomePage() {
                         className="snap-start shrink-0 w-[calc(100vw-2.5rem)] sm:w-[320px] md:w-[340px] max-w-[360px]"
                       >
                         <div
-                          className="relative rounded-[18px] overflow-hidden shadow-sm border h-full flex flex-col justify-between"
+                          className="rounded-2xl shadow-xs border h-full flex flex-col justify-between p-4 space-y-3 transition-all"
                           style={{
                             backgroundColor: 'var(--athlon-card)',
                             borderColor: 'var(--athlon-border)',
                           }}
                         >
-                          <div className="h-[2px] w-full bg-gradient-to-r from-red-500 via-rose-500 to-amber-500" />
-
-                          <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
-                            <div className="flex items-start justify-between gap-2 border-b border-foreground/5 pb-2">
-                              <div className="space-y-0.5 min-w-0 flex-1">
-                                <span className="text-[9px] font-black text-foreground/40 uppercase tracking-wider block truncate">
-                                  {match.tournamentName || 'Tournament Match'}
-                                </span>
-                                <div className="flex items-center gap-1 text-xs font-bold text-red-400">
-                                  <MapPin className="w-3 h-3 shrink-0 text-amber-400" />
+                          {/* Header: Tournament, Court & Status */}
+                          <div className="flex items-start justify-between gap-2.5 pb-2.5 border-b border-border/50">
+                            <div className="space-y-1 min-w-0 flex-1">
+                              <h3 className="text-[13.5px] font-black text-foreground tracking-tight leading-snug truncate">
+                                {match.tournamentName || 'Tournament Match'}
+                              </h3>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10.5px] font-bold text-red-600 dark:text-red-400"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-surface)',
+                                    borderColor: 'var(--athlon-border-subtle)',
+                                  }}
+                                >
+                                  <MapPin className="w-3 h-3 shrink-0" />
                                   <span className="truncate">
                                     {match.courtName || (match.courtId ? `Court ${match.courtId}` : 'Court TBD')}
                                   </span>
-                                </div>
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-muted-foreground">
+                                  <Clock className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                                  <span>{formattedTime}</span>
+                                </span>
                               </div>
-
-                              <span
-                                className={`px-1.5 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border shrink-0 ${isLive
-                                  ? 'bg-red-500/15 text-red-400 border-red-500/30 animate-pulse'
-                                  : isCompleted
-                                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                                    : 'bg-red-500/10 text-red-400 border-red-500/20'
-                                  }`}
-                              >
-                                {isLive ? '● LIVE' : isCompleted ? 'Completed' : 'Assigned'}
-                              </span>
                             </div>
 
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border shrink-0 ${isLive
+                                  ? 'bg-red-500/15 text-red-600 dark:text-red-400 border-red-500/30 animate-pulse'
+                                  : isCompleted
+                                    ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                                    : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
+                                }`}
+                            >
+                              {isLive ? '● LIVE' : isCompleted ? 'Completed' : 'Assigned'}
+                            </span>
+                          </div>
+
+                          {/* Matchup Container */}
+                          <div
+                            className="rounded-2xl p-2.5 border space-y-2"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          >
+                            {/* Team A */}
                             <div
-                              className="rounded-lg p-2.5 border space-y-1.5"
+                              className="rounded-xl border px-3 py-2.5 shadow-2xs space-y-2"
                               style={{
-                                backgroundColor: 'var(--athlon-surface)',
-                                borderColor: 'var(--athlon-border-subtle)',
+                                backgroundColor: 'var(--athlon-card)',
+                                borderColor: 'var(--athlon-border)',
                               }}
                             >
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                  <div className="w-6 h-6 rounded bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 font-black text-[10px] shrink-0">
-                                    {(match.teamAName || 'A').charAt(0)}
+                              {teamAPlayers.map((player, pIdx) => (
+                                <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <div className="w-7 h-7 rounded-full overflow-hidden border border-red-500/25 bg-surface shrink-0 shadow-2xs">
+                                      <img
+                                        src={player.photo}
+                                        alt={player.playerName}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <span className="text-[13px] font-bold text-foreground truncate">
+                                      {player.playerName}
+                                    </span>
                                   </div>
-                                  <span className="text-xs font-extrabold text-foreground truncate">
-                                    {match.teamAName || 'Team A'}
-                                  </span>
+                                  {player.phoneNumber && (
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-muted-foreground shrink-0">
+                                      <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                      <span>{player.phoneNumber}</span>
+                                    </span>
+                                  )}
                                 </div>
-                              </div>
-
-                              <div className="flex items-center gap-2 my-0.5">
-                                <div className="h-[1px] flex-1 bg-foreground/10" />
-                                <span className="text-[8px] font-black text-red-400 uppercase tracking-wider bg-surface px-1.5 py-0.2 rounded-full border border-foreground/10 shrink-0">
-                                  VS
-                                </span>
-                                <div className="h-[1px] flex-1 bg-foreground/10" />
-                              </div>
-
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                                  <div className="w-6 h-6 rounded bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 font-black text-[10px] shrink-0">
-                                    {(match.teamBName || 'B').charAt(0)}
-                                  </div>
-                                  <span className="text-xs font-extrabold text-foreground truncate">
-                                    {match.teamBName || 'Team B'}
-                                  </span>
-                                </div>
-                              </div>
+                              ))}
                             </div>
 
-                            <div className="space-y-2 pt-1 border-t border-foreground/5">
-                              <div className="flex items-center justify-between text-xs">
-                                <span className="text-[8.5px] font-bold text-foreground/40 uppercase tracking-wider">
-                                  Time
-                                </span>
-                                <div className="flex items-center gap-1 text-foreground/80 font-bold bg-background px-2 py-0.5 rounded border border-foreground/5 text-[10.5px]">
-                                  <Clock className="w-2.5 h-2.5 text-amber-400" />
-                                  <span>{formattedTime}</span>
+                            {/* Centered VS Divider */}
+                            <div className="flex items-center gap-2 px-1">
+                              <div className="h-px flex-1 bg-border/60" />
+                              <span
+                                className="px-2.5 py-0.5 rounded-full text-[9.5px] font-black italic uppercase tracking-widest border text-red-600 dark:text-red-400 shadow-2xs shrink-0"
+                                style={{
+                                  backgroundColor: 'var(--athlon-card)',
+                                  borderColor: 'var(--athlon-border)',
+                                }}
+                              >
+                                VS
+                              </span>
+                              <div className="h-px flex-1 bg-border/60" />
+                            </div>
+
+                            {/* Team B */}
+                            <div
+                              className="rounded-xl border px-3 py-2.5 shadow-2xs space-y-2"
+                              style={{
+                                backgroundColor: 'var(--athlon-card)',
+                                borderColor: 'var(--athlon-border)',
+                              }}
+                            >
+                              {teamBPlayers.map((player, pIdx) => (
+                                <div key={pIdx} className="flex items-center justify-between gap-2.5">
+                                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                    <div className="w-7 h-7 rounded-full overflow-hidden border border-emerald-500/25 bg-surface shrink-0 shadow-2xs">
+                                      <img
+                                        src={player.photo}
+                                        alt={player.playerName}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                    <span className="text-[13px] font-bold text-foreground truncate">
+                                      {player.playerName}
+                                    </span>
+                                  </div>
+                                  {player.phoneNumber && (
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-medium text-muted-foreground shrink-0">
+                                      <Phone className="w-3 h-3 text-emerald-600/80 dark:text-emerald-400/80 shrink-0" />
+                                      <span>{player.phoneNumber}</span>
+                                    </span>
+                                  )}
                                 </div>
-                              </div>
-
-                              {isCompleted ? (
-                                <button
-                                  onClick={() => {
-                                    const isTeamEvent =
-                                      match.tournamentType === 'TEAM_EVENT' ||
-                                      match.tournamentType === 'TEAM_LEAGUE' ||
-                                      match.status === 'WAITING_FOR_LINEUPS';
-                                    if (isTeamEvent) {
-                                      router.push(`/home/team-events/${match.uuid}/score`);
-                                    } else {
-                                      router.push(`/live-score/${match.uuid}`);
-                                    }
-                                  }}
-                                  className="w-full py-2 rounded-lg bg-surface-elevated hover:bg-surface border border-emerald-500/30 text-emerald-400 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
-                                >
-                                  <Trophy className="w-3.5 h-3.5 text-emerald-400" />
-                                  <span>Match Results</span>
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    const isTeamEvent =
-                                      match.tournamentType === 'TEAM_EVENT' ||
-                                      match.tournamentType === 'TEAM_LEAGUE' ||
-                                      match.status === 'WAITING_FOR_LINEUPS';
-                                    if (isTeamEvent) {
-                                      router.push(`/home/team-events/${match.uuid}/score`);
-                                      return;
-                                    }
-
-                                    const sport = match.sportType || 'Badminton';
-                                    const teamAStr = match.teamAName
-                                      ? encodeURIComponent(match.teamAName.replace(/\s*&\s*/g, ','))
-                                      : '';
-                                    const teamBStr = match.teamBName
-                                      ? encodeURIComponent(match.teamBName.replace(/\s*&\s*/g, ','))
-                                      : '';
-                                    const teamANameStr = match.teamAName ? encodeURIComponent(match.teamAName) : '';
-                                    const teamBNameStr = match.teamBName ? encodeURIComponent(match.teamBName) : '';
-                                    const tournamentNameStr = match.tournamentName
-                                      ? encodeURIComponent(match.tournamentName)
-                                      : '';
-                                    const courtNameStr = match.courtName
-                                      ? encodeURIComponent(match.courtName)
-                                      : match.courtId
-                                        ? encodeURIComponent(`Court ${match.courtId}`)
-                                        : '';
-
-                                    router.push(
-                                      `/match-setup?matchId=${match.uuid}&sport=${sport}&teamA=${teamAStr}&teamB=${teamBStr}&teamAName=${teamANameStr}&teamBName=${teamBNameStr}&tournamentName=${tournamentNameStr}&courtName=${courtNameStr}&fromUmpire=true`
-                                    );
-                                  }}
-                                  className="w-full py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider transition-all shadow-sm shadow-red-500/25 active:scale-95 flex items-center justify-center gap-1.5"
-                                >
-                                  <Activity className="w-3.5 h-3.5 animate-pulse" />
-                                  <span>{isLive ? 'Resume Scoring' : 'Start Scoring'}</span>
-                                </button>
-                              )}
+                              ))}
                             </div>
                           </div>
+
+                          {/* Action Button */}
+                          {isCompleted ? (
+                            <button
+                              onClick={() => {
+                                const isTeamEvent =
+                                  match.tournamentType === 'TEAM_EVENT' ||
+                                  match.tournamentType === 'TEAM_LEAGUE' ||
+                                  match.status === 'WAITING_FOR_LINEUPS';
+                                if (isTeamEvent) {
+                                  router.push(`/home/team-events/${match.uuid}/score`);
+                                } else {
+                                  router.push(`/live-score/${match.uuid}`);
+                                }
+                              }}
+                              className="w-full h-10 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                            >
+                              <Trophy className="w-3.5 h-3.5" />
+                              <span>Match Results</span>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                const isTeamEvent =
+                                  match.tournamentType === 'TEAM_EVENT' ||
+                                  match.tournamentType === 'TEAM_LEAGUE' ||
+                                  match.status === 'WAITING_FOR_LINEUPS';
+                                if (isTeamEvent) {
+                                  router.push(`/home/team-events/${match.uuid}/score`);
+                                  return;
+                                }
+
+                                const sport = match.sportType || 'Badminton';
+                                if (isLive) {
+                                  router.push(`/scoring/${match.uuid}?sport=${encodeURIComponent(sport)}`);
+                                  return;
+                                }
+                                const teamAStr = match.teamAName
+                                  ? encodeURIComponent(match.teamAName.replace(/\s*&\s*/g, ','))
+                                  : '';
+                                const teamBStr = match.teamBName
+                                  ? encodeURIComponent(match.teamBName.replace(/\s*&\s*/g, ','))
+                                  : '';
+                                const teamANameStr = match.teamAName ? encodeURIComponent(match.teamAName) : '';
+                                const teamBNameStr = match.teamBName ? encodeURIComponent(match.teamBName) : '';
+                                const tournamentNameStr = match.tournamentName
+                                  ? encodeURIComponent(match.tournamentName)
+                                  : '';
+                                const courtNameStr = match.courtName
+                                  ? encodeURIComponent(match.courtName)
+                                  : match.courtId
+                                    ? encodeURIComponent(`Court ${match.courtId}`)
+                                    : '';
+
+                                router.push(
+                                  `/match-setup?matchId=${match.uuid}&sport=${sport}&teamA=${teamAStr}&teamB=${teamBStr}&teamAName=${teamANameStr}&teamBName=${teamBNameStr}&tournamentName=${tournamentNameStr}&courtName=${courtNameStr}&fromUmpire=true`
+                                );
+                              }}
+                              className="w-full h-10 rounded-xl bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider transition-all shadow-sm shadow-red-500/25 active:scale-[0.98] flex items-center justify-center gap-2"
+                            >
+                              <Activity className="w-4 h-4 animate-pulse" />
+                              <span>{isLive ? 'Resume Scoring' : 'Start Scoring'}</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -2491,7 +3132,7 @@ export default function PersonalHomePage() {
                       </div>
                       <div className="flex items-baseline justify-between gap-1">
                         <span className="text-2xl font-black text-foreground font-mono leading-none">
-                          {playerStats?.totalMatches ?? 0}
+                          {effectivePlayerStats?.totalMatches ?? 0}
                         </span>
                         <span className="text-[9px] font-bold text-foreground/40 uppercase">Played</span>
                       </div>
@@ -2515,7 +3156,7 @@ export default function PersonalHomePage() {
                       </div>
                       <div className="flex items-baseline justify-between gap-1">
                         <span className="text-2xl font-black text-amber-400 font-mono leading-none">
-                          {playerStats?.matchesWon ?? 0}
+                          {effectivePlayerStats?.matchesWon ?? 0}
                         </span>
                         <span className="text-[9px] font-bold text-amber-500/50 uppercase">Won</span>
                       </div>
@@ -2539,7 +3180,7 @@ export default function PersonalHomePage() {
                       </div>
                       <div className="flex items-baseline justify-between gap-1">
                         <span className="text-2xl font-black text-emerald-400 font-mono leading-none">
-                          {playerStats?.winRate ? `${Math.round(playerStats.winRate)}%` : '0%'}
+                          {effectivePlayerStats?.winRate ? `${Math.round(effectivePlayerStats.winRate)}%` : '0%'}
                         </span>
                         <span className="text-[9px] font-bold text-emerald-500/50 uppercase">Ratio</span>
                       </div>
@@ -2582,11 +3223,10 @@ export default function PersonalHomePage() {
                     </span>
                     <button
                       onClick={() => selectRole('PLAYER')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${
-                        activeRole === 'PLAYER'
-                          ? 'bg-primary text-black border-primary shadow-xs'
-                          : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${activeRole === 'PLAYER'
+                        ? 'bg-primary text-black border-primary shadow-xs'
+                        : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
+                        }`}
                     >
                       <User className="w-3.5 h-3.5" />
                       <span>Personal (Athlete)</span>
@@ -2595,11 +3235,10 @@ export default function PersonalHomePage() {
                       <button
                         key={org.id}
                         onClick={() => selectRole(org.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${
-                          activeRole === org.id
-                            ? 'bg-primary text-black border-primary shadow-xs'
-                            : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                        }`}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${activeRole === org.id
+                          ? 'bg-primary text-black border-primary shadow-xs'
+                          : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
+                          }`}
                       >
                         {orgIcon(org.type, 'w-3.5 h-3.5')}
                         <span className="truncate max-w-[140px]">{org.name}</span>

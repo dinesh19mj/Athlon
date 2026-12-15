@@ -21,5 +21,16 @@ public interface PlatformSubscriptionRequestRepository extends JpaRepository<Pla
 
     List<PlatformSubscriptionRequest> findByOrganizationUuid(UUID organizationUuid);
 
+    List<PlatformSubscriptionRequest> findByOrganizationUuidOrderByCreatedAtDesc(UUID organizationUuid);
+
+    List<PlatformSubscriptionRequest> findByUserUuidOrderByCreatedAtDesc(UUID userUuid);
+
+    List<PlatformSubscriptionRequest> findByOrganizationIdAndRequestStatus(Long organizationId, String requestStatus);
+
+    Optional<PlatformSubscriptionRequest> findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(Long organizationId, String requestStatus);
+
+    Optional<PlatformSubscriptionRequest> findFirstByOrganizationUuidAndRequestStatusOrderByCreatedAtDesc(UUID organizationUuid, String requestStatus);
+
     long countByRequestStatus(String requestStatus);
 }
+

@@ -88,7 +88,148 @@ export function OrganizationProfileEditor({
   const isCoach = type === 'COACH' || activeOrg?.type === 'COACH';
   const isOrganizer = type === 'ORGANIZER' || activeOrg?.type === 'ORGANIZER';
   const isAssociation = type === 'ASSOCIATION' || activeOrg?.type === 'ASSOCIATION';
+  const isCourt =
+    String(type).toUpperCase() === 'COURT' ||
+    String(type).toUpperCase() === 'VENUE' ||
+    String(activeOrg?.type).toUpperCase() === 'COURT' ||
+    String(activeOrg?.type).toUpperCase() === 'VENUE';
+  const isCommunity =
+    String(type).toUpperCase() === 'COMMUNITY' ||
+    String(activeOrg?.type).toUpperCase() === 'COMMUNITY';
   const isSingleSport = isClub || isCoach;
+
+  const orgCopy = useMemo(() => {
+    if (isCourt) {
+      return {
+        bannerFallbackBio: 'Set your venue tagline, court surfaces, operating hours, and booking facilities.',
+        identityTitle: 'Venue & Court Identity',
+        identitySubtitle: 'Set your public venue name, tagline, court overview, and live booking availability.',
+        nameLabel: 'Venue / Court Arena Name *',
+        namePlaceholder: 'e.g. Airflix Indoor Badminton Arena',
+        bioPlaceholder: 'e.g. Premium BWF-grade wooden & synthetic indoor courts with floodlights',
+        regIdLabel: 'Venue / Business Reg. ID',
+        regIdPlaceholder: 'e.g. VEN/KL/2024',
+        statusLabel: 'Booking Availability Status',
+        statusOptions: [
+          { value: 'OPEN', label: 'Bookings Open', desc: 'Accepting court reservations', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+          { value: 'LIMITED', label: 'Limited Slots', desc: 'Peak hours filling fast', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+          { value: 'CLOSED', label: 'Bookings Closed', desc: 'Temporarily closed for booking', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+        ],
+        aboutLabel: 'About Venue, Court Surfaces & Amenities',
+        aboutPlaceholder: 'Describe your court flooring (wooden/synthetic/turf), lighting, parking, locker rooms, operating hours, and booking rules...',
+        sportsHeading: 'Sports & Courts Available',
+      };
+    }
+    if (isOrganizer) {
+      return {
+        bannerFallbackBio: 'Set your organizer bio, tournament hosting credentials, and event vision.',
+        identityTitle: 'Organizer Identity & Profile',
+        identitySubtitle: 'Set public organizer name, tournament bio, event vision, and registration details.',
+        nameLabel: 'Organizer / Organization Name *',
+        namePlaceholder: 'e.g. Apex Smash Open Tournament Committee',
+        bioPlaceholder: 'e.g. Premier organizer of state & district ranking badminton championships',
+        regIdLabel: 'Reg. / License ID',
+        regIdPlaceholder: 'e.g. ORG/TN/2023',
+        statusLabel: 'Registration Status',
+        statusOptions: [
+          { value: 'OPEN', label: 'Entries Open', desc: 'Accepting event entries', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+          { value: 'LIMITED', label: 'Limited Entries', desc: 'Few slots remaining', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+          { value: 'CLOSED', label: 'Entries Closed', desc: 'Registrations closed', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+        ],
+        aboutLabel: 'About Tournament Organization & Event Vision',
+        aboutPlaceholder: 'Describe your tournament organizing experience, past championships, venues managed, rules followed, and organizing vision...',
+        sportsHeading: 'Sports & Tournaments Hosted',
+      };
+    }
+    if (isAssociation) {
+      return {
+        bannerFallbackBio: 'Set your association mission, sports governance details, and affiliated zones.',
+        identityTitle: 'Association Identity & Profile',
+        identitySubtitle: 'Set sports association name, governance details, mission, and affiliation status.',
+        nameLabel: 'Association Name *',
+        namePlaceholder: 'e.g. District Badminton Association',
+        bioPlaceholder: 'e.g. Official governing body for district sports tournaments & rankings',
+        regIdLabel: 'Reg. / Affiliation ID',
+        regIdPlaceholder: 'e.g. BAI/AFF/2022',
+        statusLabel: 'Affiliation Intake Status',
+        statusOptions: [
+          { value: 'OPEN', label: 'Affiliations Open', desc: 'Accepting club & player registrations', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+          { value: 'LIMITED', label: 'Limited Intake', desc: 'Seasonal window closing soon', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+          { value: 'CLOSED', label: 'Affiliations Closed', desc: 'Closed until next season', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+        ],
+        aboutLabel: 'About Sports Association & Governance',
+        aboutPlaceholder: 'Describe your association structure, state/national affiliations, tournaments governed, and sports development roadmap...',
+        sportsHeading: 'Sports Disciplines Governed',
+      };
+    }
+    if (isClub || isCommunity) {
+      return {
+        bannerFallbackBio: isClub
+          ? 'Set your club tagline, weekly play sessions, and member community details.'
+          : 'Set your community mission, sports activities, member meetups, and group spirit.',
+        identityTitle: isClub ? 'Club Identity & Profile' : 'Community Identity & Profile',
+        identitySubtitle: isClub
+          ? 'Set your sports club name, tagline, club story, and member intake status.'
+          : 'Set your sports community name, mission, group details, and membership status.',
+        nameLabel: isClub ? 'Club Name *' : 'Community Name *',
+        namePlaceholder: isClub ? 'e.g. Smashers Badminton Club' : 'e.g. Weekend Shuttle Runners Community',
+        bioPlaceholder: isClub
+          ? 'e.g. Active competitive & recreational club with weekly ladders and socials'
+          : 'e.g. Friendly local sports community hosting weekend matches and meetups',
+        regIdLabel: 'Club / Reg. ID',
+        regIdPlaceholder: 'e.g. CLB/2024/01',
+        statusLabel: 'Membership Status',
+        statusOptions: [
+          { value: 'OPEN', label: 'Open to Join', desc: 'Accepting new members', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+          { value: 'LIMITED', label: 'Limited Spots', desc: 'Few member spots open', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+          { value: 'CLOSED', label: 'Invite Only', desc: 'By invitation or waitlist', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+        ],
+        aboutLabel: isClub ? 'About Club & Member Culture' : 'About Community & Activities',
+        aboutPlaceholder: 'Describe your regular playing sessions, skill levels welcomed, club tournaments, and member perks...',
+        sportsHeading: isClub ? 'Club Sport Discipline' : 'Community Sports',
+      };
+    }
+    if (isCoach) {
+      return {
+        bannerFallbackBio: 'Set your coaching philosophy, career achievements, and training methodologies.',
+        identityTitle: 'Coach Identity & Profile',
+        identitySubtitle: 'Set coach profile name, training philosophy, career credentials, and intake status.',
+        nameLabel: 'Coach / Training Brand Name *',
+        namePlaceholder: 'e.g. Coach Arjun High-Performance Badminton',
+        bioPlaceholder: 'e.g. Certified BWF Level 2 coach specializing in singles footwork & tactics',
+        regIdLabel: 'Coach License / Cert. ID',
+        regIdPlaceholder: 'e.g. BWF/L2/2023',
+        statusLabel: 'Trainee Intake Status',
+        statusOptions: [
+          { value: 'OPEN', label: 'Accepting Trainees', desc: 'Open for 1-on-1 & group slots', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+          { value: 'LIMITED', label: 'Limited Slots', desc: 'Few weekly slots left', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+          { value: 'CLOSED', label: 'Fully Booked', desc: 'Waitlist active', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+        ],
+        aboutLabel: 'About Coaching Philosophy & Ethos',
+        aboutPlaceholder: 'Describe your coaching methodology, training plans, athlete progression results, and session format...',
+        sportsHeading: 'Coaching Sport Discipline',
+      };
+    }
+    return {
+      bannerFallbackBio: 'Set your academy tagline, coaching ethos, and public sports facilities.',
+      identityTitle: 'Academy Identity & Profile',
+      identitySubtitle: 'Set public academy name, bio, coaching philosophy, and admission intake status.',
+      nameLabel: 'Organization / Academy Name *',
+      namePlaceholder: 'e.g. Apex Smash Badminton Academy',
+      bioPlaceholder: 'e.g. Nurturing state & national badminton champions since 2018',
+      regIdLabel: 'Reg. / Affiliation ID',
+      regIdPlaceholder: 'e.g. BAI/AFF/2022',
+      statusLabel: 'Admissions Status',
+      statusOptions: [
+        { value: 'OPEN', label: 'Admissions Open', desc: 'Accepting enrollments', color: 'text-emerald-600 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10' },
+        { value: 'LIMITED', label: 'Limited Slots', desc: 'Few seats remaining', color: 'text-amber-600 dark:text-amber-400 border-amber-500/30 bg-amber-500/10' },
+        { value: 'CLOSED', label: 'Admissions Closed', desc: 'Waitlist active', color: 'text-rose-600 dark:text-rose-400 border-rose-500/30 bg-rose-500/10' },
+      ],
+      aboutLabel: 'About Academy & Coaching Philosophy',
+      aboutPlaceholder: 'Describe your training ethos, certified coaches, batch structures, athlete milestones, and fitness regimen...',
+      sportsHeading: 'Sports Disciplines Offered',
+    };
+  }, [isCourt, isOrganizer, isAssociation, isClub, isCommunity, isCoach]);
 
   // Coach Credentials & Experience States
   const [coachingExperienceYears, setCoachingExperienceYears] = useState<number | ''>(5);
@@ -718,7 +859,7 @@ export function OrganizationProfileEditor({
                   {name || 'Organization Name'}
                 </h3>
                 <p className="text-[10px] sm:text-xs text-foreground/60 line-clamp-1 max-w-md font-medium mt-0.5">
-                  {bio || 'Set tagline, coaching ethos, and public information.'}
+                  {bio || orgCopy.bannerFallbackBio}
                 </p>
               </div>
             </div>
@@ -875,23 +1016,17 @@ export function OrganizationProfileEditor({
           <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-3xl border border-border space-y-3.5 sm:space-y-5 shadow-2xs animate-in fade-in">
             <div className="border-b border-border pb-3">
               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                <Award className="w-4 h-4 text-primary" /> {isOrganizer ? 'Organizer Identity & Profile' : isAssociation ? 'Association Identity & Profile' : isCoach ? 'Coach Identity & Profile' : 'Organization Identity & Profile'}
+                <Award className="w-4 h-4 text-primary" /> {orgCopy.identityTitle}
               </h3>
               <p className="text-xs text-foreground/70 mt-0.5">
-                {isOrganizer
-                  ? 'Set public organizer name, tournament bio, event vision, and registration intake status.'
-                  : isAssociation
-                    ? 'Set sports association name, governance details, mission, and affiliation status.'
-                    : isCoach
-                      ? 'Set coach profile name, training philosophy, career credentials, and intake status.'
-                      : 'Set public institutional name, bio, coaching philosophy, and admission intake status.'}
+                {orgCopy.identitySubtitle}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider mb-1.5">
-                  {isOrganizer ? 'Organizer / Organization Name *' : isAssociation ? 'Association Name *' : isCoach ? 'Coach / Academy Name *' : 'Organization / Academy Name *'}
+                  {orgCopy.nameLabel}
                 </label>
                 <div className="relative">
                   <Building2 className="absolute left-3.5 top-3 w-4 h-4 text-foreground/50" />
@@ -899,7 +1034,7 @@ export function OrganizationProfileEditor({
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={isOrganizer ? 'e.g. Apex Smash Open Badminton Tournament Committee' : 'e.g. Apex Smash Badminton Academy'}
+                    placeholder={orgCopy.namePlaceholder}
                     className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
                   />
                 </div>
@@ -931,11 +1066,7 @@ export function OrganizationProfileEditor({
                   type="text"
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  placeholder={isOrganizer
-                    ? 'e.g. Premier organizer of national & state ranking badminton championships'
-                    : isAssociation
-                      ? 'e.g. Official governing body for district sports tournaments'
-                      : 'e.g. Nurturing state & national badminton champions since 2018'}
+                  placeholder={orgCopy.bioPlaceholder}
                   className="w-full px-3.5 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
                 />
               </div>
@@ -958,7 +1089,7 @@ export function OrganizationProfileEditor({
 
               <div>
                 <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider mb-1.5">
-                  {isOrganizer ? 'Reg. / License ID' : 'Reg. / Affiliation ID'}
+                  {orgCopy.regIdLabel}
                 </label>
                 <div className="relative">
                   <FileCheck className="absolute left-3.5 top-3 w-4 h-4 text-foreground/50" />
@@ -966,7 +1097,7 @@ export function OrganizationProfileEditor({
                     type="text"
                     value={registrationNumber}
                     onChange={(e) => setRegistrationNumber(e.target.value)}
-                    placeholder={isOrganizer ? 'e.g. ORG/TN/2023' : 'e.g. BAI/AFF/2022'}
+                    placeholder={orgCopy.regIdPlaceholder}
                     className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
                   />
                 </div>
@@ -975,21 +1106,17 @@ export function OrganizationProfileEditor({
               {!isOrganizer && (
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider mb-1.5">
-                    Admissions Status
+                    {orgCopy.statusLabel}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {[
-                      { value: 'OPEN', label: 'Admissions Open', desc: 'Accepting enrollments', color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10' },
-                      { value: 'LIMITED', label: 'Limited Slots', desc: 'Few seats remaining', color: 'text-amber-500 border-amber-500/30 bg-amber-500/10' },
-                      { value: 'CLOSED', label: 'Admissions Closed', desc: 'Waitlist active', color: 'text-rose-500 border-rose-500/30 bg-rose-500/10' },
-                    ].map((item) => {
+                    {orgCopy.statusOptions.map((item) => {
                       const isSelected = admissionStatus === item.value;
                       return (
                         <button
                           key={item.value}
                           type="button"
                           onClick={() => setAdmissionStatus(item.value)}
-                          className={`p-3 rounded-2xl border text-left transition-all ${isSelected
+                          className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${isSelected
                             ? `${item.color} shadow-sm ring-1 ring-primary/40`
                             : 'bg-surface border-border text-foreground/70 hover:text-foreground'
                             }`}
@@ -1008,23 +1135,13 @@ export function OrganizationProfileEditor({
 
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider mb-1.5">
-                  {isOrganizer
-                    ? 'About Tournament Organization & Event Vision'
-                    : isAssociation
-                      ? 'About Sports Association & Governance'
-                      : isCoach
-                        ? 'About Coaching Philosophy & Ethos'
-                        : 'About Organization & Coaching Philosophy'}
+                  {orgCopy.aboutLabel}
                 </label>
                 <textarea
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder={isOrganizer
-                    ? 'Describe your tournament organizing experience, past championships, venues managed, rules followed, and organizing vision...'
-                    : isAssociation
-                      ? 'Describe your association structure, state/national affiliations, tournaments governed, and sports development roadmap...'
-                      : 'Describe your training ethos, certified coaches, batch structures, athlete milestones, and fitness regimen...'}
+                  placeholder={orgCopy.aboutPlaceholder}
                   className="w-full px-3.5 py-2.5 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition resize-none leading-relaxed"
                 />
               </div>
@@ -1417,7 +1534,7 @@ export function OrganizationProfileEditor({
             <div className="border-b border-border pb-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
-                  <Dumbbell className="w-4 h-4 text-primary" /> {isClub ? 'Club Sport Discipline' : 'Sports Disciplines Offered'} ({selectedSports.length})
+                  <Dumbbell className="w-4 h-4 text-primary" /> {orgCopy.sportsHeading} ({selectedSports.length})
                 </h3>
                 {isClub && (
                   <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">

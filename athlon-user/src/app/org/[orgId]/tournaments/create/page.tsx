@@ -23,8 +23,10 @@ import {
   AlertCircle,
   HelpCircle,
   ExternalLink,
+  ChevronLeft,
   ChevronRight,
   ChevronDown,
+  Check,
   Layers,
   Activity,
   Plus,
@@ -118,6 +120,91 @@ export default function CreateTournamentPage() {
   const params = useParams();
   const orgUuid = params.orgId as string;
   const { sports: orgSports } = useOrgSports(orgUuid);
+
+  // ─── STEP-WISE WIZARD STATE ─────────────────────────────────────────────────
+  const MOBILE_STEPS = [
+    { id: 1, shortLabel: 'Basics', title: 'Access & Event Details' },
+    { id: 2, shortLabel: 'Venue', title: 'Venue & Schedule' },
+    { id: 3, shortLabel: 'Categories', title: 'Category Setup' },
+    { id: 4, shortLabel: 'Fees', title: 'Fees & Payment' },
+    { id: 5, shortLabel: 'Publish', title: 'Poster & Contact' },
+  ] as const;
+
+  const DESKTOP_STEPS = [
+    { id: 1, shortLabel: 'Identity', title: 'Event Identity & Categories' },
+    { id: 2, shortLabel: 'Venue', title: 'Venue & Location' },
+    { id: 3, shortLabel: 'Schedule', title: 'Competition Schedule' },
+    { id: 4, shortLabel: 'Fees & Publish', title: 'Fees & Guidelines' },
+  ] as const;
+
+  const [mobileStep, setMobileStep] = useState<number>(1);
+  const [desktopStep, setDesktopStep] = useState<number>(1);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [contactCountryCode, setContactCountryCode] = useState<string>('+91');
+
+  const COUNTRY_CODES = [
+    { code: '+91', label: 'IN +91' },
+    { code: '+971', label: 'AE +971' },
+    { code: '+1', label: 'US +1' },
+    { code: '+44', label: 'UK +44' },
+    { code: '+65', label: 'SG +65' },
+    { code: '+61', label: 'AU +61' },
+    { code: '+60', label: 'MY +60' },
+  ];
+
+  const scrollFormTop = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleMobileNext = () => {
+    setStepError(null);
+    if (mobileStep === 1 && !formData.name.trim()) {
+      setStepError('Please enter a tournament name to continue.');
+      return;
+    }
+    if (mobileStep === 2 && !formData.location.trim()) {
+      setStepError('Please enter the venue address / location to continue.');
+      return;
+    }
+    if (mobileStep < MOBILE_STEPS.length) {
+      setMobileStep((s) => s + 1);
+      scrollFormTop();
+    }
+  };
+
+  const handleMobileBack = () => {
+    setStepError(null);
+    if (mobileStep > 1) {
+      setMobileStep((s) => s - 1);
+      scrollFormTop();
+    }
+  };
+
+  const handleDesktopNext = () => {
+    setStepError(null);
+    if (desktopStep === 1 && !formData.name.trim()) {
+      setStepError('Please enter a tournament name to continue.');
+      return;
+    }
+    if (desktopStep === 2 && !formData.location.trim()) {
+      setStepError('Please enter the venue address / location to continue.');
+      return;
+    }
+    if (desktopStep < DESKTOP_STEPS.length) {
+      setDesktopStep((s) => s + 1);
+      scrollFormTop();
+    }
+  };
+
+  const handleDesktopBack = () => {
+    setStepError(null);
+    if (desktopStep > 1) {
+      setDesktopStep((s) => s - 1);
+      scrollFormTop();
+    }
+  };
   const posterInputRef = useRef<HTMLInputElement>(null);
   const desktopPosterInputRef = useRef<HTMLInputElement>(null);
 
@@ -692,7 +779,9 @@ export default function CreateTournamentPage() {
       if (formData.district) form.append('district', formData.district);
       if (formData.city) form.append('city', formData.city);
       if (formData.mapLink) form.append('mapLink', formData.mapLink);
-      if (formData.contactPhone) form.append('contactPhone', formData.contactPhone);
+      if (formData.contactPhone.trim()) {
+        form.append('contactPhone', `${contactCountryCode}${formData.contactPhone.trim()}`);
+      }
       if (formData.gpayNumber) form.append('gpayNumber', formData.gpayNumber.trim());
       if (formData.registrationFees) form.append('registrationFees', formData.registrationFees);
 
@@ -794,64 +883,68 @@ export default function CreateTournamentPage() {
           <div className="h-0.5 w-full bg-foreground/5 overflow-hidden">
             <div
               className="h-full bg-gradient-to-r from-primary via-emerald-400 to-primary transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
+              style={{ width: `${Math.round((mobileStep / MOBILE_STEPS.length) * 100)}%` }}
             />
+          </div>
+
+          {/* Mobile Step-Wise Indicator Bar */}
+          <div className="px-3 py-2 flex items-center gap-1 overflow-x-auto scrollbar-none border-t border-border/50">
+            {MOBILE_STEPS.map((s) => {
+              const isCurrent = mobileStep === s.id;
+              const isDone = mobileStep > s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    setStepError(null);
+                    setMobileStep(s.id);
+                    scrollFormTop();
+                  }}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider shrink-0 transition-all cursor-pointer ${
+                    isCurrent
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : isDone
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
+                        : 'bg-surface/80 text-foreground/55 border border-border/70'
+                  }`}
+                >
+                  <span
+                    className={`w-4 h-4 rounded-full text-[9px] font-black flex items-center justify-center ${
+                      isCurrent
+                        ? 'bg-black/20 text-primary-foreground'
+                        : isDone
+                          ? 'bg-emerald-500 text-white'
+                          : 'bg-foreground/10 text-foreground/60'
+                    }`}
+                  >
+                    {isDone ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : s.id}
+                  </span>
+                  <span>{s.shortLabel}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <div className="px-4 pt-5 space-y-6 max-w-xl mx-auto">
-          {!isInternalOrg && organizerWallet && (
-            <div
-              className="p-4 rounded-3xl border shadow-xs flex flex-col gap-3"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2.5 py-1 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-black uppercase tracking-wider">
-                    {organizerWallet.activeTierName || 'Tournament Free'}
-                  </span>
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                      (organizerWallet.tournamentCreditsAvailable ?? 0) > 0
-                        ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
-                        : 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                    }`}
-                  >
-                    {organizerWallet.tournamentCreditsAvailable ?? 0} Credit
-                    {(organizerWallet.tournamentCreditsAvailable ?? 0) === 1 ? '' : 's'} Left
-                  </span>
-                </div>
-                <Link
-                  href={`/org/${orgUuid}/organizer/subscription`}
-                  className="text-[10px] font-black uppercase tracking-wider text-primary hover:underline shrink-0"
-                >
-                  Upgrade Pack →
-                </Link>
-              </div>
-              <div className="grid grid-cols-4 gap-1.5 text-center">
-                <div className="p-2 rounded-xl bg-surface/80 border border-foreground/10">
-                  <div className="text-xs font-black font-mono text-foreground">{maxCategories}</div>
-                  <div className="text-[9px] font-bold text-foreground/50 uppercase">Categories</div>
-                </div>
-                <div className="p-2 rounded-xl bg-surface/80 border border-foreground/10">
-                  <div className="text-xs font-black font-mono text-foreground">{maxParticipants}</div>
-                  <div className="text-[9px] font-bold text-foreground/50 uppercase">Max Players</div>
-                </div>
-                <div className="p-2 rounded-xl bg-surface/80 border border-foreground/10">
-                  <div className="text-xs font-black font-mono text-foreground">{maxCourts}</div>
-                  <div className="text-[9px] font-bold text-foreground/50 uppercase">Max Courts</div>
-                </div>
-                <div className="p-2 rounded-xl bg-surface/80 border border-foreground/10">
-                  <div className="text-xs font-black font-mono text-foreground">{maxOfficials}</div>
-                  <div className="text-[9px] font-bold text-foreground/50 uppercase">Officials</div>
-                </div>
-              </div>
+        <div className="px-4 pt-4 space-y-5 max-w-xl mx-auto">
+          {/* Active Step Header Strip */}
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-primary">
+                Step {mobileStep} of {MOBILE_STEPS.length}
+              </span>
+              <h2 className="text-sm font-black text-foreground">
+                {MOBILE_STEPS[mobileStep - 1]?.title}
+              </h2>
             </div>
-          )}
+            <span className="text-[10px] font-mono font-bold text-foreground/50">
+              {progressPercent}% Filled
+            </span>
+          </div>
 
+          {mobileStep === 1 && (
+          <>
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 1: EVENT SCOPE & REGISTRATION MODE
              ════════════════════════════════════════════════════════════════ */}
@@ -1260,7 +1353,11 @@ export default function CreateTournamentPage() {
               </div>
             </div>
           </div>
+          </>
+          )}
 
+          {mobileStep === 2 && (
+          <>
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 3: VENUE, LOCATION & LOGISTICS
              ════════════════════════════════════════════════════════════════ */}
@@ -1504,10 +1601,13 @@ export default function CreateTournamentPage() {
               </p>
             </div>
           </div>
+          </>
+          )}
 
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 5: TOURNAMENT POSTER
              ════════════════════════════════════════════════════════════════ */}
+          {mobileStep === 5 && (
           <div
             className="p-5 rounded-3xl border shadow-xs space-y-4"
             style={{
@@ -1571,11 +1671,13 @@ export default function CreateTournamentPage() {
               </button>
             )}
           </div>
+          )}
 
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 6: CATEGORY SETUP & DRAW CAPACITY
              ════════════════════════════════════════════════════════════════ */}
-          {formData.tournamentType !== 'TEAM_EVENT' ? (
+          {mobileStep === 3 && (
+          formData.tournamentType !== 'TEAM_EVENT' ? (
             <div
               className="p-5 rounded-3xl border space-y-4 shadow-xs"
               style={{
@@ -1938,11 +2040,12 @@ export default function CreateTournamentPage() {
                 onChange={(cats: TeamEventCategoryConfig[]) => setFormData({ ...formData, teamEventCategories: cats })}
               />
             </div>
-          )}
+          ))}
 
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 7: REGISTRATION FEES & UPI PAYMENT SETUP
              ════════════════════════════════════════════════════════════════ */}
+          {mobileStep === 4 && (
           <div
             className="p-5 rounded-3xl border shadow-xs space-y-4"
             style={{
@@ -2053,10 +2156,12 @@ export default function CreateTournamentPage() {
               )}
             </div>
           </div>
+          )}
 
           {/* ════════════════════════════════════════════════════════════════
               BENTO CARD 8: NOTES & ORGANIZER CONTACT
              ════════════════════════════════════════════════════════════════ */}
+          {mobileStep === 5 && (
           <div
             className="p-5 rounded-3xl border shadow-xs space-y-4"
             style={{
@@ -2092,49 +2197,106 @@ export default function CreateTournamentPage() {
             {/* Contact Phone */}
             <div>
               <label className={labelClass}>Organizer Contact Phone (Optional)</label>
-              <div className="relative">
-                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
-                <input
-                  type="tel"
-                  value={formData.contactPhone}
-                  onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-                  className={`${inputClass} pl-10 text-xs`}
-                  placeholder="10-digit mobile number"
-                  maxLength={10}
-                />
+              <div className="flex items-center gap-2">
+                <div className="relative shrink-0">
+                  <select
+                    aria-label="Country code"
+                    value={contactCountryCode}
+                    onChange={(e) => setContactCountryCode(e.target.value)}
+                    className={`${inputClass} !w-[92px] pl-2.5 pr-6 text-xs font-bold appearance-none cursor-pointer`}
+                  >
+                    {COUNTRY_CODES.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/40 pointer-events-none" />
+                </div>
+                <div className="relative flex-1 min-w-0">
+                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    value={formData.contactPhone}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        contactPhone: e.target.value.replace(/\D/g, '').slice(0, contactCountryCode === '+91' ? 10 : 15),
+                      })
+                    }
+                    className={`${inputClass} pl-10 text-xs`}
+                    placeholder={contactCountryCode === '+91' ? '10-digit mobile number' : 'Mobile number'}
+                    maxLength={contactCountryCode === '+91' ? 10 : 15}
+                  />
+                </div>
               </div>
             </div>
           </div>
+          )}
 
           {/* ════════════════════════════════════════════════════════════════
-              MOBILE CREATE TOURNAMENT SUBMIT ACTION (IN-FLOW)
+              MOBILE STEP-WISE NAVIGATION & FINAL SUBMIT ACTION
              ════════════════════════════════════════════════════════════════ */}
-          <div className="pt-2 pb-6 flex flex-col items-center space-y-2.5">
-            {(!formData.name.trim() || !formData.location.trim()) && (
-              <div className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[11px] font-medium">
+          <div className="pt-2 pb-6 space-y-2.5">
+            {stepError && (
+              <div className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 text-[11px] font-semibold">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>Please enter tournament name and location.</span>
+                <span>{stepError}</span>
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={!formData.name.trim() || !formData.location.trim() || isSubmitting}
-              className="px-6 py-2.5 rounded-xl bg-primary disabled:opacity-40 disabled:cursor-not-allowed text-black text-xs font-black uppercase tracking-wider transition-all hover:brightness-105 active:scale-95 shadow-md shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                  <span>Creating...</span>
-                </>
+            {mobileStep === MOBILE_STEPS.length && (!formData.name.trim() || !formData.location.trim()) && (
+              <div className="w-full flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[11px] font-medium">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Please enter tournament name (Step 1) and location (Step 2).</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2.5">
+              {mobileStep > 1 ? (
+                <button
+                  type="button"
+                  onClick={handleMobileBack}
+                  className="px-4 py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Back</span>
+                </button>
               ) : (
-                <>
-                  <Trophy className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>Create Tournament</span>
-                </>
+                <div />
               )}
-            </button>
+
+              {mobileStep < MOBILE_STEPS.length ? (
+                <button
+                  type="button"
+                  onClick={handleMobileNext}
+                  className="flex-1 max-w-[220px] px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider transition-all hover:brightness-105 active:scale-95 shadow-md shadow-primary/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <span>Next: {MOBILE_STEPS[mobileStep]?.shortLabel}</span>
+                  <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSubmit}
+                  disabled={!formData.name.trim() || !formData.location.trim() || isSubmitting}
+                  className="flex-1 max-w-[230px] px-5 py-2.5 rounded-xl bg-primary disabled:opacity-40 disabled:cursor-not-allowed text-black text-xs font-black uppercase tracking-wider transition-all hover:brightness-105 active:scale-95 shadow-md shadow-primary/20 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                      <span>Creating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Trophy className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>Create Tournament</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -2199,71 +2361,53 @@ export default function CreateTournamentPage() {
 
         {/* 2-Column Desktop Grid Layout */}
         <main className="max-w-7xl mx-auto px-8 py-10 space-y-6">
-          {!isInternalOrg && organizerWallet && (
-            <div
-              className="p-5 rounded-3xl border shadow-lg flex flex-wrap items-center justify-between gap-4"
-              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="w-11 h-11 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
-                  <Sparkles className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-black text-foreground">
-                      Active Plan: {organizerWallet.activeTierName || 'Tournament Free'}
-                    </span>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                        (organizerWallet.tournamentCreditsAvailable ?? 0) > 0
-                          ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
-                          : 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                      }`}
-                    >
-                      {organizerWallet.tournamentCreditsAvailable ?? 0} Tournament Credit
-                      {(organizerWallet.tournamentCreditsAvailable ?? 0) === 1 ? '' : 's'} Available
-                    </span>
-                  </div>
-                  <p className="text-xs text-foreground/60 mt-0.5">
-                    Publishing this competition consumes 1 Tournament Credit and locks your plan quotas for this event.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-xs">
-                  <div className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10">
-                    <span className="text-foreground/50 font-bold mr-1">Categories:</span>
-                    <span className="font-mono font-black text-foreground">Max {maxCategories}</span>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10">
-                    <span className="text-foreground/50 font-bold mr-1">Participants:</span>
-                    <span className="font-mono font-black text-foreground">Max {maxParticipants}</span>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10">
-                    <span className="text-foreground/50 font-bold mr-1">Courts:</span>
-                    <span className="font-mono font-black text-foreground">Max {maxCourts}</span>
-                  </div>
-                  <div className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10">
-                    <span className="text-foreground/50 font-bold mr-1">Officials:</span>
-                    <span className="font-mono font-black text-foreground">Max {maxOfficials}</span>
-                  </div>
-                </div>
-
-                <Link
-                  href={`/org/${orgUuid}/organizer/subscription`}
-                  className="px-4 py-2 rounded-xl bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-black uppercase tracking-wider transition-all"
-                >
-                  Upgrade / Top Up
-                </Link>
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-12 gap-8 items-start">
             {/* Left Main Form Column (7 Cols) */}
-            <div className="col-span-7 space-y-8">
+            <div className="col-span-7 space-y-6">
+              {/* Desktop Step-Wise Navigation Bar */}
+              <div
+                className="p-2 rounded-2xl border grid grid-cols-4 gap-2 shadow-sm"
+                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+              >
+                {DESKTOP_STEPS.map((s) => {
+                  const isCurrent = desktopStep === s.id;
+                  const isDone = desktopStep > s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => {
+                        setStepError(null);
+                        setDesktopStep(s.id);
+                        scrollFormTop();
+                      }}
+                      className={`px-3 py-2.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                        isCurrent
+                          ? 'bg-primary text-black shadow-sm'
+                          : isDone
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25'
+                            : 'text-foreground/60 hover:text-foreground hover:bg-surface/80'
+                      }`}
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 ${
+                          isCurrent
+                            ? 'bg-black/20 text-black'
+                            : isDone
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-foreground/10 text-foreground/60'
+                        }`}
+                      >
+                        {isDone ? <Check className="w-3 h-3 stroke-[3]" /> : s.id}
+                      </span>
+                      <span className="truncate">{s.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Card 1: Event Identity & Format */}
+              {desktopStep === 1 && (
               <section
                 className="p-8 rounded-[28px] border shadow-xl space-y-6"
                 style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
@@ -2845,8 +2989,10 @@ export default function CreateTournamentPage() {
                   )}
                 </div>
               </section>
+              )}
 
               {/* Card 2: Venue & Location */}
+              {desktopStep === 2 && (
               <section
                 className="p-8 rounded-[28px] border shadow-xl space-y-6"
                 style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
@@ -2967,8 +3113,10 @@ export default function CreateTournamentPage() {
                   )}
                 </div>
               </section>
+              )}
 
               {/* Card 3: Schedules & Lock Times */}
+              {desktopStep === 3 && (
               <section
                 className="p-8 rounded-[28px] border shadow-xl space-y-6"
                 style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
@@ -3052,8 +3200,10 @@ export default function CreateTournamentPage() {
                   </span>
                 </div>
               </section>
+              )}
 
               {/* Card 4: Entry Fees & Rules Notes */}
+              {desktopStep === 4 && (
               <section
                 className="p-8 rounded-[28px] border shadow-xl space-y-6"
                 style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
@@ -3104,17 +3254,41 @@ export default function CreateTournamentPage() {
 
                   <div>
                     <label className={desktopLabelClass}>Organizer Contact Phone</label>
-                    <div className="relative">
-                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
-                      <input
-                        type="tel"
-                        value={formData.contactPhone}
-                        onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
-                        className={`${desktopInputClass} pl-11`}
-                        style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                        placeholder="10-digit mobile number"
-                        maxLength={10}
-                      />
+                    <div className="flex items-center gap-2">
+                      <div className="relative shrink-0">
+                        <select
+                          aria-label="Country code"
+                          value={contactCountryCode}
+                          onChange={(e) => setContactCountryCode(e.target.value)}
+                          className={`${desktopInputClass} !w-[100px] pl-3 pr-7 text-xs font-bold appearance-none cursor-pointer`}
+                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                        >
+                          {COUNTRY_CODES.map((c) => (
+                            <option key={c.code} value={c.code}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-foreground/40 pointer-events-none" />
+                      </div>
+                      <div className="relative flex-1 min-w-0">
+                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
+                        <input
+                          type="tel"
+                          inputMode="numeric"
+                          value={formData.contactPhone}
+                          onChange={(e) =>
+                            setFormData({
+                              ...formData,
+                              contactPhone: e.target.value.replace(/\D/g, '').slice(0, contactCountryCode === '+91' ? 10 : 15),
+                            })
+                          }
+                          className={`${desktopInputClass} pl-11`}
+                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                          placeholder={contactCountryCode === '+91' ? '10-digit mobile number' : 'Mobile number'}
+                          maxLength={contactCountryCode === '+91' ? 10 : 15}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -3194,6 +3368,65 @@ export default function CreateTournamentPage() {
                   />
                 </div>
               </section>
+              )}
+
+              {/* Desktop Step-Wise Footer Controls */}
+              {stepError && (
+                <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-500 text-xs font-semibold">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{stepError}</span>
+                </div>
+              )}
+
+              <div
+                className="p-4 rounded-2xl border flex items-center justify-between gap-4 shadow-sm"
+                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+              >
+                {desktopStep > 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleDesktopBack}
+                    className="px-5 py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground text-xs font-black uppercase tracking-wider flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>Previous Step</span>
+                  </button>
+                ) : (
+                  <span className="text-xs font-semibold text-foreground/50 px-2">
+                    Step {desktopStep} of {DESKTOP_STEPS.length} · {DESKTOP_STEPS[desktopStep - 1]?.title}
+                  </span>
+                )}
+
+                {desktopStep < DESKTOP_STEPS.length ? (
+                  <button
+                    type="button"
+                    onClick={handleDesktopNext}
+                    className="px-6 py-2.5 rounded-xl bg-primary text-black text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-primary/20 hover:brightness-105 active:scale-95 transition-all cursor-pointer"
+                  >
+                    <span>Next: {DESKTOP_STEPS[desktopStep]?.shortLabel}</span>
+                    <ChevronRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={!formData.name.trim() || !formData.location.trim() || isSubmitting}
+                    className="px-6 py-2.5 rounded-xl bg-primary disabled:opacity-40 disabled:cursor-not-allowed text-black text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-md shadow-primary/20 hover:brightness-105 active:scale-95 transition-all cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                        <span>Creating...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Trophy className="w-4 h-4 stroke-[2.5]" />
+                        <span>Create Tournament</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Right Sticky Preview & Action Column (5 Cols) */}
