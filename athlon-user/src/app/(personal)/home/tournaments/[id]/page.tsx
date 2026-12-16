@@ -55,6 +55,8 @@ import {
 import { BracketViewer } from '@/components/tournaments/BracketViewer';
 import { StandingsTable, PoolStanding } from '@/components/tournaments/StandingsTable';
 import { TournamentWinnersPodium } from '@/components/tournaments/TournamentWinnersPodium';
+import { useAuthStore } from '@/lib/store/useAuthStore';
+import { OrganizationService } from '@/lib/api/organization';
 
 export default function PersonalTournamentDetailsPage() {
   const params = useParams();
@@ -69,9 +71,11 @@ export default function PersonalTournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'brackets' | 'standings' | 'matches'>('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [privateAccessDenied, setPrivateAccessDenied] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedGPay, setCopiedGPay] = useState(false);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
+  const userUuid = useAuthStore((state) => state.userUuid);
 
   const handleCopyGPay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -89,6 +93,36 @@ export default function PersonalTournamentDetailsPage() {
         const res = await TournamentService.getById(tournamentUuid);
         if (res.data) {
           const tData = res.data;
+
+          // Gate PRIVATE internal club/academy tournaments to organization members only
+          if (tData.visibility === 'PRIVATE') {
+            if (!userUuid) {
+              setPrivateAccessDenied(true);
+              return;
+            }
+            try {
+              const userOrgsRes = await OrganizationService.getByUserUuid(userUuid);
+              const rawOrgs = (userOrgsRes as any)?.data ?? userOrgsRes;
+              const orgList: any[] = Array.isArray(rawOrgs) ? rawOrgs : [];
+              const targetOrgUuid = (tData.organizerUuid || '').toLowerCase();
+              const isMember =
+                Boolean(targetOrgUuid) &&
+                orgList.some(
+                  (o) =>
+                    String(o.uuid || o.organizationUuid || o.id || '').toLowerCase() ===
+                    targetOrgUuid
+                );
+              if (!isMember) {
+                setPrivateAccessDenied(true);
+                return;
+              }
+            } catch {
+              setPrivateAccessDenied(true);
+              return;
+            }
+          }
+
+          setPrivateAccessDenied(false);
           setTournament(tData);
 
           // Fetch registrations
@@ -133,7 +167,7 @@ export default function PersonalTournamentDetailsPage() {
       }
     };
     fetchTournamentData();
-  }, [tournamentUuid]);
+  }, [tournamentUuid, userUuid]);
 
   // Periodic poll when on matches, brackets, or standings tab
   useEffect(() => {
@@ -189,6 +223,26 @@ export default function PersonalTournamentDetailsPage() {
         <p className="text-foreground/60 font-bold tracking-widest uppercase text-xs">
           Loading tournament details...
         </p>
+      </div>
+    );
+  }
+
+  if (privateAccessDenied) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-4 text-primary">
+          <Lock className="w-7 h-7" />
+        </div>
+        <h1 className="text-xl font-black text-foreground mb-2">Club Members Only</h1>
+        <p className="text-muted-foreground text-sm mb-6 max-w-sm leading-relaxed">
+          This private internal tournament is visible only to members of the hosting club.
+        </p>
+        <button
+          onClick={() => router.push('/home/tournaments')}
+          className="px-6 py-3 bg-card border border-border rounded-xl font-bold text-xs hover:border-primary/50 transition-colors text-foreground cursor-pointer"
+        >
+          Back to Tournaments
+        </button>
       </div>
     );
   }

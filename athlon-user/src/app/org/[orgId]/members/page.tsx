@@ -407,7 +407,7 @@ export default function MembersPage() {
   });
 
   return (
-    <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+    <div className="px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-3.5 md:space-y-6 animate-in fade-in duration-500">
       {/* Toast Notification */}
       {actionSuccess && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-300">
@@ -477,8 +477,8 @@ export default function MembersPage() {
       </div>
 
       {/* ── HEADER SECTION (MOBILE APP-LIKE COMPACT CARD) ── */}
-      <div className="flex md:hidden flex-col gap-3">
-        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-2.5">
+      <div className="flex md:hidden flex-col gap-2 !mt-0">
+        <div className="rounded-[20px] bg-card border border-border/80 px-4 py-3.5 shadow-xs space-y-2">
           <div className="flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase">
               <span>Club Roster</span>
@@ -547,11 +547,10 @@ export default function MembersPage() {
                     key={sport.name}
                     type="button"
                     onClick={() => setSelectedSportToSave(sport.name)}
-                    className={`relative py-3 px-2 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition-all text-center active:scale-[0.97] cursor-pointer ${
-                      isSelected
-                        ? 'bg-primary text-primary-foreground font-black border-primary shadow-sm shadow-primary/25'
-                        : 'bg-surface/75 border-border/70 text-foreground/80 hover:text-foreground hover:border-primary/40'
-                    }`}
+                    className={`relative py-3 px-2 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition-all text-center active:scale-[0.97] cursor-pointer ${isSelected
+                      ? 'bg-primary text-primary-foreground font-black border-primary shadow-sm shadow-primary/25'
+                      : 'bg-surface/75 border-border/70 text-foreground/80 hover:text-foreground hover:border-primary/40'
+                      }`}
                   >
                     {isSelected && (
                       <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-black/15 flex items-center justify-center">
@@ -602,7 +601,7 @@ export default function MembersPage() {
       )}
 
       {/* ── SEARCH & FILTER CONTROLS ── */}
-      <div className="space-y-3">
+      <div className="space-y-2">
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
           <input
@@ -633,16 +632,14 @@ export default function MembersPage() {
               <button
                 key={roleKey}
                 onClick={() => setRoleFilter(roleKey)}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-black tracking-tight transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                  active
-                    ? 'bg-primary text-black shadow-md shadow-primary/20'
-                    : 'bg-surface text-foreground/60 hover:text-foreground border border-foreground/10'
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-black tracking-tight transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${active
+                  ? 'bg-primary text-black shadow-md shadow-primary/20'
+                  : 'bg-surface text-foreground/60 hover:text-foreground border border-foreground/10'
+                  }`}
               >
                 <span>{roleKey === 'ALL' ? 'All' : roleKey.charAt(0) + roleKey.slice(1).toLowerCase()}</span>
-                <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
-                  active ? 'bg-black/20 text-black font-extrabold' : 'bg-foreground/10 text-foreground/60'
-                }`}>
+                <span className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${active ? 'bg-black/20 text-black font-extrabold' : 'bg-foreground/10 text-foreground/60'
+                  }`}>
                   {count}
                 </span>
               </button>
@@ -782,7 +779,7 @@ export default function MembersPage() {
             </div>
 
             {/* ── MOBILE VIEW: ULTRA-STYLISH APP-LIKE MEMBER CARDS ── */}
-            <div className="block md:hidden space-y-3">
+            <div className="block md:hidden space-y-2.5">
               {filteredMembers.map((member) => {
                 const roleUpper = (member.role || 'MEMBER').toUpperCase();
                 const isAdminRole = roleUpper === 'ADMIN' || roleUpper === 'OWNER';
@@ -820,15 +817,14 @@ export default function MembersPage() {
                           </h4>
                           <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider border ${
-                                isAdminRole
-                                  ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
-                                  : isCoachRole
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider border ${isAdminRole
+                                ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
+                                : isCoachRole
                                   ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
                                   : isStudentRole
-                                  ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
-                                  : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                              }`}
+                                    ? 'bg-blue-500/15 text-blue-400 border-blue-500/30'
+                                    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                }`}
                             >
                               {isAdminRole ? (
                                 <Shield className="w-2.5 h-2.5" />
@@ -947,11 +943,10 @@ export default function MembersPage() {
                     <Phone className="w-3.5 h-3.5 text-primary" />
                     <span>Athlete Mobile Number</span>
                   </label>
-                  <span className={`text-[10px] font-mono font-bold ${
-                    phoneInput.replace(/[^0-9]/g, '').length === 10
-                      ? 'text-primary'
-                      : 'text-foreground/40'
-                  }`}>
+                  <span className={`text-[10px] font-mono font-bold ${phoneInput.replace(/[^0-9]/g, '').length === 10
+                    ? 'text-primary'
+                    : 'text-foreground/40'
+                    }`}>
                     {phoneInput.replace(/[^0-9]/g, '').length}/10 digits
                   </span>
                 </div>
@@ -1088,11 +1083,10 @@ export default function MembersPage() {
                           key={r.value}
                           type="button"
                           onClick={() => setSelectedRole(r.value)}
-                          className={`p-3 rounded-2xl border text-xs font-bold transition-all flex items-center justify-between gap-2 active:scale-95 cursor-pointer shadow-2xs ${
-                            isSelected
-                              ? 'bg-primary text-black font-black border-primary shadow-sm'
-                              : 'text-foreground/70 hover:text-foreground'
-                          }`}
+                          className={`p-3 rounded-2xl border text-xs font-bold transition-all flex items-center justify-between gap-2 active:scale-95 cursor-pointer shadow-2xs ${isSelected
+                            ? 'bg-primary text-black font-black border-primary shadow-sm'
+                            : 'text-foreground/70 hover:text-foreground'
+                            }`}
                           style={{
                             backgroundColor: isSelected ? undefined : 'var(--athlon-surface)',
                             borderColor: isSelected ? undefined : 'var(--athlon-border)',
@@ -1226,11 +1220,10 @@ export default function MembersPage() {
             <div className="p-5 sm:p-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div
-                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${
-                    alertModal.variant === 'danger' || alertModal.variant === 'error'
-                      ? 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
-                      : 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400'
-                  }`}
+                  className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${alertModal.variant === 'danger' || alertModal.variant === 'error'
+                    ? 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
+                    : 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400'
+                    }`}
                 >
                   <AlertCircle className="w-5 h-5" />
                 </div>

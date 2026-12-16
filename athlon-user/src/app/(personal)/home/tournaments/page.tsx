@@ -92,10 +92,12 @@ export default function TournamentsPage() {
       if (userOrgsRes.status === 'fulfilled' && userOrgsRes.value) {
         const orgVal = userOrgsRes.value as any;
         const orgList = Array.isArray(orgVal) ? orgVal : Array.isArray(orgVal?.data) ? orgVal.data : [];
-        const academyOrgs = orgList.filter((o: any) => o.type === 'ACADEMY' || !o.type);
-        if (academyOrgs.length > 0) {
+        const internalOrgs = orgList.filter(
+          (o: any) => o.type === 'ACADEMY' || o.type === 'CLUB' || !o.type
+        );
+        if (internalOrgs.length > 0) {
           const orgTournsResults = await Promise.allSettled(
-            academyOrgs.map((o: any) => TournamentService.getByOrg(o.uuid || o.organizationUuid))
+            internalOrgs.map((o: any) => TournamentService.getByOrg(o.uuid || o.organizationUuid))
           );
           const internalTourns: Tournament[] = [];
           orgTournsResults.forEach((r) => {
@@ -125,7 +127,7 @@ export default function TournamentsPage() {
 
   const tabs = [
     { id: 'all', label: 'All Events', count: tournaments.length + championships.length + academyTournaments.length + announcements.length },
-    ...(academyTournaments.length > 0 ? [{ id: 'academy', label: 'My Academy Events', count: academyTournaments.length }] : []),
+    ...(academyTournaments.length > 0 ? [{ id: 'academy', label: 'Club & Academy', count: academyTournaments.length }] : []),
     { id: 'announcements', label: 'Community Flyers', count: announcements.length },
     { id: 'championships', label: 'Team Championships', count: championships.length },
     { id: 'tournaments', label: 'Tournaments', count: tournaments.length },
@@ -137,7 +139,7 @@ export default function TournamentsPage() {
   const mobileTabs = [
     { id: 'all', label: 'All' },
     { id: 'announcements', label: 'Flyers' },
-    ...(academyTournaments.length > 0 ? [{ id: 'academy', label: 'Academy' }] : []),
+    ...(academyTournaments.length > 0 ? [{ id: 'academy', label: 'My Club' }] : []),
     { id: 'upcoming', label: 'Upcoming' },
     { id: 'championships', label: 'Championships' },
     { id: 'live', label: 'Live' },

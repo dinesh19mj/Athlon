@@ -66,6 +66,7 @@ import { ClubInventoryService, InventorySummary, ClubInventoryItem, AdjustStockP
 import { OrganizerInventoryService, OrganizerInventorySummary } from '@/lib/api/organizerInventory';
 import { TournamentService, Tournament, RegistrationService, Registration, RegistrationPlayer } from '@/lib/api/tournaments';
 import { ClubMatchService, ClubMatch } from '@/lib/api/clubMatch';
+import { ClubAttendanceService, AttendanceSummary } from '@/lib/api/clubAttendance';
 import { UserService } from '@/lib/api/user';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { OrganizerRegistrationCard } from '@/components/organizer/OrganizerRegistrationCard';
@@ -997,6 +998,7 @@ export default function OrganizationDashboard() {
   const [venueFacilities, setVenueFacilities] = useState<FacilityDto[]>([]);
   const [venueBookings, setVenueBookings] = useState<BookingDto[]>([]);
   const [venueTotalRevenue, setVenueTotalRevenue] = useState<number>(0);
+  const [todayAttendanceSummary, setTodayAttendanceSummary] = useState<AttendanceSummary | null>(null);
 
   const [communityDetails, setCommunityDetails] = useState<CommunityResponse | null>(null);
   const [communitySessions, setCommunitySessions] = useState<SessionResponse[]>([]);
@@ -1174,6 +1176,9 @@ export default function OrganizationDashboard() {
           .catch(() => { });
       }
 
+      const nowLocal = new Date();
+      const todayLocalStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+
       Promise.allSettled([
         ClubFinanceService.getSummary(org.id),
         OrganizationService.getMembers(org.id),
@@ -1190,7 +1195,12 @@ export default function OrganizationDashboard() {
         OrganizationService.getProfileByOrgUuid(org.id).catch(() => null),
         (org.type === 'ORGANIZER' || org.type === 'ASSOCIATION') ? OrganizerInventoryService.getSummary(org.id).catch(() => null) : Promise.resolve(null),
         org.type === 'COMMUNITY' ? CommunityService.getCommunity(org.id).catch(() => null) : Promise.resolve(null),
-      ]).then(([finRes, memRes, invRes, itemsRes, tournRes, acadRes, studRes, coachRes, matchesRes, coachDashRes, coachSchedRes, coachTrainRes, profRes, orgInvRes, commRes]) => {
+        org.type === 'CLUB' ? ClubAttendanceService.getSummary(org.id, todayLocalStr).catch(() => null) : Promise.resolve(null),
+      ]).then(([finRes, memRes, invRes, itemsRes, tournRes, acadRes, studRes, coachRes, matchesRes, coachDashRes, coachSchedRes, coachTrainRes, profRes, orgInvRes, commRes, clubAttRes]) => {
+        if (clubAttRes && clubAttRes.status === 'fulfilled' && clubAttRes.value) {
+          const attSum = (clubAttRes.value as any)?.data || clubAttRes.value;
+          if (attSum) setTodayAttendanceSummary(attSum as AttendanceSummary);
+        }
         if (commRes && commRes.status === 'fulfilled' && commRes.value) {
           const c = (commRes.value as any)?.data || commRes.value;
           if (c) setCommunityDetails(c as CommunityResponse);
@@ -2488,9 +2498,9 @@ export default function OrganizationDashboard() {
                     )}
                   </Link>
 
-                  {/* 2. Top Rank / Leaderboard */}
+                  {/* 2. Today's Attendance */}
                   <Link
-                    href={`/org/${org.id}/leaderboard`}
+                    href={`/org/${org.id}/attendance`}
                     className="flex flex-col items-center justify-center py-2 px-1 gap-0.5 hover:opacity-80 transition-opacity text-center"
                     style={{ borderColor: 'var(--athlon-border)' }}
                   >
@@ -2498,19 +2508,19 @@ export default function OrganizationDashboard() {
                       className="flex items-center gap-1 text-[8px] font-extrabold tracking-wider uppercase"
                       style={{ color: 'var(--athlon-text-muted)' }}
                     >
-                      <Trophy className="w-2.5 h-2.5 text-amber-400 shrink-0" />
-                      <span className="truncate">RANK #1</span>
+                      <UserCheck className="w-2.5 h-2.5 text-primary shrink-0" />
+                      <span className="truncate">ATTENDANCE</span>
                     </div>
                     {loadingMetrics ? (
                       <div className="h-4 w-8 bg-foreground/10 rounded animate-pulse my-0.5" />
                     ) : (
                       <div
-                        className="font-black text-xs leading-tight flex items-baseline gap-1 truncate max-w-[90px]"
+                        className="font-black text-xs leading-tight flex items-baseline gap-1"
                         style={{ color: 'var(--athlon-text)' }}
                       >
-                        <span className="truncate">{allTimeTopThree[0]?.fullName?.split(' ')[0] || 'Top 3'}</span>
-                        <span className="text-[7.5px] text-amber-500 font-bold shrink-0">
-                          {allTimeTopThree[0]?.points ? `${allTimeTopThree[0].points} pts` : '🏆'}
+                        <span>{todayAttendanceSummary?.presentCount ?? 0}</span>
+                        <span className="text-[7.5px] text-primary font-semibold shrink-0">
+                          Today
                         </span>
                       </div>
                     )}

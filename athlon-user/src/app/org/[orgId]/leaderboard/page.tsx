@@ -244,10 +244,7 @@ export default function LeaderboardPage() {
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-background">
-      {/* Background Glow */}
-      <div className="absolute top-0 left-0 right-0 h-[45vh] bg-gradient-to-b from-primary/10 via-background to-background pointer-events-none" />
-
-      <div className="relative p-6 md:p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500 pb-20">
+      <div className="relative px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-3.5 md:space-y-6 animate-in fade-in duration-500">
         {/* ── HEADER SECTION (DESKTOP) ── */}
         <div className="hidden md:flex md:items-end justify-between gap-6 pt-2">
           <div>
@@ -281,24 +278,41 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
-        {/* ── HEADER SECTION (MOBILE APP-LIKE COMPACT BAR) ── */}
-        <div className="flex md:hidden flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-black text-foreground tracking-tight">Leaderboard</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-400 border border-blue-500/25 shrink-0 flex items-center gap-1">
-                  <span>{AVAILABLE_SPORTS_ICONS[clubSport] || '🏅'}</span>
-                  <span>{clubSport}</span>
-                </span>
-              </div>
-              <p className="text-xs text-foreground/50 mt-0.5 truncate">
-                {isAllTime
-                  ? 'All-Time Club Standings'
-                  : new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
-                {' • '}{org?.name || 'Club'}
-              </p>
+        {/* ── HEADER SECTION (MOBILE COMPACT CARD) ── */}
+        <div
+          className="flex md:hidden items-center justify-between gap-3 rounded-[20px] border px-4 py-3 shadow-xs !mt-0"
+          style={{
+            backgroundColor: 'var(--athlon-card)',
+            borderColor: 'var(--athlon-border)',
+          }}
+        >
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-black text-foreground tracking-tight leading-tight truncate">
+                Club Leaderboard
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
+                {activePlayers.length} Ranked
+              </span>
             </div>
+            <div className="flex items-center gap-1.5 mt-1 text-[11px] font-semibold text-muted-foreground truncate">
+              <span className="inline-flex items-center gap-1 text-primary font-bold shrink-0">
+                <span>{AVAILABLE_SPORTS_ICONS[clubSport] || '🏅'}</span>
+                <span>{clubSport}</span>
+              </span>
+              <span className="opacity-40">•</span>
+              <span className="truncate">
+                {isAllTime
+                  ? 'All-Time'
+                  : new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+              </span>
+              <span className="opacity-40">•</span>
+              <span className="truncate">{org?.name || 'Club'}</span>
+            </div>
+          </div>
+
+          <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-500 shrink-0">
+            <Trophy className="w-4 h-4" />
           </div>
         </div>
 
@@ -330,7 +344,7 @@ export default function LeaderboardPage() {
           <>
             {/* TOP 3 PODIUM ARENA */}
             {activePlayers.length > 0 ? (
-              <div className="flex justify-center items-end gap-2 sm:gap-4 md:gap-6 pt-2 sm:pt-4 pb-2 max-w-4xl mx-auto px-1 sm:px-2">
+              <div className="flex justify-center items-end gap-2 sm:gap-4 md:gap-6 pt-5 sm:pt-4 pb-0 max-w-4xl mx-auto px-0.5 sm:px-2">
                 {/* 2nd Place (Silver) */}
                 {topThree[1] && (
                   <div className="flex flex-col items-center w-1/3 max-w-[220px] group transition-all">
@@ -355,7 +369,7 @@ export default function LeaderboardPage() {
                         2ND
                       </div>
                     </div>
-                    <div className="w-full bg-gradient-to-b from-slate-500/10 to-surface border-t border-x border-slate-500/20 rounded-t-[22px] sm:rounded-t-[28px] h-[120px] sm:h-[180px] flex flex-col items-center justify-end pb-3 sm:pb-5 px-1.5 sm:px-2 text-center backdrop-blur-md">
+                    <div className="w-full bg-gradient-to-b from-slate-500/10 to-surface border-t border-x border-slate-500/20 rounded-t-[20px] sm:rounded-t-[28px] h-[96px] sm:h-[180px] flex flex-col items-center justify-end pb-2.5 sm:pb-5 px-1.5 sm:px-2 text-center backdrop-blur-md">
                       <h3 className="font-black text-foreground text-xs sm:text-sm md:text-base truncate w-full mb-0.5">
                         {topThree[1].fullName}
                       </h3>
@@ -393,7 +407,7 @@ export default function LeaderboardPage() {
                         1ST CHAMP
                       </div>
                     </div>
-                    <div className="w-full bg-gradient-to-b from-yellow-500/15 via-yellow-500/5 to-surface border-t border-x border-yellow-500/30 rounded-t-[26px] sm:rounded-t-[32px] h-[145px] sm:h-[220px] flex flex-col items-center justify-end pb-3.5 sm:pb-6 px-1.5 sm:px-2 text-center backdrop-blur-md relative overflow-hidden">
+                    <div className="w-full bg-gradient-to-b from-yellow-500/15 via-yellow-500/5 to-surface border-t border-x border-yellow-500/30 rounded-t-[22px] sm:rounded-t-[32px] h-[116px] sm:h-[220px] flex flex-col items-center justify-end pb-3 sm:pb-6 px-1.5 sm:px-2 text-center backdrop-blur-md relative overflow-hidden">
                       <h3 className="font-black text-foreground text-xs sm:text-base md:text-lg truncate w-full mb-0.5">
                         {topThree[0].fullName}
                       </h3>
@@ -431,7 +445,7 @@ export default function LeaderboardPage() {
                         3RD
                       </div>
                     </div>
-                    <div className="w-full bg-gradient-to-b from-amber-700/10 to-surface border-t border-x border-amber-700/20 rounded-t-[22px] sm:rounded-t-[28px] h-[105px] sm:h-[155px] flex flex-col items-center justify-end pb-3 sm:pb-5 px-1.5 sm:px-2 text-center backdrop-blur-md">
+                    <div className="w-full bg-gradient-to-b from-amber-700/10 to-surface border-t border-x border-amber-700/20 rounded-t-[20px] sm:rounded-t-[28px] h-[84px] sm:h-[155px] flex flex-col items-center justify-end pb-2.5 sm:pb-5 px-1.5 sm:px-2 text-center backdrop-blur-md">
                       <h3 className="font-black text-foreground text-xs sm:text-sm md:text-base truncate w-full mb-0.5">
                         {topThree[2].fullName}
                       </h3>
@@ -454,7 +468,7 @@ export default function LeaderboardPage() {
             )}
 
             {/* ── DATE NAVIGATION & CALENDAR BAR ── */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface border border-foreground/10 rounded-2xl p-3 sm:p-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
               {/* Left Side: Day Steppers & Date Picker */}
               <div className="flex items-center justify-between sm:justify-start gap-2">
                 <div className="flex items-center gap-1.5">
@@ -522,7 +536,7 @@ export default function LeaderboardPage() {
               </div>
             </div>
             {/* ── FILTER & SORT BAR ── */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface border border-foreground/10 rounded-2xl p-3 sm:p-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
               {/* Search Box */}
               <div className="relative flex-grow max-w-md">
                 <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />

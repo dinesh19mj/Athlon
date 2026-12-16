@@ -53,6 +53,7 @@ import {
   Registration,
 } from '@/lib/api/tournaments';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { OrganizationService } from '@/lib/api/organization';
 import { AthlonLogo } from '@/components/common/AthlonLogo';
 import { BracketViewer } from '@/components/tournaments/BracketViewer';
 import { StandingsTable, PoolStanding } from '@/components/tournaments/StandingsTable';
@@ -71,11 +72,13 @@ export default function PublicTournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'brackets' | 'standings' | 'matches'>('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [privateAccessDenied, setPrivateAccessDenied] = useState<'LOGIN_REQUIRED' | 'MEMBERS_ONLY' | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedGPay, setCopiedGPay] = useState(false);
   const [previewImage, setPreviewImage] = useState<{ src: string; title: string } | null>(null);
 
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const userUuid = useAuthStore((state) => state.userUuid);
 
   const handleCopyGPay = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -93,6 +96,36 @@ export default function PublicTournamentDetailsPage() {
         const res = await TournamentService.getById(tournamentUuid);
         if (res.data) {
           const tData = res.data;
+
+          // Gate PRIVATE internal club/academy tournaments to organization members only
+          if (tData.visibility === 'PRIVATE') {
+            if (!isAuthenticated || !userUuid) {
+              setPrivateAccessDenied('LOGIN_REQUIRED');
+              return;
+            }
+            try {
+              const userOrgsRes = await OrganizationService.getByUserUuid(userUuid);
+              const rawOrgs = (userOrgsRes as any)?.data ?? userOrgsRes;
+              const orgList: any[] = Array.isArray(rawOrgs) ? rawOrgs : [];
+              const targetOrgUuid = (tData.organizerUuid || '').toLowerCase();
+              const isMember =
+                Boolean(targetOrgUuid) &&
+                orgList.some(
+                  (o) =>
+                    String(o.uuid || o.organizationUuid || o.id || '').toLowerCase() ===
+                    targetOrgUuid
+                );
+              if (!isMember) {
+                setPrivateAccessDenied('MEMBERS_ONLY');
+                return;
+              }
+            } catch {
+              setPrivateAccessDenied('MEMBERS_ONLY');
+              return;
+            }
+          }
+
+          setPrivateAccessDenied(null);
           setTournament(tData);
 
           // Fetch registrations
@@ -137,7 +170,7 @@ export default function PublicTournamentDetailsPage() {
       }
     };
     fetchTournamentData();
-  }, [tournamentUuid]);
+  }, [tournamentUuid, isAuthenticated, userUuid]);
 
   // Periodic poll when on matches, brackets, or standings tab
   useEffect(() => {
@@ -191,6 +224,42 @@ export default function PublicTournamentDetailsPage() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4" />
         <p className="text-foreground/60 font-bold tracking-widest uppercase text-xs">Loading tournament details...</p>
+      </div>
+    );
+  }
+
+  if (privateAccessDenied) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center mb-4 text-primary">
+          <Lock className="w-7 h-7" />
+        </div>
+        <h1 className="text-xl font-black text-foreground mb-2">
+          {privateAccessDenied === 'LOGIN_REQUIRED'
+            ? 'Private Club Tournament'
+            : 'Club Members Only'}
+        </h1>
+        <p className="text-muted-foreground text-sm mb-6 max-w-sm leading-relaxed">
+          {privateAccessDenied === 'LOGIN_REQUIRED'
+            ? 'This internal tournament is exclusively visible to registered club members. Please sign in to verify your membership.'
+            : 'This private tournament is visible only to members of the hosting club.'}
+        </p>
+        <div className="flex items-center gap-3">
+          {privateAccessDenied === 'LOGIN_REQUIRED' && (
+            <Link
+              href={`/login?redirect=${encodeURIComponent(`/tournaments/${tournamentUuid}`)}`}
+              className="px-5 py-2.5 bg-primary text-primary-foreground rounded-xl font-black text-xs tracking-wide hover:brightness-110 transition-all"
+            >
+              Sign In
+            </Link>
+          )}
+          <button
+            onClick={() => router.push('/tournaments')}
+            className="px-5 py-2.5 bg-card border border-border rounded-xl font-bold text-xs hover:border-primary/50 transition-colors text-foreground cursor-pointer"
+          >
+            Browse Public Tournaments
+          </button>
+        </div>
       </div>
     );
   }
