@@ -46,6 +46,7 @@ import {
   BookingStatus,
   PaymentStatus
 } from '@/lib/api/venue';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenueBookingsPage() {
   const params = useParams();
@@ -378,95 +379,79 @@ export default function VenueBookingsPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 max-w-7xl mx-auto space-y-6">
       {/* ═════════════════════════════════════════════════════════
           MOBILE VIEW: TOUCH-FRIENDLY RESERVATIONS (< md)
       ══════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden space-y-3.5 pb-20">
-        {/* Compact Full-Width Editorial Header */}
-        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
-          {/* Row 1: Badge + Actions */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
-              <ClipboardList className="w-3 h-3" />
-              <span>Bookings &amp; Ledger</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh bookings"
-                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-              <button
-                onClick={() => {
-                  setGuestName('');
-                  setGuestPhone('');
-                  setBasePrice(500);
-                  setWalkinError(null);
-                  setIsWalkinModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Walk-In</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Full-Width Title & Subtitle */}
-          <div className="space-y-0.5">
-            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
-              Reservation Management
-            </h1>
-            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-              Check in players, log walk-ins &amp; settle court payments.
-            </p>
-          </div>
-
-          {/* Row 3: 3-Column Live Telemetry Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Bookings
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">{metrics.totalBookings}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">total</span>
+      <div className="block md:hidden space-y-3.5 pb-28">
+        {/* Unified Hero + 3-Column Inline Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <ClipboardList className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Bookings
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  Check-ins, walk-ins &amp; settlements
+                </p>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Collected
-              </span>
-              <div className="text-sm font-black text-emerald-700 dark:text-emerald-400 font-mono mt-0.5 truncate">
+
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              aria-label="Refresh bookings"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all shrink-0"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
+          </div>
+
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {metrics.totalBookings}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Bookings
+              </div>
+            </div>
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
                 ₹{metrics.paidRevenue.toLocaleString('en-IN')}
               </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Collected
+              </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Pending
-              </span>
-              <div className="text-sm font-black text-amber-700 dark:text-amber-400 font-mono mt-0.5 truncate">
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-amber-600 dark:text-amber-400 leading-none tabular-nums truncate">
                 ₹{metrics.pendingRevenue.toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Pending
               </div>
             </div>
           </div>
         </div>
 
-        {/* Compact Search & Status Pills */}
-        <div className="rounded-[20px] bg-card border border-border/80 p-3 shadow-xs space-y-2.5">
+        {/* Inline Search & Status Pills */}
+        <div className="space-y-2.5">
           <div className="relative w-full">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
             <input
               type="text"
               placeholder="Search booking #, player, phone..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface border border-border/70 text-xs font-medium text-foreground outline-none focus:border-primary"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-semibold text-foreground placeholder:text-foreground/40 outline-none focus:border-primary/60 shadow-xs"
             />
           </div>
 
@@ -483,16 +468,16 @@ export default function VenueBookingsPage() {
                 <button
                   key={st.id}
                   onClick={() => setStatusFilter(st.id)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     isActive
-                      ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
-                      : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
                   }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                      isActive ? 'bg-black/15 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+                      isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
                     }`}
                   >
                     {st.count}
@@ -661,6 +646,20 @@ export default function VenueBookingsPage() {
             })}
           </div>
         )}
+
+        {/* Mobile Walk-In FAB */}
+        <Athlon3DFAB
+          onClick={() => {
+            setGuestName('');
+            setGuestPhone('');
+            setBasePrice(500);
+            setWalkinError(null);
+            setIsWalkinModalOpen(true);
+          }}
+          label="Walk-In"
+          title="Add Walk-In Booking"
+          ariaLabel="Add Walk-In Booking"
+        />
       </div>
 
       {/* ═════════════════════════════════════════════════════════

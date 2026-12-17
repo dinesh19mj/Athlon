@@ -48,6 +48,7 @@ import {
   ReservationStatus
 } from '@/lib/api/venue';
 import { useVenueEntitlementsStore } from '@/store/useVenueEntitlementsStore';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenueRecurringPage() {
   const params = useParams();
@@ -435,77 +436,65 @@ export default function VenueRecurringPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 max-w-7xl mx-auto space-y-6">
 
       {/* ========================================================================= */}
       {/* 1. MOBILE VIEW (block md:hidden)                                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden space-y-4 pb-20">
-        {/* Compact Full-Width Editorial Header */}
-        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
-          {/* Row 1: Badge + Actions */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
-              <Layers className="w-3 h-3" />
-              <span>Recurring Series</span>
+      <div className="block md:hidden space-y-3.5 pb-28">
+        {/* Unified Hero + 3-Column Inline Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Layers className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Recurring Reservations
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  Weekly batches, clubs &amp; coaching
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh series"
-                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-              <button
-                onClick={handleOpenCreateSeriesModal}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>New Series</span>
-              </button>
-            </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              aria-label="Refresh series"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all shrink-0"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
           </div>
 
-          {/* Row 2: Full-Width Title & Subtitle */}
-          <div className="space-y-0.5">
-            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
-              Recurring Reservations
-            </h1>
-            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-              Automate weekly academy batches, club sessions &amp; coaching blocks with conflict checks.
-            </p>
-          </div>
-
-          {/* Row 3: 3-Column Live Telemetry Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {metrics.activeCount}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Active
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">{metrics.activeCount}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">series</span>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {metrics.weeklyHours}h
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Weekly
-              </span>
-              <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-sm font-black text-primary font-mono">{metrics.weeklyHours}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">hrs</span>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {metrics.activeCourtsUtilized}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Courts
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">{metrics.activeCourtsUtilized}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">in use</span>
               </div>
             </div>
           </div>
@@ -519,15 +508,15 @@ export default function VenueRecurringPage() {
             ))}
           </div>
         ) : seriesList.length === 0 ? (
-          <div className="rounded-[22px] bg-card border border-border/80 p-5 shadow-sm space-y-4">
+          <div className="rounded-[22px] bg-card border border-border/80 p-5 shadow-xs space-y-4">
             <div className="text-center space-y-1.5">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
                 <Layers className="w-5 h-5" />
               </div>
-              <h3 className="text-base font-black text-foreground tracking-tight">
+              <h3 className="text-sm font-black text-foreground tracking-tight">
                 No Recurring Series Yet
               </h3>
-              <p className="text-xs text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
+              <p className="text-xs text-foreground/55 max-w-[260px] mx-auto leading-relaxed">
                 Lock in repeating weekly court slots for academies, clubs, or regular players.
               </p>
             </div>
@@ -545,27 +534,29 @@ export default function VenueRecurringPage() {
                     key={item.label}
                     type="button"
                     onClick={handleOpenCreateSeriesModal}
-                    className="p-2.5 rounded-xl bg-surface/75 hover:bg-surface border border-border/70 hover:border-primary/40 flex flex-col items-center text-center gap-1.5 transition-all active:scale-[0.98]"
+                    className="p-2.5 rounded-2xl bg-surface/65 hover:bg-surface border border-border/75 hover:border-primary/40 flex flex-col items-center text-center gap-1.5 transition-all active:scale-[0.98]"
                   >
-                    <span className={`w-8 h-8 rounded-lg border flex items-center justify-center ${item.tint}`}>
+                    <span className={`w-8 h-8 rounded-xl border flex items-center justify-center ${item.tint}`}>
                       <Icon className="w-4 h-4" />
                     </span>
                     <div>
                       <div className="text-[11px] font-black text-foreground leading-tight">{item.label}</div>
-                      <div className="text-[9px] font-semibold text-muted-foreground mt-0.5">{item.sub}</div>
+                      <div className="text-[9px] font-semibold text-foreground/55 mt-0.5">{item.sub}</div>
                     </div>
                   </button>
                 );
               })}
             </div>
 
-            <button
-              onClick={handleOpenCreateSeriesModal}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-primary/25"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Create Recurring Series</span>
-            </button>
+            <div className="text-center pt-0.5">
+              <button
+                onClick={handleOpenCreateSeriesModal}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 px-5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-sm"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Create Series</span>
+              </button>
+            </div>
           </div>
         ) : (
           <div className="space-y-3">
@@ -589,13 +580,12 @@ export default function VenueRecurringPage() {
                       </span>
 
                       <span
-                        className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider ${
-                          isCancelled
+                        className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider ${isCancelled
                             ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
                             : isPaused
-                            ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
-                            : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                        }`}
+                              ? 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                              : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                          }`}
                       >
                         {s.status}
                       </span>
@@ -670,6 +660,14 @@ export default function VenueRecurringPage() {
             })}
           </div>
         )}
+
+        {/* Mobile New Series FAB */}
+        <Athlon3DFAB
+          onClick={handleOpenCreateSeriesModal}
+          label="New Series"
+          title="Create Recurring Series"
+          ariaLabel="Create Recurring Series"
+        />
       </div>
 
       {/* ========================================================================= */}
@@ -816,11 +814,10 @@ export default function VenueRecurringPage() {
                 <button
                   key={tab.key}
                   onClick={() => setDesktopTypeFilter(tab.key)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                    desktopTypeFilter === tab.key
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${desktopTypeFilter === tab.key
                       ? 'bg-primary text-black shadow-sm'
                       : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -864,22 +861,20 @@ export default function VenueRecurringPage() {
             <div className="flex items-center p-0.5 bg-background border border-border/80 rounded-xl">
               <button
                 onClick={() => setDesktopViewMode('cards')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  desktopViewMode === 'cards'
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'cards'
                     ? 'bg-white/10 text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
-                }`}
+                  }`}
                 title="Cards View"
               >
                 <Layers className="w-3.5 h-3.5" /> Grid
               </button>
               <button
                 onClick={() => setDesktopViewMode('table')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
-                  desktopViewMode === 'table'
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'table'
                     ? 'bg-white/10 text-foreground'
                     : 'text-muted-foreground hover:text-foreground'
-                }`}
+                  }`}
                 title="Ledger Table"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" /> Table
@@ -949,11 +944,10 @@ export default function VenueRecurringPage() {
               return (
                 <div
                   key={s.recurringReservationId}
-                  className={`group relative p-5 rounded-3xl bg-card border transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-lg ${
-                    s.status === 'ACTIVE'
+                  className={`group relative p-5 rounded-3xl bg-card border transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-lg ${s.status === 'ACTIVE'
                       ? 'border-border/80 hover:border-primary/50'
                       : 'border-border/40 opacity-75 hover:opacity-100 hover:border-amber-500/40'
-                  }`}
+                    }`}
                 >
                   <div className="space-y-4">
                     {/* Top Row: Type Pill + Facility + Status Badge */}
@@ -975,11 +969,10 @@ export default function VenueRecurringPage() {
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1.5 shrink-0 ${
-                          s.status === 'ACTIVE'
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1.5 shrink-0 ${s.status === 'ACTIVE'
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                             : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                        }`}
+                          }`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
                         {s.status}
@@ -1011,11 +1004,10 @@ export default function VenueRecurringPage() {
                           return (
                             <div
                               key={d.key}
-                              className={`py-1 text-center rounded-lg text-[10px] font-black transition-all ${
-                                isActive
+                              className={`py-1 text-center rounded-lg text-[10px] font-black transition-all ${isActive
                                   ? 'bg-primary/20 text-primary border border-primary/30 shadow-sm'
                                   : 'bg-white/[0.03] text-foreground/25 border border-transparent'
-                              }`}
+                                }`}
                               title={`${d.full}: ${isActive ? 'Scheduled' : 'Off'}`}
                             >
                               {d.label}
@@ -1049,11 +1041,10 @@ export default function VenueRecurringPage() {
                         onClick={() => handleToggleStatus(s)}
                         disabled={isUpdatingThis}
                         title={s.status === 'ACTIVE' ? 'Pause Cadence' : 'Resume Cadence'}
-                        className={`p-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1 ${
-                          s.status === 'ACTIVE'
+                        className={`p-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1 ${s.status === 'ACTIVE'
                             ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30'
                             : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                        }`}
+                          }`}
                       >
                         {isUpdatingThis ? (
                           <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -1154,11 +1145,10 @@ export default function VenueRecurringPage() {
                               return (
                                 <span
                                   key={d.key}
-                                  className={`w-5 h-5 rounded flex items-center justify-center text-[9px] font-black ${
-                                    isActive
+                                  className={`w-5 h-5 rounded flex items-center justify-center text-[9px] font-black ${isActive
                                       ? 'bg-primary/20 text-primary border border-primary/40'
                                       : 'bg-white/[0.03] text-foreground/20'
-                                  }`}
+                                    }`}
                                   title={`${d.full}: ${isActive ? 'Yes' : 'No'}`}
                                 >
                                   {d.label[0]}
@@ -1204,11 +1194,10 @@ export default function VenueRecurringPage() {
                         {/* Status */}
                         <td className="p-4">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border inline-flex items-center gap-1.5 ${
-                              s.status === 'ACTIVE'
+                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border inline-flex items-center gap-1.5 ${s.status === 'ACTIVE'
                                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
                                 : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                            }`}
+                              }`}
                           >
                             <span className={`w-1.5 h-1.5 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
                             {s.status}
@@ -1307,11 +1296,10 @@ export default function VenueRecurringPage() {
                 <button
                   onClick={() => handleToggleStatus(inspectedSeries)}
                   disabled={updatingStatusId === inspectedSeries.recurringReservationId}
-                  className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${
-                    inspectedSeries.status === 'ACTIVE'
+                  className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 ${inspectedSeries.status === 'ACTIVE'
                       ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20'
                       : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20'
-                  }`}
+                    }`}
                 >
                   {inspectedSeries.status === 'ACTIVE' ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   <span>{inspectedSeries.status === 'ACTIVE' ? 'Pause Cadence' : 'Activate Cadence'}</span>
@@ -1352,11 +1340,10 @@ export default function VenueRecurringPage() {
                     return (
                       <div
                         key={d.key}
-                        className={`py-2 text-center rounded-xl text-xs font-black transition-all ${
-                          isActive
+                        className={`py-2 text-center rounded-xl text-xs font-black transition-all ${isActive
                             ? 'bg-primary/20 text-primary border border-primary/40 shadow-sm'
                             : 'bg-white/[0.02] text-foreground/20 border border-transparent'
-                        }`}
+                          }`}
                       >
                         {d.label}
                       </div>
@@ -1599,11 +1586,10 @@ export default function VenueRecurringPage() {
                         type="button"
                         key={d.key}
                         onClick={() => toggleDay(d.key)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                          active
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${active
                             ? 'border-primary bg-primary/10 text-primary shadow-sm'
                             : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                        }`}
+                          }`}
                       >
                         {d.label}
                       </button>
@@ -1648,11 +1634,10 @@ export default function VenueRecurringPage() {
 
                 {conflictReport && (
                   <div
-                    className={`p-3 rounded-xl border text-xs space-y-2 ${
-                      conflictReport.hasConflicts
+                    className={`p-3 rounded-xl border text-xs space-y-2 ${conflictReport.hasConflicts
                         ? 'bg-red-500/10 border-red-500/30 text-red-400'
                         : 'bg-green-500/10 border-green-500/30 text-green-400'
-                    }`}
+                      }`}
                   >
                     <div className="font-bold flex items-center gap-2">
                       {conflictReport.hasConflicts ? (

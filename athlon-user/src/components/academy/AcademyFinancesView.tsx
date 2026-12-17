@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  DollarSign,
+  IndianRupee,
   TrendingUp,
   TrendingDown,
   Plus,
@@ -42,6 +42,7 @@ import {
 import { AcademyStudentService, AcademyStudent, AcademyBatch } from '@/lib/api/academyStudent';
 import { UserService } from '@/lib/api/user';
 import { usePermissions } from '@/hooks/use-permissions';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 interface AcademyFinancesViewProps {
   orgUuid: string;
@@ -339,7 +340,7 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
   }, [finances, summary]);
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="px-3.5 sm:px-6 md:px-8 pt-3 sm:pt-6 pb-28 md:pb-10 max-w-7xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-3 bg-emerald-900/90 border border-emerald-500/40 text-emerald-200 px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-300">
@@ -348,71 +349,32 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
         </div>
       )}
 
-      {/* ─── 1. HEADER SECTION ─── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shadow-sm shrink-0">
-              <DollarSign className="w-5 h-5" />
+      {/* ─── 1. UNIFIED HERO + TIMEFRAME + TELEMETRY CARD ─── */}
+      <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-5 pt-4 pb-3.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <IndianRupee className="w-5 h-5" />
             </div>
-            <div>
-              <h1 className="text-xl sm:text-3xl font-black text-foreground tracking-tight">
-                Academy Finances & Fees
+            <div className="min-w-0">
+              <h1 className="text-[17px] sm:text-xl font-black text-foreground tracking-tight leading-tight truncate">
+                Finances &amp; Fees
               </h1>
-              <p className="text-xs sm:text-sm text-foreground/60 font-medium">
-                Manage student tuition fees, operational expenses, coach payouts, and financial statement for {orgName}.
+              <p className="text-[11px] sm:text-xs text-foreground/55 font-semibold truncate mt-0.5">
+                {orgName} · Tuition, Payouts &amp; Accounts
               </p>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-end flex-wrap sm:flex-nowrap">
-          {/* Timeframe Switcher */}
-          <div
-            className="flex items-center p-1 rounded-2xl border bg-surface flex-grow sm:flex-grow-0 justify-center"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
-            <button
-              onClick={() => setTimeframeMode('ALL')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                timeframeMode === 'ALL'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-              }`}
-            >
-              All Time
-            </button>
-            <button
-              onClick={() => setTimeframeMode('THIS_MONTH')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                timeframeMode === 'THIS_MONTH'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-              }`}
-            >
-              This Month
-            </button>
-            <button
-              onClick={() => setTimeframeMode('TODAY')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                timeframeMode === 'TODAY'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-              }`}
-            >
-              Today
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => loadAllData(true)}
               disabled={refreshing}
-              className="p-2.5 rounded-xl bg-surface border text-foreground/70 hover:text-foreground hover:bg-foreground/5 transition-all shrink-0"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-primary flex items-center justify-center active:scale-95 transition-all disabled:opacity-50"
               title="Refresh Finances"
+              aria-label="Refresh finances"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
 
             {canManage && (
@@ -421,164 +383,120 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
                   resetForm();
                   setIsRecordModalOpen(true);
                 }}
-                className="flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl bg-primary text-black text-xs sm:text-sm font-black tracking-wide hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all shadow-sm active:scale-95 shrink-0"
               >
-                <Plus className="w-4 h-4 stroke-[3]" />
-                <span className="hidden sm:inline">Record Transaction</span>
-                <span className="sm:hidden">Add Entry</span>
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Record Transaction</span>
               </button>
             )}
           </div>
         </div>
-      </div>
 
-      {/* ─── 2. HERO KPI HUD METRICS ─── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-        {/* Total Revenue */}
-        <div
-          className="p-4 sm:p-5 rounded-[28px] border bg-surface shadow-sm relative overflow-hidden flex flex-col justify-between"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <ArrowUpRight className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-500/10">
-              Total Inflow
-            </span>
+        {/* Integrated Timeframe Switcher */}
+        <div className="px-4 sm:px-5 pb-3.5">
+          <div className="grid grid-cols-3 sm:inline-flex p-1 rounded-xl bg-surface/80 border border-border/70 gap-1">
+            <button
+              onClick={() => setTimeframeMode('ALL')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
+                timeframeMode === 'ALL'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              All Time
+            </button>
+            <button
+              onClick={() => setTimeframeMode('THIS_MONTH')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
+                timeframeMode === 'THIS_MONTH'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              This Month
+            </button>
+            <button
+              onClick={() => setTimeframeMode('TODAY')}
+              className={`px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all ${
+                timeframeMode === 'TODAY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/60 hover:text-foreground'
+              }`}
+            >
+              Today
+            </button>
           </div>
-          <div>
-            <div className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1">
-              Gross Revenue
-            </div>
-            <div className="text-xl sm:text-3xl font-black font-mono text-foreground truncate">
+        </div>
+
+        {/* 4-Column Inline Telemetry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
               ₹{Number(computedMetrics.totalIncome).toLocaleString('en-IN')}
             </div>
-            <div className="text-[11px] text-foreground/60 font-medium mt-1">
-              ₹{Number(computedMetrics.totalFeeCollected).toLocaleString('en-IN')} from student tuition
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Inflow
             </div>
           </div>
-        </div>
 
-        {/* Total Expenses */}
-        <div
-          className="p-4 sm:p-5 rounded-[28px] border bg-surface shadow-sm relative overflow-hidden flex flex-col justify-between"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 flex items-center justify-center">
-              <ArrowDownRight className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded-md bg-rose-500/10">
-              Total Outflow
-            </span>
-          </div>
-          <div>
-            <div className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1">
-              Academy Expenses
-            </div>
-            <div className="text-xl sm:text-3xl font-black font-mono text-foreground truncate">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-rose-600 dark:text-rose-400 leading-none tabular-nums truncate">
               ₹{Number(computedMetrics.totalExpense).toLocaleString('en-IN')}
             </div>
-            <div className="text-[11px] text-foreground/60 font-medium mt-1">
-              Coaches, courts & gear
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Outflow
             </div>
           </div>
-        </div>
 
-        {/* Net Cash Flow */}
-        <div
-          className="p-4 sm:p-5 rounded-[28px] border bg-surface shadow-sm relative overflow-hidden flex flex-col justify-between"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
             <div
-              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center ${
+              className={`text-[13px] sm:text-lg font-black leading-none tabular-nums truncate ${
                 computedMetrics.netBalance >= 0
-                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-              }`}
-            >
-              {computedMetrics.netBalance >= 0 ? <TrendingUp className="w-5 h-5" /> : <TrendingDown className="w-5 h-5" />}
-            </div>
-            <span
-              className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                computedMetrics.netBalance >= 0
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-              }`}
-            >
-              {computedMetrics.netBalance >= 0 ? 'Surplus' : 'Deficit'}
-            </span>
-          </div>
-          <div>
-            <div className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1">
-              Net Operating Balance
-            </div>
-            <div
-              className={`text-xl sm:text-3xl font-black font-mono truncate ${
-                computedMetrics.netBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-rose-600 dark:text-rose-400'
               }`}
             >
               {computedMetrics.netBalance >= 0 ? '+' : '-'}₹{Math.abs(computedMetrics.netBalance).toLocaleString('en-IN')}
             </div>
-            <div className="text-[11px] text-foreground/60 font-medium mt-1">
-              Operating cash flow
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              {computedMetrics.netBalance >= 0 ? 'Surplus' : 'Deficit'}
             </div>
           </div>
-        </div>
 
-        {/* Fee Payment Count */}
-        <div
-          className="p-4 sm:p-5 rounded-[28px] border bg-surface shadow-sm relative overflow-hidden flex flex-col justify-between"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="flex items-center justify-between mb-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-primary/15 text-primary border border-primary/30 flex items-center justify-center">
-              <Receipt className="w-5 h-5" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-primary px-2 py-0.5 rounded-md bg-primary/10">
-              Telemetry
-            </span>
-          </div>
-          <div>
-            <div className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mb-1">
-              Logged Transactions
-            </div>
-            <div className="text-xl sm:text-3xl font-black font-mono text-foreground">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-foreground leading-none tabular-nums">
               {computedMetrics.txCount}
             </div>
-            <div className="text-[11px] text-foreground/60 font-medium mt-1">
-              {computedMetrics.feeCount} student fee collections
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Entries
             </div>
           </div>
         </div>
       </div>
 
-      {/* ─── 3. SUB-NAVIGATION TABS (TRANSACTIONS / BREAKDOWN) ─── */}
-      <div
-        className="flex items-center gap-2 border-b pb-2 overflow-x-auto hide-scrollbar -mx-1 px-1"
-        style={{ borderColor: 'var(--athlon-border)' }}
-      >
+      {/* ─── 2. SEGMENTED SUB-NAVIGATION TABS ─── */}
+      <div className="grid grid-cols-2 sm:inline-flex p-1 rounded-2xl bg-card border border-border/80 shadow-xs gap-1">
         <button
           onClick={() => setActiveTab('TRANSACTIONS')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 ${
             activeTab === 'TRANSACTIONS'
-              ? 'bg-primary text-black shadow-md shadow-primary/20'
-              : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+              ? 'bg-primary text-primary-foreground shadow-xs'
+              : 'text-foreground/60 hover:text-foreground'
           }`}
         >
-          <FileText className="w-4 h-4" /> Financial Statement & Transactions ({filteredFinances.length})
+          <FileText className="w-3.5 h-3.5 shrink-0" />
+          <span>Ledger ({filteredFinances.length})</span>
         </button>
         <button
           onClick={() => setActiveTab('BREAKDOWN')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-black whitespace-nowrap shrink-0 transition-all flex items-center gap-2 ${
+          className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center justify-center gap-1.5 ${
             activeTab === 'BREAKDOWN'
-              ? 'bg-primary text-black shadow-md shadow-primary/20'
-              : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+              ? 'bg-primary text-primary-foreground shadow-xs'
+              : 'text-foreground/60 hover:text-foreground'
           }`}
         >
-          <PieChart className="w-4 h-4" /> Category & Batch Breakdown
+          <PieChart className="w-3.5 h-3.5 shrink-0" />
+          <span>Breakdown</span>
         </button>
       </div>
 
@@ -690,17 +608,17 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
             </div>
 
             {/* Dedicated Mobile Filters (visible on mobile only) */}
-            <div className="block sm:hidden space-y-2.5 w-full pt-1">
+            <div className="block sm:hidden space-y-2.5 w-full pt-0.5">
               {/* Type Switcher: Full Width Segmented Bar */}
               <div
-                className="grid grid-cols-3 p-1 rounded-2xl border bg-background gap-1"
+                className="grid grid-cols-3 p-1 rounded-xl border bg-surface/80 gap-1"
                 style={{ borderColor: 'var(--athlon-border)' }}
               >
                 <button
                   onClick={() => setTypeFilter('ALL')}
-                  className={`py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 ${
                     typeFilter === 'ALL'
-                      ? 'bg-primary text-black shadow-md shadow-primary/20'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-foreground/60 active:bg-foreground/5'
                   }`}
                 >
@@ -708,19 +626,19 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
                 </button>
                 <button
                   onClick={() => setTypeFilter('INCOME')}
-                  className={`py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 ${
                     typeFilter === 'INCOME'
-                      ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/20'
+                      ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-foreground/60 active:bg-foreground/5'
                   }`}
                 >
-                  <ArrowUpRight className="w-3.5 h-3.5 text-emerald-950 dark:text-emerald-900" /> Income
+                  <ArrowUpRight className="w-3.5 h-3.5" /> Income
                 </button>
                 <button
                   onClick={() => setTypeFilter('EXPENSE')}
-                  className={`py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 ${
+                  className={`py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center justify-center gap-1 ${
                     typeFilter === 'EXPENSE'
-                      ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
+                      ? 'bg-rose-600 text-white shadow-xs'
                       : 'text-foreground/60 active:bg-foreground/5'
                   }`}
                 >
@@ -735,12 +653,12 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
                   <select
                     value={batchFilter}
                     onChange={(e) => setBatchFilter(e.target.value)}
-                    className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-xl bg-background border text-[11px] font-black text-foreground focus:outline-none focus:border-primary truncate"
+                    className="w-full appearance-none pl-8 pr-7 py-2 rounded-xl bg-surface/80 border text-[11px] font-bold text-foreground focus:outline-none focus:border-primary truncate"
                     style={{ borderColor: 'var(--athlon-border)' }}
                   >
-                    <option value="ALL">All Batches</option>
+                    <option value="ALL" className="bg-card text-foreground">All Batches</option>
                     {batches.map((b) => (
-                      <option key={b.batchUuid} value={b.batchUuid}>
+                      <option key={b.batchUuid} value={b.batchUuid} className="bg-card text-foreground">
                         {b.batchName}
                       </option>
                     ))}
@@ -754,20 +672,20 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="w-full appearance-none pl-8 pr-7 py-2.5 rounded-xl bg-background border text-[11px] font-black text-foreground focus:outline-none focus:border-primary truncate"
+                    className="w-full appearance-none pl-8 pr-7 py-2 rounded-xl bg-surface/80 border text-[11px] font-bold text-foreground focus:outline-none focus:border-primary truncate"
                     style={{ borderColor: 'var(--athlon-border)' }}
                   >
-                    <option value="ALL">All Categories</option>
-                    <optgroup label="Income Categories">
+                    <option value="ALL" className="bg-card text-foreground">All Categories</option>
+                    <optgroup label="Income Categories" className="bg-card text-foreground">
                       {INCOME_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
+                        <option key={c} value={c} className="bg-card text-foreground">
                           {c}
                         </option>
                       ))}
                     </optgroup>
-                    <optgroup label="Expense Categories">
+                    <optgroup label="Expense Categories" className="bg-card text-foreground">
                       {EXPENSE_CATEGORIES.map((c) => (
-                        <option key={c} value={c}>
+                        <option key={c} value={c} className="bg-card text-foreground">
                           {c}
                         </option>
                       ))}
@@ -801,30 +719,31 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
           </div>
 
           {filteredFinances.length === 0 ? (
-            <div
-              className="p-12 text-center rounded-[32px] border bg-surface space-y-4"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="w-16 h-16 rounded-3xl bg-foreground/5 border border-foreground/10 mx-auto flex items-center justify-center text-foreground/40">
-                <Receipt className="w-8 h-8" />
+            <div className="py-10 px-5 text-center rounded-[22px] border border-border/80 bg-card shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-primary">
+                <Receipt className="w-6 h-6" />
               </div>
-              <div>
-                <h3 className="text-lg font-black text-foreground">No Financial Records Found</h3>
-                <p className="text-sm text-foreground/50 max-w-md mx-auto mt-1">
+              <div className="space-y-1">
+                <h3 className="text-sm sm:text-base font-black text-foreground">No Financial Records Yet</h3>
+                <p className="text-xs text-foreground/55 max-w-xs mx-auto leading-relaxed">
                   {searchTerm || typeFilter !== 'ALL' || batchFilter !== 'ALL' || categoryFilter !== 'ALL'
                     ? 'No transactions match the selected filters.'
-                    : 'Record student tuition fees, coaching payouts, or equipment expenses to begin telemetry.'}
+                    : 'Record student tuition fees, coaching payouts, or equipment expenses to start tracking.'}
                 </p>
               </div>
-              <button
-                onClick={() => {
-                  resetForm();
-                  setIsRecordModalOpen(true);
-                }}
-                className="px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:opacity-90 transition-all inline-flex items-center gap-1.5"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" /> Record First Entry
-              </button>
+              {canManage && (
+                <div className="pt-1">
+                  <button
+                    onClick={() => {
+                      resetForm();
+                      setIsRecordModalOpen(true);
+                    }}
+                    className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 active:scale-95 transition-all inline-flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Plus className="w-3.5 h-3.5 stroke-[2.5]" /> Record First Entry
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div
@@ -1119,7 +1038,7 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
             >
               <div>
                 <h3 className="text-lg font-black text-foreground flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-primary" /> Record Financial Entry
+                  <IndianRupee className="w-5 h-5 text-primary" /> Record Financial Entry
                 </h3>
                 <p className="text-xs text-foreground/60 font-medium mt-0.5">
                   Log student tuition fees or academy operational payouts
@@ -1523,6 +1442,21 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Mobile Floating Action Button */}
+      {canManage && (
+        <div className="md:hidden">
+          <Athlon3DFAB
+            onClick={() => {
+              resetForm();
+              setIsRecordModalOpen(true);
+            }}
+            label="Add Entry"
+            title="Record Transaction"
+            ariaLabel="Record Transaction"
+          />
         </div>
       )}
     </div>

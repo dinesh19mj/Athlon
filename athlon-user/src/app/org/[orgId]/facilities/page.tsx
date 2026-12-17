@@ -515,66 +515,117 @@ export default function FacilitiesPage() {
   const inMaintenanceCount = facilities.filter((f) => f.status === 'MAINTENANCE').length;
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY COMPACT MOBILE HEADER ── */}
-      <div
-        className="sticky top-0 z-30 px-4 py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-cyan-500/15 border border-cyan-500/25 flex items-center justify-center shrink-0">
-              <Layers className="w-3.5 h-3.5 text-cyan-400" />
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(successMsg || errorMsg) && (
+        <div className="space-y-2">
+          {successMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {successMsg}
             </div>
-            <div>
-              <h1 className="text-sm font-black text-foreground leading-none">Courts &amp; Turfs</h1>
-              <p className="text-[10px] text-foreground/45 mt-0.5">
-                {facilities.length} court{facilities.length !== 1 ? 's' : ''} • {org?.name}
+          )}
+          {errorMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {errorMsg}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/12 border border-cyan-500/25 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
+              <Layers className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
+                Courts &amp; Turfs
+              </h1>
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {org?.name || 'Academy'} • {facilities.length} court{facilities.length !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
 
           <Link
             href={`/org/${orgId}/centres`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
           >
             <Building2 className="w-3 h-3 text-primary" />
-            Campuses ({centres.length})
+            <span>Campuses</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-primary/12 text-primary font-mono text-[10px] font-black">
+              {centres.length}
+            </span>
           </Link>
         </div>
 
-        {/* Search */}
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-cyan-600 dark:text-cyan-400 leading-tight">
+              {totalActiveUnits}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Active
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {inMaintenanceCount}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Maintenance
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {facilities.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Total Courts
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SEARCH & FILTER CONTROLS ── */}
+      <div className="space-y-2.5">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/35" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search court, surface, sport, campus..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs text-foreground placeholder:text-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-            style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Horizontal Sport Chips Filter */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5 hide-scrollbar">
+        {/* Sport Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedSport('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
               selectedSport === 'ALL'
-                ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
             }`}
           >
             All Sports ({facilities.length})
@@ -582,23 +633,28 @@ export default function FacilitiesPage() {
 
           {sportOptions.map((sport) => {
             const count = facilities.filter((f) => f.sportType === sport.value).length;
+            const active = selectedSport === sport.value;
             return (
               <button
                 key={sport.value}
                 type="button"
                 onClick={() => setSelectedSport(sport.value)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
-                  selectedSport === sport.value
-                    ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                    : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
+                  active
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
                 <span>{sport.emoji}</span>
                 <span>{sport.name}</span>
                 {count > 0 && (
-                  <span className={`text-[9px] px-1 rounded-full ${
-                    selectedSport === sport.value ? 'bg-black/20 text-black' : 'bg-white/10 text-foreground/50'
-                  }`}>
+                  <span
+                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      active
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-muted-foreground'
+                    }`}
+                  >
                     {count}
                   </span>
                 )}
@@ -607,15 +663,15 @@ export default function FacilitiesPage() {
           })}
         </div>
 
-        {/* Campus Filter Chip (if multiple) */}
+        {/* Campus Filter Chips (if multiple) */}
         {centres.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedCentre('')}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition shrink-0 border ${
+              className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition-all shrink-0 border cursor-pointer ${
                 selectedCentre === ''
-                  ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
-                  : 'bg-white/[0.02] text-foreground/40 border-white/5'
+                  ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/35'
+                  : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
               }`}
             >
               All Campuses
@@ -624,10 +680,10 @@ export default function FacilitiesPage() {
               <button
                 key={c.centreUuid}
                 onClick={() => setSelectedCentre(c.centreUuid)}
-                className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition shrink-0 border truncate max-w-[150px] ${
+                className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition-all shrink-0 border truncate max-w-[160px] cursor-pointer ${
                   selectedCentre === c.centreUuid
-                    ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30 font-bold'
-                    : 'bg-white/[0.02] text-foreground/40 border-white/5'
+                    ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/35'
+                    : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
                 }`}
               >
                 {c.name}
@@ -637,84 +693,57 @@ export default function FacilitiesPage() {
         )}
       </div>
 
-      {/* ── TOAST NOTIFICATIONS ── */}
-      <div className="px-4 space-y-2 pt-3">
-        {successMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            {successMsg}
-          </div>
-        )}
-        {errorMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            {errorMsg}
-          </div>
-        )}
-      </div>
-
       {/* ── CONTENT ── */}
-      <div className="px-4 pt-3 space-y-3">
-
-        {/* Telemetry Micro-Pills */}
-        {!loading && facilities.length > 0 && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-cyan-400">{totalActiveUnits}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Active</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-amber-400">{inMaintenanceCount}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Maintenance</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{facilities.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Total Courts</div>
-            </div>
-          </div>
-        )}
-
+      <div className="space-y-3">
         {/* Count hint */}
         {!loading && filteredFacilities.length > 0 && (
-          <p className="text-[10px] text-foreground/35 font-medium px-1">
+          <p className="text-[11px] text-muted-foreground font-semibold px-1">
             Showing {filteredFacilities.length} of {facilities.length}
           </p>
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[280px] gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-              <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-cyan-600 dark:text-cyan-400" />
             </div>
-            <p className="text-[11px] text-foreground/40 font-medium">Loading courts &amp; turfs…</p>
+            <p className="text-xs text-muted-foreground font-semibold">Loading courts &amp; turfs…</p>
           </div>
         ) : filteredFacilities.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[260px] text-center space-y-3 px-6">
-            <div className="w-14 h-14 rounded-2xl bg-card border border-border flex items-center justify-center text-2xl">
-              🏟️
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-cyan-500/12 border border-cyan-500/25 flex items-center justify-center text-cyan-600 dark:text-cyan-400">
+              <Layers className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">No courts or turfs found</p>
-              <p className="text-xs text-foreground/45 mt-1">
-                {searchTerm
-                  ? 'Try a different filter or search query.'
-                  : 'Tap + to add your first court or turf unit.'}
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchTerm || selectedSport !== 'ALL'
+                  ? 'No matching courts or turfs'
+                  : 'No courts or turfs added yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {searchTerm || selectedSport !== 'ALL'
+                  ? 'Try adjusting your search query or clearing sport filters.'
+                  : 'Add your first court or turf unit to assign coaching batches and training timetables.'}
               </p>
             </div>
             {!searchTerm && canManage && (
               <button
                 onClick={openCreateModal}
-                className="px-5 py-2.5 bg-primary text-black text-xs font-extrabold rounded-2xl shadow-lg shadow-primary/25 active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-black rounded-xl shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                + Add Court / Unit
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Add Court / Unit</span>
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredFacilities.map((facility) => {
               const isExpanded = expandedId === facility.facilityUuid;
               const emoji = getSportEmoji(facility.sportType);
@@ -722,45 +751,44 @@ export default function FacilitiesPage() {
               return (
                 <div
                   key={facility.facilityUuid}
-                  className="rounded-2xl border overflow-hidden transition-all"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* ── Card Header (always visible) ── */}
                   <button
-                    className="w-full text-left p-4 flex items-start justify-between gap-3 active:bg-white/[0.02] transition"
+                    className="w-full text-left p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-surface/40 transition cursor-pointer"
                     onClick={() => setExpandedId(isExpanded ? null : facility.facilityUuid)}
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      {/* Sport Emoji Icon */}
                       <div className="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center shrink-0 text-xl">
                         {emoji}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-extrabold text-foreground truncate leading-tight">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-foreground truncate leading-tight">
                             {facility.name}
                           </span>
                           <span
                             className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase shrink-0 ${
                               facility.status === 'ACTIVE'
-                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
                                 : facility.status === 'MAINTENANCE'
-                                ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                : 'bg-white/5 text-foreground/40 border border-white/10'
+                                ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border border-amber-500/25'
+                                : 'bg-surface text-muted-foreground border border-border/80'
                             }`}
                           >
                             {facility.status}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-foreground/50">
-                          <span className="flex items-center gap-1 truncate">
-                            <MapPin className="w-3 h-3 text-cyan-400 shrink-0" />
+                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-muted-foreground">
+                          <span className="flex items-center gap-1 truncate font-medium">
+                            <MapPin className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
                             {facility.centreName || 'Main Hub'}
                           </span>
                           {facility.surfaceType && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-foreground/60 border border-white/10 truncate">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-surface text-foreground/75 border border-border/80 truncate font-semibold">
                               {facility.surfaceType}
                             </span>
                           )}
@@ -768,27 +796,27 @@ export default function FacilitiesPage() {
                       </div>
                     </div>
 
-                    <div className="shrink-0 text-foreground/30">
+                    <div className="shrink-0 text-muted-foreground mt-1">
                       {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </div>
                   </button>
 
                   {/* ── Quick Spec Strip (always visible) ── */}
                   <div
-                    className="grid grid-cols-2 divide-x divide-white/5 border-t text-center"
+                    className="grid grid-cols-2 divide-x divide-border/60 border-t bg-surface/45 text-center"
                     style={{ borderColor: 'var(--athlon-border)' }}
                   >
                     <div className="py-2 px-2">
-                      <div className="text-xs font-extrabold text-cyan-400 truncate">
+                      <div className="text-xs font-extrabold text-cyan-600 dark:text-cyan-400 truncate">
                         {facility.surfaceType || 'Standard Surface'}
                       </div>
-                      <div className="text-[8px] text-foreground/40 font-bold uppercase tracking-wide">Surface Specs</div>
+                      <div className="text-[8.5px] text-muted-foreground font-bold uppercase tracking-wide">Surface Specs</div>
                     </div>
                     <div className="py-2 px-2">
-                      <div className="text-xs font-extrabold text-indigo-400 font-mono">
+                      <div className="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 font-mono">
                         {facility.activeBatchesCount ?? 0} Batches
                       </div>
-                      <div className="text-[8px] text-foreground/40 font-bold uppercase tracking-wide">Allocated Batches</div>
+                      <div className="text-[8.5px] text-muted-foreground font-bold uppercase tracking-wide">Allocated Batches</div>
                     </div>
                   </div>
 

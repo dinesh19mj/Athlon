@@ -266,152 +266,66 @@ export default function CommunitySessionsPage() {
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
       }}
     >
-      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-6 pt-1.5">
-        {/* ── HYPER-STYLISH ATHLETIC ARENA HERO (Theme Adaptive) ── */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4 sm:p-5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Stadium Floodlight Spotlights */}
-          <div
-            className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-40 dark:opacity-60 animate-pulse duration-1000 z-0"
-            style={{
-              background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.3) 40%, transparent 75%)',
-            }}
-          />
-
-          {/* Specular Sheen Arc */}
-          <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-3.5">
-            {/* Live Ticker Pill (Inside Hero, matching reference design) */}
-            <div className="flex items-center justify-between gap-2">
-              <div
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
-                style={{
-                  backgroundColor: 'var(--athlon-primary-soft)',
-                  borderColor: 'var(--athlon-primary)',
-                }}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span
-                    className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                    style={{ backgroundColor: 'var(--athlon-primary)' }}
-                  />
-                  <span
-                    className="relative inline-flex rounded-full h-2 w-2"
-                    style={{ backgroundColor: 'var(--athlon-primary)' }}
-                  />
-                </span>
-                <span className="text-[10px] font-black uppercase tracking-wider text-primary">
-                  Live RSVPs
-                </span>
+      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-2 pb-28">
+        {/* ── UNIFIED HERO + 3-COLUMN INLINE TELEMETRY CARD ── */}
+        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Calendar className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Let&apos;s Play Sessions
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  Court games, RSVPs &amp; roll call
+                </p>
               </div>
             </div>
 
-            {/* Title & Subtitle */}
-            <div className="space-y-1">
-              <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                <span>&quot;Let&apos;s Play&quot;</span>{' '}
-                <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                  Sessions
-                </span>
-              </h1>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                Weekly court games, player RSVPs &amp; roll call
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
-              <button
-                onClick={() => setShowCreateModal(true)}
-                className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary-foreground)',
-                  boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                }}
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Host Session</span>
-              </button>
-              <button
-                onClick={() => setFilterTab('THIS_WEEK')}
-                className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
-              >
-                <Calendar className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
-                <span>This Week</span>
-              </button>
-            </div>
-
-            {/* Live Telemetry Strip with Dynamic Counts */}
-            <div
-              className="grid grid-cols-3 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:brightness-110 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-foreground font-mono leading-none">
-                  {loading ? '...' : sessions.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Total Games
-                </span>
-              </div>
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Host Session</span>
+            </button>
+          </div>
 
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-primary font-mono leading-none">
-                  {loading ? '...' : totalGoing}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Active RSVPs
-                </span>
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {loading ? '—' : sessions.length}
               </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Games
+              </div>
+            </div>
 
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none">
-                  {loading ? '...' : (members.length || 1)}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Players
-                </span>
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {loading ? '—' : totalGoing}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                RSVPs
+              </div>
+            </div>
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
+                {loading ? '—' : (members.length || 1)}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Players
               </div>
             </div>
           </div>
         </section>
 
-        {/* ── Filter Tabs Track (Design System Section 4.3) ── */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-1 px-1">
+        {/* ── Filter Pills ── */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           {[
             { id: 'ALL', label: 'All Sessions' },
             { id: 'UPCOMING', label: 'Upcoming' },
@@ -422,15 +336,11 @@ export default function CommunitySessionsPage() {
               <button
                 key={tab.id}
                 onClick={() => setFilterTab(tab.id as any)}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border cursor-pointer active:scale-95 ${isSelected
-                  ? 'border-primary shadow-[0_2px_12px_var(--athlon-primary-glow)] font-black'
-                  : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
-                  }`}
-                style={{
-                  backgroundColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                  borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                  color: isSelected ? 'var(--athlon-primary-foreground)' : undefined,
-                }}
+                className={`shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all border cursor-pointer active:scale-95 ${
+                  isSelected
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
+                }`}
               >
                 {tab.label}
               </button>
@@ -438,14 +348,14 @@ export default function CommunitySessionsPage() {
           })}
         </div>
 
-        {/* ── Section Title Row (Design System Section 2) ── */}
-        <div className="flex items-center justify-between pt-0.5">
+        {/* ── Section Title Row ── */}
+        <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5 text-primary" />
-            <h2 className="text-[12px] font-extrabold uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <span>Sessions List</span>
-              <span className="text-[9.5px] font-mono text-primary font-bold bg-primary/10 px-1.5 py-0.2 rounded-full">
-                ({filteredSessions.length})
+            <h2 className="text-[11.5px] font-black uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
+              <span>Sessions</span>
+              <span className="text-[10px] font-mono text-primary font-bold bg-primary/10 px-1.5 py-0.5 rounded-full leading-none">
+                {filteredSessions.length}
               </span>
             </h2>
           </div>
@@ -458,52 +368,37 @@ export default function CommunitySessionsPage() {
 
         {/* ── Main Sessions Content ── */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="h-48 rounded-2xl animate-pulse border"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                className="h-44 rounded-[22px] animate-pulse bg-card border border-border/80"
               />
             ))}
           </div>
         ) : filteredSessions.length === 0 ? (
-          /* ── Empty State ── */
-          <div
-            className="p-6 sm:p-10 rounded-[26px] border text-center space-y-4 relative overflow-hidden shadow-xl"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="absolute top-0 right-1/2 translate-x-1/2 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="relative mx-auto w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl animate-pulse" />
-              <div
-                className="relative w-full h-full rounded-2xl border flex items-center justify-center shadow-lg"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-              >
-                <Athlon3DIcon type="schedule" size={34} active={true} />
-              </div>
+          /* ── Clean Framed Empty State ── */
+          <div className="py-10 px-5 rounded-[22px] bg-card border border-border/80 shadow-xs text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+              <Calendar className="w-6 h-6" />
             </div>
 
-            <div className="space-y-1 max-w-md mx-auto relative z-10">
-              <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight">
-                No Game Sessions Scheduled Yet
+            <div className="space-y-1 max-w-[260px] mx-auto">
+              <h3 className="text-sm font-black text-foreground tracking-tight">
+                No Sessions Scheduled Yet
               </h3>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium">
-                Host your circle&apos;s next court sparring or friendly doubles match. Members get instant push alerts &amp; 1-tap RSVPs!
+              <p className="text-xs text-foreground/55 leading-relaxed">
+                Host your circle&apos;s next court game or friendly doubles match with 1-tap RSVPs.
               </p>
             </div>
 
-            <div className="pt-1 relative z-10">
+            <div className="pt-1">
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-black font-bold text-[9.5px] uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-[0_4px_16px_var(--athlon-primary-glow)] active:scale-95 transition-all cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs inline-flex items-center justify-center gap-1.5 shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Host First Play Session</span>
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+                <span>Host First Session</span>
               </button>
             </div>
           </div>

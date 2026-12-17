@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Search,
   Plus,
@@ -323,102 +324,120 @@ export default function AcademyPerformanceView({
   };
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-300">
       {/* Toast Notification */}
       {toastSuccess && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 bg-emerald-900/90 border border-emerald-500/40 text-emerald-200 px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-300">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-3 bg-emerald-950/95 border border-emerald-500/40 text-emerald-200 px-5 py-3.5 rounded-2xl shadow-2xl backdrop-blur-md animate-in slide-in-from-top-4 duration-300">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           <span className="text-sm font-bold">{toastSuccess}</span>
         </div>
       )}
 
-      {/* ─── 1. HEADER SECTION ─── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-sm shrink-0">
-              <TrendingUp className="w-5 h-5" />
+      {/* ─── 1. UNIFIED HERO HEADER & VIEW SWITCHER CARD ─── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        <div className="px-4 pt-3.5 pb-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h1 className="text-xl sm:text-3xl font-black text-foreground tracking-tight">
-                Performance Telemetry
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-black text-foreground tracking-tight leading-tight truncate">
+                Performance
               </h1>
-              <p className="text-xs sm:text-sm text-foreground/60 font-medium">
-                Monitor athlete skill progression, sparring win rates, and coach developmental evaluations for {orgName}.
+              <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold truncate mt-0.5">
+                {orgName} • {students.length} {students.length === 1 ? 'Athlete' : 'Athletes'}
               </p>
             </div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-end flex-wrap sm:flex-nowrap">
-          {/* View Mode Switcher */}
-          <div
-            className="flex items-center p-1 rounded-2xl border bg-surface flex-grow sm:flex-grow-0 justify-center"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
-            <button
-              onClick={() => setViewMode('DOSSIER')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                viewMode === 'DOSSIER'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-              }`}
-            >
-              <User className="w-3.5 h-3.5" /> Athlete Dossier
-            </button>
-            <button
-              onClick={() => setViewMode('LEADERBOARD')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${
-                viewMode === 'LEADERBOARD'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5" /> Leaderboard
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="p-2.5 rounded-xl bg-surface border text-foreground/70 hover:text-foreground hover:bg-foreground/5 transition-all shrink-0"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-foreground/70 hover:text-foreground flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0"
               title="Refresh Data"
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
 
+            {currentStudent && (
+              <button
+                onClick={() => setIsAddEvaluationOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 sm:px-4 h-9 rounded-xl bg-primary text-primary-foreground text-xs font-black tracking-wide hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/20 cursor-pointer shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span className="hidden sm:inline">Add Evaluation</span>
+                <span className="sm:hidden">Evaluate</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Integrated Segmented View Mode Switcher */}
+        <div className="px-3 py-2.5 bg-surface/55 border-t border-border/70">
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-card border border-border/80 gap-1">
             <button
-              onClick={() => setIsAddEvaluationOpen(true)}
-              disabled={!currentStudent}
-              className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-primary text-black text-xs sm:text-sm font-black tracking-wide hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 shrink-0"
+              onClick={() => setViewMode('DOSSIER')}
+              className={`py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                viewMode === 'DOSSIER'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
             >
-              <Plus className="w-4 h-4 stroke-[3]" /> <span className="hidden sm:inline">Add Evaluation</span><span className="sm:hidden">Evaluate</span>
+              <User className="w-3.5 h-3.5" />
+              <span>Athlete Dossier</span>
+            </button>
+            <button
+              onClick={() => setViewMode('LEADERBOARD')}
+              className={`py-2 px-3 rounded-lg text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                viewMode === 'LEADERBOARD'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>Leaderboard</span>
             </button>
           </div>
         </div>
       </div>
 
       {loading ? (
-        <div className="py-24 flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <p className="text-sm font-semibold text-foreground/50">Loading athlete performance telemetry...</p>
+        <div
+          className="py-16 flex flex-col items-center justify-center gap-3 rounded-[22px] border"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+        >
+          <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+            <Loader2 className="w-5 h-5 text-primary animate-spin" />
+          </div>
+          <p className="text-xs font-semibold text-muted-foreground">Loading athlete performance...</p>
         </div>
       ) : students.length === 0 ? (
         <div
-          className="p-12 text-center rounded-[32px] border bg-surface space-y-4"
-          style={{ borderColor: 'var(--athlon-border)' }}
+          className="py-12 px-6 text-center rounded-[22px] border shadow-xs space-y-4"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
         >
-          <div className="w-16 h-16 rounded-3xl bg-foreground/5 border border-foreground/10 mx-auto flex items-center justify-center text-foreground/40">
-            <User className="w-8 h-8" />
+          <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 mx-auto flex items-center justify-center text-primary">
+            <TrendingUp className="w-7 h-7" />
           </div>
-          <div>
-            <h3 className="text-lg font-black text-foreground">No Academy Students Enrolled</h3>
-            <p className="text-sm text-foreground/50 max-w-md mx-auto mt-1">
-              Enroll athletes in your academy to track their sparring statistics, skill ratings, and coach assessments.
+          <div className="space-y-1">
+            <h3 className="text-base font-black text-foreground tracking-tight">
+              No Academy Students Enrolled
+            </h3>
+            <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+              Enroll athletes in your academy to track their sparring stats, skill ratings, and coach evaluations.
             </p>
           </div>
+          <Link
+            href={`/org/${orgUuid}/students`}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[3]" />
+            <span>Enroll Student</span>
+          </Link>
         </div>
       ) : viewMode === 'LEADERBOARD' ? (
         /* ══════════════════════════════════════════════════════════════

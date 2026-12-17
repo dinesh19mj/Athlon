@@ -158,11 +158,10 @@ function ClubInventoryAlertCard({
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${
-                isOutOfStock
+              className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${isOutOfStock
                   ? 'bg-rose-500/10 border-rose-500/25'
                   : 'bg-amber-500/10 border-amber-500/25'
-              }`}
+                }`}
             >
               {catObj.icon}
             </div>
@@ -173,16 +172,14 @@ function ClubInventoryAlertCard({
                   {item.itemName}
                 </h3>
                 <span
-                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider shrink-0 border ${
-                    isOutOfStock
+                  className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider shrink-0 border ${isOutOfStock
                       ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
                       : 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25'
-                  }`}
+                    }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isOutOfStock ? 'bg-rose-500 animate-ping' : 'bg-amber-500 animate-pulse'
-                    }`}
+                    className={`w-1.5 h-1.5 rounded-full ${isOutOfStock ? 'bg-rose-500 animate-ping' : 'bg-amber-500 animate-pulse'
+                      }`}
                   />
                   {isOutOfStock ? 'Out' : isLowStock ? 'Low' : 'OK'}
                 </span>
@@ -206,11 +203,10 @@ function ClubInventoryAlertCard({
           {/* Right-aligned Stock Count */}
           <div className="text-right shrink-0">
             <div
-              className={`text-xl font-black font-mono leading-none ${
-                isOutOfStock
+              className={`text-xl font-black font-mono leading-none ${isOutOfStock
                   ? 'text-rose-600 dark:text-rose-400'
                   : 'text-amber-600 dark:text-amber-400'
-              }`}
+                }`}
             >
               {item.quantity}
             </div>
@@ -224,9 +220,8 @@ function ClubInventoryAlertCard({
         <div className="space-y-1.5">
           <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden border border-border/50">
             <div
-              className={`h-full rounded-full transition-all duration-500 ${
-                isOutOfStock ? 'bg-rose-500 w-0' : 'bg-amber-500'
-              }`}
+              className={`h-full rounded-full transition-all duration-500 ${isOutOfStock ? 'bg-rose-500 w-0' : 'bg-amber-500'
+                }`}
               style={{ width: `${fillPct}%` }}
             />
           </div>
@@ -234,9 +229,8 @@ function ClubInventoryAlertCard({
           <div className="flex items-center justify-between text-[10.5px] font-mono font-semibold text-muted-foreground">
             <span className="inline-flex items-center gap-1">
               <AlertTriangle
-                className={`w-3 h-3 shrink-0 ${
-                  isOutOfStock ? 'text-rose-500' : 'text-amber-500'
-                }`}
+                className={`w-3 h-3 shrink-0 ${isOutOfStock ? 'text-rose-500' : 'text-amber-500'
+                  }`}
               />
               <span>
                 Min ≤ {item.minThreshold} {item.unit || 'Pieces'}
@@ -817,6 +811,7 @@ export default function OrganizationDashboard() {
   const [members, setMembers] = useState<OrganizationMemberResponse[]>([]);
   const [studentsCount, setStudentsCount] = useState<number>(0);
   const [coachesCount, setCoachesCount] = useState<number>(0);
+  const [academyStaffCount, setAcademyStaffCount] = useState<number>(0);
   const [inventorySummary, setInventorySummary] = useState<InventorySummary | null>(null);
   const [organizerInventorySummary, setOrganizerInventorySummary] = useState<OrganizerInventorySummary | null>(null);
   const [inventoryItems, setInventoryItems] = useState<ClubInventoryItem[]>([]);
@@ -1188,6 +1183,7 @@ export default function OrganizationDashboard() {
         org.type === 'ACADEMY' ? AcademyService.getDashboard(org.id) : Promise.resolve(null),
         org.type === 'ACADEMY' ? AcademyStudentService.getStudents(org.id).catch(() => []) : Promise.resolve([]),
         org.type === 'ACADEMY' ? AcademyStaffService.getCoaches(org.id).catch(() => []) : Promise.resolve([]),
+        org.type === 'ACADEMY' ? AcademyStaffService.getOperationalStaff(org.id).catch(() => []) : Promise.resolve([]),
         org.type === 'CLUB' ? ClubMatchService.getMatchesByOrg(org.id).catch(() => []) : Promise.resolve([]),
         org.type === 'COACH' ? CoachService.getDashboardSummary(org.id).catch(() => null) : Promise.resolve(null),
         org.type === 'COACH' ? CoachService.getSchedules(org.id).catch(() => []) : Promise.resolve([]),
@@ -1196,7 +1192,7 @@ export default function OrganizationDashboard() {
         (org.type === 'ORGANIZER' || org.type === 'ASSOCIATION') ? OrganizerInventoryService.getSummary(org.id).catch(() => null) : Promise.resolve(null),
         org.type === 'COMMUNITY' ? CommunityService.getCommunity(org.id).catch(() => null) : Promise.resolve(null),
         org.type === 'CLUB' ? ClubAttendanceService.getSummary(org.id, todayLocalStr).catch(() => null) : Promise.resolve(null),
-      ]).then(([finRes, memRes, invRes, itemsRes, tournRes, acadRes, studRes, coachRes, matchesRes, coachDashRes, coachSchedRes, coachTrainRes, profRes, orgInvRes, commRes, clubAttRes]) => {
+      ]).then(([finRes, memRes, invRes, itemsRes, tournRes, acadRes, studRes, coachRes, staffRes, matchesRes, coachDashRes, coachSchedRes, coachTrainRes, profRes, orgInvRes, commRes, clubAttRes]) => {
         if (clubAttRes && clubAttRes.status === 'fulfilled' && clubAttRes.value) {
           const attSum = (clubAttRes.value as any)?.data || clubAttRes.value;
           if (attSum) setTodayAttendanceSummary(attSum as AttendanceSummary);
@@ -1238,6 +1234,10 @@ export default function OrganizationDashboard() {
         if (coachRes.status === 'fulfilled') {
           const cList = Array.isArray(coachRes.value) ? coachRes.value : ((coachRes.value as any)?.data || []);
           setCoachesCount(cList.length);
+        }
+        if (staffRes.status === 'fulfilled') {
+          const stList = Array.isArray(staffRes.value) ? staffRes.value : ((staffRes.value as any)?.data || []);
+          setAcademyStaffCount(stList.length);
         }
         if (matchesRes.status === 'fulfilled') {
           const mList = Array.isArray(matchesRes.value) ? matchesRes.value : ((matchesRes.value as any)?.data || []);
@@ -2240,7 +2240,7 @@ export default function OrganizationDashboard() {
                         className="font-black text-xs leading-tight flex items-baseline gap-1"
                         style={{ color: 'var(--athlon-text)' }}
                       >
-                        <span>{studentsCount || academyDashboard?.activeStudents || 0}</span>
+                        <span>{studentsCount}</span>
                         <span className="text-[7.5px] text-blue-600 dark:text-blue-400 font-semibold">Enrolled</span>
                       </div>
                     )}
@@ -2266,7 +2266,7 @@ export default function OrganizationDashboard() {
                         className="font-black text-xs leading-tight flex items-baseline gap-1"
                         style={{ color: 'var(--athlon-text)' }}
                       >
-                        <span>{coachesCount || academyDashboard?.activeCoaches || 0}</span>
+                        <span>{coachesCount}</span>
                         <span className="text-[7.5px] text-purple-600 dark:text-purple-400 font-semibold">Coaches</span>
                       </div>
                     )}
@@ -2292,7 +2292,7 @@ export default function OrganizationDashboard() {
                         className="font-black text-xs leading-tight flex items-baseline gap-1"
                         style={{ color: 'var(--athlon-text)' }}
                       >
-                        <span>{members.length}</span>
+                        <span>{academyStaffCount}</span>
                         <span className="text-[7.5px] text-emerald-600 dark:text-emerald-400 font-semibold">Staff</span>
                       </div>
                     )}
@@ -2644,11 +2644,10 @@ export default function OrganizationDashboard() {
                   type="button"
                   onClick={() => setRegViewMode('list')}
                   title="List View"
-                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                    regViewMode === 'list'
+                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'list'
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-foreground/60 hover:text-foreground'
-                  }`}
+                    }`}
                 >
                   <List className="w-3.5 h-3.5" />
                 </button>
@@ -2656,11 +2655,10 @@ export default function OrganizationDashboard() {
                   type="button"
                   onClick={() => setRegViewMode('slide')}
                   title="Slide View"
-                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                    regViewMode === 'slide'
+                  className={`w-8 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'slide'
                       ? 'bg-primary text-primary-foreground shadow-xs'
                       : 'text-foreground/60 hover:text-foreground'
-                  }`}
+                    }`}
                 >
                   <GalleryHorizontal className="w-3.5 h-3.5" />
                 </button>
@@ -2673,11 +2671,10 @@ export default function OrganizationDashboard() {
                 <button
                   type="button"
                   onClick={() => setSelectedRegTournament('ALL')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border cursor-pointer ${
-                    selectedRegTournament === 'ALL'
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border cursor-pointer ${selectedRegTournament === 'ALL'
                       ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                       : 'text-foreground/75 hover:text-foreground'
-                  }`}
+                    }`}
                   style={
                     selectedRegTournament !== 'ALL'
                       ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
@@ -2694,11 +2691,10 @@ export default function OrganizationDashboard() {
                     key={t.key}
                     type="button"
                     onClick={() => setSelectedRegTournament(t.key)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border max-w-[210px] cursor-pointer ${
-                      selectedRegTournament === t.key
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold shrink-0 transition-all border max-w-[210px] cursor-pointer ${selectedRegTournament === t.key
                         ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                         : 'text-foreground/75 hover:text-foreground'
-                    }`}
+                      }`}
                     style={
                       selectedRegTournament !== t.key
                         ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
@@ -2732,11 +2728,10 @@ export default function OrganizationDashboard() {
                   <button
                     key={filter}
                     onClick={() => setSelectedRegFilter(filter)}
-                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 transition-all border cursor-pointer ${
-                      selectedRegFilter === filter
+                    className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 transition-all border cursor-pointer ${selectedRegFilter === filter
                         ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                         : 'bg-surface border-border text-foreground/60 hover:text-foreground'
-                    }`}
+                      }`}
                   >
                     {filter} {count > 0 && <span className="opacity-75">({count})</span>}
                   </button>
@@ -3603,13 +3598,12 @@ export default function OrganizationDashboard() {
                                 ? '🧢 PRO COACH'
                                 : `${org.type} WORKSPACE`}
                     </span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${
-                      isAdmin
+                    <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${isAdmin
                         ? 'bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30'
                         : isCoach
                           ? 'bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30'
                           : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                    }`}>
+                      }`}>
                       {isAdmin ? '👑 Owner / Admin' : isCoach ? '🧢 Head Coach' : '👤 Workspace Member'}
                     </span>
                   </div>
@@ -4189,11 +4183,10 @@ export default function OrganizationDashboard() {
                       type="button"
                       onClick={() => setRegViewMode('list')}
                       title="List View"
-                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                        regViewMode === 'list'
+                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'list'
                           ? 'bg-primary text-primary-foreground shadow-xs'
                           : 'text-foreground/60 hover:text-foreground'
-                      }`}
+                        }`}
                     >
                       <List className="w-4 h-4" />
                     </button>
@@ -4201,11 +4194,10 @@ export default function OrganizationDashboard() {
                       type="button"
                       onClick={() => setRegViewMode('slide')}
                       title="Slide View"
-                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                        regViewMode === 'slide'
+                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'slide'
                           ? 'bg-primary text-primary-foreground shadow-xs'
                           : 'text-foreground/60 hover:text-foreground'
-                      }`}
+                        }`}
                     >
                       <GalleryHorizontal className="w-4 h-4" />
                     </button>
@@ -4217,11 +4209,10 @@ export default function OrganizationDashboard() {
                       <button
                         key={tab}
                         onClick={() => setSelectedRegFilter(tab)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                          selectedRegFilter === tab
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${selectedRegFilter === tab
                             ? 'bg-primary text-primary-foreground shadow-sm'
                             : 'text-foreground/60 hover:text-foreground'
-                        }`}
+                          }`}
                       >
                         {tab}
                       </button>
@@ -4244,11 +4235,10 @@ export default function OrganizationDashboard() {
                   <button
                     type="button"
                     onClick={() => setSelectedRegTournament('ALL')}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${
-                      selectedRegTournament === 'ALL'
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${selectedRegTournament === 'ALL'
                         ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                         : 'text-foreground/75 hover:text-foreground'
-                    }`}
+                      }`}
                     style={
                       selectedRegTournament !== 'ALL'
                         ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
@@ -4265,11 +4255,10 @@ export default function OrganizationDashboard() {
                       key={t.key}
                       type="button"
                       onClick={() => setSelectedRegTournament(t.key)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${
-                        selectedRegTournament === t.key
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${selectedRegTournament === t.key
                           ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                           : 'text-foreground/75 hover:text-foreground'
-                      }`}
+                        }`}
                       style={
                         selectedRegTournament !== t.key
                           ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
@@ -4381,13 +4370,12 @@ export default function OrganizationDashboard() {
 
                         <div className="space-y-3.5">
                           <div className="flex items-center justify-between">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                              b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
+                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
                                 ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
                                 : b.bookingStatus === 'HELD'
                                   ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
                                   : 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                            }`}>
+                              }`}>
                               {b.bookingStatus}
                             </span>
                             <span className="text-sm font-mono font-black text-foreground">₹{Number(b.totalAmount || 0).toLocaleString()}</span>

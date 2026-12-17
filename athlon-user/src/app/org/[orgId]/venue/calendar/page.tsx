@@ -423,18 +423,23 @@ export default function VenueCalendarPage() {
       ────────────────────────────────────────────────────────────── */}
 
       {/* MOBILE APP HEADER (< md) */}
-      <div className="block md:hidden">
-        <div
-          className="p-4 rounded-[22px] border bg-card shadow-sm space-y-3.5"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          {/* Row 1: Compact Live Pill + Date Controls */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 whitespace-nowrap">
-                Live · {metrics.occupancyPct}%
-              </span>
+      <div className="block md:hidden px-3.5 pt-3">
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          {/* Row 1: Venue Identity + Date Controls */}
+          <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-[16px] font-black tracking-tight text-foreground truncate leading-tight">
+                  {venue?.name || 'Court Calendar'}
+                </h1>
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-[9px] font-black text-emerald-700 dark:text-emerald-400 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {metrics.occupancyPct}%
+                </span>
+              </div>
+              <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                {formattedDateTitle}
+              </p>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -448,7 +453,7 @@ export default function VenueCalendarPage() {
 
               <button
                 onClick={() => setSelectedDate(new Date().toISOString().split('T')[0])}
-                className={`h-8 px-2.5 rounded-xl text-[11px] font-black transition-all border ${
+                className={`h-8 px-2.5 rounded-xl text-[11px] font-bold transition-all border ${
                   selectedDate === new Date().toISOString().split('T')[0]
                     ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                     : 'bg-surface border-border/80 text-foreground/80'
@@ -464,37 +469,19 @@ export default function VenueCalendarPage() {
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
-
-              <button
-                onClick={() => venue && fetchAvailability(venue.venueId, selectedDate)}
-                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/75 active:scale-95 transition-all"
-                title="Refresh Matrix"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
             </div>
           </div>
 
-          {/* Row 2: Full-Width Venue Name & Date */}
-          <div className="flex items-baseline justify-between gap-2">
-            <h1 className="text-lg font-black tracking-tight text-foreground truncate leading-tight">
-              {venue?.name || 'Court Calendar'}
-            </h1>
-            <p className="text-[11px] font-semibold text-muted-foreground shrink-0">
-              {formattedDateTitle}
-            </p>
-          </div>
-
-          {/* Row 3: Compact 7-Day Date Strip */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+          {/* Row 2: Compact 7-Day Date Strip */}
+          <div className="px-3.5 pb-3 flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
             {dateStrip.map((item) => (
               <button
                 key={item.dateStr}
                 onClick={() => setSelectedDate(item.dateStr)}
-                className={`shrink-0 py-1.5 px-2.5 rounded-xl text-center transition-all flex flex-col items-center min-w-[50px] border cursor-pointer ${
+                className={`shrink-0 py-1.5 px-2.5 rounded-xl text-center transition-all flex flex-col items-center min-w-[46px] border cursor-pointer ${
                   item.isSelected
                     ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
-                    : 'bg-surface/75 text-foreground/70 border-border/70 hover:border-primary/40 active:scale-95'
+                    : 'bg-surface/70 text-foreground/70 border-border/70 hover:border-primary/40 active:scale-95'
                 }`}
               >
                 <span
@@ -504,35 +491,39 @@ export default function VenueCalendarPage() {
                 >
                   {item.isToday ? 'Today' : item.dayName}
                 </span>
-                <span className="text-sm font-black font-mono leading-tight mt-0.5">
+                <span className="text-[13px] font-black font-mono leading-tight mt-0.5">
                   {item.dayNum}
                 </span>
               </button>
             ))}
           </div>
 
-          {/* Row 4: 3-Column Live Telemetry Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
-              <div className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          {/* Row 3: 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
+                {metrics.availableCount}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Available
               </div>
-              <div className="text-sm font-black font-mono text-foreground mt-0.5">{metrics.availableCount}</div>
             </div>
 
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
-              <div className="text-[9px] font-black uppercase tracking-wider text-primary">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {metrics.bookedCount}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Booked
               </div>
-              <div className="text-sm font-black font-mono text-foreground mt-0.5">{metrics.bookedCount}</div>
             </div>
 
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2 text-center">
-              <div className="text-[9px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                Revenue
-              </div>
-              <div className="text-sm font-black font-mono text-foreground mt-0.5 truncate">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums truncate">
                 ₹{metrics.estRevenue.toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Revenue
               </div>
             </div>
           </div>
@@ -836,19 +827,16 @@ export default function VenueCalendarPage() {
       {/* ─────────────────────────────────────────────────────────────
           MOBILE ONLY: FILTERS & FACILITY SELECTOR (< md)
       ────────────────────────────────────────────────────────────── */}
-      {/* MOBILE ONLY: COMPACT COURTS & STATUS FILTER DECK (< md) */}
-      <div
-        className="block md:hidden p-3 rounded-[20px] border bg-card shadow-xs space-y-2.5"
-        style={{ borderColor: 'var(--athlon-border)' }}
-      >
+      {/* MOBILE ONLY: COMPACT COURTS & PERIOD FILTERS (< md) */}
+      <div className="block md:hidden px-3.5 space-y-2.5">
         {/* Facility Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedFacilityId('ALL')}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-black transition-all shrink-0 border cursor-pointer ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 border cursor-pointer ${
               selectedFacilityId === 'ALL'
                 ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                : 'bg-surface border-border/80 text-foreground/70 hover:text-foreground'
+                : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
             }`}
           >
             All Courts ({dailyData?.facilities.length || 0})
@@ -860,62 +848,42 @@ export default function VenueCalendarPage() {
               onClick={() => setSelectedFacilityId(fac.facilityId)}
               className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 border flex items-center gap-1.5 cursor-pointer ${
                 selectedFacilityId === fac.facilityId
-                  ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
-                  : 'bg-surface border-border/80 text-foreground/70 hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
               }`}
             >
               <span>{fac.facilityName}</span>
               <span
-                className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
                   selectedFacilityId === fac.facilityId
-                    ? 'bg-black/15 text-primary-foreground'
+                    ? 'bg-primary-foreground/20 text-primary-foreground'
                     : 'bg-foreground/10 text-foreground/60'
                 }`}
               >
-                {fac.slots.filter((s) => s.status === 'AVAILABLE').length} free
+                {fac.slots.filter((s) => s.status === 'AVAILABLE').length}
               </span>
             </button>
           ))}
         </div>
 
-        {/* Period Filter Capsule Tabs */}
-        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-surface border border-border/70">
+        {/* Period Filter Segmented Bar */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-card border border-border/80 shadow-xs">
           {(['ALL', 'MORNING', 'AFTERNOON', 'EVENING'] as const).map((t) => {
             const label = t === 'ALL' ? 'All Day' : t === 'MORNING' ? 'Morning' : t === 'AFTERNOON' ? 'Afternoon' : 'Evening';
             return (
               <button
                 key={t}
                 onClick={() => setTimeFilter(t)}
-                className={`py-1.5 px-1 rounded-lg text-[10.5px] font-black transition-all cursor-pointer ${
+                className={`py-1.5 px-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                   timeFilter === t
                     ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-foreground/65 hover:text-foreground'
+                    : 'text-foreground/60 hover:text-foreground'
                 }`}
               >
                 {label}
               </button>
             );
           })}
-        </div>
-
-        {/* Compact Status Legend */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[10px] font-bold text-foreground/65">
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Available</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>Booked</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-purple-500" />
-            <span>Series</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-rose-500" />
-            <span>Blocked</span>
-          </div>
         </div>
       </div>
 
@@ -1469,140 +1437,105 @@ export default function VenueCalendarPage() {
           {/* ═════════════════════════════════════════════════════════
               B. MOBILE VIEW: CLEAN SLOTS STREAM (< md)
           ══════════════════════════════════════════════════════════ */}
-          <div className="block md:hidden space-y-3.5">
-            {/* Mobile Court Feed */}
-            <div className="space-y-3.5">
-              {filteredFacilities.map((fac) => {
-                const slotsToRender = fac.slots.filter((s) => {
-                  if (timeFilter === 'ALL') return true;
-                  const h = parseInt(s.startTime.split(':')[0], 10);
-                  if (timeFilter === 'MORNING') return h < 12;
-                  if (timeFilter === 'AFTERNOON') return h >= 12 && h < 17;
-                  if (timeFilter === 'EVENING') return h >= 17;
-                  return true;
-                });
+          <div className="block md:hidden px-3.5 space-y-3.5">
+            {filteredFacilities.map((fac) => {
+              const slotsToRender = fac.slots.filter((s) => {
+                if (timeFilter === 'ALL') return true;
+                const h = parseInt(s.startTime.split(':')[0], 10);
+                if (timeFilter === 'MORNING') return h < 12;
+                if (timeFilter === 'AFTERNOON') return h >= 12 && h < 17;
+                if (timeFilter === 'EVENING') return h >= 17;
+                return true;
+              });
 
-                const availableSlotsCount = slotsToRender.filter((s) => s.status === 'AVAILABLE').length;
-                const primarySport = fac.slots[0]?.sportName;
+              const availableSlotsCount = slotsToRender.filter((s) => s.status === 'AVAILABLE').length;
+              const primarySport = fac.slots[0]?.sportName;
 
-                return (
-                  <div
-                    key={fac.facilityId}
-                    className="p-4 rounded-[22px] border bg-card space-y-3 shadow-sm"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    {/* Court Subhead */}
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-border/60">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 text-base flex items-center justify-center shrink-0">
-                          {getSportEmoji(primarySport, fac.facilityName)}
-                        </div>
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-black text-foreground truncate">{fac.facilityName}</h3>
-                          <p className="text-[10.5px] text-muted-foreground font-semibold">
-                            {availableSlotsCount} of {slotsToRender.length} slots open
-                          </p>
-                        </div>
+              return (
+                <div
+                  key={fac.facilityId}
+                  className="rounded-[22px] border border-border/80 bg-card shadow-sm overflow-hidden"
+                >
+                  {/* Court Subhead */}
+                  <div className="px-4 py-3 flex items-center justify-between gap-2 border-b border-border/70 bg-surface/40">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 text-sm flex items-center justify-center shrink-0">
+                        {getSportEmoji(primarySport, fac.facilityName)}
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full bg-surface border border-border/70 text-[10px] font-mono font-bold text-foreground/75 shrink-0">
-                        {fac.slotDurationMinutes} min
-                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-[13px] font-black text-foreground truncate leading-tight">
+                          {fac.facilityName}
+                        </h3>
+                        <p className="text-[10.5px] text-foreground/55 font-semibold mt-0.5">
+                          {availableSlotsCount} of {slotsToRender.length} slots open
+                        </p>
+                      </div>
                     </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-card border border-border/80 text-[10px] font-mono font-bold text-foreground/70 shrink-0">
+                      {fac.slotDurationMinutes} min
+                    </span>
+                  </div>
 
-                    {/* Touch-Friendly Slot Cards */}
-                    {slotsToRender.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-muted-foreground font-semibold rounded-xl bg-surface/60 border border-border/60">
-                        No slots in this time period
-                      </div>
-                    ) : (
-                      <div className="space-y-2">
-                        {slotsToRender.map((slot, sIdx) => {
-                          const isAvail = slot.status === 'AVAILABLE';
-                          const isBooked = slot.status === 'BOOKED';
-                          const isReserved = slot.status === 'RESERVED';
+                  {/* 3-Column Clean Time-Slot Grid */}
+                  {slotsToRender.length === 0 ? (
+                    <div className="py-8 px-4 text-center text-xs text-foreground/50 font-semibold">
+                      No slots in this time period
+                    </div>
+                  ) : (
+                    <div className="p-3.5 grid grid-cols-3 gap-2">
+                      {slotsToRender.map((slot, sIdx) => {
+                        const isAvail = slot.status === 'AVAILABLE';
+                        const isBooked = slot.status === 'BOOKED';
+                        const isReserved = slot.status === 'RESERVED';
 
-                          return (
-                            <div
-                              key={sIdx}
-                              onClick={() => handleSlotClick(fac, slot)}
-                              className={`px-3 py-2.5 rounded-2xl border transition-all active:scale-[0.99] flex items-center justify-between gap-2.5 cursor-pointer ${
-                                isAvail
-                                  ? 'bg-emerald-500/[0.06] border-emerald-500/25 hover:border-emerald-500/50'
-                                  : isBooked
-                                  ? 'bg-primary/[0.06] border-primary/25 hover:border-primary/50'
-                                  : isReserved
-                                  ? 'bg-purple-500/[0.06] border-purple-500/25'
-                                  : 'bg-rose-500/[0.06] border-rose-500/25'
+                        return (
+                          <button
+                            key={sIdx}
+                            type="button"
+                            onClick={() => handleSlotClick(fac, slot)}
+                            className={`py-2.5 px-2 rounded-xl border text-center transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                              isAvail
+                                ? 'bg-card border-emerald-500/35 hover:border-emerald-500 hover:bg-emerald-500/[0.06] shadow-2xs'
+                                : isBooked
+                                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                                : isReserved
+                                ? 'bg-purple-500/12 border-purple-500/35 text-purple-700 dark:text-purple-300'
+                                : 'bg-surface border-border/70 text-foreground/40 opacity-70'
+                            }`}
+                          >
+                            <span
+                              className={`text-[12px] font-black leading-tight tabular-nums whitespace-nowrap ${
+                                isBooked ? 'text-primary-foreground' : isAvail ? 'text-foreground' : ''
                               }`}
                             >
-                              {/* Left: Status Dot + 12H Time + Player / Price */}
-                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <div
-                                  className={`w-1.5 h-9 rounded-full shrink-0 ${
-                                    isAvail
-                                      ? 'bg-emerald-500'
-                                      : isBooked
-                                      ? 'bg-primary'
-                                      : isReserved
-                                      ? 'bg-purple-500'
-                                      : 'bg-rose-500'
-                                  }`}
-                                />
+                              {formatCalTime12H(slot.startTime)}
+                            </span>
 
-                                <div className="min-w-0 space-y-0.5">
-                                  <div className="text-xs font-mono font-black text-foreground whitespace-nowrap">
-                                    {formatCalTime12H(slot.startTime)} – {formatCalTime12H(slot.endTime)}
-                                  </div>
-
-                                  <div className="text-[11px] font-bold flex items-center gap-1.5 truncate">
-                                    {isAvail ? (
-                                      <span className="text-emerald-700 dark:text-emerald-300 font-black font-mono">
-                                        ₹{slot.price} <span className="font-sans font-semibold opacity-80">· Open</span>
-                                      </span>
-                                    ) : isBooked ? (
-                                      <span className="text-primary font-bold truncate">
-                                        {slot.customerName || 'Confirmed Player'}
-                                      </span>
-                                    ) : isReserved ? (
-                                      <span className="text-purple-700 dark:text-purple-300 font-bold truncate">
-                                        {slot.reason || 'Recurring Series'}
-                                      </span>
-                                    ) : (
-                                      <span className="text-rose-600 dark:text-rose-400 font-bold truncate">
-                                        {slot.reason || 'Blocked'}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Right Action Pill */}
-                              <div className="shrink-0">
-                                {isAvail ? (
-                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-[11px] shadow-xs">
-                                    <span>Book</span>
-                                    <Plus className="w-3 h-3 stroke-[3]" />
-                                  </span>
-                                ) : isBooked ? (
-                                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/15 text-primary border border-primary/25 font-black text-[11px]">
-                                    <span>View</span>
-                                    <ArrowRight className="w-3 h-3" />
-                                  </span>
-                                ) : (
-                                  <span className="w-8 h-8 rounded-xl bg-surface border border-border/70 flex items-center justify-center text-muted-foreground">
-                                    <Lock className="w-3.5 h-3.5" />
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                            {isAvail ? (
+                              <span className="text-[10px] font-bold font-mono text-emerald-600 dark:text-emerald-400 leading-tight">
+                                ₹{slot.price}
+                              </span>
+                            ) : isBooked ? (
+                              <span className="text-[9.5px] font-bold text-primary-foreground/90 truncate max-w-full leading-tight">
+                                {slot.customerName?.split(' ')[0] || 'Booked'}
+                              </span>
+                            ) : isReserved ? (
+                              <span className="text-[9.5px] font-bold truncate max-w-full leading-tight">
+                                Series
+                              </span>
+                            ) : (
+                              <span className="text-[9.5px] font-bold inline-flex items-center gap-0.5 leading-tight">
+                                <Lock className="w-2.5 h-2.5" /> Hold
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </>
       )}

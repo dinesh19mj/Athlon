@@ -390,235 +390,118 @@ export default function CommunityMembersPage() {
         </div>
       )}
 
-      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-6 pt-1.5">
-        {/* ── HYPER-STYLISH ATHLETIC ARENA HERO (Theme Adaptive) ── */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4 sm:p-5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Stadium Floodlight Spotlights */}
-          <div
-            className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-40 dark:opacity-60 animate-pulse duration-1000 z-0"
-            style={{
-              background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.3) 40%, transparent 75%)',
-            }}
-          />
-
-          {/* Specular Sheen Arc */}
-          <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-3.5">
-            {/* Top Control Bar inside Hero */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Link
-                  href={`/org/${orgId}/dashboard`}
-                  className="w-7 h-7 rounded-lg border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all shrink-0 shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Back to Dashboard"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                </Link>
-
-                <div
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary truncate">
-                    🏸 {sportName}
-                  </span>
-                </div>
+      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-3">
+        {/* ── UNIFIED HERO + 3-COLUMN TELEMETRY CARD ── */}
+        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-3.5 py-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Users className="w-4.5 h-4.5" />
               </div>
-
-              {/* Action Buttons: Plan & Limits, Invite & Refresh */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <Link
-                  href={`/org/${orgId}/community/subscription`}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[9.5px] font-bold uppercase tracking-wider active:scale-95 transition-all shadow-sm backdrop-blur-md cursor-pointer bg-sky-500/10 border-sky-500/30 text-sky-600 dark:text-sky-400 hover:bg-sky-500/20"
-                  title="Community Plan & Member Capacity"
-                >
-                  <Sparkles className="w-3 h-3 text-sky-500" />
-                  <span className="hidden sm:inline">Plan</span>
-                </Link>
-
-                <button
-                  onClick={handleCopyInviteLink}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[9.5px] font-bold uppercase tracking-wider active:scale-95 transition-all shadow-sm backdrop-blur-md cursor-pointer"
-                  style={{
-                    backgroundColor: copiedLink ? 'var(--athlon-primary)' : 'var(--athlon-surface)',
-                    borderColor: copiedLink ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                    color: copiedLink ? 'var(--athlon-primary-foreground)' : 'var(--athlon-text)',
-                  }}
-                  title="Copy Invite Link"
-                >
-                  {copiedLink ? <CheckCheck className="w-3 h-3 stroke-[2.5]" /> : <Share2 className="w-3 h-3 text-primary" />}
-                  <span>{copiedLink ? 'Copied' : 'Invite'}</span>
-                </button>
-
-                <button
-                  onClick={loadData}
-                  disabled={refreshing}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Refresh Roster"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-                </button>
+              <div className="min-w-0">
+                <h1 className="text-[15.5px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Community Members
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 leading-snug mt-0.5">
+                  {sportName} · Roster &amp; captains
+                </p>
               </div>
             </div>
 
-            {/* Title & Subtitle */}
-            <div className="space-y-1">
-              <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                <span>Community</span>{' '}
-                <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                  Members
-                </span>
-              </h1>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                Active player roster, circle captains &amp; roll call
-              </p>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
-                onClick={() => setShowInviteModal(true)}
-                className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary-foreground)',
-                  boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                }}
+                onClick={handleCopyInviteLink}
+                className={`w-8 h-8 sm:w-auto sm:h-9 sm:px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer ${
+                  copiedLink
+                    ? 'bg-primary text-primary-foreground border-primary'
+                    : 'bg-surface border-border/80 text-primary hover:bg-primary/10'
+                }`}
+                title={copiedLink ? 'Invite Link Copied' : 'Copy Invite Link'}
+                aria-label={copiedLink ? 'Invite link copied' : 'Copy invite link'}
               >
-                <UserPlus className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Add Player</span>
+                {copiedLink ? <CheckCheck className="w-4 h-4 stroke-[2.5]" /> : <Share2 className="w-4 h-4" />}
+                <span className="hidden sm:inline">{copiedLink ? 'Copied' : 'Invite'}</span>
               </button>
 
               <button
-                onClick={() => setActiveTab(activeTab === 'ADMINS' ? 'ALL' : 'ADMINS')}
-                className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                onClick={loadData}
+                disabled={refreshing}
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                title="Refresh Roster"
+                aria-label="Refresh roster"
               >
-                <Shield className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
-                <span>Captains</span>
+                <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
               </button>
             </div>
+          </div>
 
-            {/* Live Telemetry Strip with Dynamic Counts */}
-            <div
-              className="grid grid-cols-3 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {loading ? '—' : activeMembers.length}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Roster
+              </div>
+            </div>
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {loading ? '—' : totalGamesPlayed}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Sessions
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => requestedMembers.length > 0 && setActiveTab('REQUESTS')}
+              className={`py-2.5 px-2 text-center transition-colors ${
+                requestedMembers.length > 0 ? 'cursor-pointer hover:bg-foreground/[0.03]' : 'cursor-default'
+              }`}
             >
               <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-foreground font-mono leading-none">
-                  {loading ? '...' : activeMembers.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Roster
-                </span>
-              </div>
-
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-primary font-mono leading-none">
-                  {loading ? '...' : totalGamesPlayed}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Sessions
-                </span>
-              </div>
-
-              <div
-                onClick={() => requestedMembers.length > 0 && setActiveTab('REQUESTS')}
-                className={`flex flex-col items-center justify-center text-center px-1 ${
-                  requestedMembers.length > 0 ? 'cursor-pointer' : ''
+                className={`text-[15px] font-black leading-none tabular-nums ${
+                  requestedMembers.length > 0
+                    ? 'text-rose-600 dark:text-rose-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
                 }`}
-                style={{ borderColor: 'var(--athlon-border)' }}
               >
-                <span
-                  className={`text-xs font-black font-mono leading-none ${
-                    requestedMembers.length > 0 ? 'text-rose-400' : 'text-emerald-400'
-                  }`}
-                >
-                  {loading ? '...' : requestedMembers.length > 0 ? requestedMembers.length : adminMembers.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  {requestedMembers.length > 0 ? 'Requests' : 'Captains'}
-                </span>
+                {loading ? '—' : requestedMembers.length > 0 ? requestedMembers.length : adminMembers.length}
               </div>
-            </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                {requestedMembers.length > 0 ? 'Requests' : 'Captains'}
+              </div>
+            </button>
           </div>
         </section>
 
-        {/* ── SEARCH & FILTER CONTROLS (Design System Section 4.2 & 4.3) ── */}
+        {/* ── SEARCH & FILTER CONTROLS ── */}
         <div className="space-y-2.5">
           {/* Search Input */}
-          <div
-            className="flex items-center w-full px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl border transition-all backdrop-blur-md focus-within:ring-1 focus-within:ring-primary shadow-inner"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <Search className="w-3.5 h-3.5 text-foreground/40 mr-2 shrink-0" />
+          <div className="relative w-full">
+            <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search member by name, role, or skill..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none placeholder:text-foreground/40 text-foreground font-medium truncate"
+              className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 shadow-xs"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="p-1 hover:text-foreground text-foreground/40 transition-colors shrink-0"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-foreground/45 hover:text-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Segmented Filter Pills */}
-          <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-1 px-1">
+          {/* Rounded Filter Pills + Sort */}
+          <div className="flex items-center justify-between gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <div className="flex items-center gap-1.5 shrink-0">
               {[
                 { id: 'ALL', label: 'All', count: members.length },
@@ -633,21 +516,18 @@ export default function CommunityMembersPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id as any)}
-                    className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 ${
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 ${
                       isSelected
-                        ? 'border-primary shadow-[0_2px_12px_var(--athlon-primary-glow)] font-black'
-                        : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
                     }`}
-                    style={{
-                      backgroundColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                      borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                      color: isSelected ? 'var(--athlon-primary-foreground)' : undefined,
-                    }}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono font-bold ${
-                        isSelected ? 'bg-black/20 text-black' : 'bg-surface text-foreground/50'
+                      className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-bold leading-none ${
+                        isSelected
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-foreground/10 text-foreground/60'
                       }`}
                     >
                       {tab.count}
@@ -660,8 +540,7 @@ export default function CommunityMembersPage() {
             {/* Sort Toggle */}
             <button
               onClick={() => setSortBy(sortBy === 'ACTIVITY' ? 'NAME' : 'ACTIVITY')}
-              className="shrink-0 px-2.5 py-1.5 rounded-xl border flex items-center gap-1 text-[10.5px] font-bold text-foreground/70 hover:bg-surface cursor-pointer ml-auto"
-              style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-card)' }}
+              className="shrink-0 px-2.5 py-1.5 rounded-full bg-card border border-border/80 flex items-center gap-1 text-[11px] font-bold text-foreground/70 hover:text-foreground cursor-pointer ml-auto"
               title="Toggle Sort"
             >
               <SlidersHorizontal className="w-3 h-3 text-primary" />
@@ -803,21 +682,8 @@ export default function CommunityMembersPage() {
               return (
                 <div
                   key={member.communityMemberUuid || member.userUuid || member.memberId}
-                  className={`rounded-2xl border p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-sm hover:shadow-xl transition-all duration-300 relative overflow-hidden group ${
-                    isOwner
-                      ? 'border-amber-500/35 hover:border-amber-400 shadow-amber-500/5'
-                      : 'hover:border-primary/40'
-                  }`}
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: !isOwner ? 'var(--athlon-border)' : undefined,
-                  }}
+                  className="rounded-[20px] border border-border/80 bg-card p-3.5 sm:p-4 flex flex-col justify-between gap-3 shadow-xs hover:border-primary/40 transition-all duration-200 relative overflow-hidden group"
                 >
-                  {/* Subtle Accent Glow for Host */}
-                  {isOwner && (
-                    <div className="absolute top-0 right-0 w-28 h-28 bg-amber-500/10 rounded-full blur-2xl pointer-events-none -mr-10 -mt-10" />
-                  )}
-
                   {/* Top: Avatar, Names & Badges */}
                   <div className="flex items-start justify-between gap-2.5 relative z-10">
                     <div className="flex items-center gap-3 min-w-0">

@@ -77,7 +77,11 @@ export const fetchClient = async <T>(
       const isReadOnlyWalletInit =
         url.includes('/api/identity/subscriptions/organizer/') &&
         errMessage.includes('cannot execute INSERT in a read-only transaction');
-      if (!isReadOnlyWalletInit) {
+      const isExpectedMissingActiveSub =
+        response.status === 404 &&
+        url.includes('/api/identity/subscriptions/organizations/') &&
+        url.endsWith('/active');
+      if (!isReadOnlyWalletInit && !isExpectedMissingActiveSub) {
         console.error(`[API Error ${response.status}] ${method} ${url}:`, errorData || textData || response.statusText);
       }
       throw new ApiError(response.status, response.statusText, errorData);

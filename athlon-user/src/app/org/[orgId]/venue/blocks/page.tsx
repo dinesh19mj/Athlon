@@ -36,6 +36,7 @@ import {
   FacilityMaintenanceDto,
   BlockType
 } from '@/lib/api/venue';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenueBlocksPage() {
   const params = useParams();
@@ -325,97 +326,85 @@ export default function VenueBlocksPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 max-w-7xl mx-auto space-y-6">
 
       {/* ========================================================================= */}
       {/* 1. MOBILE VIEW (block md:hidden)                                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden space-y-4 pb-20">
-        {/* Compact Full-Width Editorial Header */}
-        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
-          {/* Row 1: Badge + Actions */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
-              <Shield className="w-3 h-3" />
-              <span>Court Blocks</span>
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh blocks"
-                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-              <button
-                onClick={() => setIsBlockModalOpen(true)}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Add Block</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Row 2: Full-Width Title & Subtitle */}
-          <div className="space-y-0.5">
-            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
-              Blocks &amp; Maintenance
-            </h1>
-            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-              Hold courts for tournaments, private events, or scheduled maintenance.
-            </p>
-          </div>
-
-          {/* Row 3: 3-Column Live Telemetry Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Active
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">{metrics.total}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">holds</span>
+      <div className="block md:hidden space-y-3.5 pb-28">
+        {/* Unified Hero + Actions + 3-Column Inline Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Shield className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Court Blocks
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  Maintenance &amp; private holds
+                </p>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Today
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-amber-700 dark:text-amber-400 font-mono">{metrics.todayCount}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">slots</span>
-              </div>
-            </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Blocked
-              </span>
-              <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">{metrics.totalBlockedHours}</span>
-                <span className="text-[9.5px] font-semibold text-muted-foreground">hrs</span>
-              </div>
-            </div>
+
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              aria-label="Refresh blocks"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all shrink-0"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
           </div>
 
-          {/* Row 4: Side-by-Side Quick Actions */}
-          <div className="grid grid-cols-2 gap-2">
+          {/* Side-by-Side Quick Actions */}
+          <div className="px-4 pb-3.5 grid grid-cols-2 gap-2">
             <button
               onClick={() => setIsMaintModalOpen(true)}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-surface hover:bg-surface/80 border border-border/80 text-foreground font-bold text-[11.5px] active:scale-[0.98] transition-all"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 font-bold text-xs active:scale-[0.98] transition-all"
             >
-              <Wrench className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+              <Wrench className="w-3.5 h-3.5 shrink-0" />
               <span>Maintenance</span>
             </button>
             <button
               onClick={() => setIsBlockModalOpen(true)}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11.5px] hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-primary/20"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-xs"
             >
               <Lock className="w-3.5 h-3.5 shrink-0" />
               <span>Admin Block</span>
             </button>
+          </div>
+
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {metrics.total}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Active
+              </div>
+            </div>
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-amber-600 dark:text-amber-400 leading-none tabular-nums">
+                {metrics.todayCount}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Today
+              </div>
+            </div>
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {metrics.totalBlockedHours}h
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Blocked
+              </div>
+            </div>
           </div>
         </div>
 
@@ -427,15 +416,15 @@ export default function VenueBlocksPage() {
             ))}
           </div>
         ) : blocks.length === 0 ? (
-          <div className="rounded-[22px] bg-card border border-border/80 p-5 shadow-sm text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
+          <div className="rounded-[22px] bg-card border border-border/80 py-10 px-5 shadow-xs text-center space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-black text-foreground tracking-tight">
+              <h3 className="text-sm font-black text-foreground tracking-tight">
                 All Courts Open
               </h3>
-              <p className="text-xs text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
+              <p className="text-xs text-foreground/55 max-w-[260px] mx-auto leading-relaxed">
                 No active court holds or maintenance blocks. All slots are open for player booking.
               </p>
             </div>
@@ -498,6 +487,14 @@ export default function VenueBlocksPage() {
             })}
           </div>
         )}
+
+        {/* Mobile Add Block FAB */}
+        <Athlon3DFAB
+          onClick={() => setIsBlockModalOpen(true)}
+          label="Add Block"
+          title="Add Court Block"
+          ariaLabel="Add Court Block"
+        />
       </div>
 
       {/* ========================================================================= */}

@@ -329,11 +329,10 @@ export default function CommunityExpensesPage() {
         {/* Toast Feedback */}
         {toastMessage && (
           <div
-            className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-2xl border backdrop-blur-xl flex items-center gap-2.5 text-xs font-black transition-all animate-bounce ${
-              toastMessage.type === 'success'
+            className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl shadow-2xl border backdrop-blur-xl flex items-center gap-2.5 text-xs font-black transition-all animate-bounce ${toastMessage.type === 'success'
                 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                 : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-            }`}
+              }`}
           >
             {toastMessage.type === 'success' ? (
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -344,113 +343,24 @@ export default function CommunityExpensesPage() {
           </div>
         )}
 
-        {/* ─── 1. HYPER-STYLISH ATHLETIC ARENA HERO (Design Standard) ─── */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4 sm:p-5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Stadium Floodlight Spotlights */}
-          <div
-            className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-40 dark:opacity-60 animate-pulse duration-1000 z-0"
-            style={{
-              background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(16, 185, 129, 0.3) 40%, transparent 75%)',
-            }}
-          />
-
-          {/* Specular Sheen Arc */}
-          <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-3.5">
-            {/* Top Control Bar inside Hero */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Link
-                  href={`/org/${orgId}/dashboard`}
-                  className="w-7 h-7 rounded-lg border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all shrink-0 shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Back to Hub"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                </Link>
-
-                <div
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary truncate flex items-center gap-1">
-                    <Wallet className="w-3 h-3" />
-                    Community Financial Ledger
-                  </span>
-                </div>
+        {/* ─── 1. UNIFIED HERO + 4-COLUMN INLINE TELEMETRY CARD ─── */}
+        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-3.5 sm:px-5 py-3.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <Wallet className="w-4.5 h-4.5" />
               </div>
-
-              {/* Action Buttons: Refresh & Share */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleRefresh}
-                  disabled={refreshing}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Refresh Ledger"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Share Ledger Link"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-primary" />
-                </button>
+              <div className="min-w-0">
+                <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Expense Ledger
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  {org?.name || 'Community'} · Shared expenses
+                </p>
               </div>
             </div>
 
-            {/* Title & Subtitle */}
-            <div className="space-y-1">
-              <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                <span>Expenses &amp;</span>{' '}
-                <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                  Kitty Ledger
-                </span>{' '}
-                🪙
-              </h1>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                100% transparent community kitty, shuttle tube orders, court bookings, and member expense breakdown for {org?.name || 'the community'}.
-              </p>
-            </div>
-
-            {/* Hero Action Button: Log Expense */}
-            <div className="pt-0.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -467,127 +377,120 @@ export default function CommunityExpensesPage() {
                   }
                   setShowExpenseModal(true);
                 }}
-                className="w-full flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.01] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary-foreground)',
-                  boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                }}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>Log Expense</span>
               </button>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-primary hover:bg-primary/10 active:scale-95 transition-all cursor-pointer"
+                title="Share Ledger Link"
+                aria-label="Share ledger link"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                title="Refresh Ledger"
+                aria-label="Refresh ledger"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
             </div>
-
-            {/* Live Telemetry Strip with 4 Metrics */}
-            <div
-              className="grid grid-cols-4 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-primary font-mono leading-none truncate max-w-full">
-                  ₹{totalSpent.toLocaleString('en-IN')}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Total Spent
-                </span>
-              </div>
-
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none truncate max-w-full">
-                  ₹{shuttlesAndCourtSpent.toLocaleString('en-IN')}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Shuttles/Courts
-                </span>
-              </div>
-
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-foreground font-mono leading-none">
-                  {expenses.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Logs
-                </span>
-              </div>
-
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-purple-400 font-mono leading-none truncate max-w-full">
-                  ₹{avgExpense.toLocaleString('en-IN')}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Avg / Log
-                </span>
-              </div>
-            </div>
-
-            {/* Visual Spending Distribution Bar */}
-            {categoryBreakdown.length > 0 && (
-              <div className="pt-2 border-t border-foreground/5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="text-foreground/60 uppercase tracking-wider text-[10px] font-black flex items-center gap-1.5">
-                    <PieChart className="w-3.5 h-3.5 text-primary" /> Kitty Category Breakdown
-                  </span>
-                  <span className="text-foreground/40 font-mono text-[10px]">{categoryBreakdown.length} active categories</span>
-                </div>
-
-                {/* Multi-Segment Color Bar */}
-                <div className="w-full h-2.5 rounded-full bg-surface overflow-hidden flex shadow-inner border border-foreground/5">
-                  {categoryBreakdown.map((item) => (
-                    <div
-                      key={item.category}
-                      className="h-full transition-all hover:opacity-80"
-                      style={{
-                        width: `${item.percentage}%`,
-                        backgroundColor: item.config.color,
-                      }}
-                      title={`${item.config.label}: ₹${item.spent.toLocaleString('en-IN')} (${item.percentage}%)`}
-                    />
-                  ))}
-                </div>
-
-                {/* Category Mini-Pills */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar pt-0.5">
-                  {categoryBreakdown.map((item) => (
-                    <div
-                      key={item.category}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9.5px] font-black shrink-0 border transition-all"
-                      style={{
-                        backgroundColor: item.config.bg,
-                        borderColor: item.config.border,
-                        color: item.config.color,
-                      }}
-                    >
-                      <span>{item.config.icon}</span>
-                      <span>{item.config.label}</span>
-                      <span className="font-mono opacity-80">₹{item.spent.toLocaleString('en-IN')}</span>
-                      <span className="opacity-60 font-mono">({item.percentage}%)</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
+
+          {/* 4-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-1.5 text-center">
+              <div className="text-[14px] font-black text-primary leading-none tabular-nums truncate">
+                ₹{totalSpent.toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Spent
+              </div>
+            </div>
+
+            <div className="py-2.5 px-1.5 text-center">
+              <div className="text-[14px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
+                ₹{shuttlesAndCourtSpent.toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Courts
+              </div>
+            </div>
+
+            <div className="py-2.5 px-1.5 text-center">
+              <div className="text-[14px] font-black text-foreground leading-none tabular-nums">
+                {expenses.length}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Logs
+              </div>
+            </div>
+
+            <div className="py-2.5 px-1.5 text-center">
+              <div className="text-[14px] font-black text-purple-600 dark:text-purple-400 leading-none tabular-nums truncate">
+                ₹{avgExpense.toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Avg
+              </div>
+            </div>
+          </div>
+
+          {/* Visual Spending Distribution Bar */}
+          {categoryBreakdown.length > 0 && (
+            <div className="px-4 py-3 border-t border-border/70 bg-card space-y-2">
+              <div className="flex items-center justify-between text-[10.5px] font-bold">
+                <span className="text-foreground/60 uppercase tracking-wider font-black flex items-center gap-1.5">
+                  <PieChart className="w-3.5 h-3.5 text-primary" /> Breakdown
+                </span>
+                <span className="text-foreground/45 font-mono">{categoryBreakdown.length} categories</span>
+              </div>
+
+              <div className="w-full h-2 rounded-full bg-surface overflow-hidden flex">
+                {categoryBreakdown.map((item) => (
+                  <div
+                    key={item.category}
+                    className="h-full transition-all"
+                    style={{
+                      width: `${item.percentage}%`,
+                      backgroundColor: item.config.color,
+                    }}
+                    title={`${item.config.label}: ₹${item.spent.toLocaleString('en-IN')} (${item.percentage}%)`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+                {categoryBreakdown.map((item) => (
+                  <div
+                    key={item.category}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[9.5px] font-bold shrink-0 border"
+                    style={{
+                      backgroundColor: item.config.bg,
+                      borderColor: item.config.border,
+                      color: item.config.color,
+                    }}
+                  >
+                    <span>{item.config.icon}</span>
+                    <span>{item.config.label}</span>
+                    <span className="font-mono">₹{item.spent.toLocaleString('en-IN')}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* ─── 2. CONTROLS, SEARCH & CATEGORY FILTERS ─── */}
-        <div className="space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             {/* Search Box */}
             <div className="relative flex-1 max-w-md">
               <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -596,40 +499,34 @@ export default function CommunityExpensesPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search description, items, or payer..."
-                className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-surface border text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary transition-all shadow-inner"
-                style={{ borderColor: 'var(--athlon-border)' }}
+                className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 transition-all shadow-xs"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/45 hover:text-foreground p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
-            {/* Sort Dropdown */}
-            <div className="flex items-center gap-1.5 self-end sm:self-auto shrink-0">
-              <span className="text-[10px] font-black uppercase tracking-wider text-foreground/40 mr-1 hidden sm:inline">
-                Sort:
-              </span>
+            {/* Clean Single-Line Segmented Sort Bar */}
+            <div className="grid grid-cols-3 sm:inline-flex p-1 rounded-2xl bg-card border border-border/80 shadow-xs gap-1 shrink-0">
               {[
-                { id: 'NEWEST', label: 'Newest Date' },
-                { id: 'HIGHEST', label: 'Highest Amount' },
-                { id: 'LOWEST', label: 'Lowest Amount' },
+                { id: 'NEWEST', label: 'Newest' },
+                { id: 'HIGHEST', label: 'Highest' },
+                { id: 'LOWEST', label: 'Lowest' },
               ].map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => setSortBy(s.id as any)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all cursor-pointer ${
-                    sortBy === s.id
-                      ? 'bg-primary text-black shadow-md shadow-primary/20'
-                      : 'bg-surface text-foreground/60 hover:text-foreground border'
-                  }`}
-                  style={{ borderColor: sortBy === s.id ? undefined : 'var(--athlon-border)' }}
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer whitespace-nowrap ${sortBy === s.id
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-foreground/60 hover:text-foreground'
+                    }`}
                 >
                   {s.label}
                 </button>
@@ -637,17 +534,15 @@ export default function CommunityExpensesPage() {
             </div>
           </div>
 
-          {/* Category Filter Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          {/* Rounded Category Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               type="button"
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all border cursor-pointer ${
-                selectedCategory === 'ALL'
-                  ? 'bg-foreground text-background border-foreground shadow-sm'
-                  : 'bg-surface text-foreground/70 hover:text-foreground'
-              }`}
-              style={{ borderColor: selectedCategory === 'ALL' ? undefined : 'var(--athlon-border)' }}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border cursor-pointer shrink-0 ${selectedCategory === 'ALL'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
+                }`}
             >
               All Logs ({expenses.length})
             </button>
@@ -660,14 +555,13 @@ export default function CommunityExpensesPage() {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer ${
-                    isSelected
-                      ? 'shadow-sm text-foreground'
-                      : 'bg-surface text-foreground/70 hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer shrink-0 ${isSelected
+                      ? 'shadow-xs text-foreground font-black'
+                      : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
+                    }`}
                   style={{
                     backgroundColor: isSelected ? meta.bg : undefined,
-                    borderColor: isSelected ? meta.border : 'var(--athlon-border)',
+                    borderColor: isSelected ? meta.border : undefined,
                   }}
                 >
                   <span>{meta.icon}</span>
@@ -919,11 +813,10 @@ export default function CommunityExpensesPage() {
                             key={cat}
                             type="button"
                             onClick={() => setFormData({ ...formData, category: cat })}
-                            className={`p-2 rounded-xl text-left border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                              isSelected
+                            className={`p-2 rounded-xl text-left border flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${isSelected
                                 ? 'shadow-md ring-1 ring-primary'
                                 : 'bg-surface hover:bg-surface-hover text-foreground/70'
-                            }`}
+                              }`}
                             style={{
                               backgroundColor: isSelected ? meta.bg : undefined,
                               borderColor: isSelected ? meta.border : 'var(--athlon-border)',
@@ -931,9 +824,8 @@ export default function CommunityExpensesPage() {
                           >
                             <span className="text-base">{meta.icon}</span>
                             <span
-                              className={`text-[10px] font-black text-center truncate w-full ${
-                                isSelected ? 'text-foreground' : 'text-foreground/70'
-                              }`}
+                              className={`text-[10px] font-black text-center truncate w-full ${isSelected ? 'text-foreground' : 'text-foreground/70'
+                                }`}
                             >
                               {meta.label}
                             </span>
@@ -977,11 +869,10 @@ export default function CommunityExpensesPage() {
                           key={preset}
                           type="button"
                           onClick={() => setFormData({ ...formData, amount: preset })}
-                          className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-black border transition-all cursor-pointer ${
-                            formData.amount === preset
+                          className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-black border transition-all cursor-pointer ${formData.amount === preset
                               ? 'bg-primary text-black border-primary'
                               : 'bg-surface text-foreground/60 hover:text-foreground border-foreground/10'
-                          }`}
+                            }`}
                         >
                           +₹{preset}
                         </button>

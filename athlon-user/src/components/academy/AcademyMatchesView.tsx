@@ -30,6 +30,7 @@ import { useOrgSports } from '@/lib/hooks/useOrgSports';
 import { AcademyMatchService, AcademyMatch, MatchType } from '@/lib/api/academyMatch';
 import { AcademyStudentService, AcademyStudent, AcademyBatch } from '@/lib/api/academyStudent';
 import { UserService } from '@/lib/api/user';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 const AVAILABLE_SPORTS_ICONS: Record<string, string> = {
   Badminton: '🏸',
@@ -649,73 +650,104 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
   const activeSportList = orgSports.length > 0 ? orgSports : ['Badminton', 'Cricket', 'Football', 'Tennis', 'Table Tennis'];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto">
+    <div className="px-4 pt-3 pb-28 sm:p-6 md:p-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto">
       {/* ─── TOAST NOTIFICATIONS ─── */}
       {toastSuccess && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-500 text-black font-black text-xs shadow-2xl shadow-emerald-500/30 animate-in fade-in slide-in-from-top-4 duration-200">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 text-white font-black text-xs shadow-2xl shadow-emerald-600/30 animate-in fade-in slide-in-from-top-4 duration-200">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{toastSuccess}</span>
         </div>
       )}
       {toastError && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-red-500 text-white font-black text-xs shadow-2xl shadow-red-500/30 animate-in fade-in slide-in-from-top-4 duration-200">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 text-white font-black text-xs shadow-2xl shadow-rose-600/30 animate-in fade-in slide-in-from-top-4 duration-200">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{toastError}</span>
         </div>
       )}
 
-      {/* ─── 1. HERO & TELEMETRY ARENA BANNER ─── */}
+      {/* ─── 1. UNIFIED HERO HEADER & TELEMETRY CARD ─── */}
       <div
-        className="relative rounded-[32px] p-6 sm:p-8 border overflow-hidden shadow-xl"
+        className="rounded-[22px] border overflow-hidden shadow-xs"
         style={{
           backgroundColor: 'var(--athlon-card)',
           borderColor: 'var(--athlon-border)',
         }}
       >
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -ml-20 -mb-20" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-sm">
-                <Swords className="w-5 h-5" />
+        <div className="px-4 pt-3.5 pb-3 sm:px-5 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <Swords className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
+              <div className="min-w-0">
+                <h1 className="text-base sm:text-xl font-black text-foreground tracking-tight leading-tight truncate">
                   Academy Matches
                 </h1>
+                <p className="text-[11px] sm:text-xs font-semibold text-muted-foreground truncate mt-0.5">
+                  {orgName} • {stats.total} {stats.total === 1 ? 'Sparring' : 'Sparrings'}
+                </p>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3 self-start lg:self-center">
-            {/* View Mode Toggle */}
+            {/* Mobile compact view toggle on same row */}
             <div
-              className="flex items-center p-1 rounded-2xl border bg-surface/80 shadow-inner"
+              className="flex sm:hidden items-center p-0.5 rounded-xl border bg-surface shrink-0"
               style={{ borderColor: 'var(--athlon-border)' }}
             >
               <button
                 onClick={() => setViewMode('CARDS')}
-                className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === 'CARDS'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-                  }`}
-                title="Cards Arena View"
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === 'CARDS'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Cards View"
               >
-                <LayoutGrid className="w-4 h-4" />
-                <span className="hidden sm:inline">Arena</span>
+                <LayoutGrid className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={() => setViewMode('TABLE')}
-                className={`p-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === 'TABLE'
-                  ? 'bg-primary text-black font-black shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
-                  }`}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  viewMode === 'TABLE'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Table View"
+              >
+                <List className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-2.5">
+            {/* Desktop View Mode Toggle */}
+            <div
+              className="flex items-center p-1 rounded-xl border bg-surface"
+              style={{ borderColor: 'var(--athlon-border)' }}
+            >
+              <button
+                onClick={() => setViewMode('CARDS')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === 'CARDS'
+                    ? 'bg-primary text-primary-foreground font-black shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Cards Arena View"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>Arena</span>
+              </button>
+              <button
+                onClick={() => setViewMode('TABLE')}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  viewMode === 'TABLE'
+                    ? 'bg-primary text-primary-foreground font-black shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
                 title="Matrix Table View"
               >
-                <List className="w-4 h-4" />
-                <span className="hidden sm:inline">Table</span>
+                <List className="w-3.5 h-3.5" />
+                <span>Table</span>
               </button>
             </div>
 
@@ -725,94 +757,53 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
                   resetModal();
                   setIsAddModalOpen(true);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-primary text-black text-xs sm:text-sm font-black tracking-wide hover:opacity-90 shadow-lg shadow-primary/25 active:scale-95 transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black tracking-wide hover:brightness-110 shadow-sm shadow-primary/20 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4" strokeWidth={3} />
+                <Plus className="w-3.5 h-3.5" strokeWidth={3} />
                 <span>Record Match</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* ─── 4 KPI Telemetry Cards ─── */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mt-6 pt-6 border-t border-foreground/5">
-          <div
-            className="p-3.5 sm:p-4 rounded-2xl border flex items-center gap-3.5 shadow-sm"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-              <Trophy className="w-5 h-5" />
+        {/* ─── Compact 4-Column Live Telemetry Strip ─── */}
+        <div className="grid grid-cols-4 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {stats.total}
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-foreground/50 tracking-wider block">
-                Total Sparrings
-              </span>
-              <span className="text-lg sm:text-xl font-black text-foreground font-mono">
-                {stats.total}
-              </span>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Sparrings
             </div>
           </div>
 
-          <div
-            className="p-3.5 sm:p-4 rounded-2xl border flex items-center gap-3.5 shadow-sm"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
-              <Flame className="w-5 h-5" />
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {stats.todayMatches}
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-foreground/50 tracking-wider block">
-                Today&apos;s Bouts
-              </span>
-              <span className="text-lg sm:text-xl font-black text-foreground font-mono">
-                {stats.todayMatches}
-              </span>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Today
             </div>
           </div>
 
-          <div
-            className="p-3.5 sm:p-4 rounded-2xl border flex items-center gap-3.5 shadow-sm"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-700 dark:text-blue-400 shrink-0">
-              <Users className="w-5 h-5" />
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-blue-600 dark:text-blue-400 leading-tight">
+              {batches.length}
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-foreground/50 tracking-wider block">
-                Active Batches
-              </span>
-              <span className="text-lg sm:text-xl font-black text-foreground font-mono">
-                {batches.length}
-              </span>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Batches
             </div>
           </div>
 
-          <div
-            className="p-3.5 sm:p-4 rounded-2xl border flex items-center gap-3.5 shadow-sm"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-700 dark:text-purple-400 shrink-0">
-              <Crown className="w-5 h-5" />
+          <div className="px-1.5 min-w-0">
+            <div
+              className="text-xs font-black text-purple-600 dark:text-purple-400 leading-tight truncate"
+              title={stats.topPlayer}
+            >
+              {stats.topPlayer === 'No Data' ? '—' : stats.topPlayer.split(' ')[0]}
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] uppercase font-bold text-foreground/50 tracking-wider block">
-                Top Athlete
-              </span>
-              <span className="text-xs sm:text-sm font-black text-foreground truncate block" title={stats.topPlayer}>
-                {stats.topPlayer}
-              </span>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Top
             </div>
           </div>
         </div>
@@ -912,19 +903,18 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
       {/* MOBILE FILTER DOCK (Phones / small screens only) */}
       <div className="flex md:hidden flex-col gap-2.5">
         <div className="relative">
-          <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Search student, batch, opponent..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-surface border text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary shadow-inner"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary shadow-2xs"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-foreground/40 hover:text-foreground"
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -932,13 +922,14 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
         </div>
 
         {/* Horizontal Sports Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 hide-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedSport('ALL')}
-            className={`px-3 py-2 rounded-xl text-xs font-black whitespace-nowrap shrink-0 transition-all border ${selectedSport === 'ALL'
-              ? 'bg-primary text-black border-primary shadow-sm'
-              : 'bg-surface text-foreground/75 border-border'
-              }`}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all border cursor-pointer ${
+              selectedSport === 'ALL'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40'
+            }`}
           >
             All Sports
           </button>
@@ -946,10 +937,11 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
             <button
               key={sport}
               onClick={() => setSelectedSport(sport)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all border flex items-center gap-1.5 ${selectedSport.toLowerCase() === sport.toLowerCase()
-                ? 'bg-primary text-black border-primary shadow-sm font-black'
-                : 'bg-surface text-foreground/75 border-border'
-                }`}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0 transition-all border flex items-center gap-1.5 cursor-pointer ${
+                selectedSport.toLowerCase() === sport.toLowerCase()
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40'
+              }`}
             >
               <span className="text-xs">{AVAILABLE_SPORTS_ICONS[sport] || '🏅'}</span>
               <span>{sport}</span>
@@ -963,8 +955,7 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
             <select
               value={selectedBatchUuid}
               onChange={(e) => setSelectedBatchUuid(e.target.value)}
-              className="w-full h-10 px-3 pr-7 rounded-xl bg-surface border text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all truncate appearance-none"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className="w-full h-9 px-3 pr-7 rounded-xl bg-card border border-border/80 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all truncate appearance-none shadow-2xs"
             >
               <option value="ALL">All Batches</option>
               {batches.map((b) => (
@@ -973,30 +964,29 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-foreground/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
-          <div
-            className="h-10 grid grid-cols-2 gap-1 p-1 rounded-xl border bg-surface"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
+          <div className="h-9 grid grid-cols-2 gap-1 p-1 rounded-xl border border-border/80 bg-card shadow-2xs">
             <button
               type="button"
               onClick={() => setSelectedDate(getLocalDateString())}
-              className={`rounded-lg text-[11px] font-bold transition-all flex items-center justify-center ${selectedDate === getLocalDateString()
-                ? 'bg-primary text-black shadow-sm font-black'
-                : 'text-foreground/70 hover:text-foreground'
-                }`}
+              className={`rounded-lg text-[11px] font-black transition-all flex items-center justify-center cursor-pointer ${
+                selectedDate === getLocalDateString()
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
             >
               Today
             </button>
             <button
               type="button"
               onClick={() => setSelectedDate('')}
-              className={`rounded-lg text-[11px] font-bold transition-all flex items-center justify-center ${selectedDate === ''
-                ? 'bg-primary text-black shadow-sm font-black'
-                : 'text-foreground/70 hover:text-foreground'
-                }`}
+              className={`rounded-lg text-[11px] font-black transition-all flex items-center justify-center cursor-pointer ${
+                selectedDate === ''
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
             >
               All Dates
             </button>
@@ -1007,18 +997,18 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
       {/* ─── 3. MATCHES DISPLAY (ARENA CARDS OR MATRIX TABLE) ─── */}
       {loading ? (
         <div
-          className="rounded-[32px] p-24 text-center border flex flex-col items-center justify-center gap-3 shadow-sm"
+          className="rounded-[22px] py-16 text-center border flex flex-col items-center justify-center gap-3 shadow-xs"
           style={{
             backgroundColor: 'var(--athlon-card)',
             borderColor: 'var(--athlon-border)',
           }}
         >
-          <Loader2 className="w-8 h-8 text-primary animate-spin" />
-          <p className="text-sm font-bold text-foreground/60">Loading arena sparrings...</p>
+          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+          <p className="text-xs font-semibold text-muted-foreground">Loading academy sparrings...</p>
         </div>
       ) : filteredMatches.length === 0 ? (
         <div
-          className="rounded-[32px] p-16 sm:p-20 text-center border space-y-4 shadow-sm"
+          className="rounded-[22px] py-10 px-6 text-center border space-y-3.5 shadow-xs"
           style={{
             backgroundColor: 'var(--athlon-card)',
             borderColor: 'var(--athlon-border)',
@@ -1365,32 +1355,40 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
 
       {/* ─── 4. SPORT-ADAPTIVE RECORD MATCH MODAL ─── */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-start justify-center p-2.5 sm:p-6 pt-3 sm:pt-10 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/65 backdrop-blur-sm animate-in fade-in duration-200">
           <div
-            className="w-full max-w-2xl rounded-[28px] sm:rounded-[36px] border shadow-2xl flex flex-col my-auto sm:my-0 animate-in zoom-in-95 duration-200 overflow-hidden"
+            className="w-full max-w-2xl rounded-t-[28px] sm:rounded-[28px] border-t sm:border shadow-2xl flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200 overflow-hidden"
             style={{
-              backgroundColor: 'var(--athlon-surface)',
+              backgroundColor: 'var(--athlon-card)',
               borderColor: 'var(--athlon-border)',
             }}
           >
+            {/* Mobile Sheet Handle */}
+            <div className="flex sm:hidden justify-center pt-2.5 pb-1 shrink-0">
+              <div className="w-10 h-1 rounded-full bg-foreground/20" />
+            </div>
+
             {/* Modal Header */}
             <div
-              className="p-3.5 sm:p-6 sm:pb-4 border-b flex items-center justify-between shrink-0 gap-3"
+              className="px-4 py-3 sm:px-6 sm:py-4 border-b flex items-center justify-between shrink-0 gap-3"
               style={{ borderColor: 'var(--athlon-border)' }}
             >
-              <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shadow-sm text-lg sm:text-2xl shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary text-lg sm:text-xl shrink-0">
                   {AVAILABLE_SPORTS_ICONS[matchSport] || '🏅'}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-base sm:text-xl font-black text-foreground tracking-tight truncate">
+                    <h4 className="text-base sm:text-lg font-black text-foreground tracking-tight truncate">
                       Record {matchSport}
                     </h4>
-                    <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-primary/15 text-primary border border-primary/25 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
                       {sportCategory}
                     </span>
                   </div>
+                  <p className="text-[11px] font-medium text-muted-foreground truncate">
+                    Log academy sparring score &amp; winner
+                  </p>
                 </div>
               </div>
               <button
@@ -1399,177 +1397,168 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
                   setIsAddModalOpen(false);
                   resetModal();
                 }}
-                className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-foreground/5 hover:bg-foreground/10 text-foreground/60 hover:text-foreground flex items-center justify-center transition-colors shrink-0"
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Form Body */}
-            <form onSubmit={handleCreateMatch} className="flex flex-col flex-grow">
-              <div className="p-3.5 sm:p-6 space-y-3.5 sm:space-y-5 overflow-y-auto max-h-[75vh]">
+            <form onSubmit={handleCreateMatch} className="flex flex-col flex-1 min-h-0">
+              <div className="p-4 sm:p-6 space-y-3.5 overflow-y-auto flex-1">
                 {modalError && (
-                  <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-semibold flex items-center gap-2.5">
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>{modalError}</span>
                   </div>
                 )}
 
-                {/* ─── 1. SPORT & ADAPTIVE FORMAT SELECTORS ─── */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  {/* Sport Selector */}
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-foreground/70">
-                      Select Sport
-                    </label>
-                    <select
-                      value={matchSport}
-                      onChange={(e) => setMatchSport(e.target.value)}
-                      className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    >
-                      {activeSportList.map((sp) => (
-                        <option key={sp} value={sp}>
-                          {AVAILABLE_SPORTS_ICONS[sp] || '🏅'} {sp}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Sport-Adaptive Format Selector */}
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-foreground/70">
-                      Match Format / Category
-                    </label>
-
-                    {/* A. Racket / Net Sports Format */}
-                    {sportCategory === 'RACKET' && (
-                      <div
-                        className="grid grid-cols-2 gap-1.5 bg-background p-1.5 rounded-2xl border"
-                        style={{ borderColor: 'var(--athlon-border)' }}
+                {/* ─── 1. COMPACT 2x2 MATCH SETUP CARD ─── */}
+                <div className="rounded-2xl bg-surface/65 border border-border/70 p-3 space-y-3">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {/* Sport Selector */}
+                    <div className="space-y-1">
+                      <label className="text-[9.5px] font-black uppercase tracking-wider text-muted-foreground">
+                        Sport
+                      </label>
+                      <select
+                        value={matchSport}
+                        onChange={(e) => setMatchSport(e.target.value)}
+                        className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all"
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setRacketFormat('SINGLES');
-                            setTeamAPlayer2('');
-                            setTeamAPlayer2Uuid(undefined);
-                            setTeamBPlayer2('');
-                            setTeamBPlayer2Uuid(undefined);
+                        {activeSportList.map((sp) => (
+                          <option key={sp} value={sp}>
+                            {AVAILABLE_SPORTS_ICONS[sp] || '🏅'} {sp}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {/* Sport-Adaptive Format Selector */}
+                    <div className="space-y-1">
+                      <label className="text-[9.5px] font-black uppercase tracking-wider text-muted-foreground">
+                        Format
+                      </label>
+
+                      {sportCategory === 'RACKET' && (
+                        <div className="grid grid-cols-2 gap-1 bg-card p-1 rounded-xl border border-border/80 h-9">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setRacketFormat('SINGLES');
+                              setTeamAPlayer2('');
+                              setTeamAPlayer2Uuid(undefined);
+                              setTeamBPlayer2('');
+                              setTeamBPlayer2Uuid(undefined);
+                            }}
+                            className={`rounded-lg text-[11px] font-black transition-all flex items-center justify-center cursor-pointer ${
+                              racketFormat === 'SINGLES'
+                                ? 'bg-primary text-primary-foreground shadow-xs'
+                                : 'text-foreground/65 hover:text-foreground'
+                            }`}
+                          >
+                            Singles
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRacketFormat('DOUBLES')}
+                            className={`rounded-lg text-[11px] font-black transition-all flex items-center justify-center cursor-pointer ${
+                              racketFormat === 'DOUBLES'
+                                ? 'bg-primary text-primary-foreground shadow-xs'
+                                : 'text-foreground/65 hover:text-foreground'
+                            }`}
+                          >
+                            Doubles
+                          </button>
+                        </div>
+                      )}
+
+                      {sportCategory === 'CRICKET' && (
+                        <select
+                          value={cricketFormat}
+                          onChange={(e) => {
+                            setCricketFormat(e.target.value);
+                            if (e.target.value === '5 Overs') {
+                              setCricketOversA('5.0');
+                              setCricketOversB('5.0');
+                            } else if (e.target.value === '10 Overs') {
+                              setCricketOversA('10.0');
+                              setCricketOversB('10.0');
+                            } else if (e.target.value === '20 Overs (T20)') {
+                              setCricketOversA('20.0');
+                              setCricketOversB('20.0');
+                            } else if (e.target.value === 'Super Over') {
+                              setCricketOversA('1.0');
+                              setCricketOversB('1.0');
+                            }
                           }}
-                          className={`py-2 rounded-xl text-xs font-black transition-all text-center ${racketFormat === 'SINGLES'
-                            ? 'bg-primary text-black shadow-md'
-                            : 'text-foreground/60 hover:text-foreground'
-                            }`}
+                          className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all"
                         >
-                          Singles
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setRacketFormat('DOUBLES')}
-                          className={`py-2 rounded-xl text-xs font-black transition-all text-center ${racketFormat === 'DOUBLES'
-                            ? 'bg-primary text-black shadow-md'
-                            : 'text-foreground/60 hover:text-foreground'
-                            }`}
+                          <option value="5 Overs">5 Overs Blitz</option>
+                          <option value="10 Overs">10 Overs Match</option>
+                          <option value="20 Overs (T20)">20 Overs (T20)</option>
+                          <option value="Super Over">Super Over</option>
+                          <option value="Nets Sparring">Nets / Box</option>
+                        </select>
+                      )}
+
+                      {sportCategory === 'FOOTBALL' && (
+                        <select
+                          value={footballFormat}
+                          onChange={(e) => setFootballFormat(e.target.value)}
+                          className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all"
                         >
-                          Doubles
-                        </button>
-                      </div>
-                    )}
+                          <option value="5v5 Turf">5v5 Turf</option>
+                          <option value="7v7 Match">7v7 Match</option>
+                          <option value="11v11 Full Squad">11v11 Squad</option>
+                          <option value="Penalty Shootout">Penalties</option>
+                        </select>
+                      )}
 
-                    {/* B. Cricket Format */}
-                    {sportCategory === 'CRICKET' && (
-                      <select
-                        value={cricketFormat}
-                        onChange={(e) => {
-                          setCricketFormat(e.target.value);
-                          if (e.target.value === '5 Overs') {
-                            setCricketOversA('5.0');
-                            setCricketOversB('5.0');
-                          } else if (e.target.value === '10 Overs') {
-                            setCricketOversA('10.0');
-                            setCricketOversB('10.0');
-                          } else if (e.target.value === '20 Overs (T20)') {
-                            setCricketOversA('20.0');
-                            setCricketOversB('20.0');
-                          } else if (e.target.value === 'Super Over') {
-                            setCricketOversA('1.0');
-                            setCricketOversB('1.0');
-                          }
-                        }}
-                        className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                        style={{ borderColor: 'var(--athlon-border)' }}
-                      >
-                        <option value="5 Overs">5 Overs Blitz</option>
-                        <option value="10 Overs">10 Overs Practice Match</option>
-                        <option value="20 Overs (T20)">20 Overs (T20 Match)</option>
-                        <option value="Super Over">Super Over Shootout</option>
-                        <option value="Nets Sparring">Nets / Box Cricket</option>
-                      </select>
-                    )}
-
-                    {/* C. Football Format */}
-                    {sportCategory === 'FOOTBALL' && (
-                      <select
-                        value={footballFormat}
-                        onChange={(e) => setFootballFormat(e.target.value)}
-                        className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                        style={{ borderColor: 'var(--athlon-border)' }}
-                      >
-                        <option value="5v5 Turf">5v5 Turf Match</option>
-                        <option value="7v7 Match">7v7 Practice Match</option>
-                        <option value="11v11 Full Squad">11v11 Full Squad</option>
-                        <option value="Penalty Shootout">Penalty Shootout</option>
-                      </select>
-                    )}
-
-                    {/* D. Basketball Format */}
-                    {sportCategory === 'BASKETBALL' && (
-                      <select
-                        value={basketballFormat}
-                        onChange={(e) => setBasketballFormat(e.target.value)}
-                        className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                        style={{ borderColor: 'var(--athlon-border)' }}
-                      >
-                        <option value="3v3 Half Court">3v3 Half Court</option>
-                        <option value="5v5 Full Court">5v5 Full Court</option>
-                      </select>
-                    )}
-                  </div>
-                </div>
-
-                {/* ─── 2. BATCH & MATCH DATE ─── */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-foreground/70">
-                      Batch (Optional Filter)
-                    </label>
-                    <select
-                      value={batchUuid}
-                      onChange={(e) => setBatchUuid(e.target.value)}
-                      className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    >
-                      <option value="">All Batches / General</option>
-                      {batches.map((b) => (
-                        <option key={b.batchUuid} value={b.batchUuid}>
-                          {b.batchName}
-                        </option>
-                      ))}
-                    </select>
+                      {sportCategory === 'BASKETBALL' && (
+                        <select
+                          value={basketballFormat}
+                          onChange={(e) => setBasketballFormat(e.target.value)}
+                          className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all"
+                        >
+                          <option value="3v3 Half Court">3v3 Half</option>
+                          <option value="5v5 Full Court">5v5 Full</option>
+                        </select>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] font-black uppercase tracking-wider text-foreground/70">
-                      Match Date
-                    </label>
-                    <input
-                      type="date"
-                      value={matchDate}
-                      onChange={(e) => setMatchDate(e.target.value)}
-                      className="w-full bg-background border rounded-2xl px-4 py-3 text-xs font-mono font-bold text-foreground focus:outline-none focus:border-primary transition-all shadow-sm"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    />
+                  {/* Row 2: Batch & Match Date */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-[9.5px] font-black uppercase tracking-wider text-muted-foreground">
+                        Batch
+                      </label>
+                      <select
+                        value={batchUuid}
+                        onChange={(e) => setBatchUuid(e.target.value)}
+                        className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-bold text-foreground focus:outline-none focus:border-primary transition-all truncate"
+                      >
+                        <option value="">All Batches</option>
+                        {batches.map((b) => (
+                          <option key={b.batchUuid} value={b.batchUuid}>
+                            {b.batchName}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[9.5px] font-black uppercase tracking-wider text-muted-foreground">
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={matchDate}
+                        onChange={(e) => setMatchDate(e.target.value)}
+                        className="w-full h-9 bg-card border border-border/80 rounded-xl px-2.5 text-xs font-mono font-bold text-foreground focus:outline-none focus:border-primary transition-all"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -1941,8 +1930,8 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
 
               {/* Modal Footer */}
               <div
-                className="p-6 pt-4 border-t flex items-center justify-end gap-3 shrink-0"
-                style={{ borderColor: 'var(--athlon-border)' }}
+                className="px-4 py-3.5 sm:px-6 border-t grid grid-cols-3 gap-2.5 shrink-0"
+                style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-card)' }}
               >
                 <button
                   type="button"
@@ -1950,14 +1939,14 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
                     setIsAddModalOpen(false);
                     resetModal();
                   }}
-                  className="px-5 py-3 rounded-2xl border border-foreground/10 text-xs font-bold text-foreground/70 hover:text-foreground hover:bg-foreground/5 transition-colors"
+                  className="col-span-1 py-3 rounded-xl border border-border/80 bg-surface text-xs font-bold text-foreground/75 hover:text-foreground transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingMatch}
-                  className="inline-flex items-center gap-2 px-7 py-3 rounded-2xl bg-primary text-black text-xs sm:text-sm font-black tracking-wide hover:opacity-90 shadow-xl shadow-primary/25 disabled:opacity-50 active:scale-95 transition-all"
+                  className="col-span-2 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-black tracking-wide hover:brightness-110 shadow-md shadow-primary/25 disabled:opacity-50 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {savingMatch ? (
                     <>
@@ -1967,7 +1956,7 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
                   ) : (
                     <>
                       <Check className="w-4 h-4" strokeWidth={3} />
-                      <span>Save</span>
+                      <span>Save Match Result</span>
                     </>
                   )}
                 </button>
@@ -1975,6 +1964,19 @@ export default function AcademyMatchesView({ orgUuid, orgName }: Props) {
             </form>
           </div>
         </div>
+      )}
+
+      {/* ─── FLOATING ACTION BUTTON (+) ─── */}
+      {canManageMatches && (
+        <Athlon3DFAB
+          onClick={() => {
+            resetModal();
+            setIsAddModalOpen(true);
+          }}
+          label="Record Match"
+          title="Record Match"
+          ariaLabel="Record Match"
+        />
       )}
     </div>
   );

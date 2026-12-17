@@ -39,6 +39,7 @@ import {
   PricingType
 } from '@/lib/api/venue';
 import { useVenueEntitlementsStore } from '@/store/useVenueEntitlementsStore';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenuePricingPage() {
   const params = useParams();
@@ -355,82 +356,65 @@ export default function VenuePricingPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 max-w-7xl mx-auto space-y-6">
 
       {/* ========================================================================= */}
       {/* 1. MOBILE VIEW (block md:hidden)                                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden space-y-4 pb-20">
-        {/* Redesigned Compact Full-Width Editorial Header */}
-        <div className="rounded-[22px] bg-card border border-border/80 p-4 shadow-sm space-y-3.5">
-          {/* Row 1: Badge + Actions */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
-              <Tag className="w-3 h-3" />
-              <span>Dynamic Pricing</span>
+      <div className="block md:hidden space-y-3.5 pb-28">
+        {/* Unified Hero + 3-Column Inline Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Tag className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Slot Pricing
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  Standard, peak &amp; weekend tariffs
+                </p>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                aria-label="Refresh pricing"
-                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-              <button
-                onClick={handleOpenAddPricingModal}
-                disabled={!selectedFacility}
-                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 disabled:opacity-50"
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                <span>Add Rule</span>
-              </button>
-            </div>
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              aria-label="Refresh pricing"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all shrink-0"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
           </div>
 
-          {/* Row 2: Full-Width Title & Subtitle */}
-          <div className="space-y-0.5">
-            <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
-              Slot Rate Rules &amp; Tiers
-            </h1>
-            <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-              Configure Standard, Peak, Weekend &amp; Off-Peak tariffs per court.
-            </p>
-          </div>
-
-          {/* Row 3: 3-Column Live Pricing Telemetry Strip */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+          {/* 3-Column Inline Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {pricingMetrics.standardRate > 0 ? `₹${pricingMetrics.standardRate}` : '—'}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Base Rate
-              </span>
-              <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">
-                  {pricingMetrics.standardRate > 0 ? `₹${pricingMetrics.standardRate}` : '—'}
-                </span>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
+                {pricingMetrics.peakRate > 0 ? `₹${pricingMetrics.peakRate}` : '—'}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Peak Rate
-              </span>
-              <div className="flex items-baseline gap-0.5 mt-0.5">
-                <span className="text-sm font-black text-primary font-mono">
-                  {pricingMetrics.peakRate > 0 ? `₹${pricingMetrics.peakRate}` : '—'}
-                </span>
               </div>
             </div>
-            <div className="rounded-xl bg-surface/75 border border-border/60 px-2.5 py-2">
-              <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground block">
+
+            <div className="py-2.5 px-2 text-center">
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {pricingMetrics.rulesCount}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Rules
-              </span>
-              <div className="flex items-baseline gap-1 mt-0.5">
-                <span className="text-sm font-black text-foreground font-mono">
-                  {pricingMetrics.rulesCount}
-                </span>
-                <span className="text-[10px] font-semibold text-muted-foreground">active</span>
               </div>
             </div>
           </div>
@@ -567,6 +551,16 @@ export default function VenuePricingPage() {
               </div>
             )}
           </div>
+        )}
+
+        {/* Mobile Add Rule FAB */}
+        {selectedFacility && (
+          <Athlon3DFAB
+            onClick={handleOpenAddPricingModal}
+            label="Add Rule"
+            title="Add Pricing Rule"
+            ariaLabel="Add Pricing Rule"
+          />
         )}
       </div>
 

@@ -96,7 +96,7 @@ export function OrganizationProfileEditor({
   const isCommunity =
     String(type).toUpperCase() === 'COMMUNITY' ||
     String(activeOrg?.type).toUpperCase() === 'COMMUNITY';
-  const isSingleSport = isClub || isCoach;
+  const isSingleSport = isClub || isCoach || isCommunity;
 
   const orgCopy = useMemo(() => {
     if (isCourt) {
@@ -186,7 +186,7 @@ export function OrganizationProfileEditor({
         ],
         aboutLabel: isClub ? 'About Club & Member Culture' : 'About Community & Activities',
         aboutPlaceholder: 'Describe your regular playing sessions, skill levels welcomed, club tournaments, and member perks...',
-        sportsHeading: isClub ? 'Club Sport Discipline' : 'Community Sports',
+        sportsHeading: isClub ? 'Club Sport Discipline' : 'Community Sport',
       };
     }
     if (isCoach) {
@@ -1536,7 +1536,7 @@ export function OrganizationProfileEditor({
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                   <Dumbbell className="w-4 h-4 text-primary" /> {orgCopy.sportsHeading} ({selectedSports.length})
                 </h3>
-                {isClub && (
+                {isSingleSport && (
                   <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25">
                     Single Sport
                   </span>
@@ -1545,7 +1545,11 @@ export function OrganizationProfileEditor({
               <p className="text-xs text-foreground/70 mt-0.5">
                 {isClub
                   ? 'Select the primary sport discipline for your club.'
-                  : 'Select all sport codes trained or hosted at your facilities.'}
+                  : isCommunity
+                    ? 'Select the primary sport for your community.'
+                    : isCoach
+                      ? 'Select your primary coaching sport.'
+                      : 'Select all sport codes trained or hosted at your facilities.'}
               </p>
             </div>
 
@@ -1576,14 +1580,14 @@ export function OrganizationProfileEditor({
                 type="text"
                 value={customSportInput}
                 onChange={(e) => setCustomSportInput(e.target.value)}
-                placeholder={isClub ? "Add custom club sport..." : "Add custom sport..."}
+                placeholder={isSingleSport ? "Add custom primary sport..." : "Add custom sport..."}
                 className="flex-1 px-3.5 py-2 bg-background border border-border rounded-xl text-xs text-foreground focus:outline-none focus:border-primary transition"
               />
               <button
                 type="submit"
                 className="px-4 py-2 bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-bold rounded-xl transition"
               >
-                {isClub ? 'Set Sport' : 'Add'}
+                {isSingleSport ? 'Set Sport' : 'Add'}
               </button>
             </form>
           </div>

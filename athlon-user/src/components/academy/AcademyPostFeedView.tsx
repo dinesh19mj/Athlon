@@ -621,122 +621,123 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
       )}
 
       {/* ========================================================================= */}
-      {/* 📱 MOBILE VIEW: SLEEK, MODERN FEED & GALLERY HERO HUD                     */}
+      {/* 📱 MOBILE VIEW: UNIFIED HERO CARD & CLEAN MEDIA FEED                      */}
       {/* ========================================================================= */}
-      <div className="block md:hidden p-3.5 space-y-4 animate-in fade-in duration-300">
-        {/* Mobile Top App Bar */}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/25 via-primary/10 to-transparent border border-primary/30 flex items-center justify-center text-lg shadow-inner shrink-0">
-              📰
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-black text-foreground tracking-tight truncate">
+      <div className="block md:hidden px-3.5 pt-3 pb-28 space-y-3.5 animate-in fade-in duration-300">
+        {/* Unified Hero + Interactive 4-Column Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <BookOpen className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[17px] font-black text-foreground tracking-tight leading-tight truncate">
                   Media &amp; Drills
                 </h1>
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  {orgName} · Coaches &amp; Athletes
+                </p>
               </div>
-              <p className="text-[11px] font-semibold text-foreground/50 truncate">
-                {orgName} • {posts.length} posts
-              </p>
             </div>
-          </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => loadPosts(true)}
               disabled={refreshing}
-              className="p-2.5 rounded-xl bg-surface border border-foreground/10 text-foreground/70 active:scale-95 transition-all disabled:opacity-50"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-primary flex items-center justify-center active:scale-95 transition-all disabled:opacity-50 shrink-0"
               title="Refresh"
+              aria-label="Refresh media feed"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
           </div>
-        </div>
 
-        {/* Tactical Hero HUD Card */}
-        <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-surface via-surface to-primary/5 border border-foreground/10 p-4 shadow-sm space-y-3.5">
-          <div className="absolute top-0 right-0 w-44 h-44 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-36 h-36 bg-red-500/10 rounded-full blur-2xl pointer-events-none -ml-16 -mb-16" />
-
-          {/* Top Info Strip */}
-          <div className="relative flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
-              <Sparkles className="w-3 h-3" />
-              Academy Hub
-            </span>
-            <span className="text-[11px] font-black text-foreground/60 font-mono">
-              Coaches &amp; Athletes
-            </span>
-          </div>
-
-          {/* Big Number Counter */}
-          <div className="relative flex items-baseline justify-between gap-2">
-            <div>
-              <div className="text-3xl font-black text-primary tracking-tight font-mono">
+          {/* 4-Column Interactive Telemetry Strip */}
+          <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedType('ALL');
+                setSelectedApprovalFilter('ALL');
+              }}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                selectedType === 'ALL' && selectedApprovalFilter === 'ALL'
+                  ? 'bg-primary/10'
+                  : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
                 {stats.total}
               </div>
-              <div className="text-xs font-bold text-foreground/60 mt-0.5">
-                Published Drills, Blogs &amp; Galleries
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Posts
               </div>
-            </div>
-          </div>
+            </button>
 
-          {/* 3-Pill Stat Toggles */}
-          <div className="relative grid grid-cols-3 gap-2 pt-1 border-t border-foreground/10">
             <button
-              onClick={() => setSelectedType(selectedType === 'VIDEO' ? 'ALL' : 'VIDEO')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedType === 'VIDEO'
-                  ? 'bg-red-500/20 border-red-500/40 ring-2 ring-red-500/30'
-                  : 'bg-red-500/10 border-red-500/20 hover:bg-red-500/15'
+              type="button"
+              onClick={() => {
+                setSelectedType(selectedType === 'VIDEO' ? 'ALL' : 'VIDEO');
+                setSelectedApprovalFilter('ALL');
+              }}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                selectedType === 'VIDEO' && selectedApprovalFilter === 'ALL'
+                  ? 'bg-rose-500/12'
+                  : 'hover:bg-foreground/[0.03]'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-red-500 dark:text-red-400 flex items-center gap-1">
-                <Video className="w-3 h-3" /> Drills
-              </div>
-              <div className="text-base font-black text-red-500 dark:text-red-400 mt-0.5">
+              <div className="text-[15px] font-black text-rose-600 dark:text-rose-400 leading-none tabular-nums">
                 {stats.videos}
               </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Drills
+              </div>
             </button>
 
             <button
-              onClick={() => setSelectedType(selectedType === 'BLOG' ? 'ALL' : 'BLOG')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedType === 'BLOG'
-                  ? 'bg-emerald-500/20 border-emerald-500/40 ring-2 ring-emerald-500/30'
-                  : 'bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/15'
+              type="button"
+              onClick={() => {
+                setSelectedType(selectedType === 'BLOG' ? 'ALL' : 'BLOG');
+                setSelectedApprovalFilter('ALL');
+              }}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                selectedType === 'BLOG' && selectedApprovalFilter === 'ALL'
+                  ? 'bg-emerald-500/12'
+                  : 'hover:bg-foreground/[0.03]'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <FileText className="w-3 h-3" /> Articles
-              </div>
-              <div className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
                 {stats.blogs}
               </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Articles
+              </div>
             </button>
 
             <button
-              onClick={() => setSelectedType(selectedType === 'GALLERY' ? 'ALL' : 'GALLERY')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedType === 'GALLERY'
-                  ? 'bg-blue-500/20 border-blue-500/40 ring-2 ring-blue-500/30'
-                  : 'bg-blue-500/10 border-blue-500/20 hover:bg-blue-500/15'
+              type="button"
+              onClick={() => {
+                setSelectedType(selectedType === 'GALLERY' ? 'ALL' : 'GALLERY');
+                setSelectedApprovalFilter('ALL');
+              }}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                selectedType === 'GALLERY' && selectedApprovalFilter === 'ALL'
+                  ? 'bg-blue-500/12'
+                  : 'hover:bg-foreground/[0.03]'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-blue-500 dark:text-blue-400 flex items-center gap-1">
-                <ImageIcon className="w-3 h-3" /> Photos
-              </div>
-              <div className="text-base font-black text-blue-500 dark:text-blue-400 mt-0.5">
+              <div className="text-[15px] font-black text-blue-600 dark:text-blue-400 leading-none tabular-nums">
                 {stats.galleries}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Photos
               </div>
             </button>
           </div>
         </div>
 
-        {/* Mobile Search & Scope Filter Row */}
-        <div className="space-y-2">
+        {/* Mobile Search & Filter Row */}
+        <div className="space-y-2.5">
           <div className="relative w-full">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
             <input
@@ -744,12 +745,12 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
               placeholder="Search drills, articles, coaches, tags..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-surface border border-foreground/10 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-bold text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-primary transition-all shadow-sm"
+              className="w-full bg-card border border-border/80 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 transition-all shadow-xs"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/45 hover:text-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -757,19 +758,24 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
           </div>
 
           {/* Horizontal Scrolling Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             {isOwnerOrAdmin && (
               <button
                 onClick={() => setSelectedApprovalFilter(selectedApprovalFilter === 'PENDING_APPROVAL' ? 'ALL' : 'PENDING_APPROVAL')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
                   selectedApprovalFilter === 'PENDING_APPROVAL'
-                    ? 'bg-amber-500 text-black border-amber-500 shadow-md ring-2 ring-amber-500/30'
-                    : 'bg-amber-500/10 border-amber-500/25 text-amber-500 hover:bg-amber-500/20'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                    : 'bg-amber-500/10 border-amber-500/25 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15'
                 }`}
               >
-                <span>⏳ Approvals</span>
+                <span className={`w-1.5 h-1.5 rounded-full ${selectedApprovalFilter === 'PENDING_APPROVAL' ? 'bg-white' : 'bg-amber-500'}`} />
+                <span>Approvals</span>
                 {posts.filter((p) => p.approvalStatus === 'PENDING_APPROVAL').length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[9px] font-mono">
+                  <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-black leading-none ${
+                    selectedApprovalFilter === 'PENDING_APPROVAL'
+                      ? 'bg-white/25 text-white'
+                      : 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                  }`}>
                     {posts.filter((p) => p.approvalStatus === 'PENDING_APPROVAL').length}
                   </span>
                 )}
@@ -786,10 +792,10 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
                     setSelectedType(t.id);
                     setSelectedApprovalFilter('ALL');
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
                     isSelected
-                      ? 'bg-primary text-black border-primary/30 shadow-sm'
-                      : 'bg-surface border-foreground/5 text-foreground/60'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
                   }`}
                 >
                   <IconComp className="w-3.5 h-3.5" />
@@ -799,18 +805,18 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
             })}
           </div>
 
-          {/* Centre & Batch Scope Pills */}
+          {/* Centre & Batch Scope Filters */}
           {(batches.length > 0 || centres.length > 0) && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 hide-scrollbar">
               {batches.length > 0 && (
                 <select
                   value={selectedBatchUuid}
                   onChange={(e) => setSelectedBatchUuid(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10 text-xs font-bold text-foreground/80 focus:outline-none focus:border-primary shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-card border border-border/80 text-xs font-semibold text-foreground/80 focus:outline-none focus:border-primary/60 shrink-0"
                 >
-                  <option value="ALL">All Batches</option>
+                  <option value="ALL" className="bg-card text-foreground">All Batches</option>
                   {batches.map((b) => (
-                    <option key={b.batchUuid} value={b.batchUuid}>
+                    <option key={b.batchUuid} value={b.batchUuid} className="bg-card text-foreground">
                       Batch: {b.batchName}
                     </option>
                   ))}
@@ -821,11 +827,11 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
                 <select
                   value={selectedCentreUuid}
                   onChange={(e) => setSelectedCentreUuid(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl bg-surface border border-foreground/10 text-xs font-bold text-foreground/80 focus:outline-none focus:border-primary shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-card border border-border/80 text-xs font-semibold text-foreground/80 focus:outline-none focus:border-primary/60 shrink-0"
                 >
-                  <option value="ALL">All Campuses</option>
+                  <option value="ALL" className="bg-card text-foreground">All Campuses</option>
                   {centres.map((c) => (
-                    <option key={c.centreUuid} value={c.centreUuid}>
+                    <option key={c.centreUuid} value={c.centreUuid} className="bg-card text-foreground">
                       Campus: {c.name}
                     </option>
                   ))}
@@ -836,11 +842,11 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
         </div>
 
         {/* Mobile Feed Cards Stream */}
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="p-4 rounded-3xl bg-surface border border-foreground/5 animate-pulse space-y-3">
+                <div key={n} className="p-4 rounded-[22px] bg-card border border-border/80 animate-pulse space-y-3">
                   <div className="h-44 bg-foreground/10 rounded-2xl" />
                   <div className="space-y-2">
                     <div className="h-4 bg-foreground/10 rounded-md w-3/4" />
@@ -850,23 +856,25 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
               ))}
             </div>
           ) : filteredPosts.length === 0 ? (
-            <div className="py-14 px-4 text-center space-y-3.5 bg-surface border border-foreground/5 rounded-[26px]">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-2xl">
-                🏸
+            <div className="py-10 px-5 text-center space-y-3 bg-card border border-border/80 rounded-[22px] shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-primary">
+                <BookOpen className="w-6 h-6" />
               </div>
-              <div>
-                <h3 className="text-sm font-black text-foreground">No Media Posts Found</h3>
-                <p className="text-xs text-foreground/50 max-w-xs mx-auto mt-1">
-                  Share sports articles, training YouTube drills, or photo galleries with your academy.
+              <div className="space-y-1">
+                <h3 className="text-sm font-black text-foreground">No Media Posts Yet</h3>
+                <p className="text-xs text-foreground/55 max-w-[260px] mx-auto leading-relaxed">
+                  Share sports articles, YouTube training drills, or photo galleries with your academy.
                 </p>
               </div>
               {canCreate && (
-                <button
-                  onClick={handleOpenCreateModal}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-md shadow-primary/20"
-                >
-                  <Plus className="w-3.5 h-3.5" /> {isStudent ? 'Write First Article' : 'Publish First Post'}
-                </button>
+                <div className="pt-1">
+                  <button
+                    onClick={handleOpenCreateModal}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-sm active:scale-95 transition-all"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> {isStudent ? 'Write First Article' : 'Publish First Post'}
+                  </button>
+                </div>
               )}
             </div>
           ) : (
@@ -885,24 +893,24 @@ export default function AcademyPostFeedView({ orgUuid, orgName, orgType = 'ACADE
               return (
                 <div
                   key={`mob-card-${post.postUuid}`}
-                  className={`rounded-[26px] bg-surface border border-foreground/10 shadow-sm overflow-hidden space-y-3 relative ${
+                  className={`rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden space-y-3 relative ${
                     isPending ? 'border-amber-500/40 bg-amber-500/[0.02]' : isRejected ? 'border-rose-500/40 opacity-75' : post.isPinned ? 'ring-1 ring-primary/40' : ''
                   }`}
                 >
                   {/* Pin & Status Tags */}
                   <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
                     {isPending && (
-                      <div className="px-2.5 py-1 rounded-full bg-amber-500 text-black font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-md animate-pulse">
-                        ⏳ Pending Approval
+                      <div className="px-2.5 py-1 rounded-full bg-amber-500 text-white font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-md">
+                        Pending Approval
                       </div>
                     )}
                     {isRejected && (
                       <div className="px-2.5 py-1 rounded-full bg-rose-600 text-white font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-md">
-                        ❌ Rejected
+                        Rejected
                       </div>
                     )}
                     {post.isPinned && (
-                      <div className="px-2.5 py-1 rounded-full bg-primary text-black font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-md">
+                      <div className="px-2.5 py-1 rounded-full bg-primary text-primary-foreground font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-md">
                         <Pin className="w-3 h-3" /> Pinned
                       </div>
                     )}

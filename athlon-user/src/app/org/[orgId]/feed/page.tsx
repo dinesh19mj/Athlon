@@ -393,189 +393,115 @@ export default function CommunityFeedPage() {
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
       }}
     >
-      <div className="w-full max-w-lg md:max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-6 pt-1.5">
-        {/* ── HYPER-STYLISH ATHLETIC ARENA HERO (Theme Adaptive) ── */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4 sm:p-5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Stadium Floodlight Spotlights */}
-          <div
-            className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-40 dark:opacity-60 animate-pulse duration-1000 z-0"
-            style={{
-              background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.3) 40%, transparent 75%)',
-            }}
-          />
-
-          {/* Specular Sheen Arc */}
-          <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-3.5">
-            {/* Top Control Bar inside Hero */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Link
-                  href={`/org/${orgId}/dashboard`}
-                  className="w-7 h-7 rounded-lg border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all shrink-0 shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Back to Hub"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                </Link>
-
-                <div
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary truncate">
-                    {community?.primarySport || 'Badminton'} Pulse
-                  </span>
-                </div>
+      <div className="w-full max-w-lg md:max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-2">
+        {/* ── UNIFIED HERO + ACTIONS + 3-COLUMN INTERACTIVE TELEMETRY CARD ── */}
+        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-3.5 sm:px-5 pt-3.5 pb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <MessageSquare className="w-4.5 h-4.5" />
               </div>
-
-              {/* Action Buttons: Refresh & Share */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  onClick={() => fetchFeedData(true)}
-                  disabled={refreshing}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Refresh feed"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-                </button>
-
-                <button
-                  onClick={handleCopyLink}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Share feed"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-primary" />
-                </button>
-              </div>
-            </div>
-
-            {/* Title & Subtitle */}
-            <div className="space-y-1">
-              <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                <span>Feed &amp;</span>{' '}
-                <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
+              <div className="min-w-0">
+                <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
                   Locker Room
-                </span>
-              </h1>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                Share match highlights, broadcast club bulletins, and participate in live community votes.
-              </p>
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  {community?.primarySport || 'Badminton'} · Highlights &amp; polls
+                </p>
+              </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
-                onClick={() => setShowAnnounceModal(true)}
-                className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary-foreground)',
-                  boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                }}
+                onClick={handleCopyLink}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-primary hover:bg-primary/10 active:scale-95 transition-all cursor-pointer"
+                title="Share feed"
+                aria-label="Share feed"
               >
-                <Bell className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Bulletin</span>
+                <Share2 className="w-3.5 h-3.5" />
               </button>
-
               <button
-                onClick={() => setShowPollModal(true)}
-                className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                onClick={() => fetchFeedData(true)}
+                disabled={refreshing}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                title="Refresh feed"
+                aria-label="Refresh feed"
               >
-                <Vote className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
-                <span>New Poll</span>
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
               </button>
             </div>
+          </div>
 
-            {/* Live Telemetry Strip with Dynamic Counts */}
-            <div
-              className="grid grid-cols-3 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+          {/* Compact Action Row */}
+          <div className="px-3.5 sm:px-5 pb-3.5 grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setShowAnnounceModal(true)}
+              className="flex items-center justify-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-primary text-primary-foreground shadow-xs hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
             >
-              <div
-                onClick={() => setActiveTab('POSTS')}
-                className="flex flex-col items-center justify-center text-center px-1 cursor-pointer transition-opacity active:opacity-70"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-foreground font-mono leading-none">
-                  {loading ? '...' : posts.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Discussions
-                </span>
-              </div>
+              <Bell className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Bulletin</span>
+            </button>
 
-              <div
-                onClick={() => setActiveTab('ANNOUNCEMENTS')}
-                className="flex flex-col items-center justify-center text-center px-1 cursor-pointer transition-opacity active:opacity-70"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-primary font-mono leading-none">
-                  {loading ? '...' : announcements.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Bulletins
-                </span>
-              </div>
+            <button
+              onClick={() => setShowPollModal(true)}
+              className="flex items-center justify-center gap-1.5 text-xs font-bold px-3 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 active:scale-[0.98] transition-all cursor-pointer"
+            >
+              <Vote className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
+              <span>New Poll</span>
+            </button>
+          </div>
 
-              <div
-                onClick={() => setActiveTab('POLLS')}
-                className="flex flex-col items-center justify-center text-center px-1 cursor-pointer transition-opacity active:opacity-70"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none">
-                  {loading ? '...' : polls.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                  Polls
-                </span>
+          {/* 3-Column Interactive Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <button
+              type="button"
+              onClick={() => setActiveTab('POSTS')}
+              className={`py-2.5 px-2 text-center transition-colors cursor-pointer ${
+                activeTab === 'POSTS' ? 'bg-primary/10' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[15px] font-black text-foreground leading-none tabular-nums">
+                {loading ? '—' : posts.length}
               </div>
-            </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Discussions
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('ANNOUNCEMENTS')}
+              className={`py-2.5 px-2 text-center transition-colors cursor-pointer ${
+                activeTab === 'ANNOUNCEMENTS' ? 'bg-primary/10' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {loading ? '—' : announcements.length}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Bulletins
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('POLLS')}
+              className={`py-2.5 px-2 text-center transition-colors cursor-pointer ${
+                activeTab === 'POLLS' ? 'bg-emerald-500/12' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
+                {loading ? '—' : polls.length}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Polls
+              </div>
+            </button>
           </div>
         </section>
 
-        {/* ── Segmented Filter Tabs (Design System Section 4.3) ── */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-1 px-1">
+        {/* ── Rounded Filter Pills ── */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           {[
             { id: 'ALL', label: 'All Activity', count: totalItemsCount, icon: Sparkles },
             { id: 'POSTS', label: 'Discussions', count: posts.length, icon: MessageSquare },
@@ -588,22 +514,19 @@ export default function CommunityFeedPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 ${
+                className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 ${
                   isSelected
-                    ? 'border-primary shadow-[0_2px_12px_var(--athlon-primary-glow)] font-black'
-                    : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
                 }`}
-                style={{
-                  backgroundColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                  borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                  color: isSelected ? 'var(--athlon-primary-foreground)' : undefined,
-                }}
               >
-                <Icon className="w-3 h-3" />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono font-bold ${
-                    isSelected ? 'bg-black/20 text-black' : 'bg-surface text-foreground/50'
+                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-bold leading-none ${
+                    isSelected
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-foreground/10 text-foreground/60'
                   }`}
                 >
                   {tab.count}
@@ -613,19 +536,8 @@ export default function CommunityFeedPage() {
           })}
         </div>
 
-        {/* ─── Stylish Post Composer ─── */}
-        <div
-          className="rounded-2xl border p-3.5 sm:p-4 shadow-sm transition-all duration-300 relative overflow-hidden group"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Glow */}
-          <div
-            className="absolute top-0 right-0 w-44 h-44 rounded-full blur-3xl opacity-10 pointer-events-none"
-            style={{ backgroundColor: 'var(--athlon-primary, #FF3B30)' }}
-          />
+        {/* ─── Clean Post Composer ─── */}
+        <div className="rounded-[22px] border border-border/80 bg-card p-3.5 sm:p-4 shadow-xs transition-all duration-200 relative overflow-hidden">
 
           {/* Topic Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 mb-2.5 hide-scrollbar">

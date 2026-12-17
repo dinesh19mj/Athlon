@@ -412,66 +412,117 @@ export default function CoachingBatchesPage() {
     : facilities;
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      <div
-        className="sticky top-0 z-30 px-4 py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center shrink-0">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(successMsg || errorMsg) && (
+        <div className="space-y-2">
+          {successMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {successMsg}
             </div>
-            <div>
-              <h1 className="text-sm font-black text-foreground leading-none">Coaching Batches</h1>
-              <p className="text-[10px] text-foreground/45 mt-0.5">
-                {totalBatches} batch{totalBatches !== 1 ? 'es' : ''} • {orgName}
+          )}
+          {errorMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {errorMsg}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
+                Coaching Batches
+              </h1>
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {orgName} • {totalBatches} batch{totalBatches !== 1 ? 'es' : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/org/${orgId}/facilities`}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <Layers className="w-3 h-3 text-cyan-400" />
-              Courts ({facilities.length})
-            </Link>
-          </div>
+          <Link
+            href={`/org/${orgId}/facilities`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
+          >
+            <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+            <span>Courts</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-cyan-500/12 text-cyan-700 dark:text-cyan-400 font-mono text-[10px] font-black">
+              {facilities.length}
+            </span>
+          </Link>
         </div>
 
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-indigo-600 dark:text-indigo-400 leading-tight">
+              {activeBatches}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Batches
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400 leading-tight">
+              {totalEnrolled}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Enrolled
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {totalCapacity}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Total Seats
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SEARCH & FILTER CONTROLS ── */}
+      <div className="space-y-2.5">
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/35" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search batch, coach, court, sport..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs text-foreground placeholder:text-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-            style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5 hide-scrollbar">
+        {/* Sport Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedSport('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
-              selectedSport === 'ALL'
-                ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
-            }`}
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${selectedSport === 'ALL'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
+              }`}
           >
             All Sports ({totalBatches})
           </button>
@@ -480,26 +531,25 @@ export default function CoachingBatchesPage() {
             const count = batches.filter(
               (b) => b.sportType?.toUpperCase() === sport.value
             ).length;
+            const active = selectedSport === sport.value;
             return (
               <button
                 key={sport.value}
                 type="button"
                 onClick={() => setSelectedSport(sport.value)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
-                  selectedSport === sport.value
-                    ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                    : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
-                }`}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${active
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
+                  }`}
               >
                 <span>{sport.emoji}</span>
                 <span>{sport.name}</span>
                 {count > 0 && (
                   <span
-                    className={`text-[9px] px-1 rounded-full ${
-                      selectedSport === sport.value
-                        ? 'bg-black/20 text-black'
-                        : 'bg-white/10 text-foreground/50'
-                    }`}
+                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${active
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-muted-foreground'
+                      }`}
                   >
                     {count}
                   </span>
@@ -509,14 +559,14 @@ export default function CoachingBatchesPage() {
           })}
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5 hide-scrollbar">
+        {/* Level Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedLevel('ALL')}
-            className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition shrink-0 border ${
-              selectedLevel === 'ALL'
-                ? 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30 font-bold'
-                : 'bg-white/[0.02] text-foreground/40 border-white/5'
-            }`}
+            className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition-all shrink-0 border cursor-pointer ${selectedLevel === 'ALL'
+                ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/35'
+                : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
+              }`}
           >
             All Levels
           </button>
@@ -524,11 +574,10 @@ export default function CoachingBatchesPage() {
             <button
               key={lvl.value}
               onClick={() => setSelectedLevel(lvl.value)}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition shrink-0 border ${
-                selectedLevel === lvl.value
-                  ? 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30 font-bold'
-                  : 'bg-white/[0.02] text-foreground/40 border-white/5'
-              }`}
+              className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition-all shrink-0 border cursor-pointer ${selectedLevel === lvl.value
+                  ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/35'
+                  : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
+                }`}
             >
               {lvl.label}
             </button>
@@ -536,80 +585,56 @@ export default function CoachingBatchesPage() {
         </div>
       </div>
 
-      <div className="px-4 space-y-2 pt-3">
-        {successMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            {successMsg}
-          </div>
-        )}
-        {errorMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            {errorMsg}
-          </div>
-        )}
-      </div>
-
-      <div className="px-4 pt-3 space-y-3">
-
-        {!loading && batches.length > 0 && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-indigo-400">{activeBatches}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Active Batches</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-emerald-400">{totalEnrolled}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Enrolled Students</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{totalCapacity}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Total Seats</div>
-            </div>
-          </div>
-        )}
-
+      {/* ── MAIN CONTENT ── */}
+      <div className="space-y-3">
         {!loading && filteredBatches.length > 0 && (
-          <p className="text-[10px] text-foreground/35 font-medium px-1">
+          <p className="text-[11px] text-muted-foreground font-semibold px-1">
             Showing {filteredBatches.length} of {totalBatches}
           </p>
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[280px] gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 animate-spin text-indigo-500 dark:text-indigo-400" />
             </div>
-            <p className="text-[11px] text-foreground/40 font-medium">Loading batches…</p>
+            <p className="text-xs text-muted-foreground font-semibold">Loading coaching batches…</p>
           </div>
         ) : filteredBatches.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[260px] text-center space-y-3 px-6">
-            <div className="w-14 h-14 rounded-2xl bg-card border border-border flex items-center justify-center text-2xl">
-              🎯
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-indigo-500/12 border border-indigo-500/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+              <Target className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">No coaching batches found</p>
-              <p className="text-xs text-foreground/45 mt-1">
-                {searchTerm
-                  ? 'Try a different filter or search query.'
-                  : 'Tap + to create your first coaching batch.'}
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchTerm || selectedSport !== 'ALL' || selectedLevel !== 'ALL'
+                  ? 'No matching batches'
+                  : 'No coaching batches yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {searchTerm || selectedSport !== 'ALL' || selectedLevel !== 'ALL'
+                  ? 'Try adjusting your search or clearing sport and level filters.'
+                  : 'Create your first coaching batch to assign coaches, schedules, courts, and students.'}
               </p>
             </div>
             {!searchTerm && canManage && (
               <button
                 onClick={openCreateModal}
-                className="px-5 py-2.5 bg-primary text-black text-xs font-extrabold rounded-2xl shadow-lg shadow-primary/25 active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-black rounded-xl shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                + Create First Batch
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Create First Batch</span>
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredBatches.map((batch) => {
               const isExpanded = expandedId === batch.batchUuid;
               const emoji = getSportEmoji(batch.sportType);
@@ -622,11 +647,11 @@ export default function CoachingBatchesPage() {
               return (
                 <div
                   key={batch.batchUuid}
-                  className="rounded-2xl border overflow-hidden transition-all"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   <button
-                    className="w-full text-left p-4 flex items-start justify-between gap-3 active:bg-white/[0.02] transition"
+                    className="w-full text-left p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-surface/40 transition cursor-pointer"
                     onClick={() => setExpandedId(isExpanded ? null : batch.batchUuid)}
                   >
                     <div className="flex items-start gap-3 min-w-0">
@@ -635,30 +660,29 @@ export default function CoachingBatchesPage() {
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-extrabold text-foreground truncate leading-tight">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-foreground truncate leading-tight">
                             {batch.batchName}
                           </span>
                           <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border uppercase shrink-0 ${lvlObj.color}`}>
                             {batch.level || 'Beginner'}
                           </span>
                           <span
-                            className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase shrink-0 ${
-                              batch.status === 'ACTIVE'
-                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                            className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase shrink-0 ${batch.status === 'ACTIVE'
+                                ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25'
                                 : batch.status === 'FULL'
-                                ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                : 'bg-white/5 text-foreground/40 border border-white/10'
-                            }`}
+                                  ? 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border border-amber-500/25'
+                                  : 'bg-surface text-muted-foreground border border-border/80'
+                              }`}
                           >
                             {batch.status || 'ACTIVE'}
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-foreground/50">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-muted-foreground">
                           {(batch.startTime || batch.endTime) && (
-                            <span className="flex items-center gap-1 font-medium text-foreground/70">
-                              <Clock className="w-3 h-3 text-cyan-400 shrink-0" />
+                            <span className="flex items-center gap-1 font-semibold text-foreground/80">
+                              <Clock className="w-3 h-3 text-cyan-600 dark:text-cyan-400 shrink-0" />
                               {formatTime12h(batch.startTime || '')} – {formatTime12h(batch.endTime || '')}
                             </span>
                           )}
@@ -668,11 +692,10 @@ export default function CoachingBatchesPage() {
                               {DAYS_OF_WEEK.map((d) => (
                                 <span
                                   key={d.key}
-                                  className={`w-3.5 h-3.5 rounded text-[8px] font-bold flex items-center justify-center ${
-                                    days.includes(d.key)
-                                      ? 'bg-primary/20 text-primary font-black border border-primary/30'
-                                      : 'text-foreground/20'
-                                  }`}
+                                  className={`w-4 h-4 rounded text-[8.5px] font-bold flex items-center justify-center ${days.includes(d.key)
+                                      ? 'bg-primary/15 text-primary font-black border border-primary/25'
+                                      : 'text-foreground/25'
+                                    }`}
                                 >
                                   {d.label}
                                 </span>
@@ -681,16 +704,16 @@ export default function CoachingBatchesPage() {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-2 mt-1 text-[10px] text-foreground/40 truncate">
+                        <div className="flex items-center gap-2 mt-1 text-[10.5px] text-muted-foreground truncate">
                           {batch.coachName && (
-                            <span className="flex items-center gap-1 truncate">
-                              <GraduationCap className="w-3 h-3 text-purple-400 shrink-0" />
+                            <span className="flex items-center gap-1 truncate font-medium">
+                              <GraduationCap className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" />
                               {batch.coachName}
                             </span>
                           )}
                           {(batch.courtName || batch.centreName) && (
-                            <span className="flex items-center gap-1 truncate">
-                              <MapPin className="w-3 h-3 text-rose-400 shrink-0" />
+                            <span className="flex items-center gap-1 truncate font-medium">
+                              <MapPin className="w-3 h-3 text-rose-500 shrink-0" />
                               {batch.courtName || batch.centreName}
                             </span>
                           )}
@@ -715,9 +738,8 @@ export default function CoachingBatchesPage() {
                     </div>
                     <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
                       <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          pct >= 90 ? 'bg-rose-400' : pct >= 70 ? 'bg-amber-400' : 'bg-emerald-400'
-                        }`}
+                        className={`h-full rounded-full transition-all duration-300 ${pct >= 90 ? 'bg-rose-400' : pct >= 70 ? 'bg-amber-400' : 'bg-emerald-400'
+                          }`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -858,11 +880,10 @@ export default function CoachingBatchesPage() {
                             key={sport.value}
                             type="button"
                             onClick={() => setSportType(sport.value)}
-                            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition text-left border ${
-                              isSelected
+                            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-bold transition text-left border ${isSelected
                                 ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
                                 : 'bg-background/40 text-foreground/70 border-white/10 hover:border-white/20'
-                            }`}
+                              }`}
                           >
                             <span className="text-base shrink-0">{sport.emoji}</span>
                             <span className="truncate text-[11px]">{sport.name}</span>
@@ -935,11 +956,10 @@ export default function CoachingBatchesPage() {
                             key={d.key}
                             type="button"
                             onClick={() => toggleDay(d.key)}
-                            className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition ${
-                              isSelected
+                            className={`flex-1 py-2 rounded-xl text-xs font-extrabold border transition ${isSelected
                                 ? 'bg-primary text-black border-primary shadow-sm'
                                 : 'bg-background/40 text-foreground/50 border-white/10 hover:border-white/20'
-                            }`}
+                              }`}
                           >
                             {d.label}
                           </button>

@@ -594,70 +594,119 @@ export default function StudentsPage() {
   const isCoach = activeOrg?.type === 'COACH';
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY COMPACT MOBILE HEADER ── */}
-      <div
-        className="sticky top-0 z-30 px-4 py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
-              <GraduationCap className="w-3.5 h-3.5 text-primary" />
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(toastSuccess || toastError) && (
+        <div className="space-y-2">
+          {toastSuccess && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {toastSuccess}
             </div>
-            <div>
-              <h1 className="text-sm font-black text-foreground leading-none">
+          )}
+          {toastError && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {toastError}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        {/* Title Row */}
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
                 {isCoach ? 'Trainee Roster' : 'Student Roster'}
               </h1>
-              <p className="text-[10px] text-foreground/45 mt-0.5">
-                {totalStudentsCount} {isCoach ? 'trainee' : 'athlete'}{totalStudentsCount !== 1 ? 's' : ''} • {orgName}
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {orgName} • {totalStudentsCount} {isCoach ? 'trainee' : 'athlete'}{totalStudentsCount !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/org/${orgUuid}/batches`}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <Sparkles className="w-3 h-3 text-indigo-400" />
-              Batches ({batches.length})
-            </Link>
-          </div>
+          <Link
+            href={`/org/${orgUuid}/batches`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
+          >
+            <Sparkles className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+            <span>Batches</span>
+            <span className="px-1.5 py-0.2 rounded-full bg-indigo-500/12 text-indigo-600 dark:text-indigo-400 font-mono text-[10px] font-black">
+              {batches.length}
+            </span>
+          </Link>
         </div>
 
-        {/* Search */}
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {totalStudentsCount}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              {isCoach ? 'Trainees' : 'Athletes'}
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-indigo-600 dark:text-indigo-400 leading-tight">
+              {assignedCount}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              In Batches
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {unassignedCount}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Unassigned
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SEARCH & FILTER CONTROLS ── */}
+      <div className="space-y-2.5">
+        {/* Search Input */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/35" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search athlete, parent, phone, batch..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs text-foreground placeholder:text-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-            style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
         {/* Horizontal Level Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5 hide-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             type="button"
             onClick={() => setSelectedLevel('ALL')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
               selectedLevel === 'ALL'
-                ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
             }`}
           >
             All Levels ({totalStudentsCount})
@@ -667,24 +716,25 @@ export default function StudentsPage() {
             const count = students.filter(
               (s) => s.level?.toUpperCase() === lvl.value
             ).length;
+            const active = selectedLevel === lvl.value;
             return (
               <button
                 key={lvl.value}
                 type="button"
                 onClick={() => setSelectedLevel(lvl.value)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
-                  selectedLevel === lvl.value
-                    ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                    : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
+                  active
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
                 <span>{lvl.label}</span>
                 {count > 0 && (
                   <span
-                    className={`text-[9px] px-1 rounded-full ${
-                      selectedLevel === lvl.value
-                        ? 'bg-black/20 text-black'
-                        : 'bg-white/10 text-foreground/50'
+                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      active
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-muted-foreground'
                     }`}
                   >
                     {count}
@@ -695,15 +745,15 @@ export default function StudentsPage() {
           })}
         </div>
 
-        {/* Batch Filter Dropdown Bar */}
+        {/* Batch Filter Chips */}
         {batches.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedBatch('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                 selectedBatch === 'ALL'
-                  ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40 font-extrabold'
-                  : 'bg-white/[0.02] text-foreground/50 border-white/5 hover:border-white/10'
+                  ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/35'
+                  : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
               }`}
             >
               All Batches
@@ -712,15 +762,15 @@ export default function StudentsPage() {
               <button
                 key={b.batchUuid}
                 onClick={() => setSelectedBatch(b.batchUuid)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                   selectedBatch === b.batchUuid
-                    ? 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40 font-extrabold shadow-sm'
-                    : 'bg-white/[0.02] text-foreground/50 border-white/5 hover:border-white/10'
+                    ? 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/35 shadow-2xs'
+                    : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
                 }`}
               >
                 <span>{b.batchName}</span>
                 {b.level && (
-                  <span className="text-[9px] px-1 rounded bg-white/10 text-foreground/50">
+                  <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-surface text-muted-foreground">
                     {b.level}
                   </span>
                 )}
@@ -730,85 +780,58 @@ export default function StudentsPage() {
         )}
       </div>
 
-      {/* ── TOAST NOTIFICATIONS ── */}
-      <div className="px-4 space-y-2 pt-3">
-        {toastSuccess && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            {toastSuccess}
-          </div>
-        )}
-        {toastError && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            {toastError}
-          </div>
-        )}
-      </div>
-
       {/* ── MAIN CONTENT ── */}
-      <div className="px-4 pt-3 space-y-3">
-
-        {/* Telemetry Micro-Pills */}
-        {!loading && students.length > 0 && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{totalStudentsCount}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Athletes</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-indigo-400">{assignedCount}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">In Batches</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-cyan-400">{unassignedCount}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Unassigned</div>
-            </div>
-          </div>
-        )}
-
+      <div className="space-y-3">
         {/* Count hint */}
         {!loading && filteredStudents.length > 0 && (
-          <p className="text-[10px] text-foreground/35 font-medium px-1">
+          <p className="text-[11px] text-muted-foreground font-semibold px-1">
             Showing {filteredStudents.length} of {totalStudentsCount}
           </p>
         )}
 
         {/* Loading / Empty / List */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[280px] gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
               <Loader2 className="w-5 h-5 animate-spin text-primary" />
             </div>
-            <p className="text-[11px] text-foreground/40 font-medium">Loading athlete roster…</p>
+            <p className="text-xs text-muted-foreground font-semibold">Loading athlete roster…</p>
           </div>
         ) : filteredStudents.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[260px] text-center space-y-3 px-6">
-            <div className="w-14 h-14 rounded-2xl bg-card border border-border flex items-center justify-center text-2xl">
-              🎓
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
+              <GraduationCap className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">No students found</p>
-              <p className="text-xs text-foreground/45 mt-1">
-                {searchTerm
-                  ? 'Try adjusting your search or filters.'
-                  : 'Tap + to enroll your first academy athlete.'}
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchTerm || selectedLevel !== 'ALL' || selectedBatch !== 'ALL'
+                  ? 'No matching students'
+                  : 'No students enrolled yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {searchTerm || selectedLevel !== 'ALL' || selectedBatch !== 'ALL'
+                  ? 'Try adjusting your search query or clearing your level and batch filters.'
+                  : 'Enroll your first academy athlete to organize batches, track attendance, and manage fees.'}
               </p>
             </div>
             {!searchTerm && canManage && (
               <button
                 onClick={openEnrollModal}
-                className="px-5 py-2.5 bg-primary text-black text-xs font-extrabold rounded-2xl shadow-lg shadow-primary/25 active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-black rounded-xl shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                + Enroll Student
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>{isCoach ? 'Add Trainee' : 'Enroll Student'}</span>
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredStudents.map((student) => {
               const isExpanded = expandedId === student.studentUuid;
               const lvlObj =
@@ -820,27 +843,27 @@ export default function StudentsPage() {
               return (
                 <div
                   key={student.studentUuid}
-                  className="rounded-2xl border overflow-hidden transition-all"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* ── Card Header (Always Visible) ── */}
                   <button
-                    className="w-full text-left p-4 flex items-start justify-between gap-3 active:bg-white/[0.02] transition"
+                    className="w-full text-left p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-surface/40 transition cursor-pointer"
                     onClick={() => setExpandedId(isExpanded ? null : student.studentUuid)}
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       {/* Athlete Initials Badge */}
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0 shadow-inner">
+                      <div className="w-10 h-10 rounded-full bg-primary/12 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0">
                         {student.fullName.slice(0, 2).toUpperCase()}
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-extrabold text-foreground truncate leading-tight">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-foreground truncate leading-tight">
                             {student.fullName}
                           </span>
                           {student.userUuid && (
-                            <span className="px-1.5 py-0.2 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[9px] font-bold">
+                            <span className="px-1.5 py-0.2 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[9px] font-bold">
                               ✓ Athlon
                             </span>
                           )}
@@ -850,25 +873,25 @@ export default function StudentsPage() {
                         </div>
 
                         {/* Age, Gender & Blood Group */}
-                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-foreground/50">
+                        <div className="flex items-center gap-2 mt-1 flex-wrap text-[11px] text-muted-foreground">
                           <span>
                             {student.age ? `${student.age} yrs` : 'Athlete'} {student.gender ? `• ${student.gender}` : ''}
                           </span>
                           {student.bloodGroup && (
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-white/5 text-foreground/60 border border-white/10 font-mono font-bold">
+                            <span className="text-[9.5px] px-1.5 py-0.2 rounded bg-surface text-foreground/75 border border-border/80 font-mono font-bold">
                               🩸 {student.bloodGroup}
                             </span>
                           )}
                         </div>
 
                         {/* Batch & Court Location */}
-                        <div className="flex items-center gap-2 mt-1 text-[10px] text-foreground/45 truncate">
-                          <span className="flex items-center gap-1 text-primary font-semibold truncate">
+                        <div className="flex items-center gap-2 mt-1 text-[10.5px] text-muted-foreground truncate">
+                          <span className="flex items-center gap-1 text-primary font-bold truncate">
                             <Sparkles className="w-3 h-3 text-primary shrink-0" />
                             {student.batchName || 'Unassigned Batch'}
                           </span>
                           {student.courtName && (
-                            <span className="flex items-center gap-1 truncate text-cyan-400">
+                            <span className="flex items-center gap-1 truncate text-cyan-600 dark:text-cyan-400 font-semibold">
                               <Building2 className="w-3 h-3 shrink-0" />
                               {student.courtName}
                             </span>
@@ -878,11 +901,11 @@ export default function StudentsPage() {
                     </div>
 
                     <div className="flex flex-col items-end gap-1 shrink-0">
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-bold border bg-white/5 border-white/10 text-foreground/70 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold border bg-surface border-border/80 text-foreground/80 flex items-center gap-1">
                         <span>{sportIcon}</span>
                         <span>{sportName}</span>
                       </span>
-                      <span className="text-foreground/30 mt-1">
+                      <span className="text-muted-foreground mt-1">
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </span>
                     </div>

@@ -66,43 +66,17 @@ public class AcademyStaffService {
 
     public List<AcademyStaffResponse> getCoaches(UUID organizationUuid) {
         List<AcademyStaff> list = staffRepository.findByOrganizationUuidAndIsActive(organizationUuid, 1);
-        if (!list.isEmpty()) {
-            return list.stream()
-                    .filter(s -> "COACH".equalsIgnoreCase(s.getStaffType()) || AcademyStaff.isCoachRole(s.getRole()))
-                    .map(this::mapToResponse)
-                    .collect(Collectors.toList());
-        }
-
-        // Legacy fallback from organization_members
-        List<OrganizationMember> members = organizationMemberRepository.findByOrganizationUuid(organizationUuid);
-        return members.stream()
-                .filter(m -> m.getIsActive() != null && m.getIsActive() == 1)
-                .filter(m -> {
-                    String r = (m.getRole() != null ? m.getRole() : "").toUpperCase();
-                    return r.contains("COACH") || r.contains("TRAINER") || r.equals("MEMBER") || r.equals("ORGANIZER") || r.equals("ADMIN");
-                })
-                .map(this::mapMemberToResponse)
+        return list.stream()
+                .filter(s -> "COACH".equalsIgnoreCase(s.getStaffType()) || AcademyStaff.isCoachRole(s.getRole()))
+                .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     public List<AcademyStaffResponse> getOperationalStaff(UUID organizationUuid) {
         List<AcademyStaff> list = staffRepository.findByOrganizationUuidAndIsActive(organizationUuid, 1);
-        if (!list.isEmpty()) {
-            return list.stream()
-                    .filter(s -> !"COACH".equalsIgnoreCase(s.getStaffType()) && !AcademyStaff.isCoachRole(s.getRole()))
-                    .map(this::mapToResponse)
-                    .collect(Collectors.toList());
-        }
-
-        // Legacy fallback from organization_members
-        List<OrganizationMember> members = organizationMemberRepository.findByOrganizationUuid(organizationUuid);
-        return members.stream()
-                .filter(m -> m.getIsActive() != null && m.getIsActive() == 1)
-                .filter(m -> {
-                    String r = (m.getRole() != null ? m.getRole() : "").toUpperCase();
-                    return !(r.contains("COACH") || r.contains("TRAINER"));
-                })
-                .map(this::mapMemberToResponse)
+        return list.stream()
+                .filter(s -> !"COACH".equalsIgnoreCase(s.getStaffType()) && !AcademyStaff.isCoachRole(s.getRole()))
+                .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 

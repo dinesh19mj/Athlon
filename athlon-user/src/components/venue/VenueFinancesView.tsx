@@ -316,174 +316,151 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
   }, [ledgerEntries, ledgerTypeFilter, searchQuery]);
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 pb-24">
-      {/* ── COMPACT EDITORIAL HEADER & TREASURY SUMMARY CARD ── */}
-      <div className="rounded-[22px] bg-card border border-border/80 p-4 sm:p-6 shadow-sm space-y-4">
-        {/* Top Row: Badge + Refresh + Quick Add */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase shrink-0">
-            <Wallet className="w-3 h-3" />
-            <span>Venue Finances</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => loadAll(true)}
-              disabled={refreshing}
-              aria-label="Refresh finances"
-              className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-            </button>
-            <button
-              onClick={() => openEntryModal('EXPENSE')}
-              className="inline-flex items-center gap-1 h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] hover:brightness-110 active:scale-95 transition-all shadow-sm shadow-primary/25 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Log Entry</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Full-Width Title */}
-        <div className="space-y-0.5">
-          <h1 className="text-lg sm:text-2xl font-black tracking-tight text-foreground leading-tight">
-            {venue?.name || orgName} Finances
-          </h1>
-          <p className="text-[11.5px] sm:text-xs text-muted-foreground leading-relaxed">
-            Court booking settlements, pending player dues, and venue operational expenses.
-          </p>
-        </div>
-
-        {/* Net Cashflow Hero Pod */}
-        <div className="rounded-2xl bg-surface/80 border border-border/70 p-4 space-y-3.5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <span className="text-[9.5px] font-black uppercase tracking-widest text-muted-foreground block">
-                Net Venue Cashflow
-              </span>
-              <div className="text-2xl sm:text-3xl font-black font-mono text-foreground tracking-tight mt-0.5 leading-none">
-                {metrics.netCashflow < 0 ? '-' : ''}₹{Math.abs(metrics.netCashflow).toLocaleString('en-IN')}
-              </div>
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 pb-28 md:pb-12 max-w-7xl mx-auto space-y-3.5 sm:space-y-5 animate-in fade-in duration-300">
+      {/* ── UNIFIED HERO + ACTIONS + 4-COLUMN TELEMETRY CARD ── */}
+      <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-5 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <IndianRupee className="w-5 h-5" />
             </div>
+            <div className="min-w-0">
+              <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight truncate">
+                {venue?.name || orgName} Finances
+              </h1>
+              <p className="text-[11px] sm:text-xs font-semibold text-foreground/55 truncate mt-0.5">
+                Settlements, dues &amp; expenses
+              </p>
+            </div>
+          </div>
 
-            <span
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider border ${
+          <button
+            onClick={() => loadAll(true)}
+            disabled={refreshing}
+            aria-label="Refresh finances"
+            className="w-9 h-9 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all cursor-pointer shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+          </button>
+        </div>
+
+        {/* Side-by-Side Quick Actions */}
+        <div className="px-4 sm:px-5 pb-3.5 grid grid-cols-2 sm:inline-flex gap-2">
+          <button
+            type="button"
+            onClick={() => openEntryModal('EXPENSE')}
+            className="flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs active:scale-[0.98] transition-all cursor-pointer"
+          >
+            <ArrowDownRight className="w-3.5 h-3.5" />
+            <span>Add Expense</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => openEntryModal('INCOME')}
+            className="flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
+          >
+            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Other Income</span>
+          </button>
+        </div>
+
+        {/* 4-Column Inline Telemetry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div
+              className={`text-[13px] sm:text-lg font-black leading-none tabular-nums truncate ${
                 metrics.netCashflow >= 0
-                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                  : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                  ? 'text-foreground'
+                  : 'text-rose-600 dark:text-rose-400'
               }`}
             >
-              {metrics.netCashflow >= 0 ? (
-                <TrendingUp className="w-3 h-3" />
-              ) : (
-                <TrendingDown className="w-3 h-3" />
-              )}
-              <span>{metrics.netCashflow >= 0 ? 'Surplus' : 'Deficit'}</span>
-            </span>
-          </div>
-
-          {/* 3-Column Financial Breakdown */}
-          <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-xl bg-card border border-border/70 px-2.5 py-2">
-              <span className="text-[8.5px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Collected
-              </span>
-              <div className="text-sm font-black font-mono text-emerald-700 dark:text-emerald-400 mt-0.5 truncate">
-                +₹{metrics.totalInflow.toLocaleString('en-IN')}
-              </div>
+              {metrics.netCashflow < 0 ? '-' : ''}₹{Math.abs(metrics.netCashflow).toLocaleString('en-IN')}
             </div>
-            <div className="rounded-xl bg-card border border-border/70 px-2.5 py-2">
-              <span className="text-[8.5px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Pending
-              </span>
-              <div className="text-sm font-black font-mono text-amber-700 dark:text-amber-400 mt-0.5 truncate">
-                ₹{metrics.bookingPending.toLocaleString('en-IN')}
-              </div>
-            </div>
-            <div className="rounded-xl bg-card border border-border/70 px-2.5 py-2">
-              <span className="text-[8.5px] font-bold uppercase tracking-wider text-muted-foreground block">
-                Expenses
-              </span>
-              <div className="text-sm font-black font-mono text-rose-600 dark:text-rose-400 mt-0.5 truncate">
-                -₹{metrics.totalExpenses.toLocaleString('en-IN')}
-              </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              {metrics.netCashflow >= 0 ? 'Net' : 'Deficit'}
             </div>
           </div>
 
-          {/* Side-by-Side Quick Actions */}
-          <div className="grid grid-cols-2 gap-2 pt-0.5">
-            <button
-              type="button"
-              onClick={() => openEntryModal('EXPENSE')}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-rose-500/12 hover:bg-rose-500/20 border border-rose-500/25 text-rose-600 dark:text-rose-400 font-black text-xs active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <ArrowDownRight className="w-3.5 h-3.5" />
-              <span>Add Expense</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openEntryModal('INCOME')}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 font-black text-xs active:scale-[0.98] transition-all cursor-pointer"
-            >
-              <ArrowUpRight className="w-3.5 h-3.5" />
-              <span>Other Income</span>
-            </button>
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
+              +₹{metrics.totalInflow.toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Collected
+            </div>
           </div>
-        </div>
 
-        {/* Segmented Tab Switcher */}
-        <div className="p-1 rounded-2xl bg-surface border border-border/70 grid grid-cols-2 gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveTab('settlements')}
-            className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'settlements'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-foreground/65 hover:text-foreground'
-            }`}
-          >
-            <CreditCard className="w-3.5 h-3.5 shrink-0" />
-            <span>Booking Fees</span>
-            <span
-              className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                activeTab === 'settlements'
-                  ? 'bg-black/15 text-primary-foreground'
-                  : 'bg-foreground/10 text-foreground/60'
-              }`}
-            >
-              {metrics.activeBookingsCount}
-            </span>
-          </button>
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-amber-600 dark:text-amber-400 leading-none tabular-nums truncate">
+              ₹{metrics.bookingPending.toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Pending
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('ledger')}
-            className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              activeTab === 'ledger'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-foreground/65 hover:text-foreground'
-            }`}
-          >
-            <Receipt className="w-3.5 h-3.5 shrink-0" />
-            <span>Ops Ledger</span>
-            <span
-              className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                activeTab === 'ledger'
-                  ? 'bg-black/15 text-primary-foreground'
-                  : 'bg-foreground/10 text-foreground/60'
-              }`}
-            >
-              {ledgerEntries.length}
-            </span>
-          </button>
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-rose-600 dark:text-rose-400 leading-none tabular-nums truncate">
+              -₹{metrics.totalExpenses.toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Expenses
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── SEARCH & FILTER DECK ── */}
-      <div className="rounded-[20px] bg-card border border-border/80 p-3 shadow-xs space-y-2.5">
+      {/* Standalone Segmented Tab Switcher */}
+      <div className="p-1 rounded-2xl bg-card border border-border/80 shadow-xs grid grid-cols-2 sm:inline-flex gap-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab('settlements')}
+          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            activeTab === 'settlements'
+              ? 'bg-primary text-primary-foreground shadow-xs'
+              : 'text-foreground/60 hover:text-foreground'
+          }`}
+        >
+          <CreditCard className="w-3.5 h-3.5 shrink-0" />
+          <span>Booking Fees</span>
+          <span
+            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+              activeTab === 'settlements'
+                ? 'bg-primary-foreground/20 text-primary-foreground'
+                : 'bg-foreground/10 text-foreground/60'
+            }`}
+          >
+            {metrics.activeBookingsCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('ledger')}
+          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+            activeTab === 'ledger'
+              ? 'bg-primary text-primary-foreground shadow-xs'
+              : 'text-foreground/60 hover:text-foreground'
+          }`}
+        >
+          <Receipt className="w-3.5 h-3.5 shrink-0" />
+          <span>Ops Ledger</span>
+          <span
+            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+              activeTab === 'ledger'
+                ? 'bg-primary-foreground/20 text-primary-foreground'
+                : 'bg-foreground/10 text-foreground/60'
+            }`}
+          >
+            {ledgerEntries.length}
+          </span>
+        </button>
+      </div>
+
+      {/* ── INLINE SEARCH & FILTER PILLS ── */}
+      <div className="space-y-2.5">
         <div className="relative w-full">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
           <input
             type="text"
             value={searchQuery}
@@ -493,13 +470,13 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                 ? 'Search player, court, or booking ref...'
                 : 'Search expenses, categories, or notes...'
             }
-            className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface border border-border/70 text-xs font-medium text-foreground outline-none focus:border-primary"
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-semibold text-foreground placeholder:text-foreground/40 outline-none focus:border-primary/60 shadow-xs"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/45 hover:text-foreground p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -519,16 +496,16 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                   key={f.id}
                   type="button"
                   onClick={() => setSettlementFilter(f.id)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
                     isActive
-                      ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
-                      : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
                   }`}
                 >
                   <span>{f.label}</span>
                   <span
-                    className={`text-[9.5px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                      isActive ? 'bg-black/15 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
+                      isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
                     }`}
                   >
                     {f.count}
@@ -550,9 +527,9 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                   key={f.id}
                   type="button"
                   onClick={() => setLedgerTypeFilter(f.id)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-primary text-primary-foreground border-primary font-black shadow-xs'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                       : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
                   }`}
                 >

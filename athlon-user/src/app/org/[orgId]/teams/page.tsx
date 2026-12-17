@@ -201,7 +201,7 @@ function CommunityParticipantSelector({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search member or squad..."
+                placeholder="Search member..."
                 className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-background border text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary"
                 style={{ borderColor: 'var(--athlon-border)' }}
                 onClick={(e) => e.stopPropagation()}
@@ -277,47 +277,9 @@ function CommunityParticipantSelector({
               </div>
             )}
 
-            {/* Squads List */}
-            {filteredTeams.length > 0 && (
-              <div className="space-y-0.5 pt-1 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-                <span className="text-[10px] font-black uppercase tracking-wider text-foreground/40 px-2 pt-1 block">
-                  Squads ({filteredTeams.length})
-                </span>
-                {filteredTeams.map((t) => {
-                  const isDisabled = disabledNames.includes(t.name);
-                  const isSelected = t.name === value;
-                  return (
-                    <button
-                      key={t.teamId}
-                      type="button"
-                      disabled={isDisabled}
-                      onClick={() => {
-                        onChange(t.name);
-                        setIsOpen(false);
-                        setSearch('');
-                      }}
-                      className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-all ${
-                        isSelected
-                          ? 'bg-primary text-black font-black shadow-sm'
-                          : isDisabled
-                          ? 'opacity-40 cursor-not-allowed bg-transparent'
-                          : 'hover:bg-foreground/5 text-foreground'
-                      }`}
-                    >
-                      <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs shrink-0">
-                        {t.name.charAt(0).toUpperCase()}
-                      </div>
-                      <span className="text-xs font-bold truncate flex-grow">{t.name}</span>
-                      {isSelected && <Check className="w-3.5 h-3.5 text-black shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {filteredMembers.length === 0 && filteredTeams.length === 0 && (
+            {filteredMembers.length === 0 && (
               <div className="p-3 text-center text-xs text-foreground/40">
-                No members or squads found. Type above to add a player.
+                No members found. Type above to add a player.
               </div>
             )}
           </div>
@@ -957,238 +919,128 @@ export default function CommunityTeamsPage() {
         )}
 
         {/* ─── HYPER-STYLISH ATHLETIC ARENA HERO (Theme Adaptive) ─── */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4 sm:p-5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Stadium Floodlight Spotlights */}
-          <div
-            className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-40 dark:opacity-60 animate-pulse duration-1000 z-0"
-            style={{
-              background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.3) 40%, transparent 75%)',
-            }}
-          />
-
-          {/* Specular Sheen Arc */}
-          <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-3.5">
-            {/* Top Control Bar inside Hero */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <Link
-                  href={`/org/${orgId}/dashboard`}
-                  className="w-7 h-7 rounded-lg border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all shrink-0 shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Back to Hub"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-                </Link>
-
-                <div
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary truncate flex items-center gap-1">
-                    <Swords className="w-3 h-3" />
-                    Community Match Center
-                  </span>
-                </div>
+        {/* ── UNIFIED HERO + 3-COLUMN INLINE TELEMETRY CARD ── */}
+        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-3.5 sm:px-5 py-3.5 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Swords className="w-4.5 h-4.5" />
               </div>
-
-              {/* Action Buttons: Refresh & Share */}
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={handleRefresh}
-                  disabled={refreshing}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Refresh matches"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="w-7 h-7 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 cursor-pointer shadow-sm backdrop-blur-md"
-                  style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-surface)' }}
-                  title="Share match center"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-primary" />
-                </button>
+              <div className="min-w-0">
+                <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Matches
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 leading-snug mt-0.5">
+                  {org?.name || 'Community'} · Scores &amp; rankings
+                </p>
               </div>
             </div>
 
-            {/* Title & Subtitle */}
-            <div className="space-y-1">
-              <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                <span>Matches &amp;</span>{' '}
-                <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                  Squads
-                </span>{' '}
-                🔥
-              </h1>
-              <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                Log scrimmage results, track club squads, and follow head-to-head derbies for {org?.name || 'the community'}.
-              </p>
-            </div>
-
-            {/* Hero Action Buttons */}
-            <div className="grid grid-cols-2 gap-2.5 pt-0.5">
-              <button
-                type="button"
-                onClick={() => setShowTeamModal(true)}
-                className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
-              >
-                <Plus className="w-3.5 h-3.5 stroke-[2.5] text-primary" />
-                <span>Form Squad</span>
-              </button>
-
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => setShowMatchModal(true)}
-                className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary-foreground)',
-                  boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                }}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Zap className="w-3.5 h-3.5 fill-current stroke-[2.5]" />
-                <span>Matches</span>
+                <Zap className="w-3.5 h-3.5 fill-current" />
+                <span>Log Match</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-primary hover:bg-primary/10 active:scale-95 transition-all cursor-pointer"
+                title="Share match center"
+                aria-label="Share match center"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-foreground/70 hover:text-primary active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+                title="Refresh matches"
+                aria-label="Refresh matches"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
               </button>
             </div>
+          </div>
 
-            {/* Live Telemetry Strip with 4 Metrics */}
-            <div
-              className="grid grid-cols-4 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+          {/* Interactive Telemetry Strip */}
+          <div className={`grid ${org?.type === 'COMMUNITY' ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-border/70 border-t border-border/70 bg-surface/55`}>
+            <button
+              type="button"
+              onClick={() => setActiveTab('MATCHES')}
+              className={`py-2.5 px-1.5 text-center transition-colors cursor-pointer ${
+                activeTab !== 'LEADERBOARD' ? 'bg-primary/10' : 'hover:bg-foreground/[0.03]'
+              }`}
             >
-              <div
-                onClick={() => setActiveTab('SQUADS')}
-                className="flex flex-col items-center justify-center text-center px-1 cursor-pointer transition-opacity active:opacity-70"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-foreground font-mono leading-none">
-                  {loading ? '...' : teams.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Squads
-                </span>
+              <div className="text-[15px] font-black text-primary leading-none tabular-nums">
+                {loading ? '—' : matches.length}
               </div>
-
-              <div
-                onClick={() => setActiveTab('MATCHES')}
-                className="flex flex-col items-center justify-center text-center px-1 cursor-pointer transition-opacity active:opacity-70"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-primary font-mono leading-none">
-                  {loading ? '...' : matches.length}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Scrimmages
-                </span>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Matches
               </div>
+            </button>
 
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-emerald-400 font-mono leading-none truncate max-w-full">
-                  {topSquad ? topSquad.name : '—'}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
-                  Top Squad
-                </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('LEADERBOARD')}
+              className={`py-2.5 px-1.5 text-center transition-colors cursor-pointer ${
+                activeTab === 'LEADERBOARD' ? 'bg-emerald-500/12' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[15px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums">
+                {loading ? '—' : athleteLeaderboard.length}
               </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Players
+              </div>
+            </button>
 
-              <div
-                className="flex flex-col items-center justify-center text-center px-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span className="text-xs font-black text-purple-400 font-mono leading-none">
-                  {availableSports.length > 0 ? availableSports.length : '1'}
-                </span>
-                <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1 truncate max-w-full">
+            {org?.type !== 'COMMUNITY' && (
+              <div className="py-2.5 px-1.5 text-center">
+                <div className="text-[15px] font-black text-purple-600 dark:text-purple-400 leading-none tabular-nums">
+                  {availableSports.length > 0 ? availableSports.length : 1}
+                </div>
+                <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                   Sports
-                </span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </section>
 
-        {/* ── Segmented Navigation Tabs (Design System Section 4.3) ── */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-1 px-1">
+        {/* ── Segmented Navigation Tabs ── */}
+        <div className="p-1 rounded-2xl bg-card border border-border/80 shadow-xs grid grid-cols-2 sm:inline-flex gap-1">
           {[
-            { id: 'ALL', label: 'Overview', count: teams.length + matches.length, icon: Sparkles },
-            { id: 'SQUADS', label: 'Squads', count: teams.length, icon: Users },
             { id: 'MATCHES', label: 'Matches', count: matches.length, icon: Swords },
             { id: 'LEADERBOARD', label: 'Leaderboard', count: athleteLeaderboard.length, icon: Medal },
           ].map((tab) => {
-            const isSelected = activeTab === tab.id;
+            const isSelected = tab.id === 'MATCHES' ? activeTab !== 'LEADERBOARD' : activeTab === 'LEADERBOARD';
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as ViewTab)}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer active:scale-95 flex items-center justify-center gap-1.5 ${
                   isSelected
-                    ? 'border-primary shadow-[0_2px_12px_var(--athlon-primary-glow)] font-black'
-                    : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-foreground/60 hover:text-foreground'
                 }`}
-                style={{
-                  backgroundColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                  borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                  color: isSelected ? 'var(--athlon-primary-foreground)' : undefined,
-                }}
               >
-                <Icon className="w-3 h-3" />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span
-                    className={`px-1.5 py-0.2 rounded-full text-[9.5px] font-mono font-bold ${
-                      isSelected ? 'bg-black/20 text-black' : 'bg-surface text-foreground/50'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
+                <span
+                  className={`px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-bold leading-none ${
+                    isSelected
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-foreground/10 text-foreground/60'
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             );
           })}
@@ -1196,64 +1048,64 @@ export default function CommunityTeamsPage() {
 
         {/* Search Bar */}
         <div className="relative w-full">
-          <Search className="w-3.5 h-3.5 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search squads, players, court..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl bg-card/70 border text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary transition-all shadow-sm"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            placeholder="Search players, court, score..."
+            className="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-card border border-border/80 text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 transition-all shadow-xs"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-0.5 cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/45 hover:text-foreground p-0.5 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
-        {/* Sport Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar -mx-1 px-1">
-          <button
-            type="button"
-            onClick={() => setSelectedSport('ALL')}
-            className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border cursor-pointer active:scale-95 ${
-              selectedSport === 'ALL'
-                ? 'bg-foreground text-background border-foreground font-black shadow-sm'
-                : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
-            }`}
-            style={{ borderColor: selectedSport === 'ALL' ? undefined : 'var(--athlon-border)' }}
-          >
-            All Sports
-          </button>
-          {ALL_SPORTS.map((sport) => {
-            const meta = SPORT_CONFIGS[sport] || DEFAULT_SPORT;
-            const isSelected = selectedSport.toLowerCase() === sport.toLowerCase();
-            return (
-              <button
-                key={sport}
-                type="button"
-                onClick={() => setSelectedSport(isSelected ? 'ALL' : sport)}
-                className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer active:scale-95 ${
-                  isSelected
-                    ? 'shadow-sm text-foreground font-black'
-                    : 'text-foreground/70 border-border bg-card/60 hover:bg-card'
-                }`}
-                style={{
-                  backgroundColor: isSelected ? meta.bg : undefined,
-                  borderColor: isSelected ? meta.border : 'var(--athlon-border)',
-                }}
-              >
-                <span>{meta.icon}</span>
-                <span>{sport}</span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Sport Filter Pills (hidden for single-sport Community workspaces) */}
+        {org?.type !== 'COMMUNITY' && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+            <button
+              type="button"
+              onClick={() => setSelectedSport('ALL')}
+              className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border cursor-pointer active:scale-95 ${
+                selectedSport === 'ALL'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              All Sports
+            </button>
+            {ALL_SPORTS.map((sport) => {
+              const meta = SPORT_CONFIGS[sport] || DEFAULT_SPORT;
+              const isSelected = selectedSport.toLowerCase() === sport.toLowerCase();
+              return (
+                <button
+                  key={sport}
+                  type="button"
+                  onClick={() => setSelectedSport(isSelected ? 'ALL' : sport)}
+                  className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border flex items-center gap-1.5 cursor-pointer active:scale-95 ${
+                    isSelected
+                      ? 'shadow-xs text-foreground font-black'
+                      : 'bg-card border-border/80 text-foreground/65 hover:text-foreground'
+                  }`}
+                  style={{
+                    backgroundColor: isSelected ? meta.bg : undefined,
+                    borderColor: isSelected ? meta.border : undefined,
+                  }}
+                >
+                  <span>{meta.icon}</span>
+                  <span>{sport}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* ─── 3. CONTENT SECTIONS ─── */}
         {loading ? (
@@ -1270,276 +1122,57 @@ export default function CommunityTeamsPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-8">
-            {/* ─── SQUADS SECTION (Shown in ALL or SQUADS tab) ─── */}
-            {(activeTab === 'ALL' || activeTab === 'SQUADS') && (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <Users className="w-3.5 h-3.5" />
-                    </div>
-                    <h2 className="text-sm font-black text-foreground uppercase tracking-wider">
-                      Squads
+          <div className="space-y-6">
+            {/* ─── MATCH HISTORY SECTION ─── */}
+            {activeTab !== 'LEADERBOARD' && (
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between px-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Swords className="w-3.5 h-3.5 text-primary" />
+                    <h2 className="text-[11.5px] font-black text-foreground/80 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>Matches</span>
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-primary/10 text-primary leading-none">
+                        {filteredMatches.length}
+                      </span>
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/15 text-primary border border-primary/25">
-                      {filteredTeams.length}
-                    </span>
-                  </div>
-
-                  <button
-                    onClick={() => setShowTeamModal(true)}
-                    className="text-xs font-black text-primary hover:underline flex items-center gap-1 uppercase tracking-wider cursor-pointer"
-                  >
-                    <span>+ Form Squad</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {filteredTeams.length === 0 ? (
-                  /* ─── ULTRA-STYLISH EMPTY SQUAD STATE ─── */
-                  <div
-                    className="rounded-2xl border p-6 sm:p-8 text-center relative overflow-hidden shadow-sm backdrop-blur-md"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                      backgroundImage: 'radial-gradient(circle at 50% 30%, rgba(84, 172, 104, 0.08) 0%, transparent 70%)',
-                    }}
-                  >
-                    <div className="max-w-md mx-auto space-y-3.5">
-                      {/* Glowing Badge Container */}
-                      <div className="w-16 h-16 mx-auto rounded-2xl bg-primary/10 border border-primary/30 flex items-center justify-center shadow-lg shadow-primary/10 relative group">
-                        <div className="absolute inset-0 rounded-2xl bg-primary/20 blur-xl opacity-50 group-hover:opacity-100 transition-opacity" />
-                        <Athlon3DIcon type="tournaments" size={40} />
-                      </div>
-
-                      <div className="space-y-1">
-                        <h3 className="text-base font-black text-foreground tracking-tight">
-                          {teams.length === 0 ? 'No Squads Assembled Yet' : 'No Squads Match Your Filter'}
-                        </h3>
-                        <p className="text-xs text-foreground/60 leading-relaxed">
-                          {teams.length === 0
-                            ? 'Assemble friendly squads with your club mates to battle in internal scrimmages and climb the derby leaderboard.'
-                            : 'Try adjusting your search keywords or sport filter above to find existing squads.'}
-                        </p>
-                      </div>
-
-                      {/* Feature Highlights Pills */}
-                      <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-[10.5px] text-foreground/70">
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          🛡️ Squad Badges
-                        </span>
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          📊 Win/Loss Stats
-                        </span>
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          ⚔️ Derby Records
-                        </span>
-                      </div>
-
-                      {/* Direct CTA */}
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setShowTeamModal(true)}
-                          className="px-5 py-2 rounded-xl bg-primary text-black font-black text-xs inline-flex items-center gap-1.5 hover:bg-primary/90 transition-all hover:scale-105 active:scale-95 shadow-md shadow-primary/20 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5 stroke-[3]" />
-                          <span>Form Your First Squad</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* Squads Grid */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                    {filteredTeams.map((t) => {
-                      const meta = SPORT_CONFIGS[t.sport] || DEFAULT_SPORT;
-                      const winRate = t.totalMatches > 0 ? Math.round((t.matchesWon / t.totalMatches) * 100) : 0;
-                      return (
-                        <div
-                          key={t.teamId}
-                          className="p-3.5 sm:p-4 rounded-2xl border space-y-3 shadow-sm hover:shadow-md hover:border-primary/40 transition-all group relative overflow-hidden"
-                          style={{
-                            backgroundColor: 'var(--athlon-card)',
-                            borderColor: 'var(--athlon-border)',
-                          }}
-                        >
-                          {/* Corner ambient glow */}
-                          <div
-                            className="absolute -top-12 -right-12 w-24 h-24 rounded-full blur-2xl opacity-20 pointer-events-none transition-opacity group-hover:opacity-40"
-                            style={{ background: meta.color }}
-                          />
-
-                          {/* Top Row: Crest & Name */}
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div
-                                className="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-lg border shadow-inner shrink-0 relative"
-                                style={{
-                                  backgroundColor: meta.bg,
-                                  borderColor: meta.border,
-                                  color: meta.color,
-                                }}
-                              >
-                                <span>{t.name.charAt(0).toUpperCase()}</span>
-                                <span className="absolute -bottom-1 -right-1 text-xs">
-                                  {meta.icon}
-                                </span>
-                              </div>
-
-                              <div className="min-w-0">
-                                <h4 className="font-black text-sm text-foreground truncate group-hover:text-primary transition-colors">
-                                  {t.name}
-                                </h4>
-                                <div className="flex items-center gap-1.5 mt-0.5">
-                                  <span
-                                    className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider"
-                                    style={{
-                                      backgroundColor: meta.bg,
-                                      color: meta.color,
-                                    }}
-                                  >
-                                    {t.sport}
-                                  </span>
-                                  {t.captainName && (
-                                    <span className="text-[10px] text-foreground/50 truncate flex items-center gap-1">
-                                      <Crown className="w-2.5 h-2.5 text-amber-400" />
-                                      {t.captainName}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Quick Challenge Action */}
-                            <button
-                              type="button"
-                              onClick={() => handleQuickChallenge(t)}
-                              title="Log match for this squad"
-                              className="p-2 rounded-xl bg-surface hover:bg-primary hover:text-black text-foreground/60 transition-all border shrink-0 cursor-pointer"
-                              style={{ borderColor: 'var(--athlon-border)' }}
-                            >
-                              <Swords className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-
-                          {/* Win Rate Progress & Stats */}
-                          <div
-                            className="p-3 rounded-2xl bg-surface/70 border space-y-2"
-                            style={{ borderColor: 'var(--athlon-border)' }}
-                          >
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-foreground/60 flex items-center gap-1">
-                                <TrendingUp className="w-3 h-3 text-primary" />
-                                Win Rate
-                              </span>
-                              <span className="font-black text-primary font-mono">{winRate}%</span>
-                            </div>
-
-                            {/* Progress bar */}
-                            <div className="w-full h-1.5 rounded-full bg-background overflow-hidden flex">
-                              <div
-                                className="h-full rounded-full transition-all duration-500"
-                                style={{
-                                  width: `${winRate}%`,
-                                  backgroundColor: winRate > 50 ? 'var(--athlon-primary)' : meta.color,
-                                }}
-                              />
-                            </div>
-
-                            <div className="flex items-center justify-between text-[11px] font-bold text-foreground/50 pt-0.5">
-                              <span>
-                                {t.matchesWon}W — {t.matchesLost}L
-                              </span>
-                              <span>{t.totalMatches} matches</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* ─── MATCH HISTORY SECTION (Shown in ALL or MATCHES tab) ─── */}
-            {(activeTab === 'ALL' || activeTab === 'MATCHES') && (
-              <div className="space-y-4 pt-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
-                      <Swords className="w-3.5 h-3.5" />
-                    </div>
-                    <h2 className="text-sm font-black text-foreground uppercase tracking-wider">
-                      Matches
-                    </h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-400/15 text-amber-400 border border-amber-400/25">
-                      {filteredMatches.length}
-                    </span>
                   </div>
 
                   <button
                     onClick={() => setShowMatchModal(true)}
-                    className="text-xs font-black text-amber-400 hover:underline flex items-center gap-1 uppercase tracking-wider cursor-pointer"
+                    className="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                   >
-                    <span>⚡ Record Match</span>
+                    <span>+ Record Match</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
                 {filteredMatches.length === 0 ? (
-                  /* ─── ULTRA-STYLISH EMPTY MATCHES STATE ─── */
-                  <div
-                    className="rounded-2xl border p-6 sm:p-8 text-center relative overflow-hidden shadow-sm backdrop-blur-md"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                      backgroundImage: 'radial-gradient(circle at 50% 30%, rgba(245, 158, 11, 0.08) 0%, transparent 70%)',
-                    }}
-                  >
-                    <div className="max-w-md mx-auto space-y-3.5">
-                      {/* Glowing Badge Container */}
-                      <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-400/10 border border-amber-400/30 flex items-center justify-center shadow-lg shadow-amber-400/10 relative group">
-                        <div className="absolute inset-0 rounded-2xl bg-amber-400/20 blur-xl opacity-50 group-hover:opacity-100 transition-opacity" />
-                        <Athlon3DIcon type="matches" size={40} />
-                      </div>
+                  /* ─── CLEAN EMPTY MATCHES STATE ─── */
+                  <div className="rounded-[22px] bg-card border border-border/80 py-10 px-5 text-center shadow-xs space-y-3">
+                    <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                      <Swords className="w-6 h-6" />
+                    </div>
 
-                      <div className="space-y-1">
-                        <h3 className="text-base font-black text-foreground tracking-tight">
-                          {matches.length === 0 ? 'No Scrimmages Recorded Yet' : 'No Matches Match Your Filter'}
-                        </h3>
-                        <p className="text-xs text-foreground/60 leading-relaxed">
-                          {matches.length === 0
-                            ? 'Played a friendly game on court today? Record the final scorecard to update squad standings and member brag rights.'
-                            : 'Try selecting a different sport or clearing your search filter.'}
-                        </p>
-                      </div>
+                    <div className="space-y-1 max-w-[260px] mx-auto">
+                      <h3 className="text-sm font-black text-foreground tracking-tight">
+                        {matches.length === 0 ? 'No Matches Recorded Yet' : 'No Matches Match Your Filter'}
+                      </h3>
+                      <p className="text-xs text-foreground/55 leading-relaxed">
+                        {matches.length === 0
+                          ? 'Record friendly court games and scorecards to update the player leaderboard.'
+                          : 'Try selecting a different sport or clearing your search filter.'}
+                      </p>
+                    </div>
 
-                      {/* Example score pills */}
-                      <div className="flex flex-wrap items-center justify-center gap-1.5 pt-0.5 text-[10.5px] font-mono text-foreground/60">
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          🏸 21-19, 21-17
-                        </span>
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          ⚽ 3 — 2
-                        </span>
-                        <span className="px-2 py-0.5 rounded-xl bg-surface border" style={{ borderColor: 'var(--athlon-border)' }}>
-                          🎾 6-4, 7-5
-                        </span>
-                      </div>
-
-                      {/* Direct CTA */}
-                      <div className="pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setShowMatchModal(true)}
-                          className="px-5 py-2 rounded-xl bg-amber-400 text-black font-black text-xs inline-flex items-center gap-1.5 hover:bg-amber-300 transition-all hover:scale-105 active:scale-95 shadow-md shadow-amber-400/20 cursor-pointer"
-                        >
-                          <Zap className="w-3.5 h-3.5 fill-current stroke-[2.5]" />
-                          <span>Log Your First Match</span>
-                        </button>
-                      </div>
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setShowMatchModal(true)}
+                        className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs inline-flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition-all shadow-sm cursor-pointer"
+                      >
+                        <Zap className="w-3.5 h-3.5 fill-current" />
+                        <span>Log First Match</span>
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -1664,53 +1297,22 @@ export default function CommunityTeamsPage() {
             {/* ─── 4. COMMUNITY LEADERBOARD (MATCHES CLUB WORKSPACE) ─── */}
             {activeTab === 'LEADERBOARD' && (
               <div className="space-y-6">
-                {/* ── LEADERBOARD TOP HEADER & TOGGLE ── */}
-                <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap">
-                  <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <Medal className="w-3.5 h-3.5" />
-                    </div>
-                    <h2 className="text-sm font-black text-foreground uppercase tracking-wider">
-                      Leaderboard
+                {/* ── LEADERBOARD TOP HEADER ── */}
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <Medal className="w-3.5 h-3.5 text-primary" />
+                    <h2 className="text-[11.5px] font-black text-foreground/80 uppercase tracking-wider flex items-center gap-1.5">
+                      <span>Leaderboard</span>
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-primary/10 text-primary leading-none">
+                        {athleteLeaderboard.length}
+                      </span>
                     </h2>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/15 text-primary border border-primary/25">
-                      {leaderboardType === 'ATHLETES' ? athleteLeaderboard.length : squadLeaderboard.length}
-                    </span>
                     {selectedSport !== 'ALL' && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20 flex items-center gap-1">
                         <span>{(SPORT_CONFIGS[selectedSport] || DEFAULT_SPORT).icon}</span>
                         <span>{selectedSport}</span>
                       </span>
                     )}
-                  </div>
-
-                  {/* Category Switcher: Athletes vs Squads */}
-                  <div
-                    className="inline-flex items-center p-0.5 rounded-xl border bg-surface shrink-0 shadow-sm"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setLeaderboardType('ATHLETES')}
-                      className={`px-2.5 py-1 rounded-lg text-[10.5px] font-black transition-all cursor-pointer active:scale-95 ${
-                        leaderboardType === 'ATHLETES'
-                          ? 'bg-primary text-black shadow-sm'
-                          : 'text-foreground/60 hover:text-foreground'
-                      }`}
-                    >
-                      👤 Athletes ({athleteLeaderboard.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLeaderboardType('SQUADS')}
-                      className={`px-2.5 py-1 rounded-lg text-[10.5px] font-black transition-all cursor-pointer active:scale-95 ${
-                        leaderboardType === 'SQUADS'
-                          ? 'bg-primary text-black shadow-sm'
-                          : 'text-foreground/60 hover:text-foreground'
-                      }`}
-                    >
-                      🛡️ Squads ({squadLeaderboard.length})
-                    </button>
                   </div>
                 </div>
 
@@ -2585,7 +2187,7 @@ export default function CommunityTeamsPage() {
                       {/* Member Selectors with Photo + Name */}
                       <div className="space-y-2">
                         <CommunityParticipantSelector
-                          label="Select Player 1 or Squad..."
+                          label="Select Player 1..."
                           value={teamAPlayer1}
                           onChange={setTeamAPlayer1}
                           members={members}
@@ -2641,7 +2243,7 @@ export default function CommunityTeamsPage() {
                       {/* Member Selectors with Photo + Name */}
                       <div className="space-y-2">
                         <CommunityParticipantSelector
-                          label="Select Player 1 or Squad..."
+                          label="Select Player 1..."
                           value={teamBPlayer1}
                           onChange={setTeamBPlayer1}
                           members={members}

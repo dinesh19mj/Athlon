@@ -250,70 +250,64 @@ export default function SchedulePage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY APP BAR (Mobile & Desktop) ── */}
+      {/* ── UNIFIED HERO HEADER, DATE NAVIGATOR & TELEMETRY CARD ── */}
       <div
-        className="sticky top-0 z-30 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
       >
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        {/* Top Title Row */}
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={`/org/${orgUuid}/dashboard`}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-foreground/70 shrink-0 transition"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground shrink-0 active:scale-95 transition-all"
               title="Back to Dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-sm sm:text-base font-black text-foreground leading-tight truncate">
+              <div className="flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
                   Schedule
                 </h1>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-primary/10 text-primary border border-primary/20">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
                   {filteredBatches.length} Sessions
                 </span>
               </div>
-              <p className="text-[10px] text-foreground/45 truncate">
-                Training Calendars &amp; Court Timetables • {orgName}
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {orgName} • Training Timetable
               </p>
             </div>
           </div>
 
-          {/* Quick Top Actions */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href={`/org/${orgUuid}/batches`}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-              style={{ borderColor: 'var(--athlon-border)' }}
-              title="Manage Batches"
-            >
-              <Layers className="w-3 h-3 text-cyan-400" />
-              <span>Batches</span>
-            </Link>
-          </div>
+          <Link
+            href={`/org/${orgUuid}/batches`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
+            title="Manage Batches"
+          >
+            <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Batches</span>
+          </Link>
         </div>
 
-        {/* ── Interactive Date Navigator Strip ── */}
-        <div
-          className="flex items-center justify-between gap-2 p-1.5 rounded-xl border mb-2"
-          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-        >
+        {/* Integrated Date Navigator Strip */}
+        <div className="px-3 py-2.5 bg-surface/55 border-y border-border/70 flex items-center justify-between gap-2">
           <button
             onClick={handlePrevDay}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-foreground/70 transition cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-card border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all cursor-pointer shrink-0"
             title="Previous Day"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <CalendarIcon className="w-3.5 h-3.5 text-primary shrink-0" />
-            <span className="text-xs font-black text-foreground">{formattedDate}</span>
+            <span className="text-xs font-black text-foreground truncate">{formattedDate}</span>
             <button
               onClick={handleTodayJump}
-              className="px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-primary/15 text-primary border border-primary/25 hover:bg-primary/25 transition cursor-pointer"
+              className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-primary/12 text-primary border border-primary/25 hover:bg-primary/20 transition-all cursor-pointer shrink-0"
             >
               Today
             </button>
@@ -321,31 +315,60 @@ export default function SchedulePage() {
 
           <button
             onClick={handleNextDay}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-foreground/70 transition cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-card border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/70 hover:text-foreground active:scale-95 transition-all cursor-pointer shrink-0"
             title="Next Day"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        {/* ── Search & Filter Controls ── */}
-        <div className="flex items-center gap-1.5">
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {sortedBatches.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Scheduled
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-cyan-600 dark:text-cyan-400 leading-tight">
+              {coaches.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Coaches
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {sortedBatches.reduce((sum, b) => sum + (b.enrolledCount || 0), 0)}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Athletes
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SEARCH, LEVEL & DAY FILTER CONTROLS ── */}
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-foreground/35" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search session, coach, court, time..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl text-[11px] text-foreground placeholder:text-foreground/35 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
+              placeholder="Search session, coach, court..."
+              className="w-full pl-10 pr-8 py-2.5 rounded-2xl text-xs font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -355,27 +378,26 @@ export default function SchedulePage() {
             <select
               value={selectedLevel}
               onChange={(e) => setSelectedLevel(e.target.value)}
-              className="pl-2.5 pr-7 py-1.5 rounded-xl text-[11px] font-bold border text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 appearance-none cursor-pointer transition shadow-sm"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)' }}
+              className="pl-3 pr-7 py-2.5 rounded-2xl text-xs font-bold border border-border/80 bg-card text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer transition-all shadow-2xs"
             >
               {BATCH_LEVELS.map((lvl) => (
-                <option key={lvl.value} value={lvl.value} className="bg-[#18181b] text-white font-semibold">
+                <option key={lvl.value} value={lvl.value}>
                   {lvl.label}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-foreground/50 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           </div>
         </div>
 
-        {/* ── Days of Week Filter Strip ── */}
-        <div className="flex items-center gap-1 overflow-x-auto pt-2 pb-0.5 hide-scrollbar">
+        {/* Days of Week Filter Pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedDayFilter('TODAY')}
-            className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition whitespace-nowrap shrink-0 border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
               selectedDayFilter === 'TODAY'
-                ? 'bg-primary text-black border-primary font-black shadow-sm'
-                : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
             }`}
           >
             Today ({currentDayKey})
@@ -384,10 +406,10 @@ export default function SchedulePage() {
             <button
               key={d.key}
               onClick={() => setSelectedDayFilter(d.key)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                 selectedDayFilter === d.key
-                  ? 'bg-primary text-black border-primary font-black shadow-sm'
-                  : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
               }`}
             >
               {d.label}
@@ -397,13 +419,13 @@ export default function SchedulePage() {
 
         {/* Sport Discipline Filter Chips */}
         {orgSports.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-1.5 pb-0.5 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedSport('ALL')}
-              className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition whitespace-nowrap shrink-0 border ${
+              className={`px-3 py-1 rounded-full text-[10.5px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                 selectedSport === 'ALL'
-                  ? 'bg-primary/20 text-primary border-primary/40 font-extrabold'
-                  : 'bg-white/[0.02] text-foreground/50 border-white/5 hover:border-white/10'
+                  ? 'bg-primary/15 text-primary border-primary/35'
+                  : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
               }`}
             >
               All Sports
@@ -412,10 +434,10 @@ export default function SchedulePage() {
               <button
                 key={sport}
                 onClick={() => setSelectedSport(sport)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold transition whitespace-nowrap shrink-0 border ${
+                className={`flex items-center gap-1 px-3 py-1 rounded-full text-[10.5px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                   selectedSport === sport
-                    ? 'bg-primary/20 text-primary border-primary/40 font-extrabold'
-                    : 'bg-white/[0.02] text-foreground/50 border-white/5 hover:border-white/10'
+                    ? 'bg-primary/15 text-primary border-primary/35'
+                    : 'bg-card text-muted-foreground border-border/80 hover:text-foreground'
                 }`}
               >
                 <span>{getSportEmoji(sport)}</span>
@@ -427,56 +449,42 @@ export default function SchedulePage() {
       </div>
 
       {/* ── MAIN SCHEDULE STREAM ── */}
-      <div className="px-3.5 sm:px-4 pt-2 space-y-2.5">
-
-        {/* Telemetry Summary */}
-        {!loading && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{sortedBatches.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Scheduled</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-cyan-400">{coaches.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Coaches</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-amber-400">
-                {sortedBatches.reduce((sum, b) => sum + (b.enrolledCount || 0), 0)}
-              </div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Athletes</div>
-            </div>
-          </div>
-        )}
-
+      <div className="space-y-3">
         {/* Loading / Empty States */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[220px] gap-2.5">
-            <Loader2 className="w-5 h-5 text-primary animate-spin" />
-            <p className="text-xs text-foreground/40 font-medium">Fetching training schedule...</p>
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            </div>
+            <p className="text-xs text-muted-foreground font-semibold">Fetching training schedule...</p>
           </div>
         ) : sortedBatches.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[200px] text-center space-y-2 px-4 py-8">
-            <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center text-xl">
-              🗓️
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
+              <CalendarIcon className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">No sessions scheduled for this day</p>
-              <p className="text-[11px] text-foreground/45 mt-0.5 max-w-xs">
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                No sessions scheduled for this day
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
                 {searchTerm
-                  ? 'Try clearing your search query or filters.'
+                  ? 'Try clearing your search query or adjusting day and level filters.'
                   : 'Create coaching batches to automatically populate the calendar timetable.'}
               </p>
             </div>
             {canManage && (
               <Link
                 href={`/org/${orgUuid}/batches`}
-                className="mt-2 px-3.5 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>Create Training Batch</span>
               </Link>
             )}
@@ -494,74 +502,73 @@ export default function SchedulePage() {
               return (
                 <div
                   key={batch.batchUuid}
-                  className="rounded-xl border overflow-hidden transition-all shadow-sm"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
-                  <div className="p-3">
+                  <div className="p-3.5 sm:p-4">
                     {/* Header: Sport Emoji, Batch Name, Time Status */}
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                        {/* Sport / Time Badge */}
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex flex-col items-center justify-center text-primary font-black shrink-0">
-                          <span className="text-sm">{getSportEmoji(batch.sportType)}</span>
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black shrink-0">
+                          <span className="text-lg">{getSportEmoji(batch.sportType)}</span>
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs sm:text-sm font-black text-foreground truncate">
+                            <span className="text-sm font-black text-foreground truncate">
                               {batch.batchName}
                             </span>
                             {batch.level && (
-                              <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 uppercase">
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-cyan-500/12 text-cyan-700 dark:text-cyan-400 border border-cyan-500/25 uppercase">
                                 {batch.level}
                               </span>
                             )}
                             {batch.sportType && (
-                              <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-white/5 border border-white/10 text-foreground/70">
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-surface border border-border/80 text-foreground/75">
                                 {batch.sportType}
                               </span>
                             )}
                             {timeStatus && (
-                              <span className={`px-1.5 py-0.2 rounded text-[8px] font-black border uppercase ${timeStatus.class}`}>
+                              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-black border uppercase ${timeStatus.class}`}>
                                 {timeStatus.label}
                               </span>
                             )}
                           </div>
 
                           {/* Time & Days Subtitle */}
-                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-foreground/60 flex-wrap">
+                          <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground flex-wrap">
                             <span className="font-mono font-bold text-primary flex items-center gap-1">
                               <Clock className="w-3 h-3 text-primary" />
                               <span>{batch.startTime || '06:00'} - {batch.endTime || '07:30'}</span>
                             </span>
-                            <span>•</span>
-                            <span className="text-foreground/50">{batch.daysOfWeek || 'Daily'}</span>
+                            <span className="opacity-40">•</span>
+                            <span className="font-medium">{batch.daysOfWeek || 'Daily'}</span>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Middle: Coach & Court Row */}
-                    <div className="grid grid-cols-2 gap-2 mt-2.5 p-2 rounded-lg bg-black/20 text-[10px]">
+                    <div className="grid grid-cols-2 gap-2.5 mt-3 p-2.5 rounded-xl bg-surface/80 border border-border/60 text-[11px]">
                       {/* Coach Assignment */}
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <div className="w-5 h-5 rounded-md bg-purple-500/20 text-purple-300 font-bold flex items-center justify-center shrink-0 text-[9px]">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-6 h-6 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 font-black flex items-center justify-center shrink-0 text-[9.5px]">
                           {coachObj?.fullName ? coachObj.fullName.slice(0, 2).toUpperCase() : 'CO'}
                         </div>
                         <div className="min-w-0 truncate">
-                          <span className="text-foreground/40 text-[8px] block uppercase leading-none">Coach</span>
-                          <span className="font-bold text-foreground truncate block">
+                          <span className="text-muted-foreground text-[8.5px] font-bold block uppercase leading-none">Coach</span>
+                          <span className="font-bold text-foreground truncate block mt-0.5">
                             {coachObj?.fullName || batch.coachName || 'Unassigned'}
                           </span>
                         </div>
                       </div>
 
                       {/* Court / Venue */}
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <MapPin className="w-4 h-4 text-cyan-400 shrink-0" />
+                      <div className="flex items-center gap-2 min-w-0">
+                        <MapPin className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
                         <div className="min-w-0 truncate">
-                          <span className="text-foreground/40 text-[8px] block uppercase leading-none">Venue / Court</span>
-                          <span className="font-bold text-foreground truncate block">
+                          <span className="text-muted-foreground text-[8.5px] font-bold block uppercase leading-none">Venue / Court</span>
+                          <span className="font-bold text-foreground truncate block mt-0.5">
                             {batch.courtName || 'Main Training Facility'}
                           </span>
                         </div>
@@ -569,23 +576,23 @@ export default function SchedulePage() {
                     </div>
 
                     {/* Capacity Progress Bar */}
-                    <div className="mt-2.5 space-y-1">
-                      <div className="flex items-center justify-between text-[10px]">
-                        <span className="text-foreground/50 flex items-center gap-1">
-                          <Users className="w-3 h-3 text-foreground/40" />
+                    <div className="mt-3 space-y-1.5">
+                      <div className="flex items-center justify-between text-[10.5px]">
+                        <span className="text-muted-foreground font-semibold flex items-center gap-1">
+                          <Users className="w-3 h-3" />
                           <span>Roster Capacity</span>
                         </span>
                         <span className="font-mono font-bold text-foreground">
                           {enrolled} / {capacity} ({capacityPct}%)
                         </span>
                       </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/5 overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden border border-border/50">
                         <div
                           className={`h-full rounded-full transition-all ${
                             capacityPct >= 100
-                              ? 'bg-red-400'
+                              ? 'bg-rose-500'
                               : capacityPct >= 75
-                              ? 'bg-amber-400'
+                              ? 'bg-amber-500'
                               : 'bg-primary'
                           }`}
                           style={{ width: `${capacityPct}%` }}
@@ -594,16 +601,16 @@ export default function SchedulePage() {
                     </div>
 
                     {/* Bottom Action Strip */}
-                    <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/5">
+                    <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-border/60">
                       {/* Contact Coach Actions */}
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         {coachObj?.phone && (
                           <a
                             href={`tel:${coachObj.phone}`}
-                            className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
                             title="Call Coach"
                           >
-                            <Phone className="w-3 h-3" />
+                            <Phone className="w-3.5 h-3.5" />
                           </a>
                         )}
                         {cleanPhone && (
@@ -613,10 +620,10 @@ export default function SchedulePage() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition active:scale-95"
                             title="WhatsApp Coach"
                           >
-                            <MessageCircle className="w-3 h-3" />
+                            <MessageCircle className="w-3.5 h-3.5" />
                           </a>
                         )}
                       </div>
@@ -624,9 +631,9 @@ export default function SchedulePage() {
                       {/* Manage Batch Button */}
                       <Link
                         href={`/org/${orgUuid}/batches`}
-                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-foreground/70 hover:text-foreground text-[10px] font-bold transition active:scale-95 flex items-center gap-1"
+                        className="px-3 py-1.5 rounded-xl bg-surface hover:bg-surface-hover border border-border/80 text-foreground/80 hover:text-foreground text-[11px] font-bold transition active:scale-95 flex items-center gap-1.5"
                       >
-                        <Layers className="w-3 h-3 text-cyan-400" />
+                        <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                         <span>Manage Batch</span>
                       </Link>
                     </div>

@@ -329,110 +329,145 @@ export default function AcademyCentresPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY COMPACT HEADER ── */}
-      <div
-        className="sticky top-0 z-30 px-4 py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="flex items-center justify-between mb-2.5">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0">
-              <Building2 className="w-3.5 h-3.5 text-primary" />
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(successMsg || errorMsg) && (
+        <div className="space-y-2">
+          {successMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              {successMsg}
             </div>
-            <div>
-              <h1 className="text-sm font-black text-foreground leading-none">Campuses</h1>
-              <p className="text-[10px] text-foreground/45 mt-0.5">
-                {centres.length} centre{centres.length !== 1 ? 's' : ''} • {org?.name}
+          )}
+          {errorMsg && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              {errorMsg}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <Building2 className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
+                Campuses
+              </h1>
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {org?.name || 'Academy'} • {centres.length} centre{centres.length !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
 
           <Link
             href={`/org/${orgId}/facilities`}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
           >
-            <Layers className="w-3 h-3 text-primary" />
-            Courts
+            <Layers className="w-3.5 h-3.5 text-primary" />
+            <span>Courts</span>
           </Link>
         </div>
 
-        {/* Search */}
-        <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-foreground/35" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Search campus, city, district, sport..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl text-xs text-foreground placeholder:text-foreground/30 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-            style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
-          />
-          {searchQuery && (
-            <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
+        {/* 2-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-2 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {centres.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Total Campuses
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400 leading-tight">
+              {centres.filter(c => (c.status || 'ACTIVE') === 'ACTIVE').length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Active Centres
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* ── TOAST NOTIFICATIONS ── */}
-      <div className="px-4 space-y-2 pt-3">
-        {successMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in slide-in-from-top-2">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            {successMsg}
-          </div>
-        )}
-        {errorMsg && (
-          <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            {errorMsg}
-          </div>
+      {/* ── SEARCH BAR ── */}
+      <div className="relative">
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+          placeholder="Search campus, city, district, sport..."
+          className="w-full pl-10 pr-9 py-2.5 rounded-2xl text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
         )}
       </div>
 
       {/* ── CONTENT ── */}
-      <div className="px-4 pt-3 space-y-3">
-
+      <div className="space-y-3">
         {/* Count hint */}
         {!loading && filtered.length > 0 && (
-          <p className="text-[10px] text-foreground/35 font-medium px-1">
+          <p className="text-[11px] text-muted-foreground font-semibold px-1">
             Showing {filtered.length} of {centres.length}
           </p>
         )}
 
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[280px] gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
               <Loader2 className="w-5 h-5 animate-spin text-primary" />
             </div>
-            <p className="text-[11px] text-foreground/40 font-medium">Loading campuses…</p>
+            <p className="text-xs text-muted-foreground font-semibold">Loading campuses…</p>
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[260px] text-center space-y-3 px-6">
-            <div className="w-14 h-14 rounded-2xl bg-card border border-border flex items-center justify-center">
-              <Building2 className="w-6 h-6 text-foreground/30" />
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
+              <Building2 className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-sm font-bold text-foreground">No campuses found</p>
-              <p className="text-xs text-foreground/45 mt-1">
-                {searchQuery ? 'Try a different search.' : 'Tap + to add your first campus.'}
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchQuery ? 'No matching campuses' : 'No campuses added yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {searchQuery
+                  ? 'Try adjusting your search query.'
+                  : 'Add your first training campus to organize courts, coaches, and coaching batches.'}
               </p>
             </div>
             {!searchQuery && canManage && (
               <button
                 onClick={openCreate}
-                className="px-5 py-2.5 bg-primary text-black text-xs font-extrabold rounded-2xl shadow-lg shadow-primary/25 active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-black rounded-xl shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                + Add Campus
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Add Campus</span>
               </button>
             )}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filtered.map((centre) => {
               const isExpanded = expandedId === centre.centreUuid;
               const sports = (centre.sportsAvailable || 'Badminton').split(',').map(s => s.trim());
@@ -444,44 +479,43 @@ export default function AcademyCentresPage() {
                 centre.district,
                 centre.state,
               ].filter(Boolean);
-              const locationDisplay = locationParts.length > 0 ? locationParts.join(', ') : 'Bangalore, Karnataka';
+              const locationDisplay = locationParts.length > 0 ? locationParts.join(', ') : 'Location not set';
 
               return (
                 <div
                   key={centre.centreUuid}
-                  className="rounded-2xl border overflow-hidden transition-all"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* ── Card Header (always visible) ── */}
                   <button
-                    className="w-full text-left p-4 flex items-start justify-between gap-3 active:bg-white/[0.02] transition"
+                    className="w-full text-left p-3.5 sm:p-4 flex items-start justify-between gap-3 hover:bg-surface/40 transition cursor-pointer"
                     onClick={() => setExpandedId(isExpanded ? null : centre.centreUuid)}
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      {/* Avatar */}
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 text-lg">
-                        🏢
+                      <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                        <Building2 className="w-5 h-5" />
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-extrabold text-foreground truncate leading-tight">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black text-foreground truncate leading-tight">
                             {centre.name}
                           </span>
                           {centre.code && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-[9px] font-mono text-foreground/50 shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-md bg-surface border border-border/80 text-[9px] font-mono font-bold text-muted-foreground shrink-0">
                               {centre.code}
                             </span>
                           )}
                           {centre.district && (
-                            <span className="px-1.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[9px] font-medium text-primary shrink-0">
+                            <span className="px-1.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-[9px] font-bold text-primary shrink-0">
                               {centre.district}
                             </span>
                           )}
                         </div>
                         <div className="flex items-center gap-1 mt-1">
                           <MapPin className="w-3 h-3 text-primary shrink-0" />
-                          <span className="text-[11px] text-foreground/50 truncate">
+                          <span className="text-[11px] text-muted-foreground truncate">
                             {locationDisplay}
                           </span>
                         </div>
@@ -489,12 +523,12 @@ export default function AcademyCentresPage() {
                         {/* Sport chips preview */}
                         <div className="flex gap-1 mt-2 flex-wrap">
                           {sports.slice(0, 3).map((s, i) => (
-                            <span key={i} className="text-[10px] px-1.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 font-medium">
+                            <span key={i} className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-bold">
                               {sportEmoji(s)} {s}
                             </span>
                           ))}
                           {sports.length > 3 && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-white/5 text-foreground/40 border border-white/10">
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface text-muted-foreground border border-border/80 font-bold">
                               +{sports.length - 3}
                             </span>
                           )}
@@ -502,7 +536,7 @@ export default function AcademyCentresPage() {
                       </div>
                     </div>
 
-                    <div className="shrink-0 text-foreground/30">
+                    <div className="shrink-0 text-muted-foreground mt-1">
                       {isExpanded
                         ? <ChevronUp className="w-4 h-4" />
                         : <ChevronDown className="w-4 h-4" />}

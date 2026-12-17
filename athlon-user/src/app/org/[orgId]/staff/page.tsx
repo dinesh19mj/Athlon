@@ -252,161 +252,170 @@ export default function StaffPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY APP BAR (Mobile & Desktop) ── */}
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(toastSuccess || toastError) && (
+        <div className="space-y-2">
+          {toastSuccess && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{toastSuccess}</span>
+            </div>
+          )}
+          {toastError && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{toastError}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
       <div
-        className="sticky top-0 z-30 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
       >
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={`/org/${orgUuid}/dashboard`}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-foreground/70 shrink-0 transition"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground shrink-0 active:scale-95 transition-all"
               title="Back to Home"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-sm sm:text-base font-black text-foreground leading-tight truncate">
+              <div className="flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
                   Staff
                 </h1>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-primary/10 text-primary border border-primary/20">
-                  {staffList.length} Staff
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
+                  {staffList.length}
                 </span>
               </div>
-              <p className="text-[10px] text-foreground/45 truncate">
-                Operations &amp; Campus Administration • {orgName}
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {orgName} • Operations &amp; Admin
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href={`/org/${orgUuid}/centres`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-              style={{ borderColor: 'var(--athlon-border)' }}
-              title="View Campuses"
-            >
-              <Building2 className="w-3 h-3 text-primary" />
-              <span>Campuses</span>
-            </Link>
-          </div>
+          <Link
+            href={`/org/${orgUuid}/centres`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
+            title="View Campuses"
+          >
+            <Building2 className="w-3.5 h-3.5 text-primary" />
+            <span>Campuses</span>
+          </Link>
         </div>
 
-        {/* ── Search & Department Filter Row ── */}
-        <div className="flex items-center gap-1.5">
-          <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-foreground/35" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search staff by name, phone, department, campus..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl text-[11px] text-foreground placeholder:text-foreground/35 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
-            />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {staffList.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Total Staff
+            </div>
           </div>
-
-          {/* Department Filter Selector */}
-          <div className="relative shrink-0">
-            <select
-              value={selectedRole}
-              onChange={(e) => setSelectedRole(e.target.value)}
-              className="pl-2.5 pr-7 py-1.5 rounded-xl text-[11px] font-bold border text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 appearance-none cursor-pointer transition shadow-sm"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)' }}
-            >
-              <option value="ALL" className="bg-[#18181b] text-white font-semibold">All Departments</option>
-              {STAFF_ROLES.map((r) => (
-                <option key={r.value} value={r.value} className="bg-[#18181b] text-white font-semibold">
-                  {r.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-foreground/50 pointer-events-none" />
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {staffList.filter((s) => (s.role || '').toUpperCase().includes('MANAGER') || (s.role || '').toUpperCase().includes('ADMIN')).length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Management
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-cyan-600 dark:text-cyan-400 leading-tight">
+              {centres.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Campuses
+            </div>
           </div>
         </div>
       </div>
 
-      {/* ── TOAST NOTIFICATIONS ── */}
-      <div className="px-3.5 sm:px-4 space-y-2 pt-2">
-        {toastSuccess && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>{toastSuccess}</span>
-          </div>
-        )}
-        {toastError && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>{toastError}</span>
-          </div>
-        )}
+      {/* ── SEARCH & DEPARTMENT FILTER CONTROLS ── */}
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search staff by name, phone..."
+            className="w-full pl-10 pr-8 py-2.5 rounded-2xl text-xs font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Department Filter Selector */}
+        <div className="relative shrink-0">
+          <select
+            value={selectedRole}
+            onChange={(e) => setSelectedRole(e.target.value)}
+            className="pl-3 pr-7 py-2.5 rounded-2xl text-xs font-bold border border-border/80 bg-card text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer transition-all shadow-2xs"
+          >
+            <option value="ALL">All Departments</option>
+            {STAFF_ROLES.map((r) => (
+              <option key={r.value} value={r.value}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+        </div>
       </div>
 
       {/* ── MAIN STAFF STREAM ── */}
-      <div className="px-3.5 sm:px-4 pt-2 space-y-2.5">
-
-        {/* Telemetry Summary */}
-        {!loading && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{staffList.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Total Staff</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-amber-400">
-                {staffList.filter((s) => (s.role || '').toUpperCase().includes('MANAGER') || (s.role || '').toUpperCase().includes('ADMIN')).length}
-              </div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Management</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-cyan-400">
-                {centres.length}
-              </div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Campuses</div>
-            </div>
-          </div>
-        )}
-
+      <div className="space-y-3">
         {/* Loading / Empty States */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[220px] gap-2.5">
-            <Loader2 className="w-5 h-5 text-primary animate-spin" />
-            <p className="text-xs text-foreground/40 font-medium">Fetching staff roster...</p>
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            </div>
+            <p className="text-xs text-muted-foreground font-semibold">Fetching staff roster...</p>
           </div>
         ) : filteredStaff.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[200px] text-center space-y-2 px-4 py-8">
-            <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center text-xl">
-              🏢
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
+              <Briefcase className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">No staff members found</p>
-              <p className="text-[11px] text-foreground/45 mt-0.5 max-w-xs">
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchTerm ? 'No matching staff' : 'No staff members yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
                 {searchTerm
-                  ? 'Try clearing your search query.'
-                  : 'Tap the "+" button below to register campus managers, receptionists, supervisors, and administrative staff.'}
+                  ? 'Try clearing your search query or switching the department filter.'
+                  : 'Register campus managers, receptionists, supervisors, and administrative staff.'}
               </p>
             </div>
             {canManage && (
               <button
                 onClick={openAddStaffModal}
-                className="mt-2 px-3.5 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>Add First Staff Member</span>
               </button>
             )}
@@ -426,49 +435,49 @@ export default function StaffPage() {
               return (
                 <div
                   key={staff.staffUuid || staff.phone}
-                  className="rounded-xl border overflow-hidden transition-all shadow-sm"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* ── Card Main Header ── */}
-                  <div className="p-3">
+                  <div className="p-3.5 sm:p-4">
                     <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
                         {/* Avatar */}
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0 shadow-inner">
+                        <div className="w-10 h-10 rounded-full bg-primary/12 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0">
                           {staff.fullName ? staff.fullName.slice(0, 2).toUpperCase() : 'ST'}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs sm:text-sm font-extrabold text-foreground truncate">
+                            <span className="text-sm font-black text-foreground truncate">
                               {staff.fullName || 'Athlon Staff'}
                             </span>
-                            <span className={`px-1.5 py-0.2 rounded text-[8px] font-bold border uppercase shrink-0 ${roleObj.badgeClass}`}>
+                            <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border uppercase shrink-0 ${roleObj.badgeClass}`}>
                               {roleObj.label}
                             </span>
                             {staff.centreName && (
-                              <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-white/5 border border-white/10 text-foreground/80 shrink-0 flex items-center gap-0.5">
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-surface border border-border/80 text-foreground/80 shrink-0 flex items-center gap-0.5">
                                 <MapPin className="w-2.5 h-2.5 text-primary" />
                                 <span>{staff.centreName}</span>
                               </span>
                             )}
                             {staff.userUuid && (
-                              <span className="px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[8px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[9px] font-bold">
                                 ✓ Verified
                               </span>
                             )}
                           </div>
 
                           {/* Contact and Department Subtitle */}
-                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-foreground/50 flex-wrap">
-                            <span className="font-semibold text-foreground/75 flex items-center gap-1">
+                          <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground flex-wrap">
+                            <span className="font-semibold text-foreground/80 flex items-center gap-1">
                               <Briefcase className="w-3 h-3 text-primary shrink-0" />
                               <span>{roleObj.label}</span>
                             </span>
                             {staff.phone && (
                               <>
-                                <span>•</span>
-                                <span className="font-mono text-foreground/60">{staff.phone}</span>
+                                <span className="opacity-40">•</span>
+                                <span className="font-mono text-foreground/70">{staff.phone}</span>
                               </>
                             )}
                           </div>
@@ -478,7 +487,7 @@ export default function StaffPage() {
                       {/* Expand Toggle */}
                       <button
                         onClick={() => setExpandedId(isExpanded ? null : staff.staffUuid)}
-                        className="p-1 rounded-lg text-foreground/35 hover:text-foreground hover:bg-white/5 transition shrink-0 cursor-pointer"
+                        className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-surface transition shrink-0 cursor-pointer"
                         title="Toggle details"
                       >
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -486,15 +495,15 @@ export default function StaffPage() {
                     </div>
 
                     {/* ── Direct Communication Row ── */}
-                    <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/5">
-                      <div className="flex items-center gap-1">
+                    <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-border/60">
+                      <div className="flex items-center gap-1.5">
                         {staff.phone && (
                           <a
                             href={`tel:${staff.phone}`}
-                            className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
                             title="Call Staff"
                           >
-                            <Phone className="w-3 h-3" />
+                            <Phone className="w-3.5 h-3.5" />
                           </a>
                         )}
                         {cleanPhone && (
@@ -504,10 +513,10 @@ export default function StaffPage() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition active:scale-95"
                             title="WhatsApp Chat"
                           >
-                            <MessageCircle className="w-3 h-3" />
+                            <MessageCircle className="w-3.5 h-3.5" />
                           </a>
                         )}
                         {staff.email && (
@@ -515,10 +524,10 @@ export default function StaffPage() {
                             href={`mailto:${staff.email}?subject=${encodeURIComponent(
                               `Academy Operations - ${orgName}`
                             )}`}
-                            className="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 hover:bg-cyan-500/20 border border-cyan-500/20 transition active:scale-95"
                             title="Email Staff"
                           >
-                            <Mail className="w-3 h-3" />
+                            <Mail className="w-3.5 h-3.5" />
                           </a>
                         )}
                       </div>
@@ -528,10 +537,10 @@ export default function StaffPage() {
                         {canManage && (
                           <button
                             onClick={() => handleRemoveStaff(staff)}
-                            className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 transition active:scale-95 cursor-pointer"
+                            className="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-600 dark:text-rose-400 transition active:scale-95 cursor-pointer"
                             title="Remove Staff Member"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         )}
                       </div>

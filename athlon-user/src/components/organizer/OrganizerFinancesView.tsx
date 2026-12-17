@@ -368,51 +368,134 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
       )}
 
       {/* ========================================================================= */}
-      {/* 📱 MOBILE VIEW (HIGH PERFORMANCE & LUXURY ORGANIZER TREASURY)             */}
+      {/* 📱 MOBILE VIEW: UNIFIED HERO CARD & CLEAN TREASURY                        */}
       {/* ========================================================================= */}
-      <div className="block md:hidden p-3.5 space-y-4 animate-in fade-in duration-300">
-        {/* 1. Mobile Header matching Venues sample page */}
-        <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-xl border-b border-border/80 safe-header pb-3 px-3.5 -mx-3.5 -mt-3.5 mb-3.5 shadow-xs">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-yellow-500/20 via-primary/15 to-transparent border border-primary/25 flex items-center justify-center text-base shadow-xs shrink-0">
-                🏆
+      <div className="block md:hidden px-3.5 pt-3 pb-6 space-y-3.5 animate-in fade-in duration-300">
+        {/* 1. Unified Hero + Actions + 3-Column Interactive Telemetry Card */}
+        <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+          <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                <IndianRupee className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <h1 className="text-base font-black text-foreground tracking-tight truncate">
-                    Organizer Treasury
-                  </h1>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                </div>
-                <p className="text-[10px] font-semibold text-foreground/50 truncate mt-0.5">
-                  {orgName || 'Tournament Organization'} • {finances.length} records
+                <h1 className="text-[16px] font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
+                  Organizer Treasury
+                </h1>
+                <p className="text-[11px] font-semibold text-foreground/55 truncate mt-0.5">
+                  {orgName || 'Tournament'} · {finances.length} records
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              onClick={handleRefresh}
+              disabled={refreshing}
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-primary active:scale-95 transition-all disabled:opacity-50 flex items-center justify-center shrink-0"
+              title="Refresh Finances"
+              aria-label="Refresh finances"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
+          </div>
+
+          {/* Compact Action Row */}
+          {canManage && (
+            <div className="px-4 pb-3.5 grid grid-cols-2 gap-2">
               <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 active:scale-95 transition-all disabled:opacity-50 shadow-xs flex items-center justify-center"
-                title="Refresh Finances"
+                type="button"
+                onClick={() => handleOpenAdd('EXPENSE')}
+                className="py-2 px-3 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all"
               >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+                <Plus className="w-3.5 h-3.5 stroke-[2.5]" /> Add Cost
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOpenAdd('INCOME')}
+                className="py-2 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all"
+              >
+                <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" /> Log Revenue
               </button>
             </div>
-          </div>
-        </header>
+          )}
 
-        {/* 2. Tournament Switcher Tabs */}
+          {/* 3-Column Interactive Telemetry Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+            <button
+              type="button"
+              onClick={() => setTypeFilter('ALL')}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                typeFilter === 'ALL' ? 'bg-primary/10' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div
+                className={`text-[14px] font-black leading-none tabular-nums truncate ${
+                  Number(summary?.netProfit || 0) >= 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
+                {Number(summary?.netProfit || 0) >= 0 ? '' : '-'}₹{Math.abs(Number(summary?.netProfit || 0)).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                {Number(summary?.netProfit || 0) >= 0 ? 'Net Surplus' : 'Net Deficit'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTypeFilter(typeFilter === 'INCOME' ? 'ALL' : 'INCOME')}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                typeFilter === 'INCOME' ? 'bg-emerald-500/12' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[14px] font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
+                +₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Revenue
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTypeFilter(typeFilter === 'EXPENSE' ? 'ALL' : 'EXPENSE')}
+              className={`py-2.5 px-1.5 text-center transition-colors ${
+                typeFilter === 'EXPENSE' ? 'bg-rose-500/12' : 'hover:bg-foreground/[0.03]'
+              }`}
+            >
+              <div className="text-[14px] font-black text-rose-600 dark:text-rose-400 leading-none tabular-nums truncate">
+                -₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+                Costs
+              </div>
+            </button>
+          </div>
+
+          {/* Pending Receivables & Payables Strip */}
+          {(Number(summary?.pendingReceivables || 0) > 0 || Number(summary?.pendingPayables || 0) > 0) && (
+            <div className="px-4 py-2 border-t border-border/70 bg-card flex items-center justify-between text-[10px] font-bold text-foreground/60">
+              <span>
+                Pending In: <b className="text-emerald-600 dark:text-emerald-400 font-mono">₹{Number(summary?.pendingReceivables || 0).toLocaleString('en-IN')}</b>
+              </span>
+              <span>
+                Pending Out: <b className="text-rose-600 dark:text-rose-400 font-mono">₹{Number(summary?.pendingPayables || 0).toLocaleString('en-IN')}</b>
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 2. Tournament Switcher Pills */}
         {tournaments.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedTournamentUuid('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${selectedTournamentUuid === 'ALL'
-                  ? 'bg-foreground text-background border-foreground shadow-sm'
-                  : 'bg-surface border-foreground/5 text-foreground/60'
-                }`}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
+                selectedTournamentUuid === 'ALL'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/65'
+              }`}
             >
               <span>All Tournaments</span>
             </button>
@@ -422,10 +505,11 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
                 <button
                   key={t.tournamentUuid}
                   onClick={() => setSelectedTournamentUuid(isSelected ? 'ALL' : t.tournamentUuid)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${isSelected
-                      ? 'bg-primary text-black border-primary/30 shadow-sm'
-                      : 'bg-surface border-foreground/5 text-foreground/60'
-                    }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/65'
+                  }`}
                 >
                   <Trophy className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate max-w-[130px]">{t.name}</span>
@@ -435,136 +519,26 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
           </div>
         )}
 
-        {/* 3. Hero Tournament Vault Card */}
-        <div className="relative overflow-hidden rounded-[28px] bg-surface dark:bg-gradient-to-br dark:from-neutral-900 dark:via-neutral-900/95 dark:to-neutral-950 border border-foreground/10 p-5 shadow-sm dark:shadow-2xl space-y-4">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-44 h-44 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
-
-          {/* Card Top Strip */}
-          <div className="relative flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-foreground/5 text-foreground/70 border border-foreground/10">
-                EVENT TREASURY VAULT
-              </span>
-            </div>
-            <span
-              className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${Number(summary?.netProfit || 0) >= 0
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-                }`}
-            >
-              {Number(summary?.netProfit || 0) >= 0 ? 'Net Surplus ●' : 'Net Deficit ●'}
-            </span>
-          </div>
-
-          {/* Centerpiece: Net Profit */}
-          <div className="relative space-y-0.5">
-            <div className="text-[10px] font-black uppercase tracking-widest text-foreground/50">
-              Net Tournament P&L
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-black text-foreground/40 font-mono">₹</span>
-              <span
-                className={`text-4xl font-black tracking-tight font-mono ${Number(summary?.netProfit || 0) >= 0 ? 'text-primary' : 'text-rose-600 dark:text-rose-400'
-                  }`}
-              >
-                {Number(summary?.netProfit || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-          </div>
-
-          {/* Two-Column Flow: Collections vs Expenses */}
-          <div className="relative grid grid-cols-2 gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={() => setTypeFilter(typeFilter === 'INCOME' ? 'ALL' : 'INCOME')}
-              className={`p-3 rounded-2xl text-left transition-all border ${typeFilter === 'INCOME'
-                  ? 'bg-emerald-500/20 border-emerald-500/50 ring-2 ring-emerald-500/30'
-                  : 'bg-emerald-500/10 border-emerald-500/20 active:scale-[0.98]'
-                }`}
-            >
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                <span className="flex items-center gap-1">
-                  <ArrowUpRight className="w-3.5 h-3.5" /> Total Revenue
-                </span>
-                {typeFilter === 'INCOME' && <span className="text-[9px] font-mono">ACTIVE</span>}
-              </div>
-              <div className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono mt-0.5 truncate">
-                +₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTypeFilter(typeFilter === 'EXPENSE' ? 'ALL' : 'EXPENSE')}
-              className={`p-3 rounded-2xl text-left transition-all border ${typeFilter === 'EXPENSE'
-                  ? 'bg-rose-500/20 border-rose-500/50 ring-2 ring-rose-500/30'
-                  : 'bg-rose-500/10 border-rose-500/20 active:scale-[0.98]'
-                }`}
-            >
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                <span className="flex items-center gap-1">
-                  <ArrowDownRight className="w-3.5 h-3.5" /> Total Costs
-                </span>
-                {typeFilter === 'EXPENSE' && <span className="text-[9px] font-mono">ACTIVE</span>}
-              </div>
-              <div className="text-base font-black text-rose-600 dark:text-rose-400 font-mono mt-0.5 truncate">
-                -₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
-              </div>
-            </button>
-          </div>
-
-          {/* Pending Receivables & Payables pill */}
-          {(Number(summary?.pendingReceivables || 0) > 0 || Number(summary?.pendingPayables || 0) > 0) && (
-            <div className="relative flex items-center justify-between pt-1 text-[11px] font-bold text-foreground/60 border-t border-foreground/5">
-              <span>
-                Pending In: <b className="text-emerald-500 font-mono">₹{Number(summary?.pendingReceivables || 0).toLocaleString('en-IN')}</b>
-              </span>
-              <span>
-                Pending Out: <b className="text-rose-500 font-mono">₹{Number(summary?.pendingPayables || 0).toLocaleString('en-IN')}</b>
-              </span>
-            </div>
-          )}
-
-          {/* Quick Action Buttons inside Mobile Card */}
-          {canManage && (
-            <div className="relative grid grid-cols-2 gap-2.5 pt-1">
-              <button
-                onClick={() => handleOpenAdd('EXPENSE')}
-                className="py-3 px-3 rounded-2xl bg-rose-500 text-white text-xs font-black tracking-wide flex items-center justify-center gap-1.5 shadow-lg shadow-rose-500/25 active:scale-95 transition-all"
-              >
-                <Plus className="w-4 h-4 stroke-[3]" /> Add Cost
-              </button>
-              <button
-                onClick={() => handleOpenAdd('INCOME')}
-                className="py-3 px-3 rounded-2xl bg-emerald-500 text-black text-xs font-black tracking-wide flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/25 active:scale-95 transition-all"
-              >
-                <IndianRupee className="w-4 h-4 stroke-[3]" /> Log Revenue
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* 4. Category Spend Distribution */}
+        {/* 3. Category Spend Distribution */}
         {categoryPercentages.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-surface border border-foreground/10 space-y-2.5 shadow-sm">
-            <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-foreground/50">
-              <span className="flex items-center gap-1 text-foreground/70">
+          <div className="p-3.5 rounded-[20px] bg-card border border-border/80 space-y-2.5 shadow-xs">
+            <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-foreground/55">
+              <span className="flex items-center gap-1.5 text-foreground/75">
                 <PieChart className="w-3.5 h-3.5 text-primary" /> Cost Distribution
               </span>
-              <span className="text-[10px] font-mono font-bold text-foreground/40">
+              <span className="text-[10px] font-mono font-bold text-foreground/45">
                 {categoryPercentages.length} Categories
               </span>
             </div>
 
-            <div className="h-2.5 w-full rounded-full bg-foreground/10 overflow-hidden flex gap-0.5 p-0.5">
+            <div className="h-2 w-full rounded-full bg-foreground/10 overflow-hidden flex gap-0.5">
               {categoryPercentages.map((item, idx) => {
-                const colors = ['bg-yellow-400', 'bg-rose-400', 'bg-orange-400', 'bg-blue-400', 'bg-purple-400', 'bg-emerald-400', 'bg-cyan-400', 'bg-slate-400'];
+                const colors = ['bg-amber-400', 'bg-rose-400', 'bg-orange-400', 'bg-blue-400', 'bg-purple-400', 'bg-emerald-400', 'bg-cyan-400', 'bg-slate-400'];
                 const col = colors[idx % colors.length];
                 return (
                   <div
                     key={item.category}
-                    className={`h-full rounded-sm ${col} transition-all`}
+                    className={`h-full rounded-full ${col} transition-all`}
                     style={{ width: `${Math.max(item.percentage, 6)}%` }}
                     title={`${item.label}: ₹${item.amount}`}
                   />
@@ -574,14 +548,14 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
 
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
               {categoryPercentages.map((item, idx) => {
-                const colors = ['text-yellow-400', 'text-rose-400', 'text-orange-400', 'text-blue-400', 'text-purple-400', 'text-emerald-400', 'text-cyan-400', 'text-slate-400'];
+                const colors = ['bg-amber-400', 'bg-rose-400', 'bg-orange-400', 'bg-blue-400', 'bg-purple-400', 'bg-emerald-400', 'bg-cyan-400', 'bg-slate-400'];
                 const col = colors[idx % colors.length];
                 return (
                   <div
                     key={item.category}
-                    className="flex items-center gap-1 text-[10px] font-bold text-foreground/60 whitespace-nowrap bg-background px-2 py-1 rounded-lg border border-foreground/5"
+                    className="flex items-center gap-1 text-[10px] font-semibold text-foreground/65 whitespace-nowrap bg-surface px-2 py-1 rounded-lg border border-border/70"
                   >
-                    <span className={`w-1.5 h-1.5 rounded-full ${col.replace('text-', 'bg-')}`} />
+                    <span className={`w-1.5 h-1.5 rounded-full ${col}`} />
                     <span>{item.icon} {item.label}:</span>
                     <span className="font-mono text-foreground font-black">₹{item.amount}</span>
                   </div>
@@ -591,16 +565,17 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
           </div>
         )}
 
-        {/* 5. Controls: Timeframe, Search, and Category Chips */}
-        <div className="space-y-2">
+        {/* 4. Controls: Timeframe, Search, and Category Pills */}
+        <div className="space-y-2.5">
           {/* Timeframe Bar */}
-          <div className="flex items-center justify-between gap-1.5 bg-surface border border-foreground/10 rounded-2xl p-1.5">
+          <div className="flex items-center justify-between gap-1 bg-card border border-border/80 rounded-2xl p-1 shadow-xs">
             <button
               onClick={() => setTimeframeMode('ALL_TIME')}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all ${timeframeMode === 'ALL_TIME'
-                  ? 'bg-foreground text-background shadow-sm'
+              className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                timeframeMode === 'ALL_TIME'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
                   : 'text-foreground/60 hover:text-foreground'
-                }`}
+              }`}
             >
               All Time
             </button>
@@ -609,15 +584,16 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
                 setTimeframeMode('TODAY');
                 setSelectedDate(getLocalDateString());
               }}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all ${timeframeMode === 'TODAY'
-                  ? 'bg-foreground text-background shadow-sm'
+              className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                timeframeMode === 'TODAY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
                   : 'text-foreground/60 hover:text-foreground'
-                }`}
+              }`}
             >
               Today
             </button>
 
-            <div className="relative flex items-center bg-background border border-foreground/10 rounded-xl px-2.5 py-1 text-xs font-bold text-foreground">
+            <div className="relative flex items-center bg-surface border border-border/80 rounded-xl px-2 py-1 text-[11px] font-bold text-foreground">
               <CalendarIcon className="w-3.5 h-3.5 text-primary shrink-0 mr-1" />
               <input
                 type="date"
@@ -626,7 +602,7 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
                   setTimeframeMode('CUSTOM');
                   setSelectedDate(e.target.value);
                 }}
-                className="bg-transparent text-[11px] font-bold text-foreground focus:outline-none cursor-pointer w-24"
+                className="bg-transparent text-[11px] font-bold text-foreground focus:outline-none cursor-pointer w-[92px]"
               />
             </div>
           </div>
@@ -639,26 +615,27 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
               placeholder="Search expenses, sponsors, umpire fees, bills..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-surface border border-foreground/10 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-bold text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-primary transition-all shadow-sm"
+              className="w-full bg-card border border-border/80 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-semibold text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary/60 transition-all shadow-xs"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/45 hover:text-foreground"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Category Chips Horizontal Carousel */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          {/* Category Pills Horizontal Carousel */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${selectedCategory === 'ALL'
-                  ? 'bg-foreground text-background border-foreground shadow-sm'
-                  : 'bg-surface border-foreground/5 text-foreground/60'
-                }`}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
+                selectedCategory === 'ALL'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/65'
+              }`}
             >
               <span>All Categories</span>
             </button>
@@ -668,10 +645,11 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${isSelected
-                      ? 'bg-primary text-black border-primary/30 shadow-sm'
-                      : 'bg-surface border-foreground/5 text-foreground/60'
-                    }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/65'
+                  }`}
                 >
                   <span>{cat.icon}</span>
                   <span>{cat.label}</span>
@@ -681,14 +659,14 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
           </div>
         </div>
 
-        {/* 6. Transactions Stream */}
-        <div className="space-y-4">
+        {/* 5. Transactions Stream */}
+        <div className="space-y-3.5">
           {loading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="p-4 rounded-3xl bg-surface border border-foreground/5 animate-pulse space-y-3">
+                <div key={n} className="p-4 rounded-[22px] bg-card border border-border/80 animate-pulse space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-foreground/10" />
+                    <div className="w-10 h-10 rounded-xl bg-foreground/10" />
                     <div className="space-y-1.5 flex-1">
                       <div className="h-4 bg-foreground/10 rounded-md w-3/4" />
                       <div className="h-3 bg-foreground/5 rounded-md w-1/2" />
@@ -698,27 +676,27 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
               ))}
             </div>
           ) : filteredFinances.length === 0 ? (
-            <div className="py-14 px-4 text-center space-y-3.5 bg-surface border border-foreground/5 rounded-[26px]">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-2xl">
-                💸
+            <div className="py-9 px-5 text-center space-y-3 bg-card border border-border/80 rounded-[22px] shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 mx-auto flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <IndianRupee className="w-6 h-6" />
               </div>
-              <div>
-                <h3 className="text-sm font-black text-foreground">No Event Transactions Found</h3>
-                <p className="text-xs text-foreground/50 max-w-xs mx-auto mt-1">
-                  Track venue rent, umpire stipends, shuttle purchases, entry fee collections, or brand sponsorships.
+              <div className="space-y-1">
+                <h3 className="text-sm font-black text-foreground">No Event Transactions Yet</h3>
+                <p className="text-xs text-foreground/55 max-w-[260px] mx-auto leading-relaxed">
+                  Track venue rent, umpire stipends, shuttle purchases, entry fees, or sponsorships.
                 </p>
               </div>
               {canManage && (
                 <div className="flex items-center justify-center gap-2 pt-1">
                   <button
                     onClick={() => handleOpenAdd('EXPENSE')}
-                    className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-black shadow-md shadow-rose-500/20"
+                    className="px-3.5 py-2 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center gap-1 active:scale-95 transition-all"
                   >
-                    <Plus className="w-3.5 h-3.5 inline mr-1" /> Add Cost
+                    <Plus className="w-3.5 h-3.5" /> Add Cost
                   </button>
                   <button
                     onClick={() => handleOpenAdd('INCOME')}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 text-black text-xs font-black shadow-md shadow-emerald-500/20"
+                    className="px-3.5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-xs active:scale-95 transition-all"
                   >
                     Log Revenue
                   </button>

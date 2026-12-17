@@ -288,76 +288,112 @@ export default function CoachesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-28">
+    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
-      {/* ── STICKY APP BAR (Mobile & Desktop) ── */}
+      {/* ── TOAST NOTIFICATIONS ── */}
+      {(toastSuccess || toastError) && (
+        <div className="space-y-2">
+          {toastSuccess && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold animate-in fade-in">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{toastSuccess}</span>
+            </div>
+          )}
+          {toastError && (
+            <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold animate-in fade-in">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{toastError}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
       <div
-        className="sticky top-0 z-30 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b backdrop-blur-xl safe-header"
-        style={{ backgroundColor: 'var(--athlon-sidebar)', borderColor: 'var(--athlon-border)' }}
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
       >
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               href={`/org/${orgUuid}/dashboard`}
-              className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center text-foreground/70 shrink-0 transition"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground shrink-0 active:scale-95 transition-all"
               title="Back to Dashboard"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-sm sm:text-base font-black text-foreground leading-tight truncate">
+              <div className="flex items-center gap-2">
+                <h1 className="text-base sm:text-lg font-black text-foreground tracking-tight leading-tight whitespace-nowrap">
                   Coaches
                 </h1>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-primary/10 text-primary border border-primary/20">
-                  {coaches.length} Coaches
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
+                  {coaches.length}
                 </span>
               </div>
-              <p className="text-[10px] text-foreground/45 truncate">
-                {batches.length} Active Coaching Batches • {orgName}
+              <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                {orgName} • {batches.length} Active Batch{batches.length !== 1 ? 'es' : ''}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href={`/org/${orgUuid}/coach/subscription`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold text-amber-500 bg-amber-500/10 border-amber-500/30 hover:bg-amber-500/20 transition active:scale-95"
-              title="Coach Subscription & Trainee Quotas"
-            >
-              <Sparkles className="w-3 h-3 text-amber-500" />
-              <span>Pass & Quotas</span>
-            </Link>
-            <Link
-              href={`/org/${orgUuid}/batches`}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold text-foreground/70 hover:text-foreground transition active:scale-95"
-              style={{ borderColor: 'var(--athlon-border)' }}
-              title="Manage Batches"
-            >
-              <Layers className="w-3 h-3 text-cyan-400" />
-              <span>Batches</span>
-            </Link>
-          </div>
+          <Link
+            href={`/org/${orgUuid}/batches`}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 shrink-0"
+            title="Manage Batches"
+          >
+            <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <span>Batches</span>
+          </Link>
         </div>
 
-        {/* ── Search & Filter Row ── */}
-        <div className="flex items-center gap-1.5">
+        {/* 3-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {coaches.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Coaches
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
+              {coaches.filter((c) => (c.role || '').toUpperCase().includes('HEAD')).length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Head Coach
+            </div>
+          </div>
+          <div className="px-2">
+            <div className="text-sm font-mono font-black text-cyan-600 dark:text-cyan-400 leading-tight">
+              {batches.length}
+            </div>
+            <div className="text-[9.5px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5">
+              Batches
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── SEARCH & FILTER CONTROLS ── */}
+      <div className="space-y-2.5">
+        <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-foreground/35" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search coach by name, phone, role, sport..."
-              className="w-full pl-8 pr-7 py-1.5 rounded-xl text-[11px] text-foreground placeholder:text-foreground/35 focus:outline-none focus:ring-1 focus:ring-primary/30 transition"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)', border: '1px solid' }}
+              placeholder="Search coach by name, phone..."
+              className="w-full pl-10 pr-8 py-2.5 rounded-2xl text-xs font-medium text-foreground placeholder:text-muted-foreground/70 bg-card border border-border/80 focus:outline-none focus:border-primary transition-all shadow-2xs"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
@@ -367,29 +403,28 @@ export default function CoachesPage() {
             <select
               value={selectedRole}
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="pl-2.5 pr-7 py-1.5 rounded-xl text-[11px] font-bold border text-foreground focus:outline-none focus:ring-1 focus:ring-primary/30 appearance-none cursor-pointer transition shadow-sm"
-              style={{ backgroundColor: 'var(--athlon-input)', borderColor: 'var(--athlon-border)' }}
+              className="pl-3 pr-7 py-2.5 rounded-2xl text-xs font-bold border border-border/80 bg-card text-foreground focus:outline-none focus:border-primary appearance-none cursor-pointer transition-all shadow-2xs"
             >
-              <option value="ALL" className="bg-[#18181b] text-white font-semibold">All Roles</option>
+              <option value="ALL">All Roles</option>
               {COACH_ROLES.map((r) => (
-                <option key={r.value} value={r.value} className="bg-[#18181b] text-white font-semibold">
+                <option key={r.value} value={r.value}>
                   {r.label}
                 </option>
               ))}
             </select>
-            <ChevronDown className="w-3.5 h-3.5 absolute right-2 top-1/2 -translate-y-1/2 text-foreground/50 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
           </div>
         </div>
 
         {/* Sport Discipline Filter Chips */}
         {orgSports.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pt-2 pb-0.5 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedSport('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                 selectedSport === 'ALL'
-                  ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                  : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
               }`}
             >
               All Sports
@@ -398,10 +433,10 @@ export default function CoachesPage() {
               <button
                 key={sport}
                 onClick={() => setSelectedSport(sport)}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition whitespace-nowrap shrink-0 border ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                   selectedSport === sport
-                    ? 'bg-primary text-black border-primary font-extrabold shadow-sm'
-                    : 'bg-white/[0.03] text-foreground/60 border-white/5 hover:border-white/15'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card text-foreground/70 border-border/80 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
                 <span>{getSportEmoji(sport)}</span>
@@ -412,73 +447,43 @@ export default function CoachesPage() {
         )}
       </div>
 
-      {/* ── TOAST NOTIFICATIONS ── */}
-      <div className="px-3.5 sm:px-4 space-y-2 pt-2">
-        {toastSuccess && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-400 text-xs font-semibold animate-in fade-in">
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-            <span>{toastSuccess}</span>
-          </div>
-        )}
-        {toastError && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/12 border border-red-500/25 text-red-400 text-xs font-semibold animate-in fade-in">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>{toastError}</span>
-          </div>
-        )}
-      </div>
-
       {/* ── MAIN COACHES STREAM ── */}
-      <div className="px-3.5 sm:px-4 pt-2 space-y-2.5">
-
-        {/* Telemetry Summary */}
-        {!loading && (
-          <div
-            className="grid grid-cols-3 divide-x divide-white/5 rounded-2xl border p-2 text-center"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div>
-              <div className="text-xs font-mono font-black text-primary">{coaches.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Coaches</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-amber-400">
-                {coaches.filter((c) => (c.role || '').toUpperCase().includes('HEAD')).length || 1}
-              </div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Head Coach</div>
-            </div>
-            <div>
-              <div className="text-xs font-mono font-black text-cyan-400">{batches.length}</div>
-              <div className="text-[8px] uppercase tracking-wider font-bold text-foreground/40">Batches</div>
-            </div>
-          </div>
-        )}
-
+      <div className="space-y-3">
         {/* Loading / Empty States */}
         {loading ? (
-          <div className="flex flex-col items-center justify-center min-h-[220px] gap-2.5">
-            <Loader2 className="w-5 h-5 text-primary animate-spin" />
-            <p className="text-xs text-foreground/40 font-medium">Fetching coaching roster...</p>
+          <div
+            className="flex flex-col items-center justify-center py-16 gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            </div>
+            <p className="text-xs text-muted-foreground font-semibold">Fetching coaching roster...</p>
           </div>
         ) : filteredCoaches.length === 0 ? (
-          <div className="flex flex-col items-center justify-center min-h-[200px] text-center space-y-2 px-4 py-8">
-            <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center text-xl">
-              🥋
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center space-y-4 rounded-[22px] border shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
+              <Award className="w-7 h-7" />
             </div>
-            <div>
-              <p className="text-xs font-bold text-foreground">No coaching staff found</p>
-              <p className="text-[11px] text-foreground/45 mt-0.5 max-w-xs">
+            <div className="space-y-1">
+              <p className="text-base font-black text-foreground tracking-tight">
+                {searchTerm ? 'No matching coaches' : 'No coaching staff yet'}
+              </p>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
                 {searchTerm
-                  ? 'Try clearing your search query.'
-                  : 'Tap the "+" button below to verify and add Athlon coaches via phone number.'}
+                  ? 'Try clearing your search query or changing the role filter.'
+                  : 'Add verified Athlon coaches via phone number to assign them to batches and schedules.'}
               </p>
             </div>
             {canManage && (
               <button
                 onClick={openAddCoachModal}
-                className="mt-2 px-3.5 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-sm flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
                 <span>Add First Coach</span>
               </button>
             )}
@@ -500,49 +505,49 @@ export default function CoachesPage() {
               return (
                 <div
                   key={coach.staffUuid || coach.phone}
-                  className="rounded-xl border overflow-hidden transition-all shadow-sm"
+                  className="rounded-[20px] border overflow-hidden transition-all shadow-2xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* ── Card Main Header ── */}
-                  <div className="p-3">
+                  <div className="p-3.5 sm:p-4">
                     <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                      <div className="flex items-start gap-3 min-w-0 flex-1">
                         {/* Avatar */}
-                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0 shadow-inner">
+                        <div className="w-10 h-10 rounded-full bg-primary/12 border border-primary/25 flex items-center justify-center text-primary font-black text-xs shrink-0">
                           {coach.fullName ? coach.fullName.slice(0, 2).toUpperCase() : 'CO'}
                         </div>
 
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-xs sm:text-sm font-extrabold text-foreground truncate">
+                            <span className="text-sm font-black text-foreground truncate">
                               {coach.fullName || 'Athlon Coach'}
                             </span>
-                            <span className={`px-1.5 py-0.2 rounded text-[8px] font-bold border uppercase shrink-0 ${roleObj.badgeClass}`}>
+                            <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-bold border uppercase shrink-0 ${roleObj.badgeClass}`}>
                               {roleObj.label}
                             </span>
                             {sportName && (
-                              <span className="px-1.5 py-0.2 rounded text-[8px] font-bold bg-white/5 border border-white/10 text-foreground/80 shrink-0 flex items-center gap-0.5">
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-surface border border-border/80 text-foreground/80 shrink-0 flex items-center gap-0.5">
                                 <span>{getSportEmoji(sportName)}</span>
                                 <span>{sportName}</span>
                               </span>
                             )}
                             {coach.userUuid && (
-                              <span className="px-1 py-0.2 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[8px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-[9px] font-bold">
                                 ✓ Verified
                               </span>
                             )}
                           </div>
 
                           {/* Batches Assigned Info */}
-                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-foreground/50 flex-wrap">
-                            <span className="font-semibold text-foreground/75 flex items-center gap-1">
+                          <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground flex-wrap">
+                            <span className="font-semibold text-foreground/80 flex items-center gap-1">
                               <Sparkles className="w-3 h-3 text-primary shrink-0" />
-                              <span>{coachBatches.length} Batches Assigned</span>
+                              <span>{coachBatches.length} {coachBatches.length === 1 ? 'Batch' : 'Batches'} Assigned</span>
                             </span>
                             {coach.phone && (
                               <>
-                                <span>•</span>
-                                <span className="font-mono text-foreground/60">{coach.phone}</span>
+                                <span className="opacity-40">•</span>
+                                <span className="font-mono text-foreground/70">{coach.phone}</span>
                               </>
                             )}
                           </div>
@@ -552,7 +557,7 @@ export default function CoachesPage() {
                       {/* Expand Toggle */}
                       <button
                         onClick={() => setExpandedId(isExpanded ? null : coach.staffUuid)}
-                        className="p-1 rounded-lg text-foreground/35 hover:text-foreground hover:bg-white/5 transition shrink-0 cursor-pointer"
+                        className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-surface transition shrink-0 cursor-pointer"
                         title="Toggle details"
                       >
                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -560,12 +565,12 @@ export default function CoachesPage() {
                     </div>
 
                     {/* ── Direct Communication Row ── */}
-                    <div className="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-white/5">
-                      <div className="flex items-center gap-1">
+                    <div className="flex items-center justify-between gap-2 mt-3 pt-2.5 border-t border-border/60">
+                      <div className="flex items-center gap-1.5">
                         {coach.phone && (
                           <a
                             href={`tel:${coach.phone}`}
-                            className="p-1.5 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
+                            className="p-2 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 border border-primary/20 transition active:scale-95"
                             title="Call Coach"
                           >
                             <Phone className="w-3 h-3" />

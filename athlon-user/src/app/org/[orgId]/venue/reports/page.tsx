@@ -73,36 +73,37 @@ export default function VenueReportsPage() {
   };
 
   return (
-    <div className="p-4 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 pb-24">
-      {/* Compact Full-Width Editorial Header & Date Range Card */}
-      <div className="rounded-[22px] bg-card border border-border/80 p-4 sm:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
-          <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center justify-between md:justify-start gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/20 text-[9.5px] font-black text-primary tracking-wider uppercase">
-                <TrendingUp className="w-3 h-3" />
-                <span>Venue Analytics</span>
-              </span>
-              {!hasAdvancedAnalytics && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-amber-500/12 text-amber-700 dark:text-amber-400 border border-amber-500/25">
-                  <Crown className="w-3 h-3" />
-                  <span>Pro</span>
-                </span>
-              )}
+    <div className="px-3.5 sm:px-6 md:p-8 pt-3 md:pt-8 pb-28 md:pb-12 max-w-7xl mx-auto space-y-3.5 sm:space-y-5 animate-in fade-in duration-300">
+      {/* Unified Hero + Date Range + 4-Column Inline Telemetry Card */}
+      <div className="rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-5 pt-4 pb-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2.5 min-w-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-[16px] sm:text-xl font-black tracking-tight text-foreground leading-tight whitespace-nowrap">
+                  Venue Analytics
+                </h1>
+                <p className="text-[11px] sm:text-xs font-semibold text-foreground/55 truncate mt-0.5">
+                  Occupancy, demand &amp; collections
+                </p>
+              </div>
             </div>
 
-            <h1 className="text-lg sm:text-2xl font-black tracking-tight text-foreground leading-tight">
-              Revenue &amp; Utilization
-            </h1>
-            <p className="text-[11.5px] sm:text-xs text-muted-foreground leading-relaxed">
-              Track court occupancy, sport demand, and treasury collections.
-            </p>
+            {!hasAdvancedAnalytics && (
+              <span className="md:hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-amber-500/12 text-amber-700 dark:text-amber-400 border border-amber-500/25 shrink-0">
+                <Crown className="w-3 h-3" />
+                <span>Pro</span>
+              </span>
+            )}
           </div>
 
-          {/* Overflow-Free 2-Column Date Range Picker */}
-          <div className="grid grid-cols-2 gap-2 w-full md:w-auto md:min-w-[300px]">
+          {/* Compact 2-Column Date Range Picker */}
+          <div className="grid grid-cols-2 gap-2 w-full md:w-auto md:min-w-[290px]">
             <label className="px-2.5 py-1.5 rounded-xl bg-surface/75 border border-border/70 flex flex-col gap-0.5 min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-foreground/50">
                 From
               </span>
               <input
@@ -113,7 +114,7 @@ export default function VenueReportsPage() {
               />
             </label>
             <label className="px-2.5 py-1.5 rounded-xl bg-surface/75 border border-border/70 flex flex-col gap-0.5 min-w-0">
-              <span className="text-[9px] font-black uppercase tracking-wider text-muted-foreground">
+              <span className="text-[9px] font-bold uppercase tracking-wider text-foreground/50">
                 To
               </span>
               <input
@@ -125,21 +126,60 @@ export default function VenueReportsPage() {
             </label>
           </div>
         </div>
+
+        {/* 4-Column Inline Telemetry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-emerald-600 dark:text-emerald-400 leading-none tabular-nums truncate">
+              ₹{(report?.totalRevenue ?? 0).toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Revenue
+            </div>
+          </div>
+
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-amber-600 dark:text-amber-400 leading-none tabular-nums truncate">
+              ₹{(report?.pendingRevenue ?? 0).toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Pending
+            </div>
+          </div>
+
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-foreground leading-none tabular-nums">
+              {report?.totalBookings ?? 0}
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Bookings
+            </div>
+          </div>
+
+          <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
+            <div className="text-[13px] sm:text-lg font-black text-primary leading-none tabular-nums">
+              {report?.averageUtilizationPercentage ?? 0}%
+            </div>
+            <div className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
+              Util.
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Compact Pro Upgrade Banner */}
+      {/* Sleek Compact Pro Upgrade Strip */}
       {!hasAdvancedAnalytics && (
-        <div className="rounded-[20px] bg-card border border-amber-500/30 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
+        <div className="rounded-[20px] bg-amber-500/[0.08] border border-amber-500/25 px-3.5 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
               <Crown className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-xs sm:text-sm font-black text-foreground leading-snug">
+              <h3 className="text-xs font-black text-foreground leading-tight truncate">
                 Unlock Advanced Analytics
               </h3>
-              <p className="text-[11px] text-muted-foreground leading-relaxed mt-0.5">
-                Get court utilization heatmaps, channel attribution &amp; financial exports.
+              <p className="text-[10.5px] font-medium text-foreground/60 truncate mt-0.5">
+                Heatmaps, channel attribution &amp; exports
               </p>
             </div>
           </div>
@@ -152,87 +192,12 @@ export default function VenueReportsPage() {
                 'Track court occupancy percentages, sport revenue attribution, and treasury ledger exports.'
               )
             }
-            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:brightness-110 text-black font-black text-xs active:scale-95 transition-all shrink-0 cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-amber-500 hover:brightness-110 text-white font-bold text-[11px] active:scale-95 transition-all shrink-0 cursor-pointer shadow-xs"
           >
-            Upgrade Plan
+            Upgrade
           </button>
         </div>
       )}
-
-      {/* Compact 2x2 (Mobile) / 4-Col (Desktop) KPI Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
-              Total Revenue
-            </span>
-            <span className="w-6 h-6 rounded-lg bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <IndianRupee className="w-3 h-3" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-foreground tracking-tight">
-            ₹{(report?.totalRevenue ?? 0).toLocaleString('en-IN')}
-          </div>
-          <div className="text-[10px] sm:text-xs text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-            <CheckCircle2 className="w-3 h-3 shrink-0" />
-            <span className="truncate">₹{(report?.paidRevenue ?? 0).toLocaleString('en-IN')} Paid</span>
-          </div>
-        </div>
-
-        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
-              Pending
-            </span>
-            <span className="w-6 h-6 rounded-lg bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Clock className="w-3 h-3" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-amber-700 dark:text-amber-400 tracking-tight">
-            ₹{(report?.pendingRevenue ?? 0).toLocaleString('en-IN')}
-          </div>
-          <div className="text-[10px] sm:text-xs text-muted-foreground truncate">
-            Unpaid court fees
-          </div>
-        </div>
-
-        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
-              Bookings
-            </span>
-            <span className="w-6 h-6 rounded-lg bg-primary/12 border border-primary/25 text-primary flex items-center justify-center shrink-0">
-              <ClipboardList className="w-3 h-3" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-foreground tracking-tight">
-            {report?.totalBookings ?? 0}
-          </div>
-          <div className="text-[10px] sm:text-xs text-muted-foreground truncate">
-            {report?.confirmedBookings ?? 0} Confirmed · {report?.cancelledBookings ?? 0} Cancelled
-          </div>
-        </div>
-
-        <div className="p-3.5 sm:p-5 rounded-[20px] bg-card border border-border/80 shadow-xs space-y-1.5">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[9.5px] sm:text-[10.5px] font-black text-muted-foreground uppercase tracking-wider truncate">
-              Utilization
-            </span>
-            <span className="w-6 h-6 rounded-lg bg-sky-500/12 border border-sky-500/25 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
-              <BarChart3 className="w-3 h-3" />
-            </span>
-          </div>
-          <div className="text-xl sm:text-2xl font-black font-mono text-primary tracking-tight">
-            {report?.averageUtilizationPercentage ?? 0}%
-          </div>
-          <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
-            <div
-              className="h-full bg-primary rounded-full transition-all duration-500"
-              style={{ width: `${Math.min(100, report?.averageUtilizationPercentage ?? 0)}%` }}
-            />
-          </div>
-        </div>
-      </div>
 
       {/* Sport Share & Source Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -43,6 +43,7 @@ import {
   AdjustAcademyInventoryStockPayload,
 } from '@/lib/api/academyInventory';
 import { OrganizationService, OrganizationMemberResponse } from '@/lib/api/organization';
+import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 import { useOrgRole } from '@/hooks/use-org-role';
 import { usePermissions } from '@/hooks/use-permissions';
 
@@ -305,173 +306,164 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20">
+    <div className="min-h-screen bg-background text-foreground px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-5 py-3.5 rounded-2xl bg-card border border-primary/30 shadow-2xl text-foreground font-semibold text-xs tracking-wide animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-card border border-primary/30 shadow-2xl text-foreground font-semibold text-xs tracking-wide animate-in fade-in slide-in-from-top-4 duration-300">
           <Sparkles className="w-4 h-4 text-primary" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Header Banner */}
-      <div className="relative overflow-hidden border-b bg-card/60 backdrop-blur-xl" style={{ borderColor: 'var(--athlon-border)' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-inner">
-                  <Package className="w-5 h-5" />
-                </div>
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-                    Academy Inventory &amp; Supplies
-                  </h1>
-                  <p className="text-xs text-foreground/50 font-medium">
-                    Manage shuttles, racquets, balls, training cones, kits &amp; gear stock for {orgName}
-                  </p>
-                </div>
-              </div>
+      {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
+      <div
+        className="rounded-[22px] border shadow-xs overflow-hidden"
+        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+      >
+        <div className="px-4 pt-3.5 pb-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <Package className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <button
-                onClick={() => handleOpenLogs()}
-                className="px-4 py-2.5 rounded-xl border flex items-center gap-2 text-xs font-bold text-foreground/80 hover:text-foreground hover:bg-white/5 transition-all shadow-sm active:scale-95"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <History className="w-4 h-4 text-primary" />
-                <span>Stock History</span>
-              </button>
-
-              <button
-                onClick={() => loadData(true)}
-                disabled={refreshing}
-                className="p-2.5 rounded-xl border flex items-center justify-center text-foreground/80 hover:text-foreground hover:bg-white/5 transition-all shadow-sm active:scale-95 disabled:opacity-50"
-                style={{ borderColor: 'var(--athlon-border)' }}
-                title="Refresh Inventory"
-              >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-
-              {canManage && (
-                <button
-                  onClick={() => handleOpenAddModal()}
-                  className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs flex items-center gap-2 shadow-lg shadow-primary/25 hover:brightness-110 active:scale-95 transition-all"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Equipment</span>
-                </button>
-              )}
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-xl font-black text-foreground tracking-tight leading-tight truncate">
+                Inventory &amp; Supplies
+              </h1>
+              <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold truncate mt-0.5">
+                {orgName} • {summary?.totalCategories || items.length} SKUs
+              </p>
             </div>
           </div>
 
-          {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mt-6">
-            <div
-              className="p-4 rounded-2xl border bg-card/40 relative overflow-hidden flex flex-col justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              onClick={() => handleOpenLogs()}
+              className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center gap-1.5 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 cursor-pointer"
+              title="Stock History"
             >
-              <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider">Total Items</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl font-black text-foreground font-mono">{summary?.totalCategories || items.length}</span>
-                <span className="text-[10px] text-foreground/40 font-medium">SKUs</span>
-              </div>
-            </div>
+              <History className="w-3.5 h-3.5 text-primary" />
+              <span className="hidden xs:inline sm:inline">History</span>
+            </button>
 
-            <div
-              className="p-4 rounded-2xl border bg-card/40 relative overflow-hidden flex flex-col justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
+            <button
+              onClick={() => loadData(true)}
+              disabled={refreshing}
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              title="Refresh Inventory"
             >
-              <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider">Active Units</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-2xl font-black text-primary font-mono">{summary?.totalQuantity ?? items.reduce((acc, i) => acc + (i.quantity || 0), 0)}</span>
-                <span className="text-[10px] text-primary/70 font-medium">In Stock</span>
-              </div>
-            </div>
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
 
-            <div
-              className="p-4 rounded-2xl border bg-card/40 relative overflow-hidden flex flex-col justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider">Low Stock Alerts</span>
-              <div className="flex items-baseline gap-2 mt-1">
-                <span className={`text-2xl font-black font-mono ${(summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0) > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
-                  {(summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0)}
-                </span>
-                <span className="text-[10px] text-foreground/40 font-medium">Need Refill</span>
-              </div>
-            </div>
+            {canManage && (
+              <button
+                onClick={() => handleOpenAddModal()}
+                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Add Equipment</span>
+              </button>
+            )}
+          </div>
+        </div>
 
+        {/* 4-Column Live Telemetry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-border/60 border-t border-border/70 bg-surface/55 py-2.5 text-center">
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-foreground leading-tight">
+              {summary?.totalCategories || items.length}
+            </div>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              SKUs
+            </div>
+          </div>
+
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-primary leading-tight">
+              {summary?.totalQuantity ?? items.reduce((acc, i) => acc + (i.quantity || 0), 0)}
+            </div>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              In Stock
+            </div>
+          </div>
+
+          <div className="px-1.5">
             <div
-              className="p-4 rounded-2xl border bg-card/40 relative overflow-hidden flex flex-col justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className={`text-sm font-mono font-black leading-tight ${
+                (summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0) > 0
+                  ? 'text-rose-600 dark:text-rose-400'
+                  : 'text-emerald-600 dark:text-emerald-400'
+              }`}
             >
-              <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider">Estimated Value</span>
-              <div className="flex items-baseline gap-1 mt-1">
-                <span className="text-2xl font-black text-foreground font-mono">₹{Number(summary?.estimatedTotalValue || 0).toLocaleString()}</span>
-              </div>
+              {(summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0)}
+            </div>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Low Stock
+            </div>
+          </div>
+
+          <div className="px-1.5">
+            <div className="text-sm font-mono font-black text-foreground leading-tight truncate">
+              ₹{Number(summary?.estimatedTotalValue || 0).toLocaleString('en-IN')}
+            </div>
+            <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+              Value
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Search & Category Pills */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
+      <div className="space-y-3.5 sm:space-y-5">
+        {/* Search & Status Pills */}
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
           <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search gear, shuttles, cones, lockers..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border bg-card/50 text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-primary transition-all"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className="w-full pl-10 pr-9 py-2.5 rounded-2xl border border-border/80 bg-card text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary transition-all shadow-2xs"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedStatus('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 border cursor-pointer ${
                 selectedStatus === 'ALL'
-                  ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'bg-card border text-foreground/70 hover:text-foreground hover:bg-white/5'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
               }`}
-              style={{ borderColor: selectedStatus === 'ALL' ? 'transparent' : 'var(--athlon-border)' }}
             >
               All Status
             </button>
             <button
               onClick={() => setSelectedStatus('LOW_STOCK')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                 selectedStatus === 'LOW_STOCK'
-                  ? 'bg-amber-500 text-white shadow-sm'
-                  : 'bg-card border text-amber-400 hover:bg-amber-500/10'
+                  ? 'bg-amber-500 text-white border-amber-500 shadow-xs'
+                  : 'bg-card border-border/80 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10'
               }`}
-              style={{ borderColor: selectedStatus === 'LOW_STOCK' ? 'transparent' : 'var(--athlon-border)' }}
             >
               <AlertTriangle className="w-3 h-3" />
               Low Stock
             </button>
             <button
               onClick={() => setSelectedStatus('OUT_OF_STOCK')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 flex items-center gap-1.5 border cursor-pointer ${
                 selectedStatus === 'OUT_OF_STOCK'
-                  ? 'bg-rose-500 text-white shadow-sm'
-                  : 'bg-card border text-rose-400 hover:bg-rose-500/10'
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                  : 'bg-card border-border/80 text-rose-700 dark:text-rose-400 hover:bg-rose-500/10'
               }`}
-              style={{ borderColor: selectedStatus === 'OUT_OF_STOCK' ? 'transparent' : 'var(--athlon-border)' }}
             >
               <ShieldAlert className="w-3 h-3" />
               Depleted
@@ -480,15 +472,14 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
         </div>
 
         {/* Category Horizontal Selector */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
           <button
             onClick={() => setSelectedCategory('ALL')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 border ${
+            className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all shrink-0 border cursor-pointer ${
               selectedCategory === 'ALL'
-                ? 'bg-foreground text-background border-foreground shadow-md'
-                : 'bg-card border text-foreground/70 hover:text-foreground hover:bg-white/5'
+                ? 'bg-foreground text-background border-foreground shadow-xs'
+                : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
             }`}
-            style={{ borderColor: selectedCategory === 'ALL' ? 'transparent' : 'var(--athlon-border)' }}
           >
             <span>🏷️</span>
             <span>All Categories</span>
@@ -500,12 +491,11 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
               <button
                 key={cat.id}
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all shrink-0 border ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 transition-all shrink-0 border cursor-pointer ${
                   isSelected
-                    ? 'bg-primary text-primary-foreground border-primary shadow-md'
-                    : 'bg-card text-foreground/70 hover:text-foreground hover:bg-white/5'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
                 }`}
-                style={{ borderColor: isSelected ? 'transparent' : 'var(--athlon-border)' }}
               >
                 <span>{cat.icon}</span>
                 <span>{cat.label}</span>
@@ -516,33 +506,42 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
 
         {/* Items Grid & Cards */}
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <p className="text-xs text-foreground/50 font-semibold">Loading academy equipment roster...</p>
+          <div
+            className="py-16 flex flex-col items-center justify-center gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            </div>
+            <p className="text-xs text-muted-foreground font-semibold">Loading academy equipment...</p>
           </div>
         ) : filteredItems.length === 0 ? (
           <div
-            className="py-16 px-4 rounded-3xl border bg-card/30 text-center flex flex-col items-center justify-center gap-3.5"
-            style={{ borderColor: 'var(--athlon-border)' }}
+            className="py-10 px-6 rounded-[22px] border shadow-xs text-center flex flex-col items-center justify-center gap-3.5"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
           >
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            <div className="w-14 h-14 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary">
               <Package className="w-7 h-7" />
             </div>
-            <div>
-              <h3 className="text-base font-black text-foreground">No Inventory Items Found</h3>
-              <p className="text-xs text-foreground/50 max-w-sm mx-auto mt-1">
+            <div className="space-y-1">
+              <h3 className="text-base font-black text-foreground tracking-tight">
                 {searchTerm || selectedCategory !== 'ALL' || selectedStatus !== 'ALL'
-                  ? 'No equipment matching your active filters. Try adjusting your search query.'
-                  : 'Start tracking academy shuttles, racquets, cones, medical kits, and equipment.'}
+                  ? 'No Matching Equipment'
+                  : 'No Equipment Added Yet'}
+              </h3>
+              <p className="text-xs text-muted-foreground max-w-xs mx-auto leading-relaxed">
+                {searchTerm || selectedCategory !== 'ALL' || selectedStatus !== 'ALL'
+                  ? 'Try adjusting your search query or clearing active status and category filters.'
+                  : 'Track academy shuttles, racquets, cones, medical kits, and gear stock.'}
               </p>
             </div>
             {canManage && (
               <button
                 onClick={() => handleOpenAddModal()}
-                className="mt-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs flex items-center gap-2 shadow-lg shadow-primary/25 hover:brightness-110 active:scale-95 transition-all"
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Register First Item</span>
+                <Plus className="w-3.5 h-3.5 stroke-[3]" />
+                <span>Add First Item</span>
               </button>
             )}
           </div>
@@ -1120,13 +1119,23 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
 
             <button
               onClick={() => setIsLogDrawerOpen(false)}
-              className="w-full py-2.5 rounded-xl border text-xs font-bold text-foreground/70 hover:text-foreground hover:bg-white/5 transition-all"
+              className="w-full py-2.5 rounded-xl border text-xs font-bold text-foreground/70 hover:text-foreground hover:bg-surface transition-all cursor-pointer"
               style={{ borderColor: 'var(--athlon-border)' }}
             >
               Close History
             </button>
           </div>
         </div>
+      )}
+
+      {/* ── MOBILE FLOATING ACTION BUTTON (+) ── */}
+      {canManage && (
+        <Athlon3DFAB
+          onClick={() => handleOpenAddModal()}
+          label="Add Equipment"
+          title="Add Equipment"
+          ariaLabel="Add Equipment"
+        />
       )}
     </div>
   );
