@@ -358,175 +358,148 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
       )}
 
       {/* ========================================================================= */}
-      {/* 📱 MOBILE VIEW (REWORKED WITH STYLISH NEO-BANK TREASURY DESIGN)           */}
+      {/* 📱 MOBILE VIEW (UNIFIED COMPACT TREASURY DESIGN)                          */}
       {/* ========================================================================= */}
-      <div className="block md:hidden p-3.5 space-y-4 animate-in fade-in duration-300">
-        
-        {/* 1. Mobile Top Bar */}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500/20 via-primary/15 to-transparent border border-primary/25 flex items-center justify-center text-lg shadow-inner shrink-0">
-              🏛️
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-black text-foreground tracking-tight truncate">
-                  Club Treasury
-                </h1>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              </div>
-              <p className="text-[11px] font-semibold text-foreground/50 truncate">
-                {org?.name || 'Club Account'} • {finances.length} logs
-              </p>
-            </div>
-          </div>
+      <div className="block md:hidden px-3.5 pt-2.5 pb-24 space-y-3.5 animate-in fade-in duration-300">
 
-          <div className="flex items-center gap-1.5 shrink-0">
+        {/* 1. Unified Hero Header, 3-Column Cashflow Telemetry & Quick Actions Card */}
+        <div
+          className="rounded-[22px] border shadow-xs overflow-hidden"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+        >
+          {/* Top Header Row */}
+          <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <h1 className="text-base font-black text-foreground tracking-tight leading-tight truncate">
+                    Club Treasury
+                  </h1>
+                  <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 border ${
+                    Number(summary?.netBalance || 0) >= 0
+                      ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                      : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                  }`}>
+                    {Number(summary?.netBalance || 0) >= 0 ? 'Surplus' : 'Deficit'}
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                  {org?.name || 'Club Account'} • {finances.length} {finances.length === 1 ? 'log' : 'logs'}
+                </p>
+              </div>
+            </div>
+
             <button
               onClick={handleRefresh}
               disabled={refreshing}
-              className="p-2.5 rounded-xl bg-surface border border-foreground/10 text-foreground/70 active:scale-95 transition-all disabled:opacity-50"
+              className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer"
               title="Refresh Finances"
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
           </div>
-        </div>
 
-        {/* 2. Mobile Neo-Bank Hero Card ("The Club Vault Card") */}
-        <div className="relative overflow-hidden rounded-[28px] bg-surface dark:bg-gradient-to-br dark:from-neutral-900 dark:via-neutral-900/95 dark:to-neutral-950 border border-foreground/10 p-5 shadow-sm dark:shadow-2xl space-y-4">
-          {/* Ambient Glow Accents */}
-          <div className="absolute top-0 right-0 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-44 h-44 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -ml-16 -mb-16" />
-
-          {/* Card Top Strip */}
-          <div className="relative flex items-center justify-between">
-            <div className="flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-foreground/5 text-foreground/70 border border-foreground/10">
-                ATHLON VAULT
-              </span>
-              <span className="text-[10px] font-bold text-foreground/50 font-mono">
-                {timeframeMode === 'TODAY' ? 'TODAY' : timeframeMode === 'ALL_TIME' ? 'ALL TIME' : selectedDate}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1">
-              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                Number(summary?.netBalance || 0) >= 0
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
-              }`}>
-                {Number(summary?.netBalance || 0) >= 0 ? 'Surplus ●' : 'Deficit ●'}
-              </span>
-            </div>
-          </div>
-
-          {/* Centerpiece: Net Balance */}
-          <div className="relative space-y-0.5">
-            <div className="text-[10px] font-black uppercase tracking-widest text-foreground/50">
-              Net Available Cash
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-lg font-black text-foreground/40 font-mono">₹</span>
-              <span className={`text-4xl font-black tracking-tight font-mono ${
+          {/* Interactive 3-Column Cashflow Strip (Tap to Filter) */}
+          <div className="grid grid-cols-3 divide-x divide-border/60 border-t border-border/70 bg-surface/55 text-center">
+            <button
+              type="button"
+              onClick={() => setTypeFilter('ALL')}
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                typeFilter === 'ALL' ? 'bg-primary/10' : 'hover:bg-surface'
+              }`}
+            >
+              <div className={`text-sm font-mono font-black leading-tight truncate ${
                 Number(summary?.netBalance || 0) >= 0 ? 'text-primary' : 'text-rose-600 dark:text-rose-400'
               }`}>
-                {Number(summary?.netBalance || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-          </div>
+                ₹{Number(summary?.netBalance || 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Net Cash
+              </div>
+            </button>
 
-          {/* Two-Column Flow: Collections vs Expenses (Interactive Filters) */}
-          <div className="relative grid grid-cols-2 gap-2.5 pt-1">
-            {/* Total Collections */}
             <button
               type="button"
               onClick={() => setTypeFilter(typeFilter === 'INCOME' ? 'ALL' : 'INCOME')}
-              className={`p-3 rounded-2xl text-left transition-all border ${
-                typeFilter === 'INCOME'
-                  ? 'bg-emerald-500/20 border-emerald-500/50 ring-2 ring-emerald-500/30'
-                  : 'bg-emerald-500/10 border-emerald-500/20 active:scale-[0.98]'
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                typeFilter === 'INCOME' ? 'bg-emerald-500/15' : 'hover:bg-surface'
               }`}
             >
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                <span className="flex items-center gap-1">
-                  <ArrowUpRight className="w-3.5 h-3.5" /> Collections
-                </span>
-                {typeFilter === 'INCOME' && <span className="text-[9px] font-mono">ACTIVE</span>}
-              </div>
-              <div className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono mt-0.5 truncate">
+              <div className="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400 leading-tight truncate">
                 +₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Collections
               </div>
             </button>
 
-            {/* Total Expenses */}
             <button
               type="button"
               onClick={() => setTypeFilter(typeFilter === 'EXPENSE' ? 'ALL' : 'EXPENSE')}
-              className={`p-3 rounded-2xl text-left transition-all border ${
-                typeFilter === 'EXPENSE'
-                  ? 'bg-rose-500/20 border-rose-500/50 ring-2 ring-rose-500/30'
-                  : 'bg-rose-500/10 border-rose-500/20 active:scale-[0.98]'
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                typeFilter === 'EXPENSE' ? 'bg-rose-500/15' : 'hover:bg-surface'
               }`}
             >
-              <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                <span className="flex items-center gap-1">
-                  <ArrowDownRight className="w-3.5 h-3.5" /> Expenses
-                </span>
-                {typeFilter === 'EXPENSE' && <span className="text-[9px] font-mono">ACTIVE</span>}
-              </div>
-              <div className="text-base font-black text-rose-600 dark:text-rose-400 font-mono mt-0.5 truncate">
+              <div className="text-sm font-mono font-black text-rose-600 dark:text-rose-400 leading-tight truncate">
                 -₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
+              </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Expenses
               </div>
             </button>
           </div>
 
-          {/* Quick Action Buttons inside Mobile Card */}
+          {/* Quick Action Buttons */}
           {canManage ? (
-            <div className="relative grid grid-cols-2 gap-2.5 pt-1">
+            <div className="px-3.5 py-2.5 border-t border-border/70 grid grid-cols-2 gap-2">
               <button
                 onClick={() => handleOpenAdd('EXPENSE')}
-                className="py-3 px-3 rounded-2xl bg-rose-500 text-white text-xs font-black tracking-wide flex items-center justify-center gap-1.5 shadow-lg shadow-rose-500/25 active:scale-95 transition-all"
+                className="h-9 px-3 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
               >
-                <Plus className="w-4 h-4 stroke-[3]" /> Add Expense
+                <Plus className="w-3.5 h-3.5 stroke-[3]" /> Add Expense
               </button>
               <button
                 onClick={() => handleOpenAdd('INCOME')}
-                className="py-3 px-3 rounded-2xl bg-emerald-500 text-black text-xs font-black tracking-wide flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/25 active:scale-95 transition-all"
+                className="h-9 px-3 rounded-xl bg-primary text-primary-foreground text-xs font-black flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
               >
-                <IndianRupee className="w-4 h-4 stroke-[3]" /> Collect Fee
+                <IndianRupee className="w-3.5 h-3.5 stroke-[2.5]" /> Collect Fee
               </button>
             </div>
           ) : (
-            <div className="relative pt-1 text-center">
-              <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-wider">
+            <div className="px-3.5 py-2 border-t border-border/70 text-center">
+              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                 Read-Only Member Ledger
               </span>
             </div>
           )}
         </div>
 
-        {/* 3. Mobile Category Spend Distribution (if expenses exist) */}
+        {/* 2. Mobile Category Spend Distribution (if expenses exist) */}
         {categoryPercentages.length > 0 && (
-          <div className="p-3.5 rounded-2xl bg-surface border border-foreground/10 space-y-2.5 shadow-sm">
-            <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-foreground/50">
-              <span className="flex items-center gap-1 text-foreground/70">
+          <div
+            className="p-3.5 rounded-[20px] border space-y-2.5 shadow-xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-foreground/80">
                 <PieChart className="w-3.5 h-3.5 text-primary" /> Spend Breakdown
               </span>
-              <span className="text-[10px] font-mono font-bold text-foreground/40">
+              <span className="text-[10px] font-mono font-bold text-muted-foreground">
                 {categoryPercentages.length} Categories
               </span>
             </div>
 
-            {/* Segmented Distribution Bar */}
-            <div className="h-2.5 w-full rounded-full bg-foreground/10 overflow-hidden flex gap-0.5 p-0.5">
+            <div className="h-2 w-full rounded-full bg-surface overflow-hidden flex gap-0.5 p-0.5 border border-border/60">
               {categoryPercentages.map((item, idx) => {
-                const colors = ['bg-amber-400', 'bg-blue-400', 'bg-purple-400', 'bg-emerald-400', 'bg-yellow-400', 'bg-slate-400'];
+                const colors = ['bg-amber-500', 'bg-blue-500', 'bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'bg-slate-400'];
                 const col = colors[idx % colors.length];
                 return (
                   <div
                     key={item.category}
-                    className={`h-full rounded-sm ${col} transition-all`}
+                    className={`h-full rounded-full ${col} transition-all`}
                     style={{ width: `${Math.max(item.percentage, 6)}%` }}
                     title={`${item.category}: ₹${item.amount}`}
                   />
@@ -534,15 +507,14 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
               })}
             </div>
 
-            {/* Small Legend Tags Scroll */}
             <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
               {categoryPercentages.map((item, idx) => {
-                const colors = ['text-amber-400', 'text-blue-400', 'text-purple-400', 'text-emerald-400', 'text-yellow-400', 'text-slate-400'];
-                const col = colors[idx % colors.length];
+                const colors = ['bg-amber-500', 'bg-blue-500', 'bg-purple-500', 'bg-emerald-500', 'bg-rose-500', 'bg-slate-400'];
+                const dot = colors[idx % colors.length];
                 return (
-                  <div key={item.category} className="flex items-center gap-1 text-[10px] font-bold text-foreground/60 whitespace-nowrap bg-background px-2 py-1 rounded-lg border border-foreground/5">
-                    <span className={`w-1.5 h-1.5 rounded-full ${col.replace('text-', 'bg-')}`} />
-                    <span>{item.category}:</span>
+                  <div key={item.category} className="flex items-center gap-1.5 text-[10px] font-bold text-muted-foreground whitespace-nowrap bg-surface px-2.5 py-1 rounded-full border border-border/70">
+                    <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
+                    <span>{item.category}</span>
                     <span className="font-mono text-foreground font-black">₹{item.amount}</span>
                   </div>
                 );
@@ -551,18 +523,19 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
           </div>
         )}
 
-        {/* 4. Mobile Timeframe & Filter Controls */}
-        <div className="space-y-2">
+        {/* 3. Mobile Timeframe & Filter Controls */}
+        <div className="space-y-2.5">
           {/* Timeframe Bar */}
-          <div className="flex items-center justify-between gap-1.5 bg-surface border border-foreground/10 rounded-2xl p-1.5">
+          <div
+            className="flex items-center gap-1.5 border rounded-2xl p-1.5 shadow-2xs"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
             <button
-              onClick={() => {
-                setTimeframeMode('ALL_TIME');
-              }}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all ${
+              onClick={() => setTimeframeMode('ALL_TIME')}
+              className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                 timeframeMode === 'ALL_TIME'
-                  ? 'bg-foreground text-background shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/70 hover:text-foreground'
               }`}
             >
               All Time
@@ -572,17 +545,16 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                 setTimeframeMode('TODAY');
                 setSelectedDate(getLocalDateString());
               }}
-              className={`flex-1 py-1.5 rounded-xl text-xs font-black transition-all ${
+              className={`flex-1 py-1.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                 timeframeMode === 'TODAY'
-                  ? 'bg-foreground text-background shadow-sm'
-                  : 'text-foreground/60 hover:text-foreground'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-foreground/70 hover:text-foreground'
               }`}
             >
               Today
             </button>
 
-            {/* Date Picker Input */}
-            <div className="relative flex items-center bg-background border border-foreground/10 rounded-xl px-2.5 py-1 text-xs font-bold text-foreground">
+            <div className="relative flex items-center bg-surface border border-border/80 rounded-xl px-2 py-1 text-xs font-bold text-foreground">
               <CalendarIcon className="w-3.5 h-3.5 text-primary shrink-0 mr-1" />
               <input
                 type="date"
@@ -591,25 +563,26 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                   setTimeframeMode('CUSTOM');
                   setSelectedDate(e.target.value);
                 }}
-                className="bg-transparent text-[11px] font-bold text-foreground focus:outline-none cursor-pointer w-24"
+                className="bg-transparent text-[11px] font-bold text-foreground focus:outline-none cursor-pointer w-[94px]"
               />
             </div>
           </div>
 
           {/* Search Box */}
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search expenses, vendors, members..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-surface border border-foreground/10 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-bold text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-primary transition-all shadow-sm"
+              className="w-full border rounded-2xl pl-10 pr-9 py-2.5 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary transition-all shadow-2xs"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -617,13 +590,13 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
           </div>
 
           {/* Category Chips Horizontal Carousel */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                 selectedCategory === 'ALL'
-                  ? 'bg-foreground text-background border-foreground shadow-sm'
-                  : 'bg-surface border-foreground/5 text-foreground/60'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
               }`}
             >
               <span>All Categories</span>
@@ -634,10 +607,10 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-primary text-black border-primary/30 shadow-sm'
-                      : 'bg-surface border-foreground/5 text-foreground/60'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
                   }`}
                 >
                   <span>{cat.icon}</span>
@@ -649,16 +622,16 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
 
           {/* Active Filter Pill */}
           {(typeFilter !== 'ALL' || selectedCategory !== 'ALL' || searchTerm) && (
-            <div className="flex items-center justify-between px-1 text-[11px] font-bold text-foreground/50">
+            <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-muted-foreground">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span>Filter:</span>
+                <span>Filtered:</span>
                 {typeFilter !== 'ALL' && (
-                  <span className="px-2 py-0.5 rounded-md bg-foreground/10 text-foreground text-[10px] font-black uppercase">
-                    {typeFilter === 'EXPENSE' ? 'Expenses Only' : 'Collections Only'}
+                  <span className="px-2 py-0.5 rounded-full bg-surface border border-border/80 text-foreground text-[10px] font-bold uppercase">
+                    {typeFilter === 'EXPENSE' ? 'Expenses' : 'Collections'}
                   </span>
                 )}
                 {selectedCategory !== 'ALL' && (
-                  <span className="px-2 py-0.5 rounded-md bg-primary/20 text-primary text-[10px] font-black">
+                  <span className="px-2 py-0.5 rounded-full bg-primary/12 text-primary text-[10px] font-bold">
                     {selectedCategory}
                   </span>
                 )}
@@ -669,7 +642,7 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                   setTypeFilter('ALL');
                   setSearchTerm('');
                 }}
-                className="text-primary hover:underline text-[10px] font-black shrink-0"
+                className="text-primary font-bold text-[11px] shrink-0 cursor-pointer"
               >
                 Reset
               </button>
@@ -677,67 +650,51 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
           )}
         </div>
 
-        {/* 5. Mobile Transactions Stream */}
-        <div className="space-y-4">
+        {/* 4. Mobile Transactions Stream */}
+        <div className="space-y-3">
           {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="p-4 rounded-3xl bg-surface border border-foreground/5 animate-pulse space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-foreground/10" />
-                    <div className="space-y-1.5 flex-1">
-                      <div className="h-4 bg-foreground/10 rounded-md w-3/4" />
-                      <div className="h-3 bg-foreground/5 rounded-md w-1/2" />
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div
+              className="py-12 flex flex-col items-center justify-center gap-3 rounded-[22px] border"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              </div>
+              <p className="text-xs text-muted-foreground font-semibold">Loading club ledger...</p>
             </div>
           ) : filteredFinances.length === 0 ? (
-            <div className="py-14 px-4 text-center space-y-3.5 bg-surface border border-foreground/5 rounded-[26px]">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-2xl">
-                💸
+            <div
+              className="py-8 px-5 text-center rounded-[22px] border shadow-xs flex flex-col items-center gap-3"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                <IndianRupee className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-sm font-black text-foreground">No Transactions Found</h3>
-                <p className="text-xs text-foreground/50 max-w-xs mx-auto mt-1">
-                  Log club court rents, shuttle purchases, or member fees to stay on top of the club treasury.
+                <p className="text-xs text-muted-foreground max-w-[260px] mx-auto mt-1 leading-relaxed">
+                  Log court rents, shuttle purchases, or member fees to track your club treasury.
                 </p>
               </div>
-              {canManage && (
-                <div className="flex items-center justify-center gap-2 pt-1">
-                  <button
-                    onClick={() => handleOpenAdd('EXPENSE')}
-                    className="px-4 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-md shadow-primary/20"
-                  >
-                    <Plus className="w-3.5 h-3.5 inline mr-1" /> Add Expense
-                  </button>
-                  <button
-                    onClick={() => handleOpenAdd('INCOME')}
-                    className="px-4 py-2 rounded-xl bg-surface border border-foreground/10 text-xs font-black"
-                  >
-                    Collect Fee
-                  </button>
-                </div>
-              )}
             </div>
           ) : (
             groupedFinances.map((group) => (
-              <div key={`mob-grp-${group.title}`} className="space-y-2">
-                {/* Date Group Sticky Header */}
+              <div key={`mob-grp-${group.title}`} className="space-y-1.5">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
                     {group.title}
                   </span>
                   <span className={`text-[11px] font-mono font-black ${
-                    group.netChange >= 0 ? 'text-emerald-400' : 'text-rose-400'
+                    group.netChange >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                   }`}>
-                    {group.netChange >= 0 ? '+' : ''}₹{Math.abs(group.netChange).toLocaleString('en-IN')}
+                    {group.netChange >= 0 ? '+' : '-'}₹{Math.abs(group.netChange).toLocaleString('en-IN')}
                   </span>
                 </div>
 
-                {/* Cards */}
-                <div className="bg-surface border border-foreground/10 rounded-[24px] divide-y divide-foreground/5 overflow-hidden shadow-sm">
+                <div
+                  className="border rounded-[20px] divide-y divide-border/60 overflow-hidden shadow-xs"
+                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                >
                   {group.items.map((item) => {
                     const isExpense = item.transactionType === 'EXPENSE';
                     const categoryObj = (isExpense ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).find(
@@ -748,32 +705,31 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                       <div
                         key={`mob-tx-${item.financeUuid}`}
                         onClick={() => setSelectedTxDetail(item)}
-                        className="p-3.5 active:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-between gap-3"
+                        className="p-3.5 active:bg-surface/80 transition-colors cursor-pointer flex items-center justify-between gap-3"
                       >
-                        {/* Icon & Details */}
-                        <div className="flex items-center gap-3 min-w-0 flex-1">
-                          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 bg-gradient-to-br ${
-                            categoryObj?.color || (isExpense ? 'from-rose-500/20 to-rose-600/10 text-rose-400' : 'from-emerald-500/20 to-emerald-600/10 text-emerald-400')
-                          } border border-foreground/5 shadow-inner`}>
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-base shrink-0 bg-gradient-to-br ${
+                            categoryObj?.color || (isExpense ? 'from-rose-500/20 to-rose-600/10 text-rose-500' : 'from-emerald-500/20 to-emerald-600/10 text-emerald-500')
+                          } border border-border/60`}>
                             {categoryObj?.icon || (isExpense ? '📉' : '📈')}
                           </div>
 
                           <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <h4 className="font-extrabold text-sm text-foreground truncate">
+                            <div className="flex items-center gap-1.5">
+                              <h4 className="font-bold text-xs text-foreground truncate">
                                 {item.title}
                               </h4>
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black uppercase bg-foreground/5 text-foreground/50 border border-foreground/10">
+                              <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase bg-surface text-muted-foreground border border-border/70 shrink-0">
                                 {item.paymentMethod || 'UPI'}
                               </span>
                             </div>
 
-                            <div className="text-[11px] font-medium text-foreground/40 truncate mt-0.5 flex items-center gap-1">
+                            <div className="text-[11px] font-medium text-muted-foreground truncate mt-0.5 flex items-center gap-1">
                               <span>{item.category}</span>
                               {(item.paidToOrBy || item.memberName) && (
                                 <>
                                   <span>•</span>
-                                  <span className="text-foreground/70 font-semibold truncate">
+                                  <span className="text-foreground/75 font-semibold truncate">
                                     {item.memberName || item.paidToOrBy}
                                   </span>
                                 </>
@@ -782,14 +738,13 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                           </div>
                         </div>
 
-                        {/* Amount */}
                         <div className="text-right shrink-0">
-                          <div className={`font-mono font-black text-sm ${
-                            isExpense ? 'text-rose-400' : 'text-emerald-400'
+                          <div className={`font-mono font-black text-xs ${
+                            isExpense ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                           }`}>
-                            {isExpense ? '- ' : '+ '}₹{Number(item.amount).toLocaleString('en-IN')}
+                            {isExpense ? '-' : '+'}₹{Number(item.amount).toLocaleString('en-IN')}
                           </div>
-                          <div className="text-[10px] font-semibold text-foreground/30 font-mono">
+                          <div className="text-[10px] font-semibold text-muted-foreground font-mono">
                             {item.transactionDate ? String(item.transactionDate).slice(5) : ''}
                           </div>
                         </div>
@@ -801,26 +756,6 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
             ))
           )}
         </div>
-
-        {/* Floating Quick Action Button on Mobile */}
-        {canManage && finances.length > 4 && (
-          <div className="fixed bottom-20 right-4 z-40 flex items-center gap-2">
-            <button
-              onClick={() => handleOpenAdd('EXPENSE')}
-              className="px-3.5 py-2.5 rounded-full bg-rose-500 text-white font-black text-xs tracking-wide shadow-2xl shadow-rose-500/40 flex items-center gap-1.5 active:scale-90 transition-all border border-white/20"
-            >
-              <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Expense</span>
-            </button>
-            <button
-              onClick={() => handleOpenAdd('INCOME')}
-              className="px-3.5 py-2.5 rounded-full bg-emerald-500 text-black font-black text-xs tracking-wide shadow-2xl shadow-emerald-500/40 flex items-center gap-1.5 active:scale-90 transition-all border border-black/10"
-            >
-              <IndianRupee className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Collect</span>
-            </button>
-          </div>
-        )}
       </div>
 
       {/* ========================================================================= */}

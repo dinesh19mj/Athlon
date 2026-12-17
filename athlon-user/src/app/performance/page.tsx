@@ -45,7 +45,7 @@ export default function PerformancePage() {
   }, [userUuid]);
 
   const displayName = profile
-    ? `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || profile.email
+    ? `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || profile.email || 'Athlete'
     : (userEmail ? userEmail.split('@')[0] : 'Athlete');
 
   const initials = displayName

@@ -113,8 +113,9 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
       try {
         let resolvedTourId = typeof tourIdFromMatch === 'number' && !isNaN(tourIdFromMatch) ? tourIdFromMatch : undefined;
         if (!resolvedTourId && tourUuidFromMatch) {
-          const tRes = await TournamentService.getByUuid(tourUuidFromMatch).catch(() => null);
-          if (tRes?.data?.id) resolvedTourId = tRes.data.id;
+          const tRes = await TournamentService.getById(tourUuidFromMatch).catch(() => null);
+          const tid = tRes?.data?.tournamentId ?? (tRes?.data as any)?.id;
+          if (tid) resolvedTourId = tid;
         }
         if (!resolvedTourId) return;
 
@@ -571,7 +572,7 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                                 <div className="relative shrink-0">
                                   <div className="flex -space-x-2">
-                                    {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p, idx) => (
+                                    {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p: string, idx: number) => (
                                       <div
                                         key={idx}
                                         className={`w-8 h-8 rounded-full overflow-hidden border-2 bg-surface shadow-2xs ${
@@ -596,7 +597,7 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                                 <div className="min-w-0 flex-1">
                                   <div className="space-y-0.5">
                                     {players.length > 1 ? (
-                                      players.map((p, idx) => (
+                                      players.map((p: string, idx: number) => (
                                         <p
                                           key={idx}
                                           className={`text-[12.5px] font-black leading-tight truncate ${
@@ -774,7 +775,7 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                               {/* Left: Avatars + Full Player Names + Serving Pill */}
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <div className="flex -space-x-2 shrink-0">
-                                  {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p, idx) => (
+                                  {(players.length > 0 ? players.slice(0, 2) : [cleanedName]).map((p: string, idx: number) => (
                                     <div
                                       key={idx}
                                       className="w-8 h-8 rounded-full overflow-hidden border-2 border-card bg-surface shadow-2xs"
@@ -791,7 +792,7 @@ export default function LiveScoreDetailPage({ params }: { params: Promise<{ matc
                                 <div className="min-w-0 flex-1">
                                   <div className="space-y-0.5">
                                     {players.length > 1 ? (
-                                      players.map((p, idx) => (
+                                      players.map((p: string, idx: number) => (
                                         <p
                                           key={idx}
                                           className="text-[13px] font-black text-foreground leading-tight truncate"

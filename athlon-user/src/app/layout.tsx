@@ -31,15 +31,15 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Athlon",
   },
   other: {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-status-bar-style': 'black-translucent',
-    'msapplication-navbutton-color': '#060A08',
-    'msapplication-TileColor': '#060A08',
+    'apple-mobile-web-app-status-bar-style': 'default',
+    'msapplication-navbutton-color': '#F5F7F5',
+    'msapplication-TileColor': '#F5F7F5',
   },
   icons: {
     icon: [
@@ -54,10 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
-    { media: '(prefers-color-scheme: dark)', color: '#060A08' },
-  ],
+  themeColor: '#F5F7F5',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -93,16 +90,32 @@ const themeInitScript = `
     var c = t.colors;
     var root = document.documentElement;
 
-    // Update meta theme-color immediately for seamless mobile status bar tinting
-    var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', c.background);
+    // Sync all mobile status bar & system navigation bar meta tags with active theme
+    // Note: mutate in-place (never remove React-managed <meta> nodes) to avoid hydration removeChild errors
+    var existingMetas = document.querySelectorAll('meta[name="theme-color"]');
+    if (existingMetas.length > 0) {
+      for (var i = 0; i < existingMetas.length; i++) {
+        existingMetas[i].removeAttribute('media');
+        existingMetas[i].setAttribute('content', c.background);
+      }
     } else {
       var m = document.createElement('meta');
       m.name = 'theme-color';
       m.content = c.background;
       document.head.appendChild(m);
     }
+
+    var appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (appleStatus) {
+      appleStatus.setAttribute('content', mode === 'dark' ? 'black-translucent' : 'default');
+    }
+    var msNav = document.querySelector('meta[name="msapplication-navbutton-color"]');
+    if (msNav) {
+      msNav.setAttribute('content', c.background);
+    }
+
+    root.style.backgroundColor = c.background;
+    root.style.colorScheme = mode;
 
     // Backgrounds & Surfaces
     root.style.setProperty('--athlon-background', c.background);

@@ -75,11 +75,32 @@ class ThemeController {
     const c = theme.colors;
     const s = theme.semantic;
 
-    // Update browser & mobile status bar theme color
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', c.background);
+    // Sync browser & mobile status/gesture bar colors with active theme
+    // Mutate in-place (never remove React-managed <meta> nodes) to avoid React hydration removeChild errors
+    const existingMetas = document.querySelectorAll('meta[name="theme-color"]');
+    if (existingMetas.length > 0) {
+      existingMetas.forEach((el) => {
+        el.removeAttribute('media');
+        el.setAttribute('content', c.background);
+      });
+    } else {
+      const m = document.createElement('meta');
+      m.name = 'theme-color';
+      m.content = c.background;
+      document.head.appendChild(m);
     }
+
+    const appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    if (appleStatus) {
+      appleStatus.setAttribute('content', mode === 'dark' ? 'black-translucent' : 'default');
+    }
+    const msNav = document.querySelector('meta[name="msapplication-navbutton-color"]');
+    if (msNav) {
+      msNav.setAttribute('content', c.background);
+    }
+
+    root.style.backgroundColor = c.background;
+    root.style.colorScheme = mode;
 
     // Backgrounds & Surfaces
     root.style.setProperty('--athlon-background', c.background);

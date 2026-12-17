@@ -355,169 +355,150 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
       {/* ========================================================================= */}
       {/* 📱 MOBILE VIEW (RE-DESIGNED EXCLUSIVELY FOR MOBILE SCREENS)               */}
       {/* ========================================================================= */}
-      <div className="block md:hidden p-3.5 space-y-4 animate-in fade-in duration-300">
-        
-        {/* 1. Mobile Header App Bar */}
-        <div className="flex items-center justify-between gap-3 pt-1">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary/25 via-primary/10 to-transparent border border-primary/30 flex items-center justify-center text-lg shadow-inner shrink-0">
-              📦
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-base font-black text-foreground tracking-tight truncate">
-                  Gear & Vault
-                </h1>
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
+      <div className="block md:hidden px-3.5 pt-2.5 pb-24 space-y-3.5 animate-in fade-in duration-300">
+
+        {/* 1. Unified Hero Header & Interactive 4-Column Telemetry Card */}
+        <div
+          className="rounded-[22px] border shadow-xs overflow-hidden"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+        >
+          <div className="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <Package className="w-4 h-4" />
               </div>
-              <p className="text-[11px] font-semibold text-foreground/50 truncate">
-                {org?.name || 'Club Inventory'} • {items.length} items
-              </p>
+              <div className="min-w-0">
+                <h1 className="text-base font-black text-foreground tracking-tight leading-tight truncate">
+                  Gear &amp; Vault
+                </h1>
+                <p className="text-[11px] font-semibold text-muted-foreground truncate mt-0.5">
+                  {org?.name || orgName || 'Club Inventory'} • {items.length} {items.length === 1 ? 'item' : 'items'}
+                  {summary && summary.estimatedTotalValue > 0
+                    ? ` • ₹${summary.estimatedTotalValue.toLocaleString('en-IN')}`
+                    : ''}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                onClick={openLogDrawer}
+                className="h-9 px-2.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center gap-1.5 text-[11px] font-bold text-foreground/80 hover:text-foreground transition-all active:scale-95 cursor-pointer"
+                title="Audit Logs"
+              >
+                <History className="w-3.5 h-3.5 text-primary" />
+                <span>Logs</span>
+              </button>
+              <button
+                onClick={handleRefresh}
+                disabled={refreshing}
+                className="w-9 h-9 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                title="Refresh"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
             </div>
           </div>
 
-          {/* Quick Action Icons */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Interactive 4-Column Stock Telemetry Strip (Tap to Filter) */}
+          <div className="grid grid-cols-4 divide-x divide-border/60 border-t border-border/70 bg-surface/55 text-center">
             <button
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="p-2.5 rounded-xl bg-surface border border-foreground/10 text-foreground/70 active:scale-95 transition-all disabled:opacity-50"
-              title="Refresh"
+              type="button"
+              onClick={() => setSelectedStatus('ALL')}
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                selectedStatus === 'ALL' ? 'bg-primary/10' : 'hover:bg-surface'
+              }`}
             >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-            </button>
-          </div>
-        </div>
-
-        {/* 2. Mobile Tactical Hero HUD Card */}
-        <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-surface via-surface to-primary/5 border border-foreground/10 p-4 shadow-sm space-y-3.5">
-          {/* Ambient Glows */}
-          <div className="absolute top-0 right-0 w-44 h-44 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-16 -mt-16" />
-          <div className="absolute bottom-0 left-0 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none -ml-16 -mb-16" />
-
-          {/* Top Info Strip */}
-          <div className="relative flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
-              <Sparkles className="w-3 h-3" />
-              Stock Overview
-            </span>
-            {summary && summary.estimatedTotalValue > 0 && (
-              <span className="text-[11px] font-black text-foreground/60 font-mono">
-                Est. ₹{summary.estimatedTotalValue.toLocaleString()}
-              </span>
-            )}
-          </div>
-
-          {/* Big Number Counter */}
-          <div className="relative flex items-baseline justify-between gap-2">
-            <div>
-              <div className="text-3xl font-black text-primary tracking-tight font-mono">
+              <div className="text-sm font-mono font-black text-primary leading-tight">
                 {summary?.totalQuantity ?? 0}
               </div>
-              <div className="text-xs font-bold text-foreground/60 mt-0.5">
-                Total Units across {summary?.totalCategories ?? 0} categories
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Units
               </div>
-            </div>
-            
-            <button
-              onClick={openLogDrawer}
-              className="px-3.5 py-2 rounded-xl bg-surface border border-foreground/10 text-foreground/80 hover:text-foreground text-xs font-black uppercase tracking-wider flex items-center gap-1.5 hover:opacity-90 active:scale-95 shadow-sm shrink-0 transition-all cursor-pointer"
-              title="Audit Logs"
-            >
-              <History className="w-3.5 h-3.5 text-primary" />
-              <span>Logs</span>
             </button>
-          </div>
 
-          {/* Interactive 3-Pill Stock Health Toggles */}
-          <div className="relative grid grid-cols-3 gap-2 pt-1 border-t border-foreground/10">
-            {/* In Stock */}
             <button
+              type="button"
               onClick={() => setSelectedStatus(selectedStatus === 'IN_STOCK' ? 'ALL' : 'IN_STOCK')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedStatus === 'IN_STOCK'
-                  ? 'bg-emerald-500/20 border-emerald-500/40 ring-2 ring-emerald-500/30'
-                  : 'bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/15'
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                selectedStatus === 'IN_STOCK' ? 'bg-emerald-500/15' : 'hover:bg-surface'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Ready
-              </div>
-              <div className="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <div className="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400 leading-tight">
                 {summary?.inStockCount || 0}
               </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Ready
+              </div>
             </button>
 
-            {/* Low Stock */}
             <button
+              type="button"
               onClick={() => setSelectedStatus(selectedStatus === 'LOW_STOCK' ? 'ALL' : 'LOW_STOCK')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedStatus === 'LOW_STOCK'
-                  ? 'bg-amber-500/20 border-amber-500/40 ring-2 ring-amber-500/30'
-                  : 'bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/15'
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                selectedStatus === 'LOW_STOCK' ? 'bg-amber-500/15' : 'hover:bg-surface'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" /> Low
-              </div>
-              <div className="text-base font-black text-amber-600 dark:text-amber-400 mt-0.5">
+              <div className="text-sm font-mono font-black text-amber-600 dark:text-amber-400 leading-tight">
                 {summary?.lowStockCount || 0}
               </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Low
+              </div>
             </button>
 
-            {/* Out of Stock */}
             <button
+              type="button"
               onClick={() => setSelectedStatus(selectedStatus === 'OUT_OF_STOCK' ? 'ALL' : 'OUT_OF_STOCK')}
-              className={`p-2.5 rounded-2xl text-left transition-all border ${
-                selectedStatus === 'OUT_OF_STOCK'
-                  ? 'bg-rose-500/20 border-rose-500/40 ring-2 ring-rose-500/30'
-                  : 'bg-rose-500/10 border-rose-500/20 hover:bg-rose-500/15'
+              className={`py-2.5 px-1.5 transition-colors cursor-pointer ${
+                selectedStatus === 'OUT_OF_STOCK' ? 'bg-rose-500/15' : 'hover:bg-surface'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                <Archive className="w-3 h-3" /> Out
-              </div>
-              <div className="text-base font-black text-rose-600 dark:text-rose-400 mt-0.5">
+              <div className="text-sm font-mono font-black text-rose-600 dark:text-rose-400 leading-tight">
                 {summary?.outOfStockCount || 0}
+              </div>
+              <div className="text-[9px] uppercase tracking-wider font-bold text-muted-foreground mt-0.5 truncate">
+                Out
               </div>
             </button>
           </div>
         </div>
 
-        {/* 3. Mobile Search & Filter Chips */}
-        <div className="space-y-2">
-          {/* Search Box */}
+        {/* 2. Search & Category Filter Pills */}
+        <div className="space-y-2.5">
           <div className="relative w-full">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search shuttles, balls, racquets, racks..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-surface border border-foreground/10 rounded-2xl pl-10 pr-9 py-2.5 text-xs font-bold text-foreground placeholder:text-foreground/35 focus:outline-none focus:border-primary transition-all shadow-sm"
+              className="w-full rounded-2xl border pl-10 pr-9 py-2.5 text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary transition-all shadow-2xs"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-foreground/40 hover:text-foreground"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
 
-          {/* Horizontal Scrolling Category Chips */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 hide-scrollbar">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
             <button
               onClick={() => setSelectedCategory('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                 selectedCategory === 'ALL'
-                  ? 'bg-foreground text-background border-foreground shadow-sm'
-                  : 'bg-surface border-foreground/5 text-foreground/60'
+                  ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                  : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
               }`}
             >
               <span>All</span>
-              <span className="text-[10px] opacity-75 font-mono">({items.length})</span>
+              <span className={`text-[10px] font-mono ${selectedCategory === 'ALL' ? 'opacity-85' : 'text-muted-foreground'}`}>
+                {items.length}
+              </span>
             </button>
             {CATEGORIES.map((cat) => {
               const count = categoryCounts[cat.id] || 0;
@@ -526,17 +507,17 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
                 <button
                   key={cat.id}
                   onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-primary text-black border-primary/30 shadow-sm'
-                      : 'bg-surface border-foreground/5 text-foreground/60'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/70 hover:text-foreground'
                   }`}
                 >
                   <span>{cat.icon}</span>
                   <span>{cat.label.split(' ')[0]}</span>
                   {count > 0 && (
-                    <span className={`text-[10px] font-mono font-black px-1.5 py-0.2 rounded-full ${
-                      isSelected ? 'bg-black/20 text-black' : 'bg-foreground/5 text-foreground/50'
+                    <span className={`text-[10px] font-mono font-bold px-1.5 rounded-full ${
+                      isSelected ? 'bg-black/15 text-primary-foreground' : 'bg-surface text-muted-foreground'
                     }`}>
                       {count}
                     </span>
@@ -546,18 +527,17 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
             })}
           </div>
 
-          {/* Active Filter Indicator Tag */}
           {(selectedStatus !== 'ALL' || selectedCategory !== 'ALL' || searchTerm) && (
-            <div className="flex items-center justify-between px-1 text-[11px] font-bold text-foreground/50">
+            <div className="flex items-center justify-between px-1 text-[11px] font-semibold text-muted-foreground">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span>Showing filtered items:</span>
+                <span>Filtered:</span>
                 {selectedStatus !== 'ALL' && (
-                  <span className="px-2 py-0.5 rounded-md bg-foreground/10 text-foreground text-[10px] font-black uppercase">
-                    {selectedStatus.replace('_', ' ')}
+                  <span className="px-2 py-0.5 rounded-full bg-surface border border-border/80 text-foreground text-[10px] font-bold uppercase">
+                    {selectedStatus.replace(/_/g, ' ')}
                   </span>
                 )}
                 {selectedCategory !== 'ALL' && (
-                  <span className="px-2 py-0.5 rounded-md bg-primary/20 text-primary text-[10px] font-black">
+                  <span className="px-2 py-0.5 rounded-full bg-primary/12 text-primary text-[10px] font-bold">
                     {CATEGORIES.find(c => c.id === selectedCategory)?.label || selectedCategory}
                   </span>
                 )}
@@ -568,48 +548,50 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
                   setSelectedStatus('ALL');
                   setSearchTerm('');
                 }}
-                className="text-primary hover:underline text-[10px] font-black shrink-0"
+                className="text-primary font-bold text-[11px] shrink-0 cursor-pointer"
               >
-                Reset All
+                Reset
               </button>
             </div>
           )}
         </div>
 
-        {/* 4. Mobile Inventory Cards Stream */}
-        <div className="space-y-3">
+        {/* 3. Mobile Inventory Cards Stream */}
+        <div className="space-y-2.5">
           {loading ? (
-            <div className="space-y-3">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="p-4 rounded-3xl bg-surface border border-foreground/5 animate-pulse space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-foreground/10" />
-                    <div className="space-y-1.5 flex-1">
-                      <div className="h-4 bg-foreground/10 rounded-md w-3/4" />
-                      <div className="h-3 bg-foreground/5 rounded-md w-1/2" />
-                    </div>
-                  </div>
-                  <div className="h-10 bg-foreground/5 rounded-xl" />
-                </div>
-              ))}
+            <div
+              className="py-14 flex flex-col items-center justify-center gap-3 rounded-[22px] border"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+                <Loader2 className="w-5 h-5 text-primary animate-spin" />
+              </div>
+              <p className="text-xs text-muted-foreground font-semibold">Loading club gear...</p>
             </div>
           ) : filteredItems.length === 0 ? (
-            <div className="py-14 px-4 text-center space-y-3.5 bg-surface border border-foreground/5 rounded-[26px]">
-              <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 mx-auto flex items-center justify-center text-2xl">
-                🏸
+            <div
+              className="py-9 px-5 text-center rounded-[22px] border shadow-xs flex flex-col items-center gap-3"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                <Package className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-foreground">No Items Match Filter</h3>
-                <p className="text-xs text-foreground/50 max-w-xs mx-auto mt-1">
-                  Add shuttle boxes, court nets, medical kits, or adjust your active filters.
+                <h3 className="text-sm font-black text-foreground">
+                  {items.length === 0 ? 'No Gear Added Yet' : 'No Items Match Filter'}
+                </h3>
+                <p className="text-xs text-muted-foreground max-w-[260px] mx-auto mt-1 leading-relaxed">
+                  {items.length === 0
+                    ? 'Track shuttle tubes, court nets, racquets, and club supplies in one place.'
+                    : 'Try clearing your search or switching category and status filters.'}
                 </p>
               </div>
               {canManage && (
                 <button
                   onClick={() => openAddModal()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-black text-xs font-black shadow-md shadow-primary/20"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-sm shadow-primary/20 active:scale-95 transition-all cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5" /> Add New Gear
+                  <Plus className="w-3.5 h-3.5 stroke-[3]" /> Add New Gear
                 </button>
               )}
             </div>
@@ -624,26 +606,27 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
               return (
                 <div
                   key={`mobile-${item.itemUuid}`}
-                  className="p-4 rounded-[24px] bg-surface border border-foreground/10 shadow-sm space-y-3 relative overflow-hidden"
+                  className="p-3.5 rounded-[20px] border shadow-xs space-y-3 relative overflow-hidden"
+                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
                   {/* Top Bar: Icon, Name, Category & Status Badge */}
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 bg-gradient-to-br ${
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 bg-gradient-to-br ${
                         catObj?.color || 'from-primary/20 to-primary/10 text-primary'
-                      } border border-foreground/5 shadow-inner`}>
+                      } border border-border/60`}>
                         {catObj?.icon || '📦'}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="font-extrabold text-sm text-foreground truncate leading-tight">
+                        <h3 className="font-black text-sm text-foreground truncate leading-tight">
                           {item.itemName}
                         </h3>
-                        <div className="text-[11px] font-medium text-foreground/50 truncate flex items-center gap-1.5 mt-0.5">
+                        <div className="text-[11px] font-medium text-muted-foreground truncate flex items-center gap-1.5 mt-0.5">
                           <span>{catObj?.label || item.category}</span>
                           {item.location && (
                             <>
                               <span>•</span>
-                              <span className="flex items-center gap-0.5 text-foreground/70 font-semibold truncate">
+                              <span className="flex items-center gap-0.5 text-foreground/75 font-semibold truncate">
                                 <MapPin className="w-2.5 h-2.5 text-primary shrink-0" />
                                 {item.location}
                               </span>
@@ -653,92 +636,92 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
                       </div>
                     </div>
 
-                    {/* Status Badge */}
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 ${
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shrink-0 border ${
                       isOutOfStock
-                        ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                        ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
                         : isLowStock
-                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
-                        : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                        : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
                     }`}>
-                      {isOutOfStock ? 'Depleted' : isLowStock ? 'Low Stock' : 'Ready'}
+                      {isOutOfStock ? 'Out' : isLowStock ? 'Low' : 'Ready'}
                     </span>
                   </div>
 
                   {/* Stock Gauge & Quantity Display */}
-                  <div className="p-3 rounded-2xl bg-background/80 border border-foreground/5 space-y-2">
+                  <div className="p-2.5 rounded-2xl bg-surface/70 border border-border/60 space-y-1.5">
                     <div className="flex items-baseline justify-between">
-                      <div className="text-[11px] font-bold text-foreground/50 flex items-center gap-1">
-                        <span>Current Available:</span>
-                      </div>
+                      <span className="text-[11px] font-semibold text-muted-foreground">
+                        Available Stock
+                      </span>
                       <div className="flex items-baseline gap-1 font-mono">
-                        <span className={`text-xl font-black ${
-                          isOutOfStock ? 'text-rose-400' : isLowStock ? 'text-amber-400' : 'text-primary'
+                        <span className={`text-lg font-black ${
+                          isOutOfStock
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : isLowStock
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-primary'
                         }`}>
                           {item.quantity}
                         </span>
-                        <span className="text-xs font-bold text-foreground/50">
+                        <span className="text-[11px] font-bold text-muted-foreground">
                           {item.unit || 'Units'}
                         </span>
                       </div>
                     </div>
 
-                    {/* Gauge Bar */}
-                    <div className="h-2 w-full rounded-full bg-foreground/10 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-border/60 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-300 ${
-                          isOutOfStock ? 'bg-rose-500 w-0' : isLowStock ? 'bg-amber-400' : 'bg-primary'
+                          isOutOfStock ? 'bg-rose-500 w-0' : isLowStock ? 'bg-amber-500' : 'bg-primary'
                         }`}
                         style={{ width: `${fillPct}%` }}
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] font-mono text-foreground/40 font-semibold">
-                      <span>Alert at ≤ {item.minThreshold} {item.unit || 'units'}</span>
-                      {item.unitCost && <span>₹{item.unitCost} / {item.unit || 'unit'}</span>}
+                    <div className="flex items-center justify-between text-[10px] font-mono text-muted-foreground font-semibold">
+                      <span>Alert ≤ {item.minThreshold} {item.unit || 'units'}</span>
+                      {item.unitCost ? <span>₹{item.unitCost.toLocaleString('en-IN')} / {item.unit || 'unit'}</span> : null}
                     </div>
                   </div>
 
                   {/* Mobile Quick Action Buttons & Steppers */}
                   {canManage ? (
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      {/* Left: Quick Decrement & Increment Steppers */}
-                      <div className="flex items-center gap-1.5 bg-background border border-foreground/10 p-1 rounded-xl">
+                      <div className="flex items-center gap-1 bg-surface border border-border/80 p-1 rounded-xl">
                         <button
                           onClick={() => handleQuickChange(item, -1)}
                           disabled={item.quantity <= 0}
-                          className="w-8 h-8 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 font-mono font-black text-sm flex items-center justify-center hover:bg-rose-500/20 active:scale-90 transition-all disabled:opacity-30 disabled:pointer-events-none"
+                          className="w-8 h-7 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 font-mono font-black text-xs flex items-center justify-center hover:bg-rose-500/20 active:scale-90 transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                           title="Consume 1 unit"
                         >
                           -1
                         </button>
                         <button
                           onClick={() => handleQuickChange(item, 1)}
-                          className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono font-black text-sm flex items-center justify-center hover:bg-emerald-500/20 active:scale-90 transition-all"
+                          className="w-8 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono font-black text-xs flex items-center justify-center hover:bg-emerald-500/20 active:scale-90 transition-all cursor-pointer"
                           title="Restock 1 unit"
                         >
                           +1
                         </button>
                       </div>
 
-                      {/* Right: Log Usage & Edit / Delete Actions */}
                       <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => openAdjustModal(item, 'CONSUMED')}
-                          className="px-3 py-2 rounded-xl bg-foreground/10 hover:bg-foreground/15 text-foreground text-xs font-extrabold transition-all active:scale-95 flex items-center gap-1"
+                          className="h-9 px-3 rounded-xl bg-primary/12 border border-primary/25 text-primary text-xs font-extrabold transition-all active:scale-95 flex items-center gap-1 cursor-pointer"
                         >
                           <span>Log Usage</span>
                         </button>
                         <button
                           onClick={() => openAddModal(item)}
-                          className="p-2 rounded-xl bg-surface border border-foreground/10 text-foreground/60 hover:text-foreground active:scale-95 transition-all"
+                          className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-foreground flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                           title="Edit"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDelete(item.itemUuid)}
-                          className="p-2 rounded-xl bg-surface border border-foreground/10 text-foreground/40 hover:text-rose-400 hover:bg-rose-500/10 active:scale-95 transition-all"
+                          className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 flex items-center justify-center active:scale-95 transition-all cursor-pointer"
                           title="Delete"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -747,7 +730,7 @@ function ClubInventoryView({ orgUuid, orgName, org }: { orgUuid: string; orgName
                     </div>
                   ) : (
                     <div className="pt-0.5 text-right">
-                      <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                         Club Managed Stock
                       </span>
                     </div>

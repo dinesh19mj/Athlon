@@ -209,6 +209,8 @@ export interface BookingDto {
   discountAmount?: number;
   taxAmount?: number;
   totalAmount: number;
+  paidAmount?: number;
+  paymentMethod?: string;
   bookingStatus: BookingStatus;
   paymentStatus: PaymentStatus;
   bookingSource: BookingSource;

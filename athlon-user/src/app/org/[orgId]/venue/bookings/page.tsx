@@ -624,7 +624,7 @@ export default function VenueBookingsPage() {
                       {b.bookingStatus === 'CONFIRMED' && (
                         <button
                           type="button"
-                          onClick={() => handleStatusUpdate(b, 'CHECKED_IN')}
+                          onClick={() => handleStatusUpdateQuick(b, 'CHECKED_IN')}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-black text-[10.5px] active:scale-95 transition-all"
                         >
                           <UserCheck className="w-3 h-3" />

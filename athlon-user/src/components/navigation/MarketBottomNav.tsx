@@ -84,14 +84,23 @@ export function MarketBottomNav() {
   };
 
   return (
-    <div
-      className="md:hidden fixed inset-x-0 px-3.5 z-40 pointer-events-none select-none"
-      style={{
-        bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
-        transform: 'translate3d(0, 0, 0)',
-        WebkitTransform: 'translate3d(0, 0, 0)',
-      }}
-    >
+    <>
+      <div
+        aria-hidden="true"
+        className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none select-none"
+        style={{
+          height: 'calc(38px + env(safe-area-inset-bottom, 0px))',
+          background: 'linear-gradient(to top, var(--athlon-background) 55%, transparent 100%)',
+        }}
+      />
+      <div
+        className="md:hidden fixed inset-x-0 px-3.5 z-40 pointer-events-none select-none"
+        style={{
+          bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+          transform: 'translate3d(0, 0, 0)',
+          WebkitTransform: 'translate3d(0, 0, 0)',
+        }}
+      >
       <nav
         aria-label="Market mobile navigation"
         className="floating-pill-dock pointer-events-auto relative max-w-[440px] mx-auto h-[66px] rounded-[28px] px-2 flex items-center justify-between gap-1 backdrop-blur-2xl transition-all"
@@ -127,6 +136,7 @@ export function MarketBottomNav() {
         </div>
       </nav>
     </div>
+    </>
   );
 }
 

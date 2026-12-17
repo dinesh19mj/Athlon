@@ -38,8 +38,9 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
       try {
         let resolvedTourId = typeof m?.tournamentId === 'number' && !isNaN(m.tournamentId) ? m.tournamentId : undefined;
         if (!resolvedTourId && m?.tournamentUuid) {
-          const tRes = await TournamentService.getByUuid(m.tournamentUuid).catch(() => null);
-          if (tRes?.data?.id) resolvedTourId = tRes.data.id;
+          const tRes = await TournamentService.getById(m.tournamentUuid).catch(() => null);
+          const tData = tRes?.data as { tournamentId?: number; id?: number } | undefined;
+          if (tData?.tournamentId || tData?.id) resolvedTourId = tData.tournamentId ?? tData.id;
         }
         if (!resolvedTourId) return;
 
@@ -236,14 +237,14 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
       const winnerTeam = matchWinner === 'A' ? 'TEAM_A' : 'TEAM_B';
       const setsTeamA = games.filter(g => g.winner === 'A').length;
       const setsTeamB = games.filter(g => g.winner === 'B').length;
-      
+
       const scoreSummary = `${setsTeamA}-${setsTeamB}`;
-      
+
       const teamARegIdStr = searchParams.get('teamARegId');
       const teamBRegIdStr = searchParams.get('teamBRegId');
-      
-      const winnerRegistrationId = matchWinner === 'A' && teamARegIdStr 
-        ? parseInt(teamARegIdStr) 
+
+      const winnerRegistrationId = matchWinner === 'A' && teamARegIdStr
+        ? parseInt(teamARegIdStr)
         : (matchWinner === 'B' && teamBRegIdStr ? parseInt(teamBRegIdStr) : null);
 
       import('@/lib/api/teamEvents').then(({ TeamEventService }) => {
@@ -262,7 +263,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
 
       if (!hasMarkedLiveRef.current) {
         hasMarkedLiveRef.current = true;
-        MatchService.updateStatus(matchId, 'LIVE').catch(() => {});
+        MatchService.updateStatus(matchId, 'LIVE').catch(() => { });
       }
 
       const currentGame = games[currentGameIndex];
@@ -304,7 +305,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
         MatchService.updateStatus(matchId, 'COMPLETED', winnerRegId)
           .catch(err => console.error("Failed to set match status COMPLETED", err));
       }).catch(() => {
-        MatchService.updateStatus(matchId, 'COMPLETED').catch(() => {});
+        MatchService.updateStatus(matchId, 'COMPLETED').catch(() => { });
       });
     }
   }, [matchWinner, isOfficial, categoryId, matchId]);
@@ -710,30 +711,27 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
           <div className={`flex-1 min-w-0 flex flex-col items-center relative ${isPortrait ? 'mt-1' : ''}`}>
 
             {/* Timer HUD Pill */}
-            <div className={`bg-white dark:bg-[#1a1f2c] border border-foreground/20 dark:border-foreground/15 text-foreground font-mono font-black rounded-full flex items-center shadow-lg relative z-30 ${
-              isPortrait
-                ? 'text-xs px-3.5 py-1 gap-2 -mb-3'
-                : 'text-[10px] sm:text-[11px] px-2.5 py-0.5 gap-1.5 -mb-2 shadow-md'
-            }`}>
+            <div className={`bg-white dark:bg-[#1a1f2c] border border-foreground/20 dark:border-foreground/15 text-foreground font-mono font-black rounded-full flex items-center shadow-lg relative z-30 ${isPortrait
+              ? 'text-xs px-3.5 py-1 gap-2 -mb-3'
+              : 'text-[10px] sm:text-[11px] px-2.5 py-0.5 gap-1.5 -mb-2 shadow-md'
+              }`}>
               <svg className={`${isPortrait ? 'w-3.5 h-3.5' : 'w-3 h-3'} text-primary`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               <span className="tracking-wider text-foreground font-black">{formatTime(elapsedSeconds)}</span>
               {config?.deuce && currentGame && currentGame.scoreA >= (config.pointBreak - 1) && currentGame.scoreB >= (config.pointBreak - 1) && (
-                <span className={`ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-black uppercase tracking-wider animate-pulse border border-amber-500/30 ${
-                  isPortrait ? 'text-[9px]' : 'text-[8px] px-1 py-0.5'
-                }`}>
+                <span className={`ml-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-500 font-black uppercase tracking-wider animate-pulse border border-amber-500/30 ${isPortrait ? 'text-[9px]' : 'text-[8px] px-1 py-0.5'
+                  }`}>
                   Deuce
                 </span>
               )}
             </div>
 
             {/* Main Scoreboard Card */}
-            <div className={`bg-white dark:bg-[#141824] ${
-              isPortrait
-                ? 'w-full max-w-[460px] rounded-2xl p-3.5 border-2 gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden'
-                : 'w-full max-w-[340px] rounded-xl py-1.5 pl-3 pr-2.5 border gap-1 shadow-md overflow-hidden'
-            } border-foreground/15 dark:border-primary/30 relative flex flex-col ring-1 ring-primary/20`}>
+            <div className={`bg-white dark:bg-[#141824] ${isPortrait
+              ? 'w-full max-w-[460px] rounded-2xl p-3.5 border-2 gap-2 shadow-[0_12px_32px_rgba(0,0,0,0.15)] dark:shadow-[0_16px_40px_rgba(0,0,0,0.6)] overflow-hidden'
+              : 'w-full max-w-[340px] rounded-xl py-1.5 pl-3 pr-2.5 border gap-1 shadow-md overflow-hidden'
+              } border-foreground/15 dark:border-primary/30 relative flex flex-col ring-1 ring-primary/20`}>
               {/* Dynamic Theme Left Accent Strip */}
               <div className={`absolute left-0 top-0 bottom-0 bg-primary shadow-[0_0_14px_var(--athlon-primary)] ${isPortrait ? 'w-2' : 'w-1.5 rounded-l-xl'}`} />
 
@@ -771,11 +769,10 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                     return (
                       <div
                         key={i}
-                        className={`${sizeClass} shrink-0 flex items-center justify-center font-mono font-black transition-all ${
-                          isCurrent
-                            ? 'bg-primary text-black dark:text-black shadow-[0_0_12px_var(--athlon-primary)] border border-primary'
-                            : 'bg-foreground/10 text-foreground font-black border border-foreground/10'
-                        }`}
+                        className={`${sizeClass} shrink-0 flex items-center justify-center font-mono font-black transition-all ${isCurrent
+                          ? 'bg-primary text-black dark:text-black shadow-[0_0_12px_var(--athlon-primary)] border border-primary'
+                          : 'bg-foreground/10 text-foreground font-black border border-foreground/10'
+                          }`}
                       >
                         {g ? g.scoreA : 0}
                       </div>
@@ -821,11 +818,10 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
                     return (
                       <div
                         key={i}
-                        className={`${sizeClass} shrink-0 flex items-center justify-center font-mono font-black transition-all ${
-                          isCurrent
-                            ? 'bg-primary text-black dark:text-black shadow-[0_0_12px_var(--athlon-primary)] border border-primary'
-                            : 'bg-foreground/10 text-foreground font-black border border-foreground/10'
-                        }`}
+                        className={`${sizeClass} shrink-0 flex items-center justify-center font-mono font-black transition-all ${isCurrent
+                          ? 'bg-primary text-black dark:text-black shadow-[0_0_12px_var(--athlon-primary)] border border-primary'
+                          : 'bg-foreground/10 text-foreground font-black border border-foreground/10'
+                          }`}
                       >
                         {g ? g.scoreB : 0}
                       </div>
@@ -917,7 +913,7 @@ export default function UmpireScoringPage({ params }: { params: Promise<{ matchI
         </div>
 
         {/* PORTRAIT BOTTOM ACTION BAR (Theme Adaptive) */}
-        <div 
+        <div
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
           className={`${isPortrait ? 'flex' : 'hidden'} shrink-0 p-3 bg-surface/95 border-t border-foreground/10 justify-between gap-2 z-20 relative shadow-lg backdrop-blur-md`}
         >

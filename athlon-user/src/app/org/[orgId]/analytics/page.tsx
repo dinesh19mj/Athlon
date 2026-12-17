@@ -478,51 +478,53 @@ export default function ClubAnalyticsPage() {
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-background pb-28 sm:pb-32">
-      <div className="p-3 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6 animate-in fade-in duration-500">
-        
+      <div className="px-3.5 pt-2.5 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-3.5 sm:space-y-5 animate-in fade-in duration-300">
+
         {/* ══════════════════════════════════════════════════════════════════════
-            MOBILE-FIRST HEADER & GLOBAL TIME FILTER
+            UNIFIED HERO HEADER & TIME FILTER CARD
            ══════════════════════════════════════════════════════════════════════ */}
-        <div className="p-1 sm:p-2 relative space-y-3.5 sm:space-y-4">
+        <div
+          className="rounded-[22px] border shadow-xs overflow-hidden"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+        >
           {/* Top Title Row */}
-          <div className="flex items-center justify-between gap-2 relative z-10">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-primary/12 text-primary border border-primary/25 flex items-center justify-center shrink-0">
-                <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6" />
+          <div className="px-4 pt-3.5 pb-3 sm:px-5 sm:py-4 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-primary/12 text-primary border border-primary/25 flex items-center justify-center shrink-0">
+                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <h1 className="text-lg sm:text-2xl md:text-3xl font-black text-foreground tracking-tight truncate">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <h1 className="text-base sm:text-2xl font-black text-foreground tracking-tight leading-tight truncate">
                     Club Analytics
                   </h1>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[11px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/25 shrink-0">
                     {dateLabel}
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-muted-foreground truncate font-medium">
-                  Matches, attendance, stock & ledger telemetry
+                <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold mt-0.5 leading-snug">
+                  Matches, attendance, stock &amp; ledger
                 </p>
               </div>
             </div>
 
-            {/* Quick Refresh */}
             <button
               onClick={handleRefresh}
               disabled={refreshing}
               title="Refresh"
-              className="p-2 sm:p-2.5 rounded-xl sm:rounded-2xl bg-card border border-border/80 hover:bg-surface text-foreground/70 transition-all cursor-pointer active:scale-95 shrink-0"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface border border-border/80 hover:border-primary/40 flex items-center justify-center text-foreground/75 hover:text-foreground transition-all cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
             >
-              <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
             </button>
           </div>
 
-          {/* Time Filter Engine (Horizontal Scroll on Mobile) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pt-1 relative z-10">
+          {/* Time Filter Strip */}
+          <div className="px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-border/70 bg-surface/55 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             {/* Quick Presets */}
-            <div className="bg-card p-1 rounded-xl sm:rounded-2xl border border-border/80 flex items-center gap-1 shrink-0 shadow-xs">
+            <div className="grid grid-cols-5 sm:inline-flex items-center gap-1 p-1 rounded-xl bg-background/70 border border-border/70">
               {(
                 [
-                  { id: 'THIS_MONTH', label: 'This Month' },
+                  { id: 'THIS_MONTH', label: 'Month' },
                   { id: '3_MONTHS', label: '3M' },
                   { id: '6_MONTHS', label: '6M' },
                   { id: 'YTD', label: 'YTD' },
@@ -532,10 +534,10 @@ export default function ClubAnalyticsPage() {
                 <button
                   key={preset.id}
                   onClick={() => setTimeRange(preset.id)}
-                  className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
+                  className={`px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap text-center ${
                     timeRange === preset.id
-                      ? 'bg-primary text-primary-foreground shadow-sm shadow-primary/20'
-                      : 'text-foreground/65 hover:text-foreground hover:bg-surface'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface'
                   }`}
                 >
                   {preset.label}
@@ -544,8 +546,13 @@ export default function ClubAnalyticsPage() {
             </div>
 
             {/* Custom Month Picker */}
-            <div className="flex items-center gap-1.5 bg-card px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl border border-border/80 shadow-xs shrink-0">
-              <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+            <div className="flex items-center justify-between sm:justify-start gap-2 bg-background/70 px-3 py-1.5 rounded-xl border border-border/70 shrink-0">
+              <div className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground sm:hidden">
+                  Period
+                </span>
+              </div>
               <input
                 type="month"
                 value={selectedMonth}
@@ -560,17 +567,17 @@ export default function ClubAnalyticsPage() {
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════════
-            SLICK DOMAIN TAB SWITCHER
+            DOMAIN TAB SWITCHER
            ══════════════════════════════════════════════════════════════════════ */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-0.5">
           {(
             [
-              { id: 'OVERVIEW', shortLabel: 'Overview', label: 'Overview', icon: Sparkles, color: 'text-primary' },
-              { id: 'MATCHES', shortLabel: 'Matches', label: 'Matches', icon: Activity, color: 'text-red-400' },
-              { id: 'ATTENDANCE', shortLabel: 'Attendance', label: 'Attendance', icon: CalendarDays, color: 'text-emerald-400' },
-              { id: 'INVENTORY', shortLabel: 'Inventory', label: 'Inventory', icon: Package, color: 'text-orange-400' },
-              { id: 'FINANCES', shortLabel: 'Finances', label: 'Finances', icon: CreditCard, color: 'text-blue-400' }
-            ] as { id: AnalyticsDomain; shortLabel: string; label: string; icon: any; color: string }[]
+              { id: 'OVERVIEW', shortLabel: 'Overview', icon: Sparkles },
+              { id: 'MATCHES', shortLabel: 'Matches', icon: Activity },
+              { id: 'ATTENDANCE', shortLabel: 'Attendance', icon: CalendarDays },
+              { id: 'INVENTORY', shortLabel: 'Inventory', icon: Package },
+              { id: 'FINANCES', shortLabel: 'Finances', icon: CreditCard }
+            ] as { id: AnalyticsDomain; shortLabel: string; icon: any }[]
           ).map(tab => {
             const Icon = tab.icon;
             const isActive = activeDomain === tab.id;
@@ -578,13 +585,13 @@ export default function ClubAnalyticsPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveDomain(tab.id)}
-                className={`flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl text-xs sm:text-sm font-black transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border ${
                   isActive
-                    ? 'bg-surface text-foreground border-primary/40 shadow-lg shadow-primary/10 ring-2 ring-primary/20 scale-[1.01]'
-                    : 'bg-surface/50 text-foreground/50 border-white/5 hover:text-foreground hover:bg-surface'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card text-foreground/70 border-border/80 hover:text-foreground hover:border-primary/40'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isActive ? tab.color : 'text-foreground/40'}`} />
+                <Icon className="w-3.5 h-3.5" />
                 <span>{tab.shortLabel}</span>
               </button>
             );
@@ -592,9 +599,14 @@ export default function ClubAnalyticsPage() {
         </div>
 
         {loading ? (
-          <div className="py-24 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 text-primary animate-spin" />
-            <p className="text-xs sm:text-sm font-semibold text-foreground/50">Aggregating club intelligence...</p>
+          <div
+            className="py-20 flex flex-col items-center justify-center gap-3 rounded-[22px] border"
+            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+          >
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center">
+              <Loader2 className="w-5 h-5 text-primary animate-spin" />
+            </div>
+            <p className="text-xs font-semibold text-muted-foreground">Aggregating club intelligence...</p>
           </div>
         ) : (
           <>
@@ -602,136 +614,149 @@ export default function ClubAnalyticsPage() {
                 TAB 1: EXECUTIVE OVERVIEW DECK
                ══════════════════════════════════════════════════════════════════ */}
             {activeDomain === 'OVERVIEW' && (
-              <div className="space-y-4 sm:space-y-6">
+              <div className="space-y-3.5 sm:space-y-5">
                 {/* 4 Compact Hero KPI Cards (2x2 on mobile, 4x1 on desktop) */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
                   {/* Matches Card */}
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveDomain('MATCHES')}
-                    className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 hover:border-red-500/40 transition-all cursor-pointer group shadow-md"
+                    className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs hover:border-rose-500/40 transition-all cursor-pointer text-left active:scale-[0.98]"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase tracking-wider">Matches</span>
-                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-red-500/15 text-red-400 border border-red-500/25 flex items-center justify-center shrink-0">
-                        <Activity className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Matches</span>
+                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center shrink-0">
+                        <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
                     <div className="mt-2 sm:mt-3">
-                      <div className="text-lg sm:text-3xl font-black text-foreground">{matchAnalytics.total}</div>
-                      <div className="text-[10px] sm:text-xs text-foreground/50 line-clamp-1 mt-0.5">
-                        {matchAnalytics.completed} completed • {matchAnalytics.liveOrOngoing} live
+                      <div className="text-xl sm:text-3xl font-mono font-black text-foreground leading-tight">{matchAnalytics.total}</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate mt-0.5">
+                        {matchAnalytics.completed} done • {matchAnalytics.liveOrOngoing} live
                       </div>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Attendance Card */}
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveDomain('ATTENDANCE')}
-                    className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer group shadow-md"
+                    className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs hover:border-emerald-500/40 transition-all cursor-pointer text-left active:scale-[0.98]"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase tracking-wider">Attendance</span>
-                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center shrink-0">
-                        <CalendarDays className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Attendance</span>
+                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        <CalendarDays className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
                     <div className="mt-2 sm:mt-3">
-                      <div className="text-lg sm:text-3xl font-black text-foreground">{attendanceAnalytics.attendanceRate}%</div>
-                      <div className="text-[10px] sm:text-xs text-foreground/50 line-clamp-1 mt-0.5">
+                      <div className="text-xl sm:text-3xl font-mono font-black text-foreground leading-tight">{attendanceAnalytics.attendanceRate}%</div>
+                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate mt-0.5">
                         {attendanceAnalytics.presentCount} present today
                       </div>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Inventory Card */}
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveDomain('INVENTORY')}
-                    className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 hover:border-orange-500/40 transition-all cursor-pointer group shadow-md"
+                    className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs hover:border-amber-500/40 transition-all cursor-pointer text-left active:scale-[0.98]"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase tracking-wider">Gear Value</span>
-                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-orange-500/15 text-orange-400 border border-orange-500/25 flex items-center justify-center shrink-0">
-                        <Package className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Gear Value</span>
+                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                        <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
                     <div className="mt-2 sm:mt-3">
-                      <div className="text-lg sm:text-3xl font-black text-foreground truncate">
+                      <div className="text-xl sm:text-3xl font-mono font-black text-foreground truncate leading-tight">
                         {formatCurrency(inventoryAnalytics.totalValuation)}
                       </div>
-                      <div className="text-[10px] sm:text-xs text-foreground/50 line-clamp-1 mt-0.5">
+                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate mt-0.5">
                         {inventoryAnalytics.totalUnits} items in stock
                       </div>
                     </div>
-                  </div>
+                  </button>
 
                   {/* Treasury Card */}
-                  <div
+                  <button
+                    type="button"
                     onClick={() => setActiveDomain('FINANCES')}
-                    className="p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 hover:border-blue-500/40 transition-all cursor-pointer group shadow-md"
+                    className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs hover:border-blue-500/40 transition-all cursor-pointer text-left active:scale-[0.98]"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase tracking-wider">Cashflow</span>
-                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center shrink-0">
-                        <CreditCard className="w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" />
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Cashflow</span>
+                      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-blue-500/12 text-blue-600 dark:text-blue-400 border border-blue-500/20 flex items-center justify-center shrink-0">
+                        <CreditCard className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </div>
                     </div>
                     <div className="mt-2 sm:mt-3">
-                      <div className={`text-lg sm:text-3xl font-black truncate ${financeAnalytics.netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <div className={`text-xl sm:text-3xl font-mono font-black truncate leading-tight ${financeAnalytics.netBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {formatCurrency(financeAnalytics.netBalance)}
                       </div>
-                      <div className="text-[10px] sm:text-xs text-foreground/50 line-clamp-1 mt-0.5">
+                      <div className="text-[10px] sm:text-xs text-muted-foreground font-medium truncate mt-0.5">
                         {financeAnalytics.profitMargin}% margin
                       </div>
                     </div>
-                  </div>
+                  </button>
                 </div>
 
                 {/* Main Charts Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-5">
                   {/* Financial Inflow vs Outflow Area Chart */}
-                  <div className="lg:col-span-2 bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 sm:space-y-4 shadow-xl backdrop-blur-xl">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2">
-                        <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-                        <div>
-                          <h3 className="text-sm sm:text-base font-black text-foreground">Monthly Inflow vs Outflow</h3>
-                          <p className="text-[10px] sm:text-xs text-foreground/50">Cashflow trajectory</p>
+                  <div
+                    className="lg:col-span-2 border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-primary/12 text-primary border border-primary/20 flex items-center justify-center shrink-0">
+                          <BarChart3 className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-black text-foreground leading-tight truncate">Monthly Inflow vs Outflow</h3>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground">Cashflow trajectory</p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2.5 text-[11px] sm:text-xs font-bold">
-                        <span className="flex items-center gap-1 text-emerald-400">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" /> Inflow
+                      <div className="flex items-center gap-2.5 text-[10px] sm:text-xs font-bold shrink-0">
+                        <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500" /> In
                         </span>
-                        <span className="flex items-center gap-1 text-rose-400">
-                          <span className="w-2 h-2 rounded-full bg-rose-500" /> Outflow
+                        <span className="flex items-center gap-1 text-rose-600 dark:text-rose-400">
+                          <span className="w-2 h-2 rounded-full bg-rose-500" /> Out
                         </span>
                       </div>
                     </div>
 
-                    <div className="h-[200px] sm:h-[300px] w-full pt-2">
+                    <div className="h-[180px] sm:h-[280px] w-full pt-1">
                       {isMounted && financeAnalytics.monthlyChartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart data={financeAnalytics.monthlyChartData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
+                          <AreaChart data={financeAnalytics.monthlyChartData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
                             <defs>
                               <linearGradient id="incomeGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
                                 <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
                               </linearGradient>
                               <linearGradient id="expenseGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
+                                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.35} />
                                 <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
                               </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
                             <XAxis
                               dataKey="month"
-                              stroke="rgba(255,255,255,0.3)"
+                              stroke="var(--athlon-text-muted)"
                               fontSize={10}
                               tickLine={false}
                               axisLine={false}
                             />
                             <YAxis
-                              stroke="rgba(255,255,255,0.3)"
+                              stroke="var(--athlon-text-muted)"
                               fontSize={10}
                               tickLine={false}
                               axisLine={false}
@@ -757,27 +782,34 @@ export default function ClubAnalyticsPage() {
                           </AreaChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="h-full flex items-center justify-center text-xs text-foreground/40 font-medium">
-                          No financial movement records found in this range.
+                        <div className="h-full rounded-2xl bg-surface/60 border border-dashed border-border/80 flex items-center justify-center text-xs text-muted-foreground font-medium px-4 text-center">
+                          No financial movement records found in this period.
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Sport Distribution Donut Chart */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl backdrop-blur-xl flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <PieIcon className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-                          <h3 className="text-sm sm:text-base font-black text-foreground">Sport Activity</h3>
+                  <div
+                    className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs flex flex-col justify-between"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                          <PieIcon className="w-4 h-4" />
                         </div>
-                        <span className="text-[11px] font-bold text-foreground/40">{matchAnalytics.total} Matches</span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-black text-foreground leading-tight">Sport Activity</h3>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground">Discipline share</p>
+                        </div>
                       </div>
-                      <p className="text-[11px] text-foreground/50">Discipline share</p>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-surface border border-border/80 text-muted-foreground shrink-0">
+                        {matchAnalytics.total} Matches
+                      </span>
                     </div>
 
-                    <div className="h-[180px] w-full relative flex items-center justify-center my-1">
+                    <div className="h-[165px] w-full relative flex items-center justify-center">
                       {isMounted && matchAnalytics.sportChartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
@@ -787,15 +819,15 @@ export default function ClubAnalyticsPage() {
                               nameKey="name"
                               cx="50%"
                               cy="50%"
-                              innerRadius={48}
-                              outerRadius={70}
+                              innerRadius={44}
+                              outerRadius={66}
                               paddingAngle={4}
                             >
                               {matchAnalytics.sportChartData.map((_, index) => (
                                 <Cell
                                   key={`cell-${index}`}
                                   fill={CHART_PALETTE[index % CHART_PALETTE.length]}
-                                  stroke="rgba(0,0,0,0.5)"
+                                  stroke="var(--athlon-card)"
                                   strokeWidth={2}
                                 />
                               ))}
@@ -804,20 +836,20 @@ export default function ClubAnalyticsPage() {
                           </RechartsPieChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="text-xs text-foreground/40">No sport matches.</div>
+                        <div className="text-xs text-muted-foreground">No sport matches recorded.</div>
                       )}
                     </div>
 
                     {/* Compact Legend Chips */}
-                    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-white/5">
+                    <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-border/60">
                       {matchAnalytics.sportChartData.slice(0, 4).map((s, idx) => (
-                        <div key={s.name} className="flex items-center gap-1.5 p-1.5 rounded-lg bg-background/50 border border-white/5">
+                        <div key={s.name} className="flex items-center gap-1.5 px-2 py-1.5 rounded-xl bg-surface/70 border border-border/60">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] }}
                           />
                           <span className="text-[11px] font-bold text-foreground truncate">{s.name}</span>
-                          <span className="text-[11px] font-mono text-foreground/50 ml-auto">{s.matches}</span>
+                          <span className="text-[11px] font-mono text-muted-foreground ml-auto">{s.matches}</span>
                         </div>
                       ))}
                     </div>
@@ -825,44 +857,49 @@ export default function ClubAnalyticsPage() {
                 </div>
 
                 {/* Leaderboard & Turnout */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
                   {/* Top Athletes */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl backdrop-blur-xl">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Crown className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-                        <div>
-                          <h3 className="text-sm sm:text-base font-black text-foreground">Top Athletes</h3>
-                          <p className="text-[10px] sm:text-xs text-foreground/50">Participation & win rates</p>
+                  <div
+                    className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                          <Crown className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-black text-foreground leading-tight">Top Athletes</h3>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground">Participation &amp; win rates</p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black bg-yellow-500/15 text-yellow-400 border border-yellow-500/25">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0">
                         Leaderboard
                       </span>
                     </div>
 
                     {matchAnalytics.topPlayers.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-foreground/40">No athlete records.</div>
+                      <div className="py-8 text-center text-xs text-muted-foreground">No athlete records in this period.</div>
                     ) : (
                       <div className="space-y-2">
                         {matchAnalytics.topPlayers.map((player, idx) => (
                           <div
                             key={player.name}
-                            className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-background/60 border border-white/5"
+                            className="flex items-center justify-between p-2.5 sm:p-3 rounded-xl bg-surface/70 border border-border/60"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-[10px] sm:text-xs font-black shrink-0 ${
-                                idx === 0 ? 'bg-yellow-500 text-black font-black' :
-                                idx === 1 ? 'bg-neutral-300 text-black' :
-                                idx === 2 ? 'bg-amber-700 text-white' : 'bg-white/10 text-foreground/60'
+                                idx === 0 ? 'bg-amber-400 text-black' :
+                                idx === 1 ? 'bg-slate-300 text-black' :
+                                idx === 2 ? 'bg-amber-700 text-white' : 'bg-surface border border-border/80 text-muted-foreground'
                               }`}>
                                 #{idx + 1}
                               </div>
-                              <span className="font-extrabold text-xs sm:text-sm text-foreground truncate">{player.name}</span>
+                              <span className="font-bold text-xs sm:text-sm text-foreground truncate">{player.name}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                              <span className="text-[10px] sm:text-xs text-foreground/50">{player.matches} matches</span>
-                              <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                              <span className="text-[10px] sm:text-xs text-muted-foreground">{player.matches}m</span>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-black bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
                                 {player.winRate}%
                               </span>
                             </div>
@@ -873,25 +910,32 @@ export default function ClubAnalyticsPage() {
                   </div>
 
                   {/* Weekly Turnout Bar */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl backdrop-blur-xl">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Flame className="w-4 h-4 sm:w-5 sm:h-5 text-orange-400" />
-                        <div>
-                          <h3 className="text-sm sm:text-base font-black text-foreground">Turnout by Day</h3>
-                          <p className="text-[10px] sm:text-xs text-foreground/50">Check-in frequency</p>
+                  <div
+                    className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs"
+                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-orange-500/12 text-orange-600 dark:text-orange-400 border border-orange-500/20 flex items-center justify-center shrink-0">
+                          <Flame className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-black text-foreground leading-tight">Turnout by Day</h3>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground">Check-in frequency</p>
                         </div>
                       </div>
-                      <span className="text-[11px] sm:text-xs font-bold text-emerald-400">{attendanceAnalytics.attendanceRate}% Rate</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
+                        {attendanceAnalytics.attendanceRate}% Rate
+                      </span>
                     </div>
 
-                    <div className="h-[200px] sm:h-[220px] w-full pt-2">
+                    <div className="h-[185px] sm:h-[220px] w-full pt-1">
                       {isMounted ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={attendanceAnalytics.weeklyData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                            <XAxis dataKey="day" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                            <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                          <BarChart data={attendanceAnalytics.weeklyData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                            <XAxis dataKey="day" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} athletes`} />} />
                             <Bar dataKey="Present" fill="#10b981" radius={[4, 4, 0, 0]} />
                             <Bar dataKey="Absent" fill="#f43f5e" radius={[4, 4, 0, 0]} />
@@ -908,78 +952,76 @@ export default function ClubAnalyticsPage() {
                 TAB 2: MATCH ANALYTICS
                ══════════════════════════════════════════════════════════════════ */}
             {activeDomain === 'MATCHES' && (
-              <div className="space-y-4 sm:space-y-6">
+              <div className="space-y-3.5 sm:space-y-5">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase">Total Matches</span>
-                    <div className="text-xl sm:text-3xl font-black text-foreground mt-1">{matchAnalytics.total}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Total Matches</span>
+                    <div className="text-xl sm:text-3xl font-mono font-black text-foreground mt-1">{matchAnalytics.total}</div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-emerald-400 uppercase">Completed</span>
-                    <div className="text-xl sm:text-3xl font-black text-emerald-400 mt-1">{matchAnalytics.completed}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Completed</span>
+                    <div className="text-xl sm:text-3xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-1">{matchAnalytics.completed}</div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-red-400 uppercase">Live / Active</span>
-                    <div className="text-xl sm:text-3xl font-black text-red-400 mt-1">{matchAnalytics.liveOrOngoing}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Live / Active</span>
+                    <div className="text-xl sm:text-3xl font-mono font-black text-rose-600 dark:text-rose-400 mt-1">{matchAnalytics.liveOrOngoing}</div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-primary uppercase">Sports</span>
-                    <div className="text-xl sm:text-3xl font-black text-primary mt-1">{matchAnalytics.sportChartData.length}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider">Sports</span>
+                    <div className="text-xl sm:text-3xl font-mono font-black text-primary mt-1">{matchAnalytics.sportChartData.length}</div>
                   </div>
                 </div>
 
                 {/* Match Charts Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Sport Volume Bar Chart */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <h3 className="text-sm sm:text-base font-black text-foreground">Matches by Sport</h3>
-                    <div className="h-[200px] sm:h-[240px] w-full">
+                    <div className="h-[190px] sm:h-[240px] w-full">
                       {isMounted && matchAnalytics.sportChartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={matchAnalytics.sportChartData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                            <XAxis dataKey="name" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                            <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                          <BarChart data={matchAnalytics.sportChartData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                            <XAxis dataKey="name" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} matches`} />} />
-                            <Bar dataKey="matches" fill="#00f0ff" radius={[6, 6, 0, 0]} />
+                            <Bar dataKey="matches" fill="var(--athlon-primary)" radius={[6, 6, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="h-full flex items-center justify-center text-xs text-foreground/40">No sport matches.</div>
+                        <div className="h-full flex items-center justify-center text-xs text-muted-foreground">No sport matches.</div>
                       )}
                     </div>
                   </div>
 
-                  {/* Match Timeline Area Chart */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <h3 className="text-sm sm:text-base font-black text-foreground">Match Volume Timeline</h3>
-                    <div className="h-[200px] sm:h-[240px] w-full">
+                    <div className="h-[190px] sm:h-[240px] w-full">
                       {isMounted && matchAnalytics.matchTimelineData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <AreaChart data={matchAnalytics.matchTimelineData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
+                          <AreaChart data={matchAnalytics.matchTimelineData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
                             <defs>
                               <linearGradient id="matchGrad" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.4} />
+                                <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.35} />
                                 <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
                               </linearGradient>
                             </defs>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                            <XAxis dataKey="month" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                            <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                            <XAxis dataKey="month" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} matches`} />} />
                             <Area type="monotone" dataKey="matches" stroke="#f43f5e" strokeWidth={2.5} fill="url(#matchGrad)" />
                           </AreaChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="h-full flex items-center justify-center text-xs text-foreground/40">No match records.</div>
+                        <div className="h-full flex items-center justify-center text-xs text-muted-foreground">No match records.</div>
                       )}
                     </div>
                   </div>
                 </div>
 
                 {/* Match Records - Mobile Cards + Desktop Table */}
-                <div className="bg-surface/90 border border-white/10 rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl">
-                  <div className="p-4 sm:p-5 border-b border-white/5 flex items-center justify-between">
+                <div className="border rounded-[22px] overflow-hidden shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                  <div className="px-4 py-3.5 sm:px-5 sm:py-4 border-b border-border/70 flex items-center justify-between">
                     <h3 className="text-sm sm:text-base font-black text-foreground">Match Records ({filteredMatches.length})</h3>
                   </div>
 
@@ -987,34 +1029,34 @@ export default function ClubAnalyticsPage() {
                   <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-white/5 bg-white/[0.02] text-[11px] font-black uppercase text-foreground/40">
-                          <th className="px-6 py-3.5">Sport & Date</th>
+                        <tr className="border-b border-border/70 bg-surface/60 text-[11px] font-black uppercase text-muted-foreground">
+                          <th className="px-6 py-3.5">Sport &amp; Date</th>
                           <th className="px-6 py-3.5">Matchup</th>
                           <th className="px-6 py-3.5 text-center">Score</th>
                           <th className="px-6 py-3.5 text-right">Outcome / Winner</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-white/5 text-sm">
+                      <tbody className="divide-y divide-border/60 text-sm">
                         {filteredMatches.slice(0, 10).map((m, i) => (
-                          <tr key={m.matchId || i} className="hover:bg-white/[0.02] transition-colors">
+                          <tr key={m.matchId || i} className="hover:bg-surface/60 transition-colors">
                             <td className="px-6 py-3.5">
                               <div className="font-extrabold text-foreground flex items-center gap-2">
                                 <span>{AVAILABLE_SPORTS_ICONS[m.sportType] || '🏆'}</span>
                                 <span>{m.sportType}</span>
                               </div>
-                              <div className="text-[11px] font-mono text-foreground/40 mt-0.5">{m.matchDate || 'Recent'}</div>
+                              <div className="text-[11px] font-mono text-muted-foreground mt-0.5">{m.matchDate || 'Recent'}</div>
                             </td>
                             <td className="px-6 py-3.5">
                               <div className="font-semibold text-xs text-foreground">
                                 <span className="text-primary font-black">{m.teamAPlayers || 'Team A'}</span>
-                                <span className="text-foreground/40 mx-2 font-black">vs</span>
-                                <span className="text-red-400 font-black">{m.teamBPlayers || 'Team B'}</span>
+                                <span className="text-muted-foreground mx-2 font-black">vs</span>
+                                <span className="text-rose-600 dark:text-rose-400 font-black">{m.teamBPlayers || 'Team B'}</span>
                               </div>
                             </td>
                             <td className="px-6 py-3.5 text-center font-mono font-black text-xs text-foreground">
                               {m.score || '-'}
                             </td>
-                            <td className="px-6 py-3.5 text-right font-bold text-xs text-emerald-400">
+                            <td className="px-6 py-3.5 text-right font-bold text-xs text-emerald-600 dark:text-emerald-400">
                               {m.winner || (m.status === 'COMPLETED' ? 'Finished' : m.status || 'Pending')}
                             </td>
                           </tr>
@@ -1024,24 +1066,24 @@ export default function ClubAnalyticsPage() {
                   </div>
 
                   {/* Mobile Match Cards */}
-                  <div className="block md:hidden divide-y divide-white/5">
+                  <div className="block md:hidden divide-y divide-border/60">
                     {filteredMatches.slice(0, 8).map((m, i) => (
-                      <div key={m.matchId || i} className="p-3.5 space-y-2">
+                      <div key={m.matchId || i} className="p-3.5 space-y-1.5">
                         <div className="flex items-center justify-between text-xs">
                           <div className="font-bold text-foreground flex items-center gap-1.5">
                             <span>{AVAILABLE_SPORTS_ICONS[m.sportType] || '🏆'}</span>
                             <span>{m.sportType}</span>
                           </div>
-                          <span className="text-[10px] font-mono text-foreground/40">{m.matchDate || 'Recent'}</span>
+                          <span className="text-[10px] font-mono text-muted-foreground">{m.matchDate || 'Recent'}</span>
                         </div>
                         <div className="flex items-center justify-between gap-2 text-xs">
                           <div className="truncate font-semibold text-foreground/90">
                             <span className="text-primary font-bold">{m.teamAPlayers || 'Team A'}</span>
-                            <span className="text-foreground/40 mx-1.5">vs</span>
-                            <span className="text-red-400 font-bold">{m.teamBPlayers || 'Team B'}</span>
+                            <span className="text-muted-foreground mx-1.5">vs</span>
+                            <span className="text-rose-600 dark:text-rose-400 font-bold">{m.teamBPlayers || 'Team B'}</span>
                           </div>
                           {m.score && (
-                            <span className="px-2 py-0.5 rounded-lg bg-background border border-white/10 font-mono font-black text-[11px] shrink-0">
+                            <span className="px-2 py-0.5 rounded-lg bg-surface border border-border/80 font-mono font-black text-[11px] shrink-0">
                               {m.score}
                             </span>
                           )}
@@ -1057,32 +1099,30 @@ export default function ClubAnalyticsPage() {
                 TAB 3: ATTENDANCE ANALYTICS
                ══════════════════════════════════════════════════════════════════ */}
             {activeDomain === 'ATTENDANCE' && (
-              <div className="space-y-4 sm:space-y-6">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase">Roster</span>
-                    <div className="text-lg sm:text-3xl font-black text-foreground mt-0.5">{attendanceAnalytics.totalMembers}</div>
+              <div className="space-y-3.5 sm:space-y-5">
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Roster</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-foreground mt-0.5">{attendanceAnalytics.totalMembers}</div>
                   </div>
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-emerald-400 uppercase">Present</span>
-                    <div className="text-lg sm:text-3xl font-black text-emerald-400 mt-0.5">{attendanceAnalytics.presentCount}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Present</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{attendanceAnalytics.presentCount}</div>
                   </div>
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-red-400 uppercase">Absent</span>
-                    <div className="text-lg sm:text-3xl font-black text-red-400 mt-0.5">{attendanceAnalytics.absentCount}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Absent</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5">{attendanceAnalytics.absentCount}</div>
                   </div>
                 </div>
 
-                {/* Attendance Visualizations */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Status Donut */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl flex flex-col justify-between">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs flex flex-col justify-between" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <div>
                       <h3 className="text-sm sm:text-base font-black text-foreground">Attendance Status Share</h3>
-                      <p className="text-[10px] sm:text-xs text-foreground/50">Overall check-in adherence ratio</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">Overall check-in adherence ratio</p>
                     </div>
 
-                    <div className="h-[180px] sm:h-[220px] w-full relative flex items-center justify-center">
+                    <div className="h-[175px] sm:h-[220px] w-full relative flex items-center justify-center">
                       {isMounted && attendanceAnalytics.attendancePieData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
@@ -1092,12 +1132,12 @@ export default function ClubAnalyticsPage() {
                               nameKey="name"
                               cx="50%"
                               cy="50%"
-                              innerRadius={45}
-                              outerRadius={68}
+                              innerRadius={44}
+                              outerRadius={66}
                               paddingAngle={4}
                             >
                               {attendanceAnalytics.attendancePieData.map((entry, index) => (
-                                <Cell key={`att-cell-${index}`} fill={entry.color} stroke="rgba(0,0,0,0.5)" strokeWidth={2} />
+                                <Cell key={`att-cell-${index}`} fill={entry.color} stroke="var(--athlon-card)" strokeWidth={2} />
                               ))}
                             </Pie>
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} athletes`} />} />
@@ -1106,32 +1146,31 @@ export default function ClubAnalyticsPage() {
                       ) : null}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/5 text-center">
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="text-[10px] sm:text-xs font-bold text-emerald-400">Present</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{attendanceAnalytics.presentCount}</div>
+                    <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-border/60 text-center">
+                      <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Present</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{attendanceAnalytics.presentCount}</div>
                       </div>
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-red-500/10 border border-red-500/20">
-                        <div className="text-[10px] sm:text-xs font-bold text-red-400">Absent</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{attendanceAnalytics.absentCount}</div>
+                      <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                        <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">Absent</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{attendanceAnalytics.absentCount}</div>
                       </div>
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-white/5 border border-white/10">
-                        <div className="text-[10px] sm:text-xs font-bold text-foreground/50">Unmarked</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{attendanceAnalytics.unmarkedCount}</div>
+                      <div className="p-2 rounded-xl bg-surface border border-border/70">
+                        <div className="text-[10px] font-bold text-muted-foreground">Unmarked</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{attendanceAnalytics.unmarkedCount}</div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Day of Week Turnout Bar */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <h3 className="text-sm sm:text-base font-black text-foreground">Turnout by Weekday</h3>
-                    <div className="h-[200px] sm:h-[260px] w-full">
+                    <div className="h-[190px] sm:h-[260px] w-full">
                       {isMounted ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={attendanceAnalytics.weeklyData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                            <XAxis dataKey="day" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                            <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                          <BarChart data={attendanceAnalytics.weeklyData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                            <XAxis dataKey="day" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} athletes`} />} />
                             <Bar dataKey="Present" fill="#10b981" radius={[4, 4, 0, 0]} />
                           </BarChart>
@@ -1147,58 +1186,55 @@ export default function ClubAnalyticsPage() {
                 TAB 4: INVENTORY ANALYTICS
                ══════════════════════════════════════════════════════════════════ */}
             {activeDomain === 'INVENTORY' && (
-              <div className="space-y-4 sm:space-y-6">
+              <div className="space-y-3.5 sm:space-y-5">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-foreground/50 uppercase">Valuation</span>
-                    <div className="text-lg sm:text-3xl font-black text-foreground mt-0.5 truncate">
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase tracking-wider">Valuation</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-foreground mt-0.5 truncate">
                       {formatCurrency(inventoryAnalytics.totalValuation)}
                     </div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-emerald-400 uppercase">In Stock</span>
-                    <div className="text-lg sm:text-3xl font-black text-emerald-400 mt-0.5">{inventoryAnalytics.inStock}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">In Stock</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-0.5">{inventoryAnalytics.inStock}</div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-amber-400 uppercase">Low Stock</span>
-                    <div className="text-lg sm:text-3xl font-black text-amber-400 mt-0.5">{inventoryAnalytics.lowStock}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Low Stock</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-amber-600 dark:text-amber-400 mt-0.5">{inventoryAnalytics.lowStock}</div>
                   </div>
-                  <div className="p-3.5 sm:p-5 rounded-2xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-red-400 uppercase">Depleted</span>
-                    <div className="text-lg sm:text-3xl font-black text-red-400 mt-0.5">{inventoryAnalytics.outOfStock}</div>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Depleted</span>
+                    <div className="text-lg sm:text-3xl font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5">{inventoryAnalytics.outOfStock}</div>
                   </div>
                 </div>
 
-                {/* Inventory Visualizations */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Category Units Bar Chart */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-5">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <h3 className="text-sm sm:text-base font-black text-foreground">Units by Category</h3>
-                    <div className="h-[200px] sm:h-[240px] w-full">
+                    <div className="h-[190px] sm:h-[240px] w-full">
                       {isMounted && inventoryAnalytics.categoryChartData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={inventoryAnalytics.categoryChartData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                            <XAxis dataKey="category" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
-                            <YAxis stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                          <BarChart data={inventoryAnalytics.categoryChartData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                            <XAxis dataKey="category" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+                            <YAxis stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} units`} />} />
                             <Bar dataKey="Units" fill="#f59e0b" radius={[6, 6, 0, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="h-full flex items-center justify-center text-xs text-foreground/40">No inventory data.</div>
+                        <div className="h-full flex items-center justify-center text-xs text-muted-foreground">No inventory data.</div>
                       )}
                     </div>
                   </div>
 
-                  {/* Stock Health Donut */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl flex flex-col justify-between">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs flex flex-col justify-between" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                     <div>
                       <h3 className="text-sm sm:text-base font-black text-foreground">Stock Readiness Share</h3>
-                      <p className="text-[10px] sm:text-xs text-foreground/50">Supply readiness breakdown</p>
+                      <p className="text-[10px] sm:text-xs text-muted-foreground">Supply readiness breakdown</p>
                     </div>
 
-                    <div className="h-[180px] sm:h-[200px] w-full relative flex items-center justify-center">
+                    <div className="h-[175px] sm:h-[200px] w-full relative flex items-center justify-center">
                       {isMounted && inventoryAnalytics.healthPieData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
@@ -1208,32 +1244,34 @@ export default function ClubAnalyticsPage() {
                               nameKey="name"
                               cx="50%"
                               cy="50%"
-                              innerRadius={45}
-                              outerRadius={68}
+                              innerRadius={44}
+                              outerRadius={66}
                               paddingAngle={4}
                             >
                               {inventoryAnalytics.healthPieData.map((entry, index) => (
-                                <Cell key={`inv-cell-${index}`} fill={entry.color} stroke="rgba(0,0,0,0.5)" strokeWidth={2} />
+                                <Cell key={`inv-cell-${index}`} fill={entry.color} stroke="var(--athlon-card)" strokeWidth={2} />
                               ))}
                             </Pie>
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => `${v} items`} />} />
                           </RechartsPieChart>
                         </ResponsiveContainer>
-                      ) : null}
+                      ) : (
+                        <div className="text-xs text-muted-foreground">No inventory items yet.</div>
+                      )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-white/5 text-center">
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                        <div className="text-[10px] sm:text-xs font-bold text-emerald-400">In Stock</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{inventoryAnalytics.inStock}</div>
+                    <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-border/60 text-center">
+                      <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                        <div className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">In Stock</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{inventoryAnalytics.inStock}</div>
                       </div>
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/20">
-                        <div className="text-[10px] sm:text-xs font-bold text-amber-400">Low Stock</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{inventoryAnalytics.lowStock}</div>
+                      <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                        <div className="text-[10px] font-bold text-amber-600 dark:text-amber-400">Low Stock</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{inventoryAnalytics.lowStock}</div>
                       </div>
-                      <div className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-red-500/10 border border-red-500/20">
-                        <div className="text-[10px] sm:text-xs font-bold text-red-400">Depleted</div>
-                        <div className="text-xs sm:text-sm font-black text-foreground">{inventoryAnalytics.outOfStock}</div>
+                      <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
+                        <div className="text-[10px] font-bold text-rose-600 dark:text-rose-400">Depleted</div>
+                        <div className="text-xs sm:text-sm font-mono font-black text-foreground">{inventoryAnalytics.outOfStock}</div>
                       </div>
                     </div>
                   </div>
@@ -1245,39 +1283,38 @@ export default function ClubAnalyticsPage() {
                 TAB 5: FINANCIAL ANALYTICS
                ══════════════════════════════════════════════════════════════════ */}
             {activeDomain === 'FINANCES' && (
-              <div className="space-y-4 sm:space-y-6">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4">
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-emerald-400 uppercase">Revenue</span>
-                    <div className="text-sm sm:text-2xl font-black text-emerald-400 mt-0.5 truncate">
+              <div className="space-y-3.5 sm:space-y-5">
+                <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Revenue</span>
+                    <div className="text-sm sm:text-2xl font-mono font-black text-emerald-600 dark:text-emerald-400 mt-0.5 truncate">
                       {formatCurrency(financeAnalytics.totalIncome)}
                     </div>
                   </div>
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-red-400 uppercase">Expenses</span>
-                    <div className="text-sm sm:text-2xl font-black text-red-400 mt-0.5 truncate">
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">Expenses</span>
+                    <div className="text-sm sm:text-2xl font-mono font-black text-rose-600 dark:text-rose-400 mt-0.5 truncate">
                       {formatCurrency(financeAnalytics.totalExpense)}
                     </div>
                   </div>
-                  <div className="p-3 sm:p-5 rounded-xl sm:rounded-3xl bg-surface/90 border border-white/10 shadow-md">
-                    <span className="text-[10px] sm:text-xs font-bold text-primary uppercase">Net Margin</span>
-                    <div className={`text-sm sm:text-2xl font-black mt-0.5 truncate ${financeAnalytics.netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  <div className="p-3.5 sm:p-5 rounded-[20px] border shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <span className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider">Margin</span>
+                    <div className={`text-sm sm:text-2xl font-mono font-black mt-0.5 truncate ${financeAnalytics.netBalance >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                       {financeAnalytics.profitMargin}%
                     </div>
                   </div>
                 </div>
 
-                {/* Monthly Income vs Expense Combo Chart */}
-                <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
+                <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
                   <h3 className="text-sm sm:text-base font-black text-foreground">Monthly Revenue vs Expense</h3>
-                  <div className="h-[200px] sm:h-[280px] w-full">
+                  <div className="h-[190px] sm:h-[280px] w-full">
                     {isMounted && financeAnalytics.monthlyChartData.length > 0 ? (
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={financeAnalytics.monthlyChartData} margin={{ top: 10, right: 5, left: -25, bottom: 0 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                          <XAxis dataKey="month" stroke="rgba(255,255,255,0.3)" fontSize={10} tickLine={false} axisLine={false} />
+                        <BarChart data={financeAnalytics.monthlyChartData} margin={{ top: 8, right: 6, left: -24, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="var(--athlon-border)" vertical={false} />
+                          <XAxis dataKey="month" stroke="var(--athlon-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
                           <YAxis
-                            stroke="rgba(255,255,255,0.3)"
+                            stroke="var(--athlon-text-muted)"
                             fontSize={10}
                             tickLine={false}
                             axisLine={false}
@@ -1289,17 +1326,15 @@ export default function ClubAnalyticsPage() {
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
-                      <div className="h-full flex items-center justify-center text-xs text-foreground/40">No transactions.</div>
+                      <div className="h-full flex items-center justify-center text-xs text-muted-foreground">No transactions.</div>
                     )}
                   </div>
                 </div>
 
-                {/* Income & Expense Category Donuts */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-                  {/* Income Streams */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
-                    <h3 className="text-sm sm:text-base font-black text-emerald-400">Income Streams</h3>
-                    <div className="h-[180px] sm:h-[200px] w-full relative flex items-center justify-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <h3 className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400">Income Streams</h3>
+                    <div className="h-[175px] sm:h-[200px] w-full relative flex items-center justify-center">
                       {isMounted && financeAnalytics.incomePieData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
@@ -1309,27 +1344,26 @@ export default function ClubAnalyticsPage() {
                               nameKey="name"
                               cx="50%"
                               cy="50%"
-                              innerRadius={45}
-                              outerRadius={68}
+                              innerRadius={44}
+                              outerRadius={66}
                               paddingAngle={4}
                             >
                               {financeAnalytics.incomePieData.map((_, index) => (
-                                <Cell key={`inc-cell-${index}`} fill={CHART_PALETTE[index % CHART_PALETTE.length]} stroke="rgba(0,0,0,0.5)" strokeWidth={2} />
+                                <Cell key={`inc-cell-${index}`} fill={CHART_PALETTE[index % CHART_PALETTE.length]} stroke="var(--athlon-card)" strokeWidth={2} />
                               ))}
                             </Pie>
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => formatCurrency(v)} />} />
                           </RechartsPieChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="text-xs text-foreground/40">No income categories.</div>
+                        <div className="text-xs text-muted-foreground">No income categories.</div>
                       )}
                     </div>
                   </div>
 
-                  {/* Expense Breakdown */}
-                  <div className="bg-surface/90 border border-white/10 p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-3 shadow-xl">
-                    <h3 className="text-sm sm:text-base font-black text-rose-400">Expense Allocation</h3>
-                    <div className="h-[180px] sm:h-[200px] w-full relative flex items-center justify-center">
+                  <div className="border p-4 sm:p-5 rounded-[22px] space-y-3 shadow-xs" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                    <h3 className="text-sm sm:text-base font-black text-rose-600 dark:text-rose-400">Expense Allocation</h3>
+                    <div className="h-[175px] sm:h-[200px] w-full relative flex items-center justify-center">
                       {isMounted && financeAnalytics.expensePieData.length > 0 ? (
                         <ResponsiveContainer width="100%" height="100%">
                           <RechartsPieChart>
@@ -1339,19 +1373,19 @@ export default function ClubAnalyticsPage() {
                               nameKey="name"
                               cx="50%"
                               cy="50%"
-                              innerRadius={45}
-                              outerRadius={68}
+                              innerRadius={44}
+                              outerRadius={66}
                               paddingAngle={4}
                             >
                               {financeAnalytics.expensePieData.map((_, index) => (
-                                <Cell key={`exp-cell-${index}`} fill={CHART_PALETTE[(index + 3) % CHART_PALETTE.length]} stroke="rgba(0,0,0,0.5)" strokeWidth={2} />
+                                <Cell key={`exp-cell-${index}`} fill={CHART_PALETTE[(index + 3) % CHART_PALETTE.length]} stroke="var(--athlon-card)" strokeWidth={2} />
                               ))}
                             </Pie>
                             <Tooltip content={<CustomChartTooltip formatter={(v: number) => formatCurrency(v)} />} />
                           </RechartsPieChart>
                         </ResponsiveContainer>
                       ) : (
-                        <div className="text-xs text-foreground/40">No expense categories.</div>
+                        <div className="text-xs text-muted-foreground">No expense categories.</div>
                       )}
                     </div>
                   </div>

@@ -1008,11 +1008,13 @@ export default function PersonalHomePage() {
       uuid: playerStats?.uuid || userUuid || '',
       sportName: playerStats?.sportName || 'Badminton',
       ...(playerStats || {}),
+      verificationStatus: playerStats?.verificationStatus || 'UNVERIFIED',
+      careerHighlights: playerStats?.careerHighlights || '',
       totalMatches,
       matchesWon,
       matchesLost: Math.max(0, totalMatches - matchesWon),
       winRate,
-    };
+    } as SportsProfileResponse;
   }, [rawUserMatches, umpireRegistrations, playerStats, userId, userUuid, displayName]);
 
   const pendingLineups = rawUserMatches.filter((m) => m.status === 'WAITING_FOR_LINEUPS');

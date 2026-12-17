@@ -129,7 +129,7 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
         const v = venuesRes.value.data[0];
         setVenue(v);
         try {
-          const bkRes = await bookingApi.getVenueBookings(v.venueId);
+          const bkRes = await bookingApi.getBookingsByVenue(v.venueId);
           if (bkRes?.success && Array.isArray(bkRes.data)) {
             setBookings(bkRes.data);
           } else {
@@ -368,11 +368,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
         <div className="grid grid-cols-4 divide-x divide-border/70 border-t border-border/70 bg-surface/55">
           <div className="py-2.5 sm:py-3 px-1.5 sm:px-3 text-center">
             <div
-              className={`text-[13px] sm:text-lg font-black leading-none tabular-nums truncate ${
-                metrics.netCashflow >= 0
-                  ? 'text-foreground'
-                  : 'text-rose-600 dark:text-rose-400'
-              }`}
+              className={`text-[13px] sm:text-lg font-black leading-none tabular-nums truncate ${metrics.netCashflow >= 0
+                ? 'text-foreground'
+                : 'text-rose-600 dark:text-rose-400'
+                }`}
             >
               {metrics.netCashflow < 0 ? '-' : ''}₹{Math.abs(metrics.netCashflow).toLocaleString('en-IN')}
             </div>
@@ -415,20 +414,18 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
         <button
           type="button"
           onClick={() => setActiveTab('settlements')}
-          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-            activeTab === 'settlements'
-              ? 'bg-primary text-primary-foreground shadow-xs'
-              : 'text-foreground/60 hover:text-foreground'
-          }`}
+          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === 'settlements'
+            ? 'bg-primary text-primary-foreground shadow-xs'
+            : 'text-foreground/60 hover:text-foreground'
+            }`}
         >
           <CreditCard className="w-3.5 h-3.5 shrink-0" />
           <span>Booking Fees</span>
           <span
-            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
-              activeTab === 'settlements'
-                ? 'bg-primary-foreground/20 text-primary-foreground'
-                : 'bg-foreground/10 text-foreground/60'
-            }`}
+            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${activeTab === 'settlements'
+              ? 'bg-primary-foreground/20 text-primary-foreground'
+              : 'bg-foreground/10 text-foreground/60'
+              }`}
           >
             {metrics.activeBookingsCount}
           </span>
@@ -437,20 +434,18 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
         <button
           type="button"
           onClick={() => setActiveTab('ledger')}
-          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-            activeTab === 'ledger'
-              ? 'bg-primary text-primary-foreground shadow-xs'
-              : 'text-foreground/60 hover:text-foreground'
-          }`}
+          className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${activeTab === 'ledger'
+            ? 'bg-primary text-primary-foreground shadow-xs'
+            : 'text-foreground/60 hover:text-foreground'
+            }`}
         >
           <Receipt className="w-3.5 h-3.5 shrink-0" />
           <span>Ops Ledger</span>
           <span
-            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
-              activeTab === 'ledger'
-                ? 'bg-primary-foreground/20 text-primary-foreground'
-                : 'bg-foreground/10 text-foreground/60'
-            }`}
+            className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${activeTab === 'ledger'
+              ? 'bg-primary-foreground/20 text-primary-foreground'
+              : 'bg-foreground/10 text-foreground/60'
+              }`}
           >
             {ledgerEntries.length}
           </span>
@@ -496,17 +491,15 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                   key={f.id}
                   type="button"
                   onClick={() => setSettlementFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                      : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${isActive
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
+                    }`}
                 >
                   <span>{f.label}</span>
                   <span
-                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
-                      isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
-                    }`}
+                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                      }`}
                   >
                     {f.count}
                   </span>
@@ -527,11 +520,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                   key={f.id}
                   type="button"
                   onClick={() => setLedgerTypeFilter(f.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                      : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 cursor-pointer ${isActive
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'border-border/80 bg-surface text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   {f.label}
                 </button>
@@ -591,11 +583,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                       </div>
 
                       <span
-                        className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider shrink-0 ${
-                          isPaid
-                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                            : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
-                        }`}
+                        className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase tracking-wider shrink-0 ${isPaid
+                          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                          : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                          }`}
                       >
                         {b.paymentStatus}
                       </span>
@@ -683,11 +674,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                 <div className="p-4 flex items-start justify-between gap-3">
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-                        isIncome
-                          ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
-                      }`}
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${isIncome
+                        ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                        : 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
+                        }`}
                     >
                       {isIncome ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
                     </div>
@@ -716,11 +706,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
 
                   <div className="flex flex-col items-end gap-1.5 shrink-0">
                     <span
-                      className={`text-base font-black font-mono ${
-                        isIncome
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
-                      }`}
+                      className={`text-base font-black font-mono ${isIncome
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                        }`}
                     >
                       {isIncome ? '+' : '-'}₹{Number(entry.amount).toLocaleString('en-IN')}
                     </span>
@@ -775,11 +764,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                     setEntryType('EXPENSE');
                     setCategory(VENUE_EXPENSE_CATEGORIES[0].id);
                   }}
-                  className={`py-2 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                    entryType === 'EXPENSE'
-                      ? 'bg-rose-500 text-white shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`py-2 rounded-lg text-xs font-black transition-all cursor-pointer ${entryType === 'EXPENSE'
+                    ? 'bg-rose-500 text-white shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   Expense
                 </button>
@@ -789,11 +777,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                     setEntryType('INCOME');
                     setCategory(VENUE_INCOME_CATEGORIES[0].id);
                   }}
-                  className={`py-2 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                    entryType === 'INCOME'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                  className={`py-2 rounded-lg text-xs font-black transition-all cursor-pointer ${entryType === 'INCOME'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground'
+                    }`}
                 >
                   Other Income
                 </button>
@@ -847,11 +834,10 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
                       key={cat.id}
                       type="button"
                       onClick={() => setCategory(cat.id)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1 cursor-pointer ${
-                        category === cat.id
-                          ? 'bg-primary text-primary-foreground border-primary font-black'
-                          : 'bg-surface border-border/70 text-foreground/75 hover:text-foreground'
-                      }`}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all flex items-center gap-1 cursor-pointer ${category === cat.id
+                        ? 'bg-primary text-primary-foreground border-primary font-black'
+                        : 'bg-surface border-border/70 text-foreground/75 hover:text-foreground'
+                        }`}
                     >
                       <span>{cat.icon}</span>
                       <span>{cat.label}</span>
