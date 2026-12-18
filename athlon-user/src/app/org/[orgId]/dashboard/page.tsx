@@ -3442,49 +3442,102 @@ export default function OrganizationDashboard() {
               </div>
 
               {venueBookings.length > 0 ? (
-                <div className="space-y-2">
-                  {venueBookings.slice(0, 5).map((b, idx) => (
-                    <div
-                      key={b.bookingUuid || idx}
-                      className="p-3 rounded-xl border bg-card flex items-center justify-between gap-2.5 shadow-sm"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-foreground truncate">{b.guestName || 'Walk-in Player'}</span>
-                          <span className={`px-1.5 py-0.2 rounded text-[8.5px] font-black uppercase tracking-wider border ${b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
-                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                            : b.bookingStatus === 'HELD'
-                              ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
-                              : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
-                            }`}>
-                            {b.bookingStatus}
+                <div
+                  className="rounded-[20px] border shadow-xs overflow-hidden divide-y divide-border/60"
+                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                >
+                  {venueBookings.slice(0, 5).map((b, idx) => {
+                    const guest = b.guestName || 'Walk-in Player';
+                    const initials = guest
+                      .split(/\s+/)
+                      .map((w: string) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase();
+
+                    const formatShortTime = (t?: string) => {
+                      if (!t) return '';
+                      const [hStr, mStr] = t.split(':');
+                      let h = parseInt(hStr, 10);
+                      if (isNaN(h)) return t.substring(0, 5);
+                      const ampm = h >= 12 ? 'PM' : 'AM';
+                      h = h % 12 || 12;
+                      return `${h}:${(mStr || '00').slice(0, 2)} ${ampm}`;
+                    };
+
+                    const formatShortDate = (d?: string) => {
+                      if (!d) return '';
+                      const parsed = new Date(`${d}T00:00:00`);
+                      if (isNaN(parsed.getTime())) return d;
+                      return parsed.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+                    };
+
+                    const payStatus = String(b.paymentStatus || 'UNPAID').toUpperCase();
+                    const payBadgeClass =
+                      payStatus === 'PAID'
+                        ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                        : payStatus === 'PARTIAL'
+                          ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25'
+                          : payStatus === 'REFUNDED' || payStatus === 'FAILED'
+                            ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                            : 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25';
+
+                    return (
+                      <Link
+                        key={b.bookingUuid || idx}
+                        href={`/org/${org.id}/venue/bookings`}
+                        className="p-3.5 flex items-center justify-between gap-2.5 hover:bg-surface/70 active:bg-surface transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <div className="w-9 h-9 rounded-xl bg-primary/12 border border-primary/20 text-primary flex items-center justify-center text-[11px] font-black shrink-0">
+                            {initials || 'WP'}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-xs font-black text-foreground truncate">{guest}</span>
+                              <span
+                                className={`px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider border shrink-0 ${
+                                  b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
+                                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                    : b.bookingStatus === 'HELD'
+                                      ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                                      : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                                }`}
+                              >
+                                {b.bookingStatus}
+                              </span>
+                            </div>
+                            <p className="text-[10.5px] text-muted-foreground font-semibold mt-0.5 truncate">
+                              {b.facilityName || 'Court'} · {formatShortDate(b.bookingDate)} · {formatShortTime(b.startTime)} – {formatShortTime(b.endTime)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                          <span className="text-xs font-black text-foreground font-mono leading-none">
+                            ₹{Number(b.totalAmount || 0).toLocaleString('en-IN')}
+                          </span>
+                          <span className={`px-1.5 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider border leading-none ${payBadgeClass}`}>
+                            {payStatus}
                           </span>
                         </div>
-                        <p className="text-[9.5px] text-foreground/50 mt-0.5 flex items-center gap-1">
-                          <span>{b.facilityName || 'Court'}</span>
-                          <span>•</span>
-                          <span>{b.bookingDate} ({b.startTime?.substring(0, 5)} - {b.endTime?.substring(0, 5)})</span>
-                        </p>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <span className="text-xs font-black text-foreground block font-mono">₹{Number(b.totalAmount || 0).toLocaleString()}</span>
-                        <span className="text-[8.5px] font-bold text-emerald-500 block uppercase">{b.paymentStatus}</span>
-                      </div>
-                    </div>
-                  ))}
+                      </Link>
+                    );
+                  })}
                 </div>
               ) : (
                 <div
-                  className="p-4 rounded-xl border text-center space-y-1.5"
+                  className="p-5 rounded-[20px] border text-center space-y-2 shadow-xs"
                   style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
                 >
-                  <Calendar className="w-5 h-5 text-foreground/30 mx-auto" />
-                  <p className="text-xs font-bold text-foreground/70">No bookings recorded yet</p>
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <p className="text-xs font-bold text-foreground/80">No bookings recorded yet</p>
                   <Link
                     href={`/org/${org.id}/venue/calendar`}
-                    className="text-[11px] font-bold text-primary hover:underline inline-block"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary/12 text-primary text-[11px] font-black border border-primary/25"
                   >
                     + Book Counter Walk-in
                   </Link>
@@ -3512,27 +3565,143 @@ export default function OrganizationDashboard() {
                 </Link>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                {venueFacilities.map((fac) => (
-                  <div
-                    key={fac.facilityUuid}
-                    className="p-3 rounded-xl border bg-card flex flex-col justify-between gap-2 shadow-sm"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[8.5px] font-black uppercase text-primary tracking-wider">{fac.sports?.[0]?.sportName || fac.facilityType}</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                      </div>
-                      <h4 className="text-xs font-black text-foreground truncate">{fac.name}</h4>
-                      <p className="text-[9.5px] text-foreground/50">{fac.surfaceType || 'Synthetic'} • {fac.facilityType}</p>
-                    </div>
-                    <div className="flex items-center justify-between pt-1.5 border-t text-[9.5px] font-bold" style={{ borderColor: 'var(--athlon-border)' }}>
-                      <span className="text-foreground/60">Base</span>
-                      <span className="text-primary font-mono font-bold">₹{fac.pricingRules?.[0]?.price ?? 500}/hr</span>
-                    </div>
-                  </div>
-                ))}
+              <div className={venueFacilities.length === 1 ? 'grid grid-cols-1 gap-2.5' : 'grid grid-cols-2 gap-2.5'}>
+                {venueFacilities.map((fac) => {
+                  const sportName = fac.sports?.[0]?.sportName || fac.facilityType || 'Sport';
+                  const normalizedSport = String(sportName).toLowerCase();
+                  const sport3DImage = normalizedSport.includes('badminton')
+                    ? '/images/practice-sports/badminton.jpg?v=4'
+                    : normalizedSport.includes('cricket')
+                      ? '/images/practice-sports/cricket.jpg?v=2'
+                      : normalizedSport.includes('football') || normalizedSport.includes('soccer')
+                        ? '/images/practice-sports/football.jpg?v=2'
+                        : normalizedSport.includes('volleyball')
+                          ? '/images/practice-sports/volleyball.jpg?v=2'
+                          : null;
+                  const surfaceLabel = (fac.surfaceType || 'Synthetic')
+                    .toLowerCase()
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, (c: string) => c.toUpperCase());
+                  const typeLabel = (fac.facilityType || 'Court')
+                    .toLowerCase()
+                    .replace(/_/g, ' ')
+                    .replace(/\b\w/g, (c: string) => c.toUpperCase());
+                  const basePrice = fac.pricingRules?.[0]?.price ?? 500;
+                  const isSingle = venueFacilities.length === 1;
+
+                  return (
+                    <Link
+                      key={fac.facilityUuid}
+                      href={`/org/${org.id}/venue/facilities`}
+                      className="group relative rounded-[20px] border overflow-hidden shadow-xs hover:shadow-md hover:border-primary/45 transition-all active:scale-[0.985] block"
+                      style={{
+                        backgroundColor: 'var(--athlon-card)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      {/* Subtle Theme Corner Glow */}
+                      <div
+                        className="absolute -top-8 -right-8 w-20 h-20 rounded-full opacity-12 blur-2xl pointer-events-none group-hover:opacity-25 transition-opacity"
+                        style={{ backgroundColor: 'var(--athlon-primary)' }}
+                      />
+
+                      {isSingle ? (
+                        /* Single Facility: Sleek Full-Width Horizontal Card */
+                        <div className="relative z-10 p-3.5 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-12 h-12 rounded-2xl p-[3px] bg-white dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] shadow-sm shrink-0">
+                              <div className="w-full h-full rounded-[13px] overflow-hidden bg-primary/10 flex items-center justify-center">
+                                {sport3DImage ? (
+                                  <img
+                                    src={sport3DImage}
+                                    alt={sportName}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <Building className="w-5 h-5 text-primary" />
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/20">
+                                  {sportName}
+                                </span>
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                  Active
+                                </span>
+                              </div>
+                              <h4 className="text-sm font-black text-foreground tracking-tight truncate mt-1">
+                                {fac.name}
+                              </h4>
+                              <p className="text-[11px] font-semibold text-muted-foreground truncate">
+                                {surfaceLabel} · {typeLabel}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0 pl-2 border-l border-border/60">
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Base Rate
+                            </div>
+                            <div className="flex items-baseline justify-end gap-0.5 mt-0.5">
+                              <span className="text-base font-mono font-black text-primary leading-none">
+                                ₹{basePrice}
+                              </span>
+                              <span className="text-[10px] font-semibold text-muted-foreground">/hr</span>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        /* Multi-Facility: Compact 2-Column Card */
+                        <div className="relative z-10 flex flex-col justify-between h-full">
+                          <div className="p-3 space-y-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="w-9 h-9 rounded-xl p-[2.5px] bg-white dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] shadow-xs shrink-0">
+                                <div className="w-full h-full rounded-[9px] overflow-hidden bg-primary/10 flex items-center justify-center">
+                                  {sport3DImage ? (
+                                    <img
+                                      src={sport3DImage}
+                                      alt={sportName}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <Building className="w-4 h-4 text-primary" />
+                                  )}
+                                </div>
+                              </div>
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                Active
+                              </span>
+                            </div>
+
+                            <div className="min-w-0">
+                              <span className="text-[9px] font-black uppercase tracking-wider text-primary block truncate">
+                                {sportName}
+                              </span>
+                              <h4 className="text-xs font-black text-foreground truncate leading-tight mt-0.5">
+                                {fac.name}
+                              </h4>
+                              <p className="text-[10px] font-semibold text-muted-foreground truncate mt-0.5">
+                                {surfaceLabel} · {typeLabel}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="px-3 py-2 border-t border-border/60 bg-surface/55 flex items-center justify-between">
+                            <span className="text-[9.5px] font-bold text-muted-foreground">Base</span>
+                            <span className="text-xs font-mono font-black text-primary">
+                              ₹{basePrice}<span className="text-[9.5px] font-semibold text-muted-foreground">/hr</span>
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           </div>

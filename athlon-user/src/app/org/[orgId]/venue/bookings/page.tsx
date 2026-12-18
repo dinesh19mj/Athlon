@@ -468,17 +468,15 @@ export default function VenueBookingsPage() {
                 <button
                   key={st.id}
                   onClick={() => setStatusFilter(st.id)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${
-                    isActive
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${isActive
                       ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                       : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
-                  }`}
+                    }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${
-                      isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
-                    }`}
+                    className={`text-[9.5px] px-1.5 py-0.5 rounded-full font-mono font-bold leading-none ${isActive ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                      }`}
                   >
                     {st.count}
                   </span>
@@ -610,11 +608,10 @@ export default function VenueBookingsPage() {
                         ₹{b.totalAmount}
                       </span>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border ${
-                          isPaid
+                        className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border ${isPaid
                             ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
                             : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
-                        }`}
+                          }`}
                       >
                         {b.paymentStatus}
                       </span>
@@ -715,9 +712,8 @@ export default function VenueBookingsPage() {
               {/* Refresh Button */}
               <button
                 onClick={handleRefresh}
-                className={`p-3 rounded-2xl border bg-surface/90 text-foreground/80 hover:text-foreground active:scale-95 transition-all ${
-                  refreshing ? 'animate-spin text-primary border-primary/50' : 'border-border hover:border-primary/40'
-                }`}
+                className={`p-3 rounded-2xl border bg-surface/90 text-foreground/80 hover:text-foreground active:scale-95 transition-all ${refreshing ? 'animate-spin text-primary border-primary/50' : 'border-border hover:border-primary/40'
+                  }`}
                 title="Refresh Bookings Ledger"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -910,17 +906,15 @@ export default function VenueBookingsPage() {
                 <button
                   key={st.id}
                   onClick={() => setStatusFilter(st.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 border ${
-                    statusFilter === st.id
+                  className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all flex items-center gap-1.5 shrink-0 border ${statusFilter === st.id
                       ? 'bg-primary text-black border-primary shadow-md shadow-primary/20 scale-[1.02]'
                       : 'bg-surface border-border text-foreground/70 hover:text-foreground hover:border-primary/40'
-                  }`}
+                    }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-md ${
-                      statusFilter === st.id ? 'bg-black/20 text-black' : 'bg-background text-foreground/50'
-                    }`}
+                    className={`text-[10px] px-1.5 py-0.2 rounded-md ${statusFilter === st.id ? 'bg-black/20 text-black' : 'bg-background text-foreground/50'
+                      }`}
                   >
                     {st.count}
                   </span>
@@ -961,11 +955,10 @@ export default function VenueBookingsPage() {
                   <button
                     key={pm.id}
                     onClick={() => setDesktopPaymentFilter(pm.id)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-                      desktopPaymentFilter === pm.id
+                    className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${desktopPaymentFilter === pm.id
                         ? 'bg-surface text-foreground font-black shadow-sm'
                         : 'text-foreground/50 hover:text-foreground'
-                    }`}
+                      }`}
                   >
                     {pm.label}
                   </button>
@@ -985,11 +978,10 @@ export default function VenueBookingsPage() {
                   <button
                     key={df.id}
                     onClick={() => setDesktopDateFilter(df.id)}
-                    className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
-                      desktopDateFilter === df.id
+                    className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${desktopDateFilter === df.id
                         ? 'bg-surface text-foreground font-black shadow-sm'
                         : 'text-foreground/50 hover:text-foreground'
-                    }`}
+                      }`}
                   >
                     {df.label}
                   </button>
@@ -1175,11 +1167,10 @@ export default function VenueBookingsPage() {
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span
-                                className={`text-[10px] font-black px-2 py-0.5 rounded-md ${
-                                  b.paymentStatus === 'PAID'
+                                className={`text-[10px] font-black px-2 py-0.5 rounded-md ${b.paymentStatus === 'PAID'
                                     ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                                     : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                }`}
+                                  }`}
                               >
                                 {b.paymentStatus}
                               </span>
@@ -1257,114 +1248,249 @@ export default function VenueBookingsPage() {
       </div>
 
       {/* Booking Details Drawer / Modal */}
-      {selectedBooking && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card border border-border w-full max-w-xl rounded-3xl p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div>
-                <span className="text-xs font-mono font-bold text-primary">{selectedBooking.bookingNumber}</span>
-                <h3 className="text-lg font-black text-foreground">{selectedBooking.guestName}</h3>
-              </div>
-              <button
-                onClick={() => setSelectedBooking(null)}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
+      {selectedBooking && (() => {
+        const guestName = selectedBooking.guestName || 'Walk-in Player';
+        const initials = guestName
+          .split(/\s+/)
+          .map((w: string) => w[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
 
-            {/* Grid Overview */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-background border border-border space-y-1">
-                <span className="text-muted-foreground">Facility & Sport</span>
-                <div className="font-bold text-foreground">
-                  {selectedBooking.facilityName} • {selectedBooking.sportName || 'Sport'}
-                </div>
-              </div>
+        const format12h = (t?: string) => {
+          if (!t) return '';
+          const [hStr, mStr] = t.split(':');
+          let h = parseInt(hStr, 10);
+          if (isNaN(h)) return t.slice(0, 5);
+          const ampm = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          return `${h}:${(mStr || '00').slice(0, 2)} ${ampm}`;
+        };
 
-              <div className="p-3 rounded-xl bg-background border border-border space-y-1">
-                <span className="text-muted-foreground">Booking Date & Time</span>
-                <div className="font-bold text-foreground">
-                  {selectedBooking.bookingDate} ({selectedBooking.startTime?.slice(0, 5)} - {selectedBooking.endTime?.slice(0, 5)})
-                </div>
-              </div>
+        const formatReadableDate = (d?: string) => {
+          if (!d) return '';
+          const parsed = new Date(`${d}T00:00:00`);
+          if (isNaN(parsed.getTime())) return d;
+          return parsed.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        };
 
-              <div className="p-3 rounded-xl bg-background border border-border space-y-1">
-                <span className="text-muted-foreground">Payment Status</span>
-                <div className="font-bold text-green-400">
-                  {selectedBooking.paymentStatus} (₹{selectedBooking.totalAmount})
-                </div>
-              </div>
+        const formatSource = (src?: string) => {
+          if (!src) return 'Direct';
+          return src
+            .toLowerCase()
+            .replace(/_/g, ' ')
+            .replace(/\b\w/g, (c) => c.toUpperCase());
+        };
 
-              <div className="p-3 rounded-xl bg-background border border-border space-y-1">
-                <span className="text-muted-foreground">Booking Source</span>
-                <div className="font-bold text-primary">
-                  {selectedBooking.bookingSource}
-                </div>
-              </div>
-            </div>
+        const bookingStatus = String(selectedBooking.bookingStatus || 'CONFIRMED').toUpperCase();
+        const statusPillClass =
+          bookingStatus === 'CONFIRMED' || bookingStatus === 'COMPLETED'
+            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+            : bookingStatus === 'CHECKED_IN'
+              ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25'
+              : bookingStatus === 'HELD'
+                ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                : 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25';
 
-            {/* Status Flow Actions */}
-            <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground">Status Transitions</span>
-              <div className="flex flex-wrap items-center gap-2">
-                {selectedBooking.bookingStatus === 'CONFIRMED' && (
-                  <button
-                    onClick={() => handleStatusUpdate('CHECKED_IN')}
-                    className="px-4 py-2 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110"
-                  >
-                    Check In Player
-                  </button>
-                )}
-                {selectedBooking.bookingStatus === 'CHECKED_IN' && (
-                  <button
-                    onClick={() => handleStatusUpdate('COMPLETED')}
-                    className="px-4 py-2 rounded-xl bg-green-500 text-white font-black text-xs hover:bg-green-600"
-                  >
-                    Mark Session Completed
-                  </button>
-                )}
-                {selectedBooking.paymentStatus !== 'PAID' && (
-                  <button
-                    onClick={() => {
-                      setPaymentAmount(selectedBooking.totalAmount);
-                      setIsPaymentModalOpen(true);
-                    }}
-                    className="px-4 py-2 rounded-xl bg-card border border-primary/40 text-primary font-bold text-xs hover:bg-primary/10"
-                  >
-                    Collect / Record Payment
-                  </button>
-                )}
-                {selectedBooking.bookingStatus !== 'CANCELLED' && (
-                  <button
-                    onClick={handleCancelBooking}
-                    className="px-4 py-2 rounded-xl border border-red-500/40 text-red-400 font-bold text-xs hover:bg-red-500/10"
-                  >
-                    Cancel Booking
-                  </button>
-                )}
-              </div>
-            </div>
+        const payStatus = String(selectedBooking.paymentStatus || 'UNPAID').toUpperCase();
+        const payPillClass =
+          payStatus === 'PAID'
+            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+            : payStatus === 'PARTIAL'
+              ? 'bg-sky-500/12 text-sky-600 dark:text-sky-400 border-sky-500/25'
+              : payStatus === 'REFUNDED' || payStatus === 'FAILED'
+                ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400 border-rose-500/25'
+                : 'bg-amber-500/12 text-amber-600 dark:text-amber-400 border-amber-500/25';
 
-            {/* Status History Audit Ledger */}
-            {selectedBooking.statusHistories && selectedBooking.statusHistories.length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-border">
-                <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                  <History className="w-3.5 h-3.5 text-primary" /> Status Audit Trail
-                </span>
-                <div className="space-y-1.5 max-h-36 overflow-y-auto">
-                  {selectedBooking.statusHistories.map((h) => (
-                    <div key={h.id} className="p-2 rounded-lg bg-background border border-border text-[11px] flex items-center justify-between">
-                      <span className="font-bold text-foreground">{h.newStatus}</span>
-                      <span className="text-muted-foreground">{h.reason}</span>
+        const showPaymentBtn = selectedBooking.paymentStatus !== 'PAID';
+        const showCancelBtn = selectedBooking.bookingStatus !== 'CANCELLED';
+
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-4"
+            onClick={() => setSelectedBooking(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-[26px] border shadow-2xl max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="px-5 pt-4 pb-3.5 sm:pt-5 border-b border-border/70 flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-2xl bg-primary/12 border border-primary/25 text-primary flex items-center justify-center text-sm font-black shrink-0">
+                    {initials || 'WP'}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[10px] font-mono font-bold text-primary">
+                        {selectedBooking.bookingNumber}
+                      </span>
+                      <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider border ${statusPillClass}`}>
+                        {bookingStatus.replace(/_/g, ' ')}
+                      </span>
                     </div>
-                  ))}
+                    <h3 className="text-base sm:text-lg font-black text-foreground tracking-tight truncate mt-0.5">
+                      {guestName}
+                    </h3>
+                  </div>
                 </div>
+
+                <button
+                  onClick={() => setSelectedBooking(null)}
+                  className="w-8 h-8 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                  aria-label="Close"
+                >
+                  <XCircle className="w-4 h-4" />
+                </button>
               </div>
-            )}
+
+              <div className="p-5 space-y-4">
+                {/* Unified Booking Pass Summary Card */}
+                <div
+                  className="rounded-2xl border divide-y divide-border/60 overflow-hidden"
+                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                >
+                  {/* Court & Source */}
+                  <div className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Facility &amp; Sport
+                      </div>
+                      <div className="text-xs font-black text-foreground mt-0.5 truncate">
+                        {selectedBooking.facilityName} · {selectedBooking.sportName || 'Sport'}
+                      </div>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20 shrink-0">
+                      {formatSource(selectedBooking.bookingSource)}
+                    </span>
+                  </div>
+
+                  {/* Date & Time */}
+                  <div className="p-3.5 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Date &amp; Slot
+                      </div>
+                      <div className="text-xs font-black text-foreground mt-0.5">
+                        {formatReadableDate(selectedBooking.bookingDate)} · {format12h(selectedBooking.startTime)} – {format12h(selectedBooking.endTime)}
+                      </div>
+                    </div>
+                    <Calendar className="w-4 h-4 text-primary shrink-0" />
+                  </div>
+
+                  {/* Payment Summary */}
+                  <div className="p-3.5 flex items-center justify-between gap-3 bg-card/50">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Payment
+                      </div>
+                      <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider border ${payPillClass}`}>
+                        {payStatus}
+                      </span>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Total
+                      </div>
+                      <div className="text-lg font-mono font-black text-foreground leading-tight">
+                        ₹{Number(selectedBooking.totalAmount || 0).toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Structured Action Buttons */}
+                {(selectedBooking.bookingStatus === 'CONFIRMED' ||
+                  selectedBooking.bookingStatus === 'CHECKED_IN' ||
+                  showPaymentBtn ||
+                  showCancelBtn) && (
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground px-0.5">
+                        Quick Actions
+                      </div>
+
+                      {selectedBooking.bookingStatus === 'CONFIRMED' && (
+                        <button
+                          onClick={() => handleStatusUpdate('CHECKED_IN')}
+                          className="w-full h-11 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-sm shadow-primary/25 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          Check In Player
+                        </button>
+                      )}
+
+                      {selectedBooking.bookingStatus === 'CHECKED_IN' && (
+                        <button
+                          onClick={() => handleStatusUpdate('COMPLETED')}
+                          className="w-full h-11 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-sm shadow-emerald-600/25 hover:bg-emerald-500 active:scale-[0.98] transition-all cursor-pointer"
+                        >
+                          Mark Session Completed
+                        </button>
+                      )}
+
+                      {(showPaymentBtn || showCancelBtn) && (
+                        <div className={`grid gap-2 ${showPaymentBtn && showCancelBtn ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                          {showPaymentBtn && (
+                            <button
+                              onClick={() => {
+                                setPaymentAmount(selectedBooking.totalAmount);
+                                setIsPaymentModalOpen(true);
+                              }}
+                              className="h-10 px-3 rounded-xl bg-primary/12 border border-primary/30 text-primary font-black text-xs hover:bg-primary/20 active:scale-[0.98] transition-all cursor-pointer"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                          {showCancelBtn && (
+                            <button
+                              onClick={handleCancelBooking}
+                              className="h-10 px-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 font-bold text-xs hover:bg-rose-500/20 active:scale-[0.98] transition-all cursor-pointer"
+                            >
+                              Cancel Booking
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                {/* Status History Audit Trail */}
+                {selectedBooking.statusHistories && selectedBooking.statusHistories.length > 0 && (
+                  <div className="space-y-2 pt-3 border-t border-border/70">
+                    <div className="text-[10px] font-black uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <History className="w-3.5 h-3.5 text-primary" /> Status Audit Trail
+                    </div>
+                    <div className="space-y-1.5 max-h-36 overflow-y-auto">
+                      {selectedBooking.statusHistories.map((h) => (
+                        <div
+                          key={h.id}
+                          className="px-3 py-2 rounded-xl border text-[11px] flex items-center justify-between gap-2"
+                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                            <span className="font-black text-foreground uppercase text-[10px] shrink-0">
+                              {String(h.newStatus || '').replace(/_/g, ' ')}
+                            </span>
+                          </div>
+                          <span className="text-muted-foreground text-right truncate">
+                            {String(h.reason || '').replace(/\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/g, (token) =>
+                              token
+                                .toLowerCase()
+                                .replace(/_/g, ' ')
+                                .replace(/\b\w/g, (c) => c.toUpperCase())
+                            )}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Record Payment Sub-Modal */}
       {isPaymentModalOpen && selectedBooking && (
@@ -1398,11 +1524,10 @@ export default function VenueBookingsPage() {
                       key={m}
                       type="button"
                       onClick={() => setPayMethod(m)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                        payMethod === m
+                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${payMethod === m
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border bg-background text-muted-foreground'
-                      }`}
+                        }`}
                     >
                       {m}
                     </button>
@@ -1571,11 +1696,10 @@ export default function VenueBookingsPage() {
                       key={m}
                       type="button"
                       onClick={() => setPaymentMethod(m)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                        paymentMethod === m
+                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${paymentMethod === m
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border bg-background text-muted-foreground'
-                      }`}
+                        }`}
                     >
                       {m}
                     </button>

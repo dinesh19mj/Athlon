@@ -486,13 +486,22 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
           className="relative z-10 max-w-full max-h-full w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.02]"
         />
 
+        {/* Sport Badge (Top-Right of Cover Image) */}
+        <span className="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-card/90 backdrop-blur-md text-primary border border-primary/25 shadow-sm">
+          <span>{primaryEmoji}</span>
+          <span className="truncate max-w-[110px]">{primarySport}</span>
+          {sportsList.length > 1 && (
+            <span className="text-[8.5px] opacity-80">+{sportsList.length - 1}</span>
+          )}
+        </span>
+
         {/* Subtle bottom seam vignette */}
         <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/15 to-transparent pointer-events-none z-10" />
       </div>
 
       {/* ── CARD BODY ── */}
       <div className="px-4 pt-0 pb-3.5 flex-1 flex flex-col gap-3 relative z-20">
-        {/* Identity Header Row (overlapping framed logo + crisp legible name, sport pill & location) */}
+        {/* Identity Header Row (overlapping framed logo + crisp legible name & location) */}
         <div className="flex items-end gap-3 -mt-6">
           <div className="w-12 h-12 rounded-2xl ring-[3px] ring-card border border-border/80 overflow-hidden shadow-md flex items-center justify-center shrink-0 bg-card group-hover:scale-105 transition-transform duration-300">
             {logoUrl ? (
@@ -508,24 +517,13 @@ export const VenueMarketplaceCard: React.FC<VenueMarketplaceCardProps> = ({
           </div>
 
           <div className="min-w-0 flex-1 pt-6">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0 flex-1">
-                <h4 className="text-[15px] sm:text-base font-black text-foreground leading-tight truncate group-hover:text-primary transition-colors tracking-tight">
-                  {name}
-                </h4>
-                <p className="text-[11px] text-foreground/65 font-semibold flex items-center gap-1 mt-0.5 truncate">
-                  <MapPin className="w-3 h-3 text-primary shrink-0" />
-                  <span className="truncate">{locationText}</span>
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 mt-1.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/20 shrink-0">
-                <span>{primaryEmoji}</span>
-                <span className="truncate max-w-[90px]">{primarySport}</span>
-                {sportsList.length > 1 && (
-                  <span className="text-[8.5px] opacity-80">+{sportsList.length - 1}</span>
-                )}
-              </span>
-            </div>
+            <h4 className="text-[15px] sm:text-base font-black text-foreground leading-tight truncate group-hover:text-primary transition-colors tracking-tight">
+              {name}
+            </h4>
+            <p className="text-[11px] text-foreground/65 font-semibold flex items-center gap-1 mt-0.5 truncate">
+              <MapPin className="w-3 h-3 text-primary shrink-0" />
+              <span className="truncate">{locationText}</span>
+            </p>
           </div>
         </div>
 

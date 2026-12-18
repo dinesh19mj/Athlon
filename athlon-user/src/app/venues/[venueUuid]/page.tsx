@@ -375,7 +375,7 @@ export default function VenueBookingDetailPage() {
               setAvailability(res.data);
             }
           })
-          .catch(() => {});
+          .catch(() => { });
 
         if (failedSlots.length > 0) {
           setBookingPartialWarning(
@@ -676,7 +676,7 @@ export default function VenueBookingDetailPage() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-black uppercase tracking-wider text-foreground/70">
-                  1. Select Court / Facility
+                  Select Court / Facility
                 </span>
                 <span className="text-[10px] font-bold text-primary font-mono">
                   {facilities.length} available
@@ -707,11 +707,10 @@ export default function VenueBookingDetailPage() {
                         key={fac.facilityId}
                         type="button"
                         onClick={() => handleFacilityChange(fac)}
-                        className={`text-left rounded-xl sm:rounded-2xl border p-2.5 sm:p-3 transition-all cursor-pointer relative overflow-hidden ${
-                          isChosen
-                            ? 'border-primary shadow-md shadow-primary/20 ring-1 ring-primary text-foreground'
-                            : 'text-foreground/80 hover:border-primary/40'
-                        }`}
+                        className={`text-left rounded-xl sm:rounded-2xl border p-2.5 sm:p-3 transition-all cursor-pointer relative overflow-hidden ${isChosen
+                          ? 'border-primary shadow-md shadow-primary/20 ring-1 ring-primary text-foreground'
+                          : 'text-foreground/80 hover:border-primary/40'
+                          }`}
                         style={{
                           backgroundColor: isChosen ? 'var(--athlon-primary-soft)' : 'var(--athlon-surface)',
                           borderColor: isChosen ? 'var(--athlon-primary)' : 'var(--athlon-border)',
@@ -758,11 +757,10 @@ export default function VenueBookingDetailPage() {
                         setSelectedDate(d.dateStr);
                         setSelectedSlots([]);
                       }}
-                      className={`flex flex-col items-center justify-center min-w-[54px] py-2 px-1 rounded-xl border transition-all text-center shrink-0 cursor-pointer ${
-                        isDateSelected
-                          ? 'bg-primary text-primary-foreground border-primary font-black shadow-sm scale-[1.02]'
-                          : 'text-foreground/80 hover:bg-foreground/5 font-semibold'
-                      }`}
+                      className={`flex flex-col items-center justify-center min-w-[54px] py-2 px-1 rounded-xl border transition-all text-center shrink-0 cursor-pointer ${isDateSelected
+                        ? 'bg-primary text-primary-foreground border-primary font-black shadow-sm scale-[1.02]'
+                        : 'text-foreground/80 hover:bg-foreground/5 font-semibold'
+                        }`}
                       style={{
                         backgroundColor: isDateSelected ? undefined : 'var(--athlon-surface)',
                         borderColor: isDateSelected ? undefined : 'var(--athlon-border)',
@@ -795,7 +793,7 @@ export default function VenueBookingDetailPage() {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                      2. Choose Slots
+                      Choose Slots
                     </h3>
                     <span className="text-[9px] font-bold text-foreground/50">
                       (Select multiple)
@@ -833,11 +831,10 @@ export default function VenueBookingDetailPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => setTimeFilter(tab.id)}
-                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all shrink-0 cursor-pointer ${
-                        isActive
-                          ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black'
-                          : 'text-foreground/75 hover:bg-foreground/5'
-                      }`}
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all shrink-0 cursor-pointer ${isActive
+                        ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black'
+                        : 'text-foreground/75 hover:bg-foreground/5'
+                        }`}
                       style={{
                         backgroundColor: isActive ? undefined : 'var(--athlon-card)',
                         borderColor: isActive ? undefined : 'var(--athlon-border)',
@@ -846,9 +843,8 @@ export default function VenueBookingDetailPage() {
                       <Icon className="w-3 h-3" />
                       <span>{tab.label}</span>
                       <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                          isActive ? 'bg-black/20 dark:bg-black/25 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
-                        }`}
+                        className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${isActive ? 'bg-black/20 dark:bg-black/25 text-primary-foreground' : 'bg-foreground/10 text-foreground/60'
+                          }`}
                       >
                         {tab.count}
                       </span>
@@ -891,13 +887,12 @@ export default function VenueBookingDetailPage() {
                         type="button"
                         disabled={!slot.isAvailable}
                         onClick={() => handleToggleSlot(slot)}
-                        className={`p-2 sm:p-2.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer relative ${
-                          !slot.isAvailable
-                            ? 'opacity-30 cursor-not-allowed line-through'
-                            : isSlotChosen
+                        className={`p-2 sm:p-2.5 rounded-xl border flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer relative ${!slot.isAvailable
+                          ? 'opacity-30 cursor-not-allowed line-through'
+                          : isSlotChosen
                             ? 'bg-primary text-primary-foreground font-black border-primary shadow-md shadow-primary/20 scale-[1.02] ring-1 ring-primary'
                             : 'hover:border-primary/50 text-foreground font-semibold'
-                        }`}
+                          }`}
                         style={{
                           backgroundColor: isSlotChosen ? undefined : 'var(--athlon-card)',
                           borderColor: isSlotChosen ? undefined : 'var(--athlon-border)',
@@ -969,12 +964,12 @@ export default function VenueBookingDetailPage() {
             >
               <div className="flex items-center justify-between gap-2 border-b pb-2.5" style={{ borderColor: 'var(--athlon-border)' }}>
                 <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                  3. Player & Contact
+                  Player & Contact
                 </h3>
                 {isLoggedIn && (
                   <span className="text-[9.5px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full flex items-center gap-1">
                     <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                    Prefilled from account
+                    Prefilled
                   </span>
                 )}
               </div>
@@ -1049,11 +1044,10 @@ export default function VenueBookingDetailPage() {
                           value={playerPhone}
                           onChange={(e) => setPlayerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                           placeholder="98765 43210"
-                          className={`w-full pl-16 pr-3 py-2 rounded-xl border text-xs font-medium outline-none transition-all text-foreground ${
-                            playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim())
-                              ? 'border-rose-500 focus:border-rose-500'
-                              : 'focus:border-primary'
-                          }`}
+                          className={`w-full pl-16 pr-3 py-2 rounded-xl border text-xs font-medium outline-none transition-all text-foreground ${playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim())
+                            ? 'border-rose-500 focus:border-rose-500'
+                            : 'focus:border-primary'
+                            }`}
                           style={{
                             backgroundColor: 'var(--athlon-card)',
                             borderColor: playerPhone.length > 0 && !/^[6789]\d{9}$/.test(playerPhone.trim()) ? undefined : 'var(--athlon-border)',
@@ -1105,11 +1099,10 @@ export default function VenueBookingDetailPage() {
                             key={m.id}
                             type="button"
                             onClick={() => setPaymentMethod(m.id)}
-                            className={`p-2 sm:p-2.5 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-1 cursor-pointer ${
-                              isMethodSelected
-                                ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black scale-[1.01]'
-                                : 'text-foreground/75 hover:bg-foreground/5 font-semibold'
-                            }`}
+                            className={`p-2 sm:p-2.5 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-1 cursor-pointer ${isMethodSelected
+                              ? 'bg-primary text-primary-foreground border-primary shadow-sm font-black scale-[1.01]'
+                              : 'text-foreground/75 hover:bg-foreground/5 font-semibold'
+                              }`}
                             style={{
                               backgroundColor: isMethodSelected ? undefined : 'var(--athlon-card)',
                               borderColor: isMethodSelected ? undefined : 'var(--athlon-border)',
@@ -1234,17 +1227,16 @@ export default function VenueBookingDetailPage() {
                 type="button"
                 onClick={handleFloatingBarClick}
                 disabled={isProcessing || selectedSlots.length === 0}
-                className={`py-3 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-black text-xs sm:text-[13px] transition-all flex items-center justify-center gap-2 shrink-0 ${
-                  selectedSlots.length === 0
-                    ? 'border text-foreground/50 cursor-not-allowed'
-                    : 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] cursor-pointer disabled:opacity-50'
-                }`}
+                className={`py-3 px-5 sm:px-6 rounded-xl sm:rounded-2xl font-black text-xs sm:text-[13px] transition-all flex items-center justify-center gap-2 shrink-0 ${selectedSlots.length === 0
+                  ? 'border text-foreground/50 cursor-not-allowed'
+                  : 'bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:scale-[1.02] active:scale-[0.98] cursor-pointer disabled:opacity-50'
+                  }`}
                 style={
                   selectedSlots.length === 0
                     ? {
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }
+                      backgroundColor: 'var(--athlon-surface)',
+                      borderColor: 'var(--athlon-border)',
+                    }
                     : undefined
                 }
               >

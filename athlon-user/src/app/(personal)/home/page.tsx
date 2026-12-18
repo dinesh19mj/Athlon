@@ -1900,95 +1900,101 @@ export default function PersonalHomePage() {
                 </Link>
               </div>
 
-              {/* ── Ultra-Stylish Community Showcase Card ── */}
-              <div
-                className="relative rounded-[22px] border p-4 sm:p-5 overflow-hidden transition-all duration-300 hover:shadow-xl group"
+              {/* ── Theme-Adaptive Spotlight Community Card (Light & Dark + Active Theme Color) ── */}
+              <Link
+                href="/communities"
+                className="block relative rounded-[24px] overflow-hidden border shadow-sm hover:shadow-lg hover:border-primary/45 transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.985] group"
                 style={{
-                  backgroundColor: 'var(--athlon-card)',
+                  background:
+                    'linear-gradient(135deg, var(--athlon-card) 0%, var(--athlon-card) 55%, var(--athlon-primary-soft) 100%)',
                   borderColor: 'var(--athlon-border)',
                 }}
               >
-                {/* Ambient Decorative Glow */}
-                <div className="absolute -top-10 -right-10 w-36 h-36 bg-primary/15 dark:bg-primary/25 rounded-full blur-3xl pointer-events-none group-hover:bg-primary/30 transition-all duration-500" />
+                {/* Luminous Selected-Theme Spotlight Glows */}
+                <div
+                  className="absolute -top-16 -right-12 w-56 h-56 rounded-full opacity-20 dark:opacity-30 blur-3xl pointer-events-none group-hover:opacity-30 dark:group-hover:opacity-45 transition-opacity duration-500"
+                  style={{ backgroundColor: 'var(--athlon-primary)' }}
+                />
+                <div
+                  className="absolute -bottom-20 -left-12 w-44 h-44 rounded-full opacity-10 dark:opacity-15 blur-3xl pointer-events-none"
+                  style={{ backgroundColor: 'var(--athlon-primary)' }}
+                />
 
-                <div className="relative z-10 space-y-3.5">
-                  {/* Header Row: Icon + Title + Live Status */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-surface border border-primary/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300">
-                        <Athlon3DIcon type="members" size={30} active={true} />
+                {/* Subtle Theme-Tinted Dot-Matrix Texture */}
+                <div
+                  className="absolute inset-0 opacity-[0.14] dark:opacity-[0.16] pointer-events-none"
+                  style={{
+                    backgroundImage: 'radial-gradient(circle, var(--athlon-primary) 1px, transparent 1px)',
+                    backgroundSize: '16px 16px',
+                  }}
+                />
+
+                <div className="relative z-10 p-4 sm:p-5 space-y-4">
+                  {/* Asymmetric Split Hero: Editorial Copy + Floating Session Preview Tile */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 text-[9.5px] font-black uppercase tracking-[0.14em] text-primary">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                        <span>Playing Circles</span>
                       </div>
 
-                      <div className="min-w-0">
-                        <h3 className="text-sm sm:text-base font-black text-foreground tracking-tight line-clamp-1 group-hover:text-primary transition-colors">
-                          Local Playing Circles
-                        </h3>
-                        <p className="text-[11px] text-foreground/60 font-medium line-clamp-1">
-                          Let&apos;s Play games
-                        </p>
-                      </div>
+                      <h3 className="text-[20px] sm:text-[22px] font-black tracking-tight leading-[1.1] text-foreground">
+                        Find Your Crew.
+                        <span className="block text-primary">Play Every Week.</span>
+                      </h3>
+
+                      <p className="text-[11px] sm:text-xs text-muted-foreground font-medium leading-snug max-w-[225px]">
+                        Join local sports circles for weekly games, match scores &amp; fair expense splits.
+                      </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/25 shrink-0">
-                      <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                      <span>Active</span>
+                    {/* Floating Theme-Adaptive Session Preview Tile */}
+                    <div
+                      className="shrink-0 w-[108px] rounded-2xl border p-2.5 space-y-2 shadow-md rotate-2 group-hover:rotate-0 transition-transform duration-300 backdrop-blur-md"
+                      style={{
+                        backgroundColor: 'var(--athlon-surface)',
+                        borderColor: 'var(--athlon-border)',
+                      }}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="w-6 h-6 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center text-primary">
+                          <Zap className="w-3.5 h-3.5" />
+                        </span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-primary/15 text-primary border border-primary/25 text-[8px] font-black uppercase tracking-wider">
+                          Live
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-[10.5px] font-black text-foreground leading-tight">
+                          Let&apos;s Play
+                        </div>
+                        <div className="text-[8.5px] text-muted-foreground font-semibold mt-0.5">
+                          1-Tap RSVP
+                        </div>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-border/60 overflow-hidden">
+                        <div className="h-full w-3/4 rounded-full bg-primary" />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bottom Integrated Strip */}
+                  <div className="pt-3 border-t border-border/70 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[10.5px] font-bold text-muted-foreground min-w-0 truncate">
+                      <span>RSVPs</span>
+                      <span className="w-1 h-1 rounded-full bg-primary shrink-0" />
+                      <span>Rankings</span>
+                      <span className="w-1 h-1 rounded-full bg-primary shrink-0" />
+                      <span>Splits</span>
+                    </div>
+
+                    <span className="px-4 py-2 rounded-full bg-primary text-primary-foreground font-black text-xs inline-flex items-center gap-1 shadow-sm shadow-primary/25 group-hover:brightness-110 transition-all shrink-0">
+                      <span>Explore</span>
+                      <ChevronRight className="w-3.5 h-3.5 stroke-[3] group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
-
-                  {/* Feature Highlights: 2-Column Clean Grid */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <div
-                      className="p-2.5 rounded-xl border flex items-center gap-2"
-                      style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <span className="text-sm shrink-0">🏸</span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-black text-foreground truncate">Live RSVPs</p>
-                        <p className="text-[8.5px] text-foreground/50 truncate">Weekly game slots</p>
-                      </div>
-                    </div>
-
-                    <div
-                      className="p-2.5 rounded-xl border flex items-center gap-2"
-                      style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <span className="text-sm shrink-0">📊</span>
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-black text-foreground truncate">Squad Matches</p>
-                        <p className="text-[8.5px] text-foreground/50 truncate">Scorecards &amp; kitty</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Action & Social Proof Bar */}
-                  <div className="pt-2 border-t flex items-center justify-between gap-2" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <div className="flex items-center -space-x-1.5 shrink-0">
-                        <div className="w-6 h-6 rounded-full bg-primary/20 border border-card text-[8px] font-black flex items-center justify-center text-primary">
-                          DK
-                        </div>
-                        <div className="w-6 h-6 rounded-full bg-blue-500/20 border border-card text-[8px] font-black flex items-center justify-center text-blue-400">
-                          AR
-                        </div>
-                        <div className="w-6 h-6 rounded-full bg-amber-500/20 border border-card text-[8px] font-black flex items-center justify-center text-amber-400">
-                          SK
-                        </div>
-                      </div>
-                      <span className="text-[9.5px] font-bold text-foreground/60 truncate">
-                        Players nearby
-                      </span>
-                    </div>
-
-                    <Link
-                      href="/communities"
-                      className="px-3.5 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-black font-black text-xs inline-flex items-center gap-1 transition-all shadow-[0_2px_8px_var(--athlon-primary-glow)] active:scale-95 shrink-0"
-                    >
-                      <span>Explore</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
                 </div>
-              </div>
+              </Link>
             </div>
 
             {/* Finished Match Results */}

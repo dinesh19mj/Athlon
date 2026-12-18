@@ -141,165 +141,187 @@ export default function CommunitiesDirectoryPage() {
   };
 
   return (
-    <div className="min-h-screen pb-24" style={{ backgroundColor: 'var(--athlon-bg)' }}>
-      {/* ─── Compact, Sleek Mobile-First Hero & Header ─── */}
-      <div
-        className="border-b relative overflow-hidden px-4 py-3.5 sm:py-5 sm:px-6 lg:px-8"
-        style={{ borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-background pb-28">
+      <div className="max-w-7xl mx-auto px-3.5 pt-3 sm:px-6 lg:px-8 sm:pt-6 space-y-3.5 sm:space-y-5">
 
-        <div className="max-w-7xl mx-auto relative z-10 space-y-3">
-          {/* Header Top Row: Badge + Compact Title */}
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
-                <Sparkles className="w-2.5 h-2.5" />
-                <span>Play Hub</span>
-              </span>
-              <span className="text-[10px] text-foreground/50 font-semibold truncate hidden xs:inline">
-                • Game Circles
-              </span>
+        {/* ─── Unified Hero Header & Controls Card ─── */}
+        <div
+          className="rounded-[22px] border shadow-xs overflow-hidden relative"
+          style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+        >
+          {/* Ambient Glow */}
+          <div
+            className="absolute -top-12 -right-12 w-44 h-44 rounded-full opacity-15 blur-3xl pointer-events-none"
+            style={{ backgroundColor: 'var(--athlon-primary)' }}
+          />
+
+          {/* Top Title Row */}
+          <div className="relative z-10 px-4 pt-3.5 pb-3 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-primary/12 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-base sm:text-xl font-black text-foreground tracking-tight leading-tight truncate">
+                    Sports Communities
+                  </h1>
+                  {!loading && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-primary/12 text-primary border border-primary/25 shrink-0">
+                      {communities.length}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] sm:text-xs text-muted-foreground font-semibold mt-0.5 leading-snug">
+                  Join local circles, RSVP for games &amp; play together
+                </p>
+              </div>
             </div>
-            <h1 className="text-base sm:text-xl font-black text-foreground tracking-tight truncate leading-tight">
-              Sports Communities
-            </h1>
+
+            <button
+              onClick={() => {
+                if (!isAuthenticated) {
+                  router.push('/login?redirect=/communities');
+                  return;
+                }
+                setShowCreateModal(true);
+              }}
+              className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs shadow-sm shadow-primary/25 hover:brightness-110 active:scale-95 transition-all shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Create Circle</span>
+            </button>
           </div>
 
-          <p className="text-[11px] sm:text-xs text-foreground/60 font-medium leading-relaxed max-w-xl line-clamp-2">
-            Join active local groups, RSVP for weekly &quot;Let&apos;s Play&quot; sessions, and build your sports circle.
-          </p>
+          {/* Controls Strip: Cleanly Stacked on Mobile, Inline on Desktop */}
+          <div className="relative z-10 px-3.5 py-2.5 sm:px-5 sm:py-3 border-t border-border/70 bg-surface/55 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            {/* 2-Column Segmented Switcher */}
+            <div
+              className="grid grid-cols-2 sm:inline-flex items-center p-1 rounded-xl border bg-background/70 shrink-0"
+              style={{ borderColor: 'var(--athlon-border)' }}
+            >
+              <button
+                onClick={() => setActiveTab('DISCOVER')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  activeTab === 'DISCOVER'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-foreground/70 hover:text-foreground'
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>Explore</span>
+              </button>
+              <button
+                onClick={() => setActiveTab('MY_COMMUNITIES')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  activeTab === 'MY_COMMUNITIES'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-foreground/70 hover:text-foreground'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>My Circles</span>
+              </button>
+            </div>
 
-          {/* ─── Modern Mobile Tabs & Search Dock ─── */}
-          <div className="space-y-2 pt-0.5">
-            <div className="flex items-center gap-2">
-              {/* Segmented Switcher */}
+            {/* Full-Width Search Bar (Zero Squishing on Mobile) */}
+            <form onSubmit={handleSearchSubmit} className="flex-1 min-w-0">
               <div
-                className="flex items-center p-0.5 rounded-xl border bg-surface shrink-0"
+                className="flex items-center h-9 px-3 rounded-xl border bg-card transition-all focus-within:border-primary gap-2"
                 style={{ borderColor: 'var(--athlon-border)' }}
               >
-                <button
-                  onClick={() => setActiveTab('DISCOVER')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 ${
-                    activeTab === 'DISCOVER'
-                      ? 'bg-primary text-black shadow-sm'
-                      : 'text-foreground/70 hover:text-foreground'
-                  }`}
-                >
-                  <Compass className="w-3 h-3" />
-                  <span>Explore</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab('MY_COMMUNITIES')}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-black transition-all cursor-pointer flex items-center gap-1 ${
-                    activeTab === 'MY_COMMUNITIES'
-                      ? 'bg-primary text-black shadow-sm'
-                      : 'text-foreground/70 hover:text-foreground'
-                  }`}
-                >
-                  <Users className="w-3 h-3" />
-                  <span>My Circles</span>
-                </button>
-              </div>
-
-              {/* Integrated Search Bar */}
-              <form onSubmit={handleSearchSubmit} className="flex-1 min-w-0">
-                <div
-                  className="flex items-center px-2.5 py-1.5 rounded-xl border bg-card transition-all focus-within:ring-1 focus-within:ring-primary"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <Search className="w-3.5 h-3.5 text-foreground/40 mr-1.5 shrink-0" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search name or city..."
-                    className="w-full bg-transparent text-[11px] sm:text-xs text-foreground placeholder:text-foreground/40 focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        fetchCommunities();
-                      }}
-                      className="p-0.5 text-foreground/40 hover:text-foreground mr-1 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
+                <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search circles by name or city..."
+                  className="w-full min-w-0 bg-transparent text-xs font-medium text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
+                />
+                {searchQuery && (
                   <button
-                    type="submit"
-                    className="px-2 py-0.5 rounded-lg bg-primary/20 hover:bg-primary/30 text-primary text-[10px] font-black tracking-wide shrink-0 transition-colors"
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      fetchCommunities();
+                    }}
+                    className="p-0.5 text-muted-foreground hover:text-foreground shrink-0 cursor-pointer"
                   >
-                    Search
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                </div>
-              </form>
-            </div>
-
-            {/* Sport Category Horizontal Scroll Chips */}
-            {activeTab === 'DISCOVER' && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
-                {POPULAR_SPORTS.map((sport) => {
-                  const isSelected = selectedSport === sport.name;
-                  return (
-                    <button
-                      key={sport.name}
-                      onClick={() => setSelectedSport(sport.name)}
-                      className={`px-2.5 py-1 rounded-full text-[10.5px] font-extrabold whitespace-nowrap transition-all border cursor-pointer active:scale-95 flex items-center gap-1 shrink-0 ${
-                        isSelected
-                          ? 'bg-primary text-black border-primary shadow-sm font-black'
-                          : 'bg-card text-foreground/75 hover:text-foreground hover:bg-surface border-border'
-                      }`}
-                      style={{
-                        borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                      }}
-                    >
-                      <span>{sport.emoji}</span>
-                      <span>{sport.name}</span>
-                    </button>
-                  );
-                })}
+                )}
+                <button
+                  type="submit"
+                  className="px-2.5 py-1 rounded-lg bg-primary/12 hover:bg-primary/20 text-primary text-[11px] font-black shrink-0 transition-colors cursor-pointer"
+                >
+                  Search
+                </button>
               </div>
-            )}
+            </form>
           </div>
         </div>
-      </div>
 
-      {/* ─── Communities Cards Grid ─── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        {/* ─── Sport Category Horizontal Filter Pills ─── */}
+        {activeTab === 'DISCOVER' && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+            {POPULAR_SPORTS.map((sport) => {
+              const isSelected = selectedSport === sport.name;
+              return (
+                <button
+                  key={sport.name}
+                  onClick={() => setSelectedSport(sport.name)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border cursor-pointer active:scale-95 flex items-center gap-1.5 shrink-0 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs font-black'
+                      : 'bg-card text-foreground/75 hover:text-foreground hover:border-primary/40 border-border/80'
+                  }`}
+                >
+                  <span>{sport.emoji}</span>
+                  <span>{sport.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ─── Communities Cards Grid ─── */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
               <div
                 key={i}
-                className="h-36 rounded-2xl bg-surface animate-pulse border"
+                className="h-36 rounded-[22px] bg-card animate-pulse border"
                 style={{ borderColor: 'var(--athlon-border)' }}
               />
             ))}
           </div>
         ) : communities.length === 0 ? (
           <div
-            className="py-12 text-center space-y-3 rounded-2xl border border-dashed p-6 my-2"
+            className="py-10 px-6 text-center rounded-[22px] border shadow-xs flex flex-col items-center gap-3"
             style={{ borderColor: 'var(--athlon-border)', backgroundColor: 'var(--athlon-card)' }}
           >
-            <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto text-2xl font-bold">
-              🏸
+            <div className="w-12 h-12 rounded-2xl bg-primary/12 border border-primary/25 text-primary flex items-center justify-center">
+              <Users className="w-6 h-6" />
             </div>
-            <div className="space-y-0.5">
-              <h3 className="text-sm font-black text-foreground">No communities found</h3>
-              <p className="text-[11px] text-foreground/60 max-w-xs mx-auto">
+            <div className="space-y-1">
+              <h3 className="text-sm font-black text-foreground">No Communities Found</h3>
+              <p className="text-xs text-muted-foreground max-w-[260px] mx-auto leading-relaxed">
                 {activeTab === 'MY_COMMUNITIES'
                   ? "You haven't joined or created any sports circles yet."
-                  : 'Be the first to start a sports community in this sport or city!'}
+                  : 'Be the first to start a sports circle for this sport or city!'}
               </p>
             </div>
             <button
-              onClick={() => setShowCreateModal(true)}
-              className="px-4 py-2 rounded-xl bg-primary text-black font-extrabold text-xs inline-flex items-center gap-1.5 hover:bg-primary/90 transition-all cursor-pointer"
+              onClick={() => {
+                if (!isAuthenticated) {
+                  router.push('/login?redirect=/communities');
+                  return;
+                }
+                setShowCreateModal(true);
+              }}
+              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs inline-flex items-center gap-1.5 shadow-sm shadow-primary/25 active:scale-95 transition-all cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span>Create Circle</span>
             </button>
           </div>
@@ -310,107 +332,111 @@ export default function CommunitiesDirectoryPage() {
               const isJoined = comm.currentUserStatus === 'ACTIVE';
               const isPending = comm.currentUserStatus === 'REQUESTED';
               const gamesHosted = comm.sessionsCount ?? comm.totalSessionsHosted ?? 0;
+              const memberTotal = comm.memberCount || 1;
               const locationDisplay = comm.city || comm.location || comm.area || 'All Areas';
 
               return (
                 <div
                   key={commUuid}
-                  className="rounded-2xl border p-3.5 sm:p-4 transition-all duration-200 hover:shadow-md flex flex-col justify-between space-y-3 relative overflow-hidden group"
+                  className="rounded-[22px] border shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-200 flex flex-col justify-between relative overflow-hidden group"
                   style={{
                     backgroundColor: 'var(--athlon-card)',
                     borderColor: 'var(--athlon-border)',
                   }}
                 >
-                  {/* Top Row: Avatar + Community Name + Visibility Badge */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/20 via-primary/10 to-surface border border-primary/30 flex items-center justify-center text-sm font-black text-primary shrink-0 shadow-sm">
-                        {comm.logoUrl ? (
-                          <img src={comm.logoUrl} alt={comm.name} className="w-full h-full object-cover rounded-xl" />
-                        ) : (
-                          (comm.name || 'C').charAt(0).toUpperCase()
-                        )}
-                      </div>
+                  {/* Subtle Top-Right Accent Wash */}
+                  <div
+                    className="absolute -top-8 -right-8 w-24 h-24 rounded-full opacity-10 blur-2xl pointer-events-none group-hover:opacity-20 transition-opacity"
+                    style={{ backgroundColor: 'var(--athlon-primary)' }}
+                  />
 
-                      <div className="min-w-0 space-y-0.5">
-                        <Link href={`/communities/${commUuid}`}>
-                          <h3 className="font-black text-xs sm:text-sm text-foreground group-hover:text-primary transition-colors tracking-tight truncate leading-tight">
-                            {comm.name}
-                          </h3>
-                        </Link>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[8.5px] font-black uppercase tracking-wider text-primary px-1.5 py-0.5 rounded bg-primary/10 border border-primary/25">
-                            {comm.primarySport}
-                          </span>
-                          <span className="text-[9.5px] text-foreground/50 font-medium flex items-center gap-0.5 truncate">
-                            <MapPin className="w-2.5 h-2.5 text-primary shrink-0" />
-                            <span className="truncate max-w-[100px]">{locationDisplay}</span>
-                          </span>
+                  {/* Card Main Content */}
+                  <div className="relative z-10 p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-11 h-11 rounded-2xl bg-primary/12 border border-primary/25 flex items-center justify-center text-base font-black text-primary shrink-0 overflow-hidden">
+                          {comm.logoUrl ? (
+                            <img src={comm.logoUrl} alt={comm.name} className="w-full h-full object-cover" />
+                          ) : (
+                            (comm.name || 'C').charAt(0).toUpperCase()
+                          )}
+                        </div>
+
+                        <div className="min-w-0 space-y-1">
+                          <Link href={`/communities/${commUuid}`} className="block">
+                            <h3 className="font-black text-sm text-foreground group-hover:text-primary transition-colors tracking-tight truncate leading-tight">
+                              {comm.name}
+                            </h3>
+                          </Link>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[9.5px] font-black uppercase tracking-wider text-primary px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20">
+                              {comm.primarySport}
+                            </span>
+                            <span className="text-[11px] text-muted-foreground font-semibold flex items-center gap-0.5 truncate">
+                              <MapPin className="w-3 h-3 text-primary shrink-0" />
+                              <span className="truncate max-w-[115px]">{locationDisplay}</span>
+                            </span>
+                          </div>
                         </div>
                       </div>
+
+                      <div className="shrink-0">
+                        {comm.visibility === 'PUBLIC' ? (
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 inline-flex items-center gap-1">
+                            <Globe className="w-2.5 h-2.5" /> Public
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25 inline-flex items-center gap-1">
+                            <Lock className="w-2.5 h-2.5" /> Request
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="shrink-0">
-                      {comm.visibility === 'PUBLIC' ? (
-                        <span className="px-1.5 py-0.5 rounded-md text-[8px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-0.5">
-                          <Globe className="w-2.5 h-2.5" /> Public
-                        </span>
-                      ) : (
-                        <span className="px-1.5 py-0.5 rounded-md text-[8px] font-extrabold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center gap-0.5">
-                          <Lock className="w-2.5 h-2.5" /> Request
-                        </span>
-                      )}
-                    </div>
+                    {comm.description && (
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                        {comm.description}
+                      </p>
+                    )}
                   </div>
 
-                  {/* Bio / Description */}
-                  {comm.description && (
-                    <p className="text-[11px] text-foreground/65 line-clamp-2 leading-relaxed">
-                      {comm.description}
-                    </p>
-                  )}
-
-                  {/* Micro Telemetry & Action Footer */}
-                  <div
-                    className="pt-2 border-t flex items-center justify-between gap-2"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="flex items-center gap-2.5 text-[10px] text-foreground/60 font-medium">
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3 h-3 text-primary" />
-                        <span className="font-mono font-bold text-foreground">{comm.memberCount || 1}</span>
-                        <span className="hidden xs:inline">players</span>
+                  {/* Card Footer Strip */}
+                  <div className="relative z-10 px-4 py-2.5 border-t border-border/60 bg-surface/50 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-3 text-[11px] text-muted-foreground font-semibold">
+                      <span className="inline-flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5 text-primary" />
+                        <span className="font-mono font-black text-foreground">{memberTotal}</span>
+                        <span>{memberTotal === 1 ? 'player' : 'players'}</span>
                       </span>
                       {gamesHosted > 0 && (
-                        <span className="flex items-center gap-1">
-                          <Zap className="w-3 h-3 text-primary" />
-                          <span className="font-mono font-bold text-foreground">{gamesHosted}</span>
-                          <span className="hidden xs:inline">games</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Zap className="w-3.5 h-3.5 text-primary" />
+                          <span className="font-mono font-black text-foreground">{gamesHosted}</span>
+                          <span>{gamesHosted === 1 ? 'game' : 'games'}</span>
                         </span>
                       )}
                     </div>
 
-                    {/* Action Link */}
                     <div className="flex items-center gap-1 shrink-0">
                       {isJoined ? (
                         <Link
                           href={`/org/${commUuid}/dashboard`}
-                          className="px-2.5 py-1 rounded-lg bg-primary text-black font-black text-[11px] inline-flex items-center gap-0.5 transition-all shadow-sm active:scale-95"
+                          className="h-8 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] inline-flex items-center gap-1 shadow-xs hover:brightness-110 active:scale-95 transition-all"
                         >
                           <span>Workspace</span>
-                          <ChevronRight className="w-3 h-3" />
+                          <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                         </Link>
                       ) : isPending ? (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 font-bold text-[10px] border border-amber-500/30">
+                        <span className="px-2.5 py-1 rounded-xl bg-amber-500/12 text-amber-600 dark:text-amber-400 font-bold text-[10.5px] border border-amber-500/25">
                           Pending
                         </span>
                       ) : (
                         <Link
                           href={`/communities/${commUuid}`}
-                          className="px-2.5 py-1 rounded-lg bg-surface hover:bg-primary/20 text-primary border border-primary/30 font-bold text-[11px] inline-flex items-center gap-0.5 transition-colors active:scale-95"
+                          className="h-8 px-3 rounded-xl bg-primary/12 hover:bg-primary hover:text-primary-foreground text-primary border border-primary/25 font-black text-[11px] inline-flex items-center gap-1 transition-all active:scale-95"
                         >
                           <span>View Circle</span>
-                          <ChevronRight className="w-3 h-3" />
+                          <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
                         </Link>
                       )}
                     </div>
@@ -480,7 +506,7 @@ export default function CommunitiesDirectoryPage() {
             <div className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 flex items-start gap-2 text-xs">
               <Sparkles className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
               <div className="text-[11px] text-foreground/80 leading-snug">
-                <span className="font-bold text-foreground">Free Tier:</span> Unlimited members, weekly sessions, feed, friendly matches &amp; kitty ledger. You can upgrade to <span className="font-bold text-amber-400">PRO</span> anytime to unlock Tournaments &amp; Cups.
+                <span className="font-bold text-foreground">Free Tier:</span> Unlimited members, weekly sessions, feed, friendly matches &amp; expense ledger. You can upgrade to <span className="font-bold text-amber-600 dark:text-amber-400">PRO</span> anytime to unlock Tournaments &amp; Cups.
               </div>
             </div>
 

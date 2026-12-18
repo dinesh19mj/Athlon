@@ -294,8 +294,8 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                   {openDaysCount}/7 Days
                 </span>
               </div>
-              <p className="text-[11px] text-foreground/55 font-medium mt-0.5 truncate">
-                Amenities, daily timings &amp; court guidelines
+              <p className="text-[11px] text-foreground/55 font-medium mt-0.5 leading-snug">
+                Amenities, timings &amp; court rules
               </p>
             </div>
 
@@ -363,20 +363,18 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
           <button
             type="button"
             onClick={() => setMobileSubTab('amenities')}
-            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${
-              mobileSubTab === 'amenities'
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1 cursor-pointer ${mobileSubTab === 'amenities'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-foreground/65 hover:text-foreground'
-            }`}
+              }`}
           >
             <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>Amenities</span>
             <span
-              className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
-                mobileSubTab === 'amenities'
+              className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono font-bold ${mobileSubTab === 'amenities'
                   ? 'bg-black/15 text-primary-foreground'
                   : 'bg-foreground/10 text-foreground/60'
-              }`}
+                }`}
             >
               {selectedAmenities.length}
             </span>
@@ -385,11 +383,10 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
           <button
             type="button"
             onClick={() => setMobileSubTab('hours')}
-            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              mobileSubTab === 'hours'
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${mobileSubTab === 'hours'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-foreground/65 hover:text-foreground'
-            }`}
+              }`}
           >
             <Clock className="w-3.5 h-3.5 shrink-0" />
             <span>Hours</span>
@@ -398,11 +395,10 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
           <button
             type="button"
             onClick={() => setMobileSubTab('policies')}
-            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              mobileSubTab === 'policies'
+            className={`py-2 px-2 rounded-xl text-[11px] font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${mobileSubTab === 'policies'
                 ? 'bg-primary text-primary-foreground shadow-xs'
                 : 'text-foreground/65 hover:text-foreground'
-            }`}
+              }`}
           >
             <Shield className="w-3.5 h-3.5 shrink-0" />
             <span>Rules</span>
@@ -419,11 +415,10 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                   type="button"
                   key={cat}
                   onClick={() => setAmenityCategoryFilter(cat)}
-                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border active:scale-95 cursor-pointer ${
-                    amenityCategoryFilter === cat
+                  className={`px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap transition-all border active:scale-95 cursor-pointer ${amenityCategoryFilter === cat
                       ? 'bg-primary/15 text-primary border-primary/40 font-black'
                       : 'text-foreground/65 hover:text-foreground'
-                  }`}
+                    }`}
                   style={{
                     backgroundColor: amenityCategoryFilter === cat ? undefined : 'var(--athlon-card)',
                     borderColor: amenityCategoryFilter === cat ? undefined : 'var(--athlon-border)',
@@ -443,11 +438,10 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                     type="button"
                     key={amenity.id}
                     onClick={() => toggleAmenity(amenity.id)}
-                    className={`p-3 rounded-2xl border text-left flex flex-col justify-between gap-2.5 transition-all active:scale-[0.98] cursor-pointer ${
-                      isSelected
+                    className={`p-3 rounded-2xl border text-left flex flex-col justify-between gap-2.5 transition-all active:scale-[0.98] cursor-pointer ${isSelected
                         ? 'shadow-sm'
                         : 'opacity-80 hover:opacity-100'
-                    }`}
+                      }`}
                     style={{
                       backgroundColor: isSelected ? 'var(--athlon-surface)' : 'var(--athlon-card)',
                       borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
@@ -455,21 +449,19 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div
-                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border ${
-                          isSelected
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0 border ${isSelected
                             ? 'bg-primary/15 border-primary/30'
                             : 'bg-surface border-border/60'
-                        }`}
+                          }`}
                       >
                         {amenity.iconEmoji}
                       </div>
 
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${
-                          isSelected
+                        className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all ${isSelected
                             ? 'bg-primary text-primary-foreground shadow-xs'
                             : 'border border-foreground/20 text-transparent'
-                        }`}
+                          }`}
                       >
                         <Check className="w-3 h-3 stroke-[3]" />
                       </div>
@@ -493,116 +485,147 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
         {/* ── SECTION B: MOBILE OPERATING HOURS ── */}
         {mobileSubTab === 'hours' && (
           <div className="space-y-3 animate-in fade-in duration-200">
-            {/* Quick Batch Actions Strip */}
-            <div className="flex items-center justify-between gap-2 p-2 rounded-2xl border bg-card/60" style={{ borderColor: 'var(--athlon-border)' }}>
-              <span className="text-[10px] font-black uppercase text-foreground/60 px-1">Quick Tools</span>
-              <div className="flex items-center gap-1.5">
+            {/* Quick Batch Actions Card */}
+            <div
+              className="p-3 rounded-[20px] border space-y-2 shadow-xs"
+              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                  Quick Tools
+                </span>
+                <span className="text-[10px] font-bold text-primary">
+                  {openDaysCount}/7 Open
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={applyMondayToAllWeekdays}
-                  className="px-2.5 py-1 rounded-xl text-[10px] font-bold border bg-surface hover:text-primary transition-all flex items-center gap-1 active:scale-95"
+                  className="h-9 px-3 rounded-xl text-[11px] font-bold border bg-surface hover:border-primary/40 hover:text-primary transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                   style={{ borderColor: 'var(--athlon-border)' }}
                 >
-                  <Copy className="w-3 h-3 text-primary" />
-                  <span>Mon ➔ Fri</span>
+                  <Copy className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span className="truncate">Mon → Fri</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setAllHoursStandard('06:00', '23:00')}
-                  className="px-2.5 py-1 rounded-xl text-[10px] font-bold border bg-surface hover:text-primary transition-all flex items-center gap-1 active:scale-95"
+                  className="h-9 px-3 rounded-xl text-[11px] font-bold border bg-surface hover:border-primary/40 hover:text-primary transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                   style={{ borderColor: 'var(--athlon-border)' }}
                 >
-                  <Zap className="w-3 h-3 text-primary" />
-                  <span>6 AM - 11 PM</span>
+                  <Zap className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span className="truncate">All 6 AM – 11 PM</span>
                 </button>
               </div>
             </div>
 
-            {/* List of 7 Days */}
+            {/* 7-Day Operating Schedule List */}
             <div className="space-y-2">
               {operatingHours.map((hour, idx) => {
-                const dayMeta = DAY_SHORT_LABELS[hour.dayOfWeek] || { short: hour.dayOfWeek.slice(0, 3), mini: hour.dayOfWeek.charAt(0) };
+                const dayMeta = DAY_SHORT_LABELS[hour.dayOfWeek] || {
+                  short: hour.dayOfWeek.slice(0, 3),
+                  mini: hour.dayOfWeek.charAt(0),
+                };
+                const dayTitle =
+                  hour.dayOfWeek.charAt(0) + hour.dayOfWeek.slice(1).toLowerCase();
+
                 return (
                   <div
                     key={hour.dayOfWeek}
-                    className={`p-3 rounded-2xl border transition-all ${
-                      hour.isClosed
-                        ? 'opacity-50 border-dashed bg-background/40'
-                        : 'bg-card shadow-sm'
-                    }`}
+                    className={`p-3 rounded-[20px] border transition-all ${hour.isClosed
+                        ? 'opacity-65 border-dashed bg-surface/40'
+                        : 'shadow-xs'
+                      }`}
                     style={{
                       backgroundColor: hour.isClosed ? undefined : 'var(--athlon-card)',
                       borderColor: 'var(--athlon-border)',
                     }}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      {/* Day Label */}
-                      <div className="flex items-center gap-2.5">
+                    {/* Row 1: Day Identity + Status + Toggle */}
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`w-7 h-7 rounded-xl flex items-center justify-center text-[10px] font-black uppercase ${
-                            hour.isClosed
-                              ? 'bg-foreground/10 text-foreground/40'
-                              : 'bg-primary/20 text-primary border border-primary/30'
-                          }`}
+                          className={`w-8 h-8 rounded-xl flex items-center justify-center text-[11px] font-black uppercase shrink-0 ${hour.isClosed
+                              ? 'bg-foreground/10 text-muted-foreground'
+                              : 'bg-primary/12 text-primary border border-primary/25'
+                            }`}
                         >
                           {dayMeta.mini}
                         </div>
-                        <div>
-                          <span className="text-xs font-black text-foreground block">
-                            {dayMeta.short}
-                          </span>
-                          <span className="text-[9px] text-foreground/40 uppercase font-mono block">
-                            {hour.dayOfWeek}
-                          </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs font-black text-foreground truncate">
+                              {dayTitle}
+                            </span>
+                            {hour.isClosed ? (
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-500/12 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+                                Closed
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-mono font-semibold text-muted-foreground">
+                                {formatCompactTime12H(hour.openingTime)}–{formatCompactTime12H(hour.closingTime)}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
-
-                      {/* Time Pickers or Closed Label */}
-                      {!hour.isClosed ? (
-                        <div className="flex items-center gap-1.5">
-                          <input
-                            type="time"
-                            value={hour.openingTime}
-                            onChange={(e) => handleHourChange(idx, 'openingTime', e.target.value)}
-                            className="px-2 py-1 rounded-xl border text-[11px] font-mono font-bold text-foreground outline-none focus:border-primary text-center"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
-                          />
-                          <span className="text-[10px] text-foreground/40 font-bold">➔</span>
-                          <input
-                            type="time"
-                            value={hour.closingTime}
-                            onChange={(e) => handleHourChange(idx, 'closingTime', e.target.value)}
-                            className="px-2 py-1 rounded-xl border text-[11px] font-mono font-bold text-foreground outline-none focus:border-primary text-center"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
-                          />
-                        </div>
-                      ) : (
-                        <span className="text-[11px] font-bold text-red-400 italic px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/20">
-                          Closed
-                        </span>
-                      )}
 
                       {/* Open / Closed Toggle Switch */}
                       <button
                         type="button"
+                        role="switch"
+                        aria-checked={!hour.isClosed}
+                        aria-label={`Toggle ${dayTitle}`}
                         onClick={() => handleHourChange(idx, 'isClosed', !hour.isClosed)}
-                        className={`w-11 h-6 rounded-full p-0.5 transition-colors relative shrink-0 ${
-                          !hour.isClosed ? 'bg-primary' : 'bg-foreground/20'
-                        }`}
+                        className={`w-11 h-6 rounded-full p-0.5 transition-colors relative shrink-0 cursor-pointer ${!hour.isClosed ? 'bg-primary' : 'bg-foreground/20'
+                          }`}
                       >
                         <div
-                          className={`w-5 h-5 rounded-full bg-white shadow-md transform transition-transform ${
-                            !hour.isClosed ? 'translate-x-5' : 'translate-x-0'
-                          }`}
+                          className={`w-5 h-5 rounded-full bg-white shadow-sm transform transition-transform ${!hour.isClosed ? 'translate-x-5' : 'translate-x-0'
+                            }`}
                         />
                       </button>
                     </div>
+
+                    {/* Row 2: Clean 2-Column Time Inputs (Never Overflows) */}
+                    {!hour.isClosed && (
+                      <div className="mt-2.5 pt-2.5 border-t border-border/60 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                        <label className="flex flex-col gap-1 min-w-0">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground px-1">
+                            Opens
+                          </span>
+                          <input
+                            type="time"
+                            value={hour.openingTime}
+                            onChange={(e) => handleHourChange(idx, 'openingTime', e.target.value)}
+                            className="w-full min-w-0 h-9 px-2.5 rounded-xl border text-xs font-mono font-bold text-foreground outline-none focus:border-primary text-center"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          />
+                        </label>
+
+                        <span className="text-xs text-muted-foreground font-bold pt-4">→</span>
+
+                        <label className="flex flex-col gap-1 min-w-0">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground px-1">
+                            Closes
+                          </span>
+                          <input
+                            type="time"
+                            value={hour.closingTime}
+                            onChange={(e) => handleHourChange(idx, 'closingTime', e.target.value)}
+                            className="w-full min-w-0 h-9 px-2.5 rounded-xl border text-xs font-mono font-bold text-foreground outline-none focus:border-primary text-center"
+                            style={{
+                              backgroundColor: 'var(--athlon-surface)',
+                              borderColor: 'var(--athlon-border)',
+                            }}
+                          />
+                        </label>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -736,17 +759,15 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
                   type="button"
                   key={amenity.id}
                   onClick={() => toggleAmenity(amenity.id)}
-                  className={`p-3 rounded-2xl text-left text-xs font-bold transition-all border flex items-center justify-between gap-2 active:scale-[0.98] ${
-                    isSelected
+                  className={`p-3 rounded-2xl text-left text-xs font-bold transition-all border flex items-center justify-between gap-2 active:scale-[0.98] ${isSelected
                       ? 'bg-primary/15 text-primary border-primary/50 shadow-sm shadow-primary/10'
                       : 'bg-background/80 border-border text-foreground/70 hover:text-foreground hover:bg-foreground/5'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                        isSelected ? 'bg-primary text-black font-black' : 'bg-foreground/10 text-foreground/60'
-                      }`}
+                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${isSelected ? 'bg-primary text-black font-black' : 'bg-foreground/10 text-foreground/60'
+                        }`}
                     >
                       {isSelected ? <Check className="w-4 h-4 stroke-[3]" /> : <Plus className="w-3.5 h-3.5" />}
                     </div>
@@ -803,9 +824,8 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
             {operatingHours.map((hour, idx) => (
               <div
                 key={hour.dayOfWeek}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
-                  hour.isClosed ? 'bg-background/40 opacity-60 border-dashed' : 'bg-background border-border'
-                }`}
+                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 transition-all ${hour.isClosed ? 'bg-background/40 opacity-60 border-dashed' : 'bg-background border-border'
+                  }`}
               >
                 <div className="flex items-center gap-2 w-36">
                   <CalendarCheck2 className={`w-4 h-4 ${hour.isClosed ? 'text-foreground/30' : 'text-primary'}`} />
