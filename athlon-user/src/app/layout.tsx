@@ -16,6 +16,7 @@ import {
   SEMANTIC_COLORS,
 } from "@/config/theme";
 import { PWAInstallPrompt } from "@/components/pwa/PWAInstallPrompt";
+import { MobileSplashScreen } from "@/components/pwa/MobileSplashScreen";
 import "./globals.css";
 
 const inter = Inter({
@@ -33,6 +34,7 @@ export const metadata: Metadata = {
     capable: true,
     statusBarStyle: "default",
     title: "Athlon",
+    startupImage: ["/icons/first-page.png"],
   },
   other: {
     'mobile-web-app-capable': 'yes',
@@ -43,9 +45,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/web-favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/web-favicon-192x192.png", sizes: "192x192", type: "image/png" },
     ],
+    shortcut: ["/favicon.ico"],
     apple: [
       { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
       { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
@@ -114,6 +118,9 @@ const themeInitScript = `
       msNav.setAttribute('content', c.background);
     }
 
+    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('athlon_mobile_splash_shown') === '1') {
+      root.dataset.splashDone = '1';
+    }
     root.style.backgroundColor = c.background;
     root.style.colorScheme = mode;
 
@@ -248,8 +255,10 @@ export default function RootLayout({
     >
       <head>
         <script id="athlon-theme-init" dangerouslySetInnerHTML={{ __html: themeInitScript }} suppressHydrationWarning />
+        <style>{`html[data-splash-done="1"] #athlon-mobile-splash { display: none !important; }`}</style>
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
+        <MobileSplashScreen />
         <StoreProvider>
           <AthlonThemeProvider>
             <AntdProvider>
