@@ -329,7 +329,8 @@ export default function AcademyCentresPage() {
   });
 
   return (
-    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
+    <>
+    <div className="block md:hidden min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
       {/* ── TOAST NOTIFICATIONS ── */}
       {(successMsg || errorMsg) && (
@@ -672,6 +673,288 @@ export default function AcademyCentresPage() {
           ariaLabel="Add Campus"
         />
       )}
+    </div>
+
+    {/* ── DESKTOP VIEW ── */}
+    <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+      {(successMsg || errorMsg) && (
+        <div className="space-y-2">
+          {successMsg && (
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              {successMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-500/12 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-semibold">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {errorMsg}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Header & KPI Pods */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                {isClub ? 'Club Branch & Venue' : 'Centres & Campuses'}
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                {centres.length} {centres.length === 1 ? 'Campus' : 'Campuses'}
+              </span>
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              {org?.name ? `${org.name} — ` : ''}Manage training locations, operating hours, campus managers, and available sports.
+            </p>
+          </div>
+          {canManage && (
+            <button
+              onClick={openCreate}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add Campus
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Total Campuses</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{centres.length}</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Building2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Active Locations</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                {centres.filter(c => c.status !== 'INACTIVE').length}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Cities Covered</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                {new Set(centres.map(c => (c.city || c.district || '').trim()).filter(Boolean)).size}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <MapPin className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Unified Search Bar */}
+      <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+        <div className="px-3 text-xs font-medium text-text-muted">
+          Showing <span className="font-semibold text-foreground">{filtered.length}</span> of {centres.length} {centres.length === 1 ? 'campus' : 'campuses'}
+        </div>
+        <div className="relative w-72 shrink-0">
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search campus, city, code, sport..."
+            className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Campuses Grid */}
+      {loading ? (
+        <div className="bg-card border border-border/80 rounded-2xl py-20 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+          <p className="text-sm text-text-muted font-medium">Loading campuses...</p>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="bg-card border border-border/80 rounded-2xl py-16 px-6 text-center flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <Building2 className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              {searchQuery ? 'No matching campuses' : 'No campuses added yet'}
+            </h3>
+            <p className="text-sm text-text-muted mt-1 max-w-sm mx-auto">
+              {searchQuery
+                ? 'Try clearing or adjusting your search query.'
+                : 'Add your first academy campus to organize courts, coaching batches, and staff.'}
+            </p>
+          </div>
+          {canManage && !searchQuery && (
+            <button
+              onClick={openCreate}
+              className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 transition-all cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add First Campus
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filtered.map((centre) => {
+            const sportsList = (centre.sportsAvailable || '')
+              .split(',')
+              .map(s => s.trim())
+              .filter(Boolean);
+            const locationText = [centre.address, centre.city, centre.district, centre.state]
+              .filter(Boolean)
+              .join(', ');
+
+            return (
+              <div
+                key={centre.centreUuid}
+                className="rounded-2xl bg-card border border-border/80 p-5 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3.5">
+                  {/* Top Row */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0 mt-0.5">
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-base font-semibold text-foreground truncate">
+                          {centre.name}
+                        </h3>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          {centre.code && (
+                            <span className="text-[11px] font-mono font-semibold text-text-muted">
+                              {centre.code}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                            {centre.status || 'ACTIVE'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Location & Hours */}
+                  <div className="space-y-2 text-xs text-text-muted">
+                    {locationText && (
+                      <div className="flex items-start gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-primary/80 shrink-0 mt-0.5" />
+                        <span className="line-clamp-2 leading-relaxed">{locationText}</span>
+                      </div>
+                    )}
+                    {centre.operatingHours && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                        <span>{centre.operatingHours}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Contact / Manager box */}
+                  {(centre.contactPhone || centre.contactEmail || centre.managerName) && (
+                    <div className="bg-surface/60 border border-border/70 rounded-xl p-3 space-y-1.5 text-xs">
+                      {centre.managerName && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-muted flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5" />
+                            Manager
+                          </span>
+                          <span className="font-medium text-foreground truncate">
+                            {centre.managerName}
+                            {centre.managerPhone ? ` · ${centre.managerPhone}` : ''}
+                          </span>
+                        </div>
+                      )}
+                      {centre.contactPhone && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-muted flex items-center gap-1.5">
+                            <Phone className="w-3.5 h-3.5" />
+                            Phone
+                          </span>
+                          <span className="font-medium text-foreground">{centre.contactPhone}</span>
+                        </div>
+                      )}
+                      {centre.contactEmail && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-muted flex items-center gap-1.5">
+                            <Mail className="w-3.5 h-3.5" />
+                            Email
+                          </span>
+                          <span className="font-medium text-foreground truncate">{centre.contactEmail}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Sports Tags */}
+                  {sportsList.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {sportsList.map((sp) => (
+                        <span
+                          key={sp}
+                          className="px-2.5 py-1 rounded-lg bg-surface border border-border/70 text-[11px] font-medium text-foreground/85"
+                        >
+                          {sp}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Footer Actions */}
+                <div className="pt-3.5 border-t border-border/70 flex items-center justify-between gap-2">
+                  <Link
+                    href={`/org/${orgId}/facilities?centreUuid=${centre.centreUuid}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <Layers className="w-3.5 h-3.5" />
+                    View Courts
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  {canManage && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => openEdit(centre)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-text-muted hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(centre.centreUuid, centre.name)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-500/80 hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
 
       {/* ══════════════════════════════════════════════════════════════════
           BOTTOM SHEET MODAL
@@ -881,6 +1164,6 @@ export default function AcademyCentresPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

@@ -76,21 +76,36 @@ export default function AdminSubscriptionRequestsPage() {
     }
   };
 
+  const formatPaymentMethod = (method?: string): string => {
+    if (!method) return 'Manual';
+    if (method === 'MANUAL_VERIFICATION') return 'Manual';
+    return method
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
+  const formatOrgType = (type?: string): string => {
+    if (!type) return '';
+    const t = type.toUpperCase();
+    if (t === 'COURT' || t === 'VENUE_MANAGER') return 'Venue';
+    return t.charAt(0) + t.slice(1).toLowerCase();
+  };
+
   return (
     <div className="space-y-6">
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Adapts dynamically to Light/Dark Mode & User's Selected Theme
+          MOBILE VIEW (max-width: md) — CLEAN APPROVAL CARDS
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-4 pb-10">
-        {/* Mobile Header Bar */}
-        <div className="flex items-center justify-between px-0.5 pb-1">
+      <div className="block md:hidden space-y-3 pb-10">
+        {/* 1. Compact Header */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
                 color: 'var(--athlon-primary)',
               }}
             >
@@ -98,60 +113,40 @@ export default function AdminSubscriptionRequestsPage() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
+                <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
                   Approvals
                 </h1>
                 <span
-                  className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0"
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
                   style={{
-                    backgroundColor: 'rgba(var(--primary-rgb, 16), 0.1)',
-                    borderColor: 'rgba(var(--primary-rgb, 16), 0.25)',
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
                     color: 'var(--athlon-primary)',
                   }}
                 >
                   {requestsPage?.totalElements ?? 0}
                 </span>
               </div>
-              <p
-                className="text-[10px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
                 Payment verification &amp; activation
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={fetchRequests}
             disabled={loading}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text)',
-            }}
+            className="w-9 h-9 rounded-xl bg-card border border-border/80 text-primary flex items-center justify-center transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50 cursor-pointer"
             title="Refresh Requests"
-            aria-label="Refresh"
+            aria-label="Refresh Requests"
           >
-            <RefreshCw
-              className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
-              style={{ color: 'var(--athlon-primary)' }}
-            />
-            <span>Sync</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
-        {/* Status Segmented Tabs */}
-        <div
-          className="flex items-center p-1 rounded-xl border gap-1 shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        {/* 2. Status Segmented Tabs */}
+        <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-card border border-border/80 shadow-xs">
           {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((tab) => {
             const isActive = statusFilter === tab;
             return (
@@ -162,18 +157,11 @@ export default function AdminSubscriptionRequestsPage() {
                   setStatusFilter(tab);
                   setPage(0);
                 }}
-                className="flex-1 py-1.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all text-center"
-                style={
+                className={`py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-center cursor-pointer ${
                   isActive
-                    ? {
-                        backgroundColor: 'var(--athlon-primary)',
-                        color: '#000000',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-                      }
-                    : {
-                        color: 'var(--athlon-text-muted)',
-                      }
-                }
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
               >
                 {tab}
               </button>
@@ -181,171 +169,163 @@ export default function AdminSubscriptionRequestsPage() {
           })}
         </div>
 
-        {/* Requests Mobile Cards */}
+        {/* 3. Clean 2-Tier Approval Cards */}
         <div className="space-y-2.5">
           {loading ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <RefreshCw
-                className="w-5 h-5 mx-auto animate-spin"
-                style={{ color: 'var(--athlon-primary)' }}
-              />
-              <p className="text-xs font-semibold" style={{ color: 'var(--athlon-text-muted)' }}>
+            <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+              <RefreshCw className="w-5 h-5 mx-auto animate-spin text-primary" />
+              <p className="text-xs font-semibold text-text-muted">
                 Loading approval requests...
               </p>
             </div>
           ) : !requestsPage?.content || requestsPage.content.length === 0 ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <FileCheck2 className="w-6 h-6 mx-auto opacity-40" style={{ color: 'var(--athlon-text-muted)' }} />
-              <p className="text-xs font-semibold" style={{ color: 'var(--athlon-text-muted)' }}>
-                No subscription requests in status: {statusFilter}.
+            <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+              <FileCheck2 className="w-6 h-6 mx-auto opacity-40 text-text-muted" />
+              <p className="text-xs font-semibold text-text-muted">
+                No {statusFilter === 'ALL' ? '' : statusFilter.toLowerCase() + ' '}requests found.
               </p>
             </div>
           ) : (
             requestsPage.content.map((req) => {
               const isPending = req.requestStatus === 'PENDING' || req.requestStatus === 'UNDER_REVIEW';
               const isApproved = req.requestStatus === 'APPROVED';
+              const orgName = req.organizationName || `Org #${req.organizationId}`;
+              const typeLabel = formatOrgType(req.organizationType);
+              const planLabel = req.planName || req.planCode || `Package #${req.packageId}`;
 
               return (
                 <div
                   key={req.requestUuid}
-                  className="p-3.5 rounded-2xl border space-y-3 shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
+                  className={`rounded-2xl bg-card border p-3 shadow-xs transition-all ${
+                    isPending ? 'border-warning/40' : 'border-border/80'
+                  }`}
                 >
-                  {/* Top: Org & Status */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
+                  {/* Top Tier: Avatar, Org + Plan, Status Pill */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <div
-                        className="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0"
-                        style={{
-                          backgroundColor: 'rgba(168, 85, 247, 0.1)',
-                          borderColor: 'rgba(168, 85, 247, 0.25)',
-                          color: '#A855F7',
-                        }}
+                        className="w-10 h-10 rounded-xl border flex items-center justify-center font-black text-sm uppercase shrink-0"
+                        style={
+                          isPending
+                            ? {
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                borderColor: 'rgba(245, 158, 11, 0.3)',
+                                color: 'var(--athlon-warning)',
+                              }
+                            : isApproved
+                              ? {
+                                  backgroundColor: 'var(--athlon-primary-soft)',
+                                  borderColor: 'var(--athlon-primary)',
+                                  color: 'var(--athlon-primary)',
+                                }
+                              : {
+                                  backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                                  borderColor: 'rgba(239, 68, 68, 0.25)',
+                                  color: 'var(--athlon-error)',
+                                }
+                        }
                       >
-                        <Building2 className="w-4 h-4" />
+                        {orgName.charAt(0)}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-bold text-xs truncate" style={{ color: 'var(--athlon-text)' }}>
-                            {req.organizationName || `Org #${req.organizationId}`}
-                          </span>
-                          {req.organizationType && (
-                            <span className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded bg-primary/10 text-primary border border-primary/20">
-                              {req.organizationType}
-                            </span>
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[13.5px] font-black text-foreground truncate leading-snug">
+                          {orgName}
+                        </h3>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted min-w-0">
+                          {typeLabel && (
+                            <>
+                              <span className="font-bold text-primary shrink-0">{typeLabel}</span>
+                              <span className="opacity-40 shrink-0">·</span>
+                            </>
                           )}
-                        </div>
-                        <div className="text-[10px] font-semibold text-primary truncate mt-0.5">
-                          {req.planName || req.planCode || `Package #${req.packageId}`}
-                        </div>
-                        <div className="text-[9.5px] font-mono truncate" style={{ color: 'var(--athlon-text-muted)' }}>
-                          {req.organizationUuid}
+                          <span className="font-medium text-text-secondary truncate">{planLabel}</span>
                         </div>
                       </div>
                     </div>
 
+                    {/* Refined Status Pill */}
                     {isPending ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                        <Clock className="w-2.5 h-2.5" /> Pending
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning/12 text-warning border border-warning/30 text-[9.5px] font-black uppercase tracking-wide shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-warning" />
+                        Pending
                       </span>
                     ) : isApproved ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                        <CheckCircle2 className="w-2.5 h-2.5" /> Approved
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wide shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'var(--athlon-primary)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        Approved
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                        <XCircle className="w-2.5 h-2.5" /> Rejected
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error/12 text-error border border-error/25 text-[9.5px] font-black uppercase tracking-wide shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error" />
+                        Rejected
                       </span>
                     )}
                   </div>
 
-                  {/* Middle: Amount & Method */}
-                  <div
-                    className="pt-2 border-t flex items-center justify-between text-xs"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div>
-                      <span className="font-black text-sm" style={{ color: 'var(--athlon-text)' }}>
+                  {/* Bottom Tier: Amount + Method + Reference / Evidence */}
+                  <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-1 shrink-0">
+                      <span className="text-sm font-black font-mono text-foreground tabular-nums">
                         ₹{req.amount}
                       </span>
-                      <span className="text-[10px] ml-1 font-semibold" style={{ color: 'var(--athlon-text-muted)' }}>
-                        ({req.billingPeriodMonths} mo)
+                      <span className="text-[10.5px] font-semibold text-text-muted">
+                        / {req.billingPeriodMonths} mo
+                      </span>
+                      <span className="text-[10px] text-text-muted opacity-50 mx-0.5">·</span>
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-text-secondary">
+                        <CreditCard className="w-3 h-3 text-primary" />
+                        {formatPaymentMethod(req.paymentMethod)}
                       </span>
                     </div>
 
-                    <span
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[9.5px] font-bold"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                        color: 'var(--athlon-text)',
-                      }}
-                    >
-                      <CreditCard className="w-2.5 h-2.5" /> {req.paymentMethod}
-                    </span>
-                  </div>
-
-                  {/* Payment Reference & Proof Link */}
-                  {(req.paymentReference || req.paymentProofUrl) && (
-                    <div
-                      className="pt-1 text-[10px] flex items-center justify-between"
-                      style={{ color: 'var(--athlon-text-muted)' }}
-                    >
-                      <span className="font-mono truncate max-w-[160px]">
-                        Ref: {req.paymentReference || 'N/A'}
-                      </span>
-                      {req.paymentProofUrl && (
+                    <div className="flex items-center gap-2 min-w-0">
+                      {req.paymentProofUrl ? (
                         <a
                           href={req.paymentProofUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold hover:underline"
-                          style={{ color: 'var(--athlon-primary)' }}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-primary/10 border border-primary/25 text-[10px] font-bold text-primary shrink-0"
                         >
-                          Evidence <ExternalLink className="w-2.5 h-2.5" />
+                          Proof <ExternalLink className="w-2.5 h-2.5" />
                         </a>
-                      )}
+                      ) : req.paymentReference ? (
+                        <span className="text-[10px] font-mono text-text-muted truncate max-w-[125px]">
+                          {req.paymentReference}
+                        </span>
+                      ) : null}
                     </div>
-                  )}
+                  </div>
 
-                  {/* Bottom Actions if Pending */}
+                  {/* Pending Action Buttons */}
                   {isPending && (
-                    <div
-                      className="pt-2 border-t flex items-center gap-2"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    >
+                    <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center gap-2">
                       <button
+                        type="button"
                         onClick={() => {
                           setSelectedReq(req);
                           setActionType('APPROVE');
                         }}
-                        className="flex-1 py-1.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1 shadow-sm active:scale-95"
+                        className="flex-1 h-8 rounded-xl bg-primary text-primary-foreground text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs active:scale-95 transition-all cursor-pointer"
                       >
-                        <Check className="w-3 h-3" /> Approve
+                        <Check className="w-3.5 h-3.5" /> Approve
                       </button>
                       <button
+                        type="button"
                         onClick={() => {
                           setSelectedReq(req);
                           setActionType('REJECT');
                         }}
-                        className="flex-1 py-1.5 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1 active:scale-95"
+                        className="flex-1 h-8 rounded-xl bg-surface hover:bg-error/10 border border-border/80 hover:border-error/30 text-text-secondary hover:text-error text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
-                        <X className="w-3 h-3" /> Reject
+                        <X className="w-3.5 h-3.5" /> Reject
                       </button>
                     </div>
                   )}
@@ -355,49 +335,28 @@ export default function AdminSubscriptionRequestsPage() {
           )}
         </div>
 
-        {/* Mobile Pagination */}
+        {/* 4. Compact Pagination */}
         {requestsPage && requestsPage.totalPages > 1 && (
-          <div
-            className="flex items-center justify-between p-3 rounded-2xl border text-xs"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text-muted)',
-            }}
-          >
-            <div>
-              Page{' '}
-              <span className="font-bold" style={{ color: 'var(--athlon-text)' }}>
-                {requestsPage.number + 1}
-              </span>{' '}
-              of{' '}
-              <span className="font-bold" style={{ color: 'var(--athlon-text)' }}>
-                {requestsPage.totalPages}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-card border border-border/80 text-[11px] text-text-muted shadow-xs">
+            <span>
+              Page <strong className="text-foreground">{requestsPage.number + 1}</strong> of{' '}
+              <strong className="text-foreground">{requestsPage.totalPages}</strong>
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={requestsPage.number === 0}
-                className="p-1.5 rounded-lg border transition-all disabled:opacity-30 disabled:pointer-events-none"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                className="w-7 h-7 rounded-lg bg-surface border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(requestsPage.totalPages - 1, p + 1))}
                 disabled={requestsPage.number >= requestsPage.totalPages - 1}
-                className="p-1.5 rounded-lg border transition-all disabled:opacity-30 disabled:pointer-events-none"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                className="w-7 h-7 rounded-lg bg-surface border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4" />

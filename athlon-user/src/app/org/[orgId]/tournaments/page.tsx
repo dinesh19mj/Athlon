@@ -998,64 +998,34 @@ export default function TournamentsPage() {
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
          ══════════════════════════════════════════════════════════════════════ */}
       <div className="hidden md:block">
-        {/* Desktop Hero Command Center */}
-        <div
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Accents */}
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-0 right-1/4 w-[500px] h-[300px] bg-primary/10 rounded-full blur-[100px]" />
-            <div className="absolute bottom-0 left-1/4 w-[450px] h-[250px] bg-emerald-500/10 rounded-full blur-[90px]" />
-          </div>
-
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-8">
-            {/* Top Bar: Title & Action CTAs */}
-            <div className="flex items-center justify-between gap-8">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-primary/10 border border-primary/25 text-primary">
-                  <Trophy className="w-4 h-4" />
-                  <span>
-                    {isClub
-                      ? 'Club Competition Center'
-                      : isAcademy
-                      ? 'Academy Competition Center'
-                      : 'Competition Command Center'}
-                  </span>
-                </div>
-
-                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+          {/* Streamlined Header & 4 KPI Pods */}
+          <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+            <div className="flex items-start justify-between gap-6">
+              <div className="space-y-1 max-w-2xl">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
                   {orgTournamentsTitle}
                 </h1>
-
-                <p className="text-sm text-foreground/75 leading-relaxed">
+                <p className="text-xs text-text-muted leading-relaxed">
                   {isClub
-                    ? 'Host internal club leagues, member friendly tournaments, knockout brackets, live scoring, and leaderboards for your club members.'
+                    ? 'Host internal club leagues, member knockouts, live scoring, and leaderboards.'
                     : isAcademy
-                    ? 'Host internal academy leagues, inter-batch competitions, knockout brackets, live scoring, and live streams for your athletes and coaches.'
-                    : 'Manage sports tournaments, franchise team championships, live auction bidding arenas, knockout brackets, pool leagues, and referee scoresheets in one unified console.'}
+                    ? 'Host internal academy leagues, inter-batch draws, live scoring, and streams.'
+                    : 'Manage tournaments, franchise team championships, live auctions, draws, and scoring.'}
                 </p>
               </div>
 
               {/* Top Quick Actions */}
-              <div className="flex items-center gap-3.5 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 {!isInternalOrg && (
                   <button
                     onClick={handleCreateChampionshipClick}
-                    className="flex items-center gap-2.5 px-5 py-3 rounded-2xl text-sm font-black border transition-all hover:scale-105 active:scale-95 shadow-md"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-primary)',
-                      color: 'var(--athlon-primary)',
-                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary transition-all cursor-pointer"
                   >
                     <Shield className="w-4 h-4 text-primary" />
-                    <span>Create Team Championship</span>
+                    <span>Team Championship</span>
                     {!canCreateChampionship && (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-black text-amber-400 flex items-center gap-1">
+                      <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/25 text-[10px] font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-0.5">
                         <Lock className="w-2.5 h-2.5" /> PRO
                       </span>
                     )}
@@ -1064,140 +1034,105 @@ export default function TournamentsPage() {
 
                 <button
                   onClick={handleCreateTournamentClick}
-                  className="flex items-center gap-2.5 px-6 py-3 rounded-2xl text-sm font-black bg-primary text-black transition-all hover:scale-105 active:scale-95 shadow-xl"
-                  style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 stroke-[3]" />
+                  <Plus className="w-4 h-4" />
                   <span>Create Tournament</span>
                 </button>
               </div>
             </div>
 
             {/* 4 Dashboard Metric Widgets */}
-            <div className="grid grid-cols-4 gap-5">
-              <div
-                className="p-5 rounded-[22px] border flex items-center justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <div className="space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase text-foreground/50 tracking-wider">
+            <div className="grid grid-cols-4 gap-3.5 pt-4 border-t border-border/70">
+              <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-text-muted block truncate">
                     {isInternalOrg ? 'Total Tournaments' : 'Total Competitions'}
                   </span>
-                  <div className="text-2xl font-black text-foreground font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-foreground tabular-nums">
                     {totalCount}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                  <Trophy className="w-6 h-6" />
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                  <Trophy className="w-4 h-4" />
                 </div>
               </div>
 
-              <div
-                className="p-5 rounded-[22px] border flex items-center justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <div className="space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase text-foreground/50 tracking-wider">
+              <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-text-muted block truncate">
                     {isInternalOrg ? 'Internal Tournaments' : 'Team Championships'}
                   </span>
-                  <div className="text-2xl font-black text-emerald-400 font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-foreground tabular-nums">
                     {isInternalOrg ? privateCount : totalChampionships}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                  {isInternalOrg ? <Lock className="w-6 h-6" /> : <Shield className="w-6 h-6" />}
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  {isInternalOrg ? <Lock className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
                 </div>
               </div>
 
-              <div
-                className="p-5 rounded-[22px] border flex items-center justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <div className="space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase text-foreground/50 tracking-wider">
+              <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-text-muted block truncate">
                     {isInternalOrg ? 'Active / Live Draws' : 'Public Discoverable'}
                   </span>
-                  <div className="text-2xl font-black text-blue-400 font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-foreground tabular-nums">
                     {isInternalOrg
                       ? tournaments.filter((t) => t.status === 'ONGOING' || t.status === 'LIVE').length
                       : publicCount}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                  {isInternalOrg ? <Activity className="w-6 h-6" /> : <Globe className="w-6 h-6" />}
+                <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  {isInternalOrg ? <Activity className="w-4 h-4" /> : <Globe className="w-4 h-4" />}
                 </div>
               </div>
 
-              <div
-                className="p-5 rounded-[22px] border flex items-center justify-between transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <div className="space-y-1">
-                  <span className="text-[11px] font-extrabold uppercase text-foreground/50 tracking-wider">
+              <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <span className="text-[11px] font-semibold text-text-muted block truncate">
                     {isInternalOrg ? 'Completed Events' : 'Private (Internal)'}
                   </span>
-                  <div className="text-2xl font-black text-amber-400 font-mono tabular-nums">
+                  <div className="text-2xl font-extrabold text-foreground tabular-nums">
                     {isInternalOrg
                       ? tournaments.filter((t) => t.status === 'COMPLETED').length
                       : privateCount}
                   </div>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                  {isInternalOrg ? <CheckCircle2 className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
+                <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  {isInternalOrg ? <CheckCircle2 className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Desktop Filter & Search Dock */}
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-8">
-          <div
-            className="p-3.5 rounded-[24px] border flex items-center justify-between gap-4 shadow-sm"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
+          {/* Unified Single-Row Filter & Search Dock */}
+          <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
             {/* Left: Primary Segmented Type Selector (Only for non-internal) */}
             {!isInternalOrg ? (
-              <div
-                className="p-1 rounded-2xl border flex items-center gap-1.5"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-              >
+              <div className="flex items-center gap-1 min-w-0">
                 {[
-                  { id: 'all', label: 'All Competitions', count: totalCount, icon: Layers },
-                  { id: 'championships', label: 'Team Championships', count: totalChampionships, icon: Shield },
-                  { id: 'tournaments', label: 'Tournaments & Draws', count: totalTournaments, icon: Trophy },
+                  { id: 'all', label: 'All', count: totalCount, icon: Layers },
+                  { id: 'championships', label: 'Championships', count: totalChampionships, icon: Shield },
+                  { id: 'tournaments', label: 'Tournaments', count: totalTournaments, icon: Trophy },
                 ].map((tab) => {
                   const isSelected = eventType === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      type="button"
                       onClick={() => setEventType(tab.id as any)}
-                      className={`flex items-center gap-2 py-2 px-4 rounded-xl text-xs font-black transition-all ${
+                      className={`inline-flex items-center gap-2 py-2 px-3.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-primary text-black shadow-md'
-                          : 'text-foreground/70 hover:text-foreground hover:bg-white/[0.04]'
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
                       }`}
                     >
-                      <tab.icon className="w-3.5 h-3.5" />
+                      <tab.icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{tab.label}</span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-mono shrink-0 ${
-                          isSelected ? 'bg-black/20 text-black font-black' : 'bg-white/10 text-foreground/50'
+                        className={`text-[10px] px-1.5 py-0.5 rounded-md tabular-nums font-semibold ${
+                          isSelected ? 'bg-primary/15 text-primary' : 'bg-surface text-text-muted'
                         }`}
                       >
                         {tab.count}
@@ -1207,25 +1142,17 @@ export default function TournamentsPage() {
                 })}
               </div>
             ) : (
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                  <Trophy className="w-4.5 h-4.5" />
-                </div>
-                <div>
-                  <span className="text-xs font-black text-foreground block">{orgTournamentsTitle}</span>
-                  <span className="text-[10px] text-foreground/50">{totalTournaments} Total Competitions</span>
-                </div>
+              <div className="flex items-center gap-2.5 px-2">
+                <Trophy className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-xs font-semibold text-foreground">{orgTournamentsTitle}</span>
+                <span className="text-xs text-text-muted">({totalTournaments})</span>
               </div>
             )}
 
             {/* Right: Visibility Pills & Search Box */}
-            <div className="flex items-center gap-3">
-              {/* Visibility Switcher (Only for non-internal) */}
+            <div className="flex items-center gap-2.5 shrink-0">
               {!isInternalOrg && (
-                <div
-                  className="p-1 rounded-2xl border flex items-center gap-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
+                <div className="p-0.5 rounded-xl bg-surface border border-border/70 flex items-center gap-0.5">
                   {[
                     { id: 'all', label: 'All' },
                     { id: 'public', label: 'Public' },
@@ -1235,11 +1162,12 @@ export default function TournamentsPage() {
                     return (
                       <button
                         key={tab.id}
+                        type="button"
                         onClick={() => setActiveTab(tab.id as any)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-foreground/15 text-foreground font-black'
-                            : 'text-foreground/50 hover:text-foreground hover:bg-white/[0.04]'
+                            ? 'bg-card text-foreground font-semibold shadow-2xs'
+                            : 'text-text-muted hover:text-foreground font-medium'
                         }`}
                       >
                         {tab.label}
@@ -1250,24 +1178,20 @@ export default function TournamentsPage() {
               )}
 
               {/* Desktop Search Input */}
-              <div className="relative w-80">
-                <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="relative w-64 lg:w-72">
+                <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search events, sports, locations..."
-                  className="w-full pl-10 pr-9 py-2 rounded-2xl border text-xs font-medium focus:outline-none focus:border-primary transition-all placeholder:text-foreground/30"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                    color: 'var(--athlon-text)',
-                  }}
+                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface border border-border/80 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
                 />
                 {searchQuery && (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-0.5"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground p-0.5 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1278,41 +1202,38 @@ export default function TournamentsPage() {
 
           {/* Desktop Content Grid */}
           {isLoading ? (
-            <div className="py-28 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-9 h-9 text-primary animate-spin" />
-              <span className="text-xs font-bold uppercase tracking-widest text-foreground/50">
-                Loading organizer competitions...
+            <div className="py-24 flex flex-col items-center justify-center gap-3">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              <span className="text-xs font-medium text-text-muted">
+                Loading competitions...
               </span>
             </div>
           ) : hasEvents ? (
-            <div className="space-y-12">
+            <div className="space-y-8">
               {/* 1. Team Championships Section (Only for non-internal orgs) */}
               {!isInternalOrg && filteredChampionships.length > 0 && (
                 <section className="space-y-4">
-                  <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <Shield className="w-5 h-5 text-primary" />
-                      <div>
-                        <h2 className="text-lg font-black text-foreground">
-                          Team Championships ({filteredChampionships.length})
-                        </h2>
-                        <span className="text-xs text-foreground/50">Multi-Category Franchise League & Auction Hub</span>
-                      </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-bold text-foreground">
+                        Team Championships ({filteredChampionships.length})
+                      </h2>
+                      <p className="text-xs text-text-muted">Franchise leagues &amp; live auction hubs</p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => scrollTrack(championshipsTrackRef, 'left')}
-                        className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                        style={{ borderColor: 'var(--athlon-border)' }}
+                        className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground hover:border-primary/40 transition-all cursor-pointer"
                         title="Scroll Left"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => scrollTrack(championshipsTrackRef, 'right')}
-                        className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                        style={{ borderColor: 'var(--athlon-border)' }}
+                        className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground hover:border-primary/40 transition-all cursor-pointer"
                         title="Scroll Right"
                       >
                         <ChevronRight className="w-4 h-4" />
@@ -1322,33 +1243,21 @@ export default function TournamentsPage() {
 
                   <div
                     ref={championshipsTrackRef}
-                    className="flex items-stretch gap-6 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                    className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x hide-scrollbar"
                   >
                     {filteredChampionships.map((champ) => {
                       const posterUrl = getChampPosterUrl(champ.posterUrl);
                       const stageBadge = getStageBadge(champ.stage);
-                      const startDate = champ.startDate
-                        ? new Date(champ.startDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-                        : 'TBA';
-                      const endDate = champ.endDate
-                        ? new Date(champ.endDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
-                        : '';
 
                       return (
-                        <div key={champ.championshipUuid} className="snap-start shrink-0 w-[380px]">
+                        <div key={champ.championshipUuid} className="snap-start shrink-0 w-[360px]">
                           <Link
                             href={`/org/${orgId}/team-championship/${champ.championshipUuid}`}
-                            className="group rounded-[28px] border overflow-hidden flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl relative block"
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
+                            className="group rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 overflow-hidden flex flex-col justify-between h-full transition-all block"
                           >
-                            <div className="h-[3px] w-full bg-gradient-to-r from-amber-400 via-primary to-emerald-400" />
-
                             <div>
                               {posterUrl ? (
-                                <div className="w-full h-48 relative bg-black/40 overflow-hidden border-b border-white/[0.08]">
+                                <div className="w-full h-44 relative bg-surface overflow-hidden border-b border-border/70">
                                   <img
                                     src={posterUrl}
                                     alt={champ.name}
@@ -1357,67 +1266,62 @@ export default function TournamentsPage() {
                                       (e.target as HTMLElement).style.display = 'none';
                                     }}
                                   />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F1D] via-transparent to-black/30" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25" />
 
-                                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
-                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md border shadow-md ${stageBadge.class}`}>
+                                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
+                                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md border ${stageBadge.class}`}>
                                       {stageBadge.label}
                                     </span>
 
-                                    <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-primary group-hover:scale-110 transition-all">
-                                      <ArrowUpRight className="w-4 h-4" />
+                                    <div className="w-7 h-7 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:text-primary transition-colors">
+                                      <ArrowUpRight className="w-3.5 h-3.5" />
                                     </div>
                                   </div>
 
-                                  <div className="absolute bottom-3.5 left-3.5 z-10 flex items-center gap-1.5">
-                                    <span className="px-2.5 py-1 rounded-lg bg-primary/20 backdrop-blur-md border border-primary/30 text-primary text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                                      <Shield className="w-3.5 h-3.5" /> {champ.sport} League
+                                  <div className="absolute bottom-3 left-3 z-10">
+                                    <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-white text-[10px] font-semibold inline-flex items-center gap-1">
+                                      <Shield className="w-3 h-3 text-primary" /> {champ.sport} League
                                     </span>
                                   </div>
                                 </div>
                               ) : (
-                                <div className="w-full h-36 relative bg-gradient-to-br from-primary/10 via-surface to-background border-b border-white/[0.08] p-4 flex flex-col justify-between">
-                                  <div className="flex items-center justify-between z-10">
-                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md border ${stageBadge.class}`}>
+                                <div className="w-full h-32 relative bg-surface/80 border-b border-border/70 p-4 flex flex-col justify-between">
+                                  <div className="flex items-center justify-between">
+                                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${stageBadge.class}`}>
                                       {stageBadge.label}
                                     </span>
-
-                                    <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-primary group-hover:scale-110 transition-all">
-                                      <ArrowUpRight className="w-4 h-4" />
-                                    </div>
+                                    <ArrowUpRight className="w-4 h-4 text-text-muted group-hover:text-primary transition-colors" />
                                   </div>
-
-                                  <div className="flex items-center gap-2 z-10">
-                                    <span className="px-2.5 py-1 rounded-lg bg-primary/20 backdrop-blur-md border border-primary/30 text-primary text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                                      <Shield className="w-3.5 h-3.5" /> {champ.sport} League
+                                  <div>
+                                    <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-primary text-[10px] font-semibold inline-flex items-center gap-1">
+                                      <Shield className="w-3 h-3" /> {champ.sport} League
                                     </span>
                                   </div>
                                 </div>
                               )}
 
-                              <div className="p-5 space-y-3.5">
-                                <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                              <div className="p-4 space-y-3">
+                                <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2">
                                   {champ.name}
                                 </h3>
 
-                                <div className="space-y-1.5 text-xs text-foreground/75">
-                                  <div className="flex items-center gap-2 font-medium">
-                                    <Calendar className="w-4 h-4 text-primary shrink-0" />
+                                <div className="space-y-1.5 text-xs text-text-muted">
+                                  <div className="flex items-center gap-2">
+                                    <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
                                     <span>{formatEventDates(champ.startDate, champ.endDate)}</span>
                                   </div>
-
-                                  <div className="flex items-center gap-2 font-medium">
-                                    <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+                                  <div className="flex items-center gap-2">
+                                    <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                     <span className="truncate">{champ.location || champ.venue || 'Venue TBA'}</span>
                                   </div>
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 pt-3 border-t text-xs text-foreground/60" style={{ borderColor: 'var(--athlon-border)' }}>
-                                  <div className="flex items-center gap-1.5 font-bold">
+                                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border/60 text-xs text-text-muted">
+                                  <div className="flex items-center gap-1.5 font-medium">
                                     <Users className="w-3.5 h-3.5 text-primary" />
                                     <span>Max {champ.maxTeams || 6} Teams</span>
                                   </div>
-                                  <div className="flex items-center gap-1.5 text-amber-400 font-bold">
+                                  <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-medium">
                                     <Gavel className="w-3.5 h-3.5" />
                                     <span>{champ.auctionMode?.replace('_', ' ')}</span>
                                   </div>
@@ -1425,23 +1329,16 @@ export default function TournamentsPage() {
                               </div>
                             </div>
 
-                            <div
-                              className="p-3.5 px-5 border-t flex items-center justify-between text-xs"
-                              style={{
-                                backgroundColor: 'rgba(0, 0, 0, 0.25)',
-                                borderColor: 'var(--athlon-border)',
-                              }}
-                            >
+                            <div className="px-4 py-3 bg-surface/60 border-t border-border/70 flex items-center justify-between text-xs">
                               <div className="flex items-center gap-1.5">
-                                <Ticket className="w-4 h-4 text-primary" />
-                                <span className="font-black text-foreground">
+                                <Ticket className="w-3.5 h-3.5 text-primary" />
+                                <span className="font-bold text-foreground">
                                   {champ.teamRegistrationFee ? `₹${champ.teamRegistrationFee}/Team` : 'Free Entry'}
                                 </span>
                               </div>
-
-                              <div className="flex items-center gap-1 text-primary font-black text-xs group-hover:translate-x-1 transition-transform">
-                                <span>Manage Championship</span>
-                                <ChevronRight className="w-4 h-4" />
+                              <div className="flex items-center gap-1 text-primary font-semibold group-hover:translate-x-0.5 transition-transform">
+                                <span>Manage</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
                               </div>
                             </div>
                           </Link>
@@ -1455,30 +1352,27 @@ export default function TournamentsPage() {
               {/* 2. Tournaments Section */}
               {filteredTournaments.length > 0 && (
                 <section className="space-y-4">
-                  <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <Trophy className="w-5 h-5 text-primary" />
-                      <div>
-                        <h2 className="text-lg font-black text-foreground">
-                          Tournaments & Individual Draws ({filteredTournaments.length})
-                        </h2>
-                        <span className="text-xs text-foreground/50">Single & Double Elimination Draws</span>
-                      </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-base font-bold text-foreground">
+                        Tournaments &amp; Draws ({filteredTournaments.length})
+                      </h2>
+                      <p className="text-xs text-text-muted">Single &amp; double elimination draws</p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => scrollTrack(tournamentsTrackRef, 'left')}
-                        className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                        style={{ borderColor: 'var(--athlon-border)' }}
+                        className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground hover:border-primary/40 transition-all cursor-pointer"
                         title="Scroll Left"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => scrollTrack(tournamentsTrackRef, 'right')}
-                        className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                        style={{ borderColor: 'var(--athlon-border)' }}
+                        className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-foreground/70 hover:text-foreground hover:border-primary/40 transition-all cursor-pointer"
                         title="Scroll Right"
                       >
                         <ChevronRight className="w-4 h-4" />
@@ -1488,34 +1382,21 @@ export default function TournamentsPage() {
 
                   <div
                     ref={tournamentsTrackRef}
-                    className="flex items-stretch gap-6 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                    className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x hide-scrollbar"
                   >
                     {filteredTournaments.map((tournament) => {
                       const posterUrl = getPosterUrl(tournament.poster);
                       const isPublic = (tournament.visibility || 'PRIVATE').toUpperCase() === 'PUBLIC';
-                      const startDate = new Date(tournament.startDate).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                      });
-                      const endDate = new Date(tournament.endDate).toLocaleDateString(undefined, {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      });
 
                       return (
-                        <div key={tournament.tournamentUuid} className="snap-start shrink-0 w-[380px]">
+                        <div key={tournament.tournamentUuid} className="snap-start shrink-0 w-[360px]">
                           <Link
                             href={`/org/${orgId}/tournaments/${tournament.tournamentUuid}`}
-                            className="group rounded-[28px] border overflow-hidden flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl relative block"
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
+                            className="group rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 overflow-hidden flex flex-col justify-between h-full transition-all block"
                           >
                             <div>
                               {posterUrl ? (
-                                <div className="w-full h-48 relative bg-black/40 overflow-hidden border-b border-white/[0.08]">
+                                <div className="w-full h-44 relative bg-surface overflow-hidden border-b border-border/70">
                                   <img
                                     src={posterUrl}
                                     alt={tournament.name}
@@ -1524,70 +1405,66 @@ export default function TournamentsPage() {
                                       (e.target as HTMLElement).style.display = 'none';
                                     }}
                                   />
-                                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0F1D] via-transparent to-black/30" />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25" />
 
-                                  <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
+                                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
                                     <span
-                                      className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md border shadow-md ${
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md border ${
                                         isPublic
-                                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                                          : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                          ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/30'
+                                          : 'bg-amber-500/20 text-amber-200 border-amber-400/30'
                                       }`}
                                     >
                                       {tournament.visibility || 'PRIVATE'}
                                     </span>
 
-                                    <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-primary group-hover:scale-110 transition-all">
-                                      <ArrowUpRight className="w-4 h-4" />
+                                    <div className="w-7 h-7 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white group-hover:text-primary transition-colors">
+                                      <ArrowUpRight className="w-3.5 h-3.5" />
                                     </div>
                                   </div>
 
-                                  <div className="absolute bottom-3.5 left-3.5 z-10 flex items-center gap-1.5">
-                                    <span className="px-2.5 py-1 rounded-lg bg-primary/20 backdrop-blur-md border border-primary/30 text-primary text-[10px] font-black uppercase tracking-wider">
+                                  <div className="absolute bottom-3 left-3 z-10">
+                                    <span className="px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/15 text-white text-[10px] font-semibold">
                                       {tournament.sport || 'Sports'}
                                     </span>
                                   </div>
                                 </div>
                               ) : (
-                                <div className="w-full h-36 relative bg-gradient-to-br from-primary/10 via-surface to-background border-b border-white/[0.08] p-4 flex flex-col justify-between">
-                                  <div className="flex items-center justify-between z-10">
+                                <div className="w-full h-32 relative bg-surface/80 border-b border-border/70 p-4 flex flex-col justify-between">
+                                  <div className="flex items-center justify-between">
                                     <span
-                                      className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider backdrop-blur-md border ${
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${
                                         isPublic
-                                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
-                                          : 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                          : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
                                       }`}
                                     >
                                       {tournament.visibility || 'PRIVATE'}
                                     </span>
-
-                                    <div className="w-8 h-8 rounded-full bg-black/60 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/80 group-hover:text-primary group-hover:scale-110 transition-all">
-                                      <ArrowUpRight className="w-4 h-4" />
-                                    </div>
+                                    <ArrowUpRight className="w-4 h-4 text-text-muted group-hover:text-primary transition-colors" />
                                   </div>
-
-                                  <div className="flex items-center gap-2 z-10">
-                                    <span className="px-2.5 py-1 rounded-lg bg-primary/20 backdrop-blur-md border border-primary/30 text-primary text-[10px] font-black uppercase tracking-wider">
+                                  <div>
+                                    <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-primary text-[10px] font-semibold">
                                       {tournament.sport || 'Sports'}
                                     </span>
                                   </div>
                                 </div>
                               )}
 
-                              <div className="p-5 space-y-3.5">
-                                <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2">
+                              <div className="p-4 space-y-3">
+                                <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2">
                                   {tournament.name}
                                 </h3>
 
-                                <div className="space-y-1.5 text-xs text-foreground/75">
-                                  <div className="flex items-center gap-2 font-medium">
-                                    <Calendar className="w-4 h-4 text-primary shrink-0" />
+                                <div className="space-y-1.5 text-xs text-text-muted">
+                                  <div className="flex items-center gap-2">
+                                    <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
                                     <span>{formatEventDates(tournament.startDate, tournament.endDate)}</span>
                                   </div>
 
                                   {tournament.location && (
-                                    <div className="flex items-center gap-2 font-medium">
-                                      <MapPin className="w-4 h-4 text-emerald-400 shrink-0" />
+                                    <div className="flex items-center gap-2">
+                                      <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                                       <span className="truncate">{tournament.location}</span>
                                     </div>
                                   )}
@@ -1595,23 +1472,16 @@ export default function TournamentsPage() {
                               </div>
                             </div>
 
-                            <div
-                              className="p-3.5 px-5 border-t flex items-center justify-between text-xs"
-                              style={{
-                                backgroundColor: 'rgba(0, 0, 0, 0.25)',
-                                borderColor: 'var(--athlon-border)',
-                              }}
-                            >
+                            <div className="px-4 py-3 bg-surface/60 border-t border-border/70 flex items-center justify-between text-xs">
                               <div className="flex items-center gap-1.5">
-                                <Ticket className="w-4 h-4 text-primary" />
-                                <span className="font-black text-foreground">
+                                <Ticket className="w-3.5 h-3.5 text-primary" />
+                                <span className="font-bold text-foreground">
                                   {tournament.registrationFees ? `₹${tournament.registrationFees}` : 'Free Entry'}
                                 </span>
                               </div>
-
-                              <div className="flex items-center gap-1 text-primary font-black text-xs group-hover:translate-x-1 transition-transform">
-                                <span>Manage Tournament</span>
-                                <ChevronRight className="w-4 h-4" />
+                              <div className="flex items-center gap-1 text-primary font-semibold group-hover:translate-x-0.5 transition-transform">
+                                <span>Manage</span>
+                                <ChevronRight className="w-3.5 h-3.5" />
                               </div>
                             </div>
                           </Link>
@@ -1624,18 +1494,12 @@ export default function TournamentsPage() {
             </div>
           ) : (
             /* Desktop Empty State */
-            <div
-              className="py-24 px-8 rounded-[36px] border border-dashed flex flex-col items-center justify-center text-center relative overflow-hidden shadow-2xl"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="w-20 h-20 rounded-3xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mb-6 shadow-xl shadow-primary/10">
-                <Trophy className="w-10 h-10" />
+            <div className="py-16 px-8 rounded-2xl bg-card border border-border/80 shadow-xs flex flex-col items-center justify-center text-center">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4">
+                <Trophy className="w-6 h-6" />
               </div>
 
-              <h3 className="text-2xl font-black text-foreground mb-2">
+              <h3 className="text-lg font-bold text-foreground mb-1">
                 {searchQuery
                   ? 'No Matching Events Found'
                   : isClub
@@ -1645,7 +1509,7 @@ export default function TournamentsPage() {
                   : 'Launch Your First Competition'}
               </h3>
 
-              <p className="text-sm font-medium max-w-lg mb-8 leading-relaxed text-foreground/70">
+              <p className="text-xs max-w-md mb-6 leading-relaxed text-text-muted">
                 {searchQuery
                   ? `No competitions matched "${searchQuery}". Try searching with a different keyword or reset filters.`
                   : isClub
@@ -1655,44 +1519,23 @@ export default function TournamentsPage() {
                   : 'Create franchise team championships with live player auctions and pool leagues, or knockout tournaments with automated draws.'}
               </p>
 
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 {searchQuery ? (
                   <button
+                    type="button"
                     onClick={() => setSearchQuery('')}
-                    className="px-6 py-3 rounded-2xl bg-white/10 border border-white/15 text-foreground font-bold text-sm hover:bg-white/15 transition-all"
+                    className="px-4 py-2 rounded-xl bg-surface border border-border/80 text-foreground font-semibold text-xs hover:border-primary/40 transition-all cursor-pointer"
                   >
                     Clear Search Filter
                   </button>
                 ) : (
                   <>
-                    {!isInternalOrg && (
-                      <button
-                        onClick={handleCreateChampionshipClick}
-                        className="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-primary text-black font-black text-sm shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all"
-                      >
-                        <Shield className="w-4 h-4" />
-                        <span>Create Team Championship</span>
-                        {!canCreateChampionship && <Lock className="w-3.5 h-3.5" />}
-                      </button>
-                    )}
-
                     <button
+                      type="button"
                       onClick={handleCreateTournamentClick}
-                      className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-sm transition-all ${
-                        isInternalOrg
-                          ? 'bg-primary text-black font-black shadow-xl shadow-primary/20 hover:scale-105 active:scale-95'
-                          : 'border text-foreground hover:bg-white/5 active:scale-95'
-                      }`}
-                      style={
-                        !isInternalOrg
-                          ? {
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                            }
-                          : undefined
-                      }
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                     >
-                      <Plus className={`w-4 h-4 ${isInternalOrg ? 'stroke-[3]' : 'text-primary'}`} />
+                      <Plus className="w-4 h-4" />
                       <span>
                         {isClub
                           ? 'Create Club Tournament'
@@ -1701,6 +1544,18 @@ export default function TournamentsPage() {
                           : 'Create Tournament'}
                       </span>
                     </button>
+
+                    {!isInternalOrg && (
+                      <button
+                        type="button"
+                        onClick={handleCreateChampionshipClick}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary font-semibold text-xs transition-all cursor-pointer"
+                      >
+                        <Shield className="w-4 h-4 text-primary" />
+                        <span>Create Team Championship</span>
+                        {!canCreateChampionship && <Lock className="w-3.5 h-3.5 text-amber-500" />}
+                      </button>
+                    )}
                   </>
                 )}
               </div>

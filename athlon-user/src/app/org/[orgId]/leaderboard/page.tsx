@@ -246,35 +246,67 @@ export default function LeaderboardPage() {
     <div className="min-h-[calc(100vh-80px)] bg-background">
       <div className="relative px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-3.5 md:space-y-6 animate-in fade-in duration-500">
         {/* ── HEADER SECTION (DESKTOP) ── */}
-        <div className="hidden md:flex md:items-end justify-between gap-6 pt-2">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-black uppercase tracking-widest mb-3">
-              <Star className="w-3.5 h-3.5 fill-primary" /> Official Club Standings
+        <div className="hidden md:block bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Club Leaderboard
+                </h1>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                  {activePlayers.length} Ranked
+                </span>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface border border-border/70 text-foreground/80">
+                  {clubSport}
+                </span>
+              </div>
+              <p className="text-sm text-text-muted mt-1">
+                {isAllTime
+                  ? `All-time standings computed from official match results for ${org?.name || 'your club'}.`
+                  : `Daily standings for ${new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}.`}
+              </p>
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-foreground tracking-tight">
-                Club Leaderboard
-              </h1>
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center gap-1.5">
-                <span>{AVAILABLE_SPORTS_ICONS[clubSport] || '🏅'}</span>
-                <span>{clubSport}</span>
-              </span>
-            </div>
-            <p className="text-sm md:text-base text-foreground/50 font-medium mt-1">
-              {isAllTime
-                ? `All-time standings computed from all match results for ${org?.name || 'your club'}.`
-                : `Daily leaderboard for ${new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' })}.`}
-            </p>
-          </div>
 
-          {/* Quick Actions */}
-          <div className="flex items-center gap-3 self-start md:self-auto">
             <Link
               href={`/org/${orgUuid}/matches`}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black text-sm font-black tracking-wide hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all shrink-0"
             >
               <Plus className="w-4 h-4" /> Record Match
             </Link>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Ranked Athletes</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{activePlayers.length}</p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <Trophy className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Matches Analyzed</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{filteredMatches.length}</p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <Activity className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Leading Score</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                  {topThree[0]?.points ?? 0} <span className="text-xs font-medium text-text-muted">PTS</span>
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <Crown className="w-4 h-4" />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -467,8 +499,8 @@ export default function LeaderboardPage() {
               </div>
             )}
 
-            {/* ── DATE NAVIGATION & CALENDAR BAR ── */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
+            {/* ── DATE NAVIGATION & CALENDAR BAR (MOBILE UNTOUCHED) ── */}
+            <div className="flex md:hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
               {/* Left Side: Day Steppers & Date Picker */}
               <div className="flex items-center justify-between sm:justify-start gap-2">
                 <div className="flex items-center gap-1.5">
@@ -535,8 +567,8 @@ export default function LeaderboardPage() {
                 </button>
               </div>
             </div>
-            {/* ── FILTER & SORT BAR ── */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
+            {/* ── FILTER & SORT BAR (MOBILE UNTOUCHED) ── */}
+            <div className="flex md:hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-surface border border-foreground/10 rounded-2xl p-2.5 sm:p-4 shadow-xs">
               {/* Search Box */}
               <div className="relative flex-grow max-w-md">
                 <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
@@ -582,23 +614,118 @@ export default function LeaderboardPage() {
               </div>
             </div>
 
+            {/* ── DESKTOP UNIFIED TOOLBAR (DATE + SORT + SEARCH) ── */}
+            <div className="hidden md:flex p-2 rounded-2xl bg-card border border-border/80 items-center justify-between gap-3 shadow-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <button
+                  onClick={handleSetAllTime}
+                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                    isAllTime
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  All Time
+                </button>
+                <button
+                  onClick={handleSetToday}
+                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                    !isAllTime && selectedDate === getLocalDateString()
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  Today
+                </button>
+
+                <div className="flex items-center gap-1 ml-1">
+                  <button
+                    onClick={() => handleShiftDate(-1)}
+                    className="p-1.5 rounded-lg bg-surface border border-border/70 text-text-muted hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+                    title="Previous Day"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="flex items-center bg-surface border border-border/70 rounded-lg px-2.5 py-1 hover:border-primary/40 transition-colors">
+                    <input
+                      type="date"
+                      value={selectedDate}
+                      onChange={(e) => {
+                        setIsAllTime(false);
+                        setSelectedDate(e.target.value);
+                      }}
+                      className="bg-transparent text-xs font-mono font-medium text-foreground focus:outline-none cursor-pointer"
+                    />
+                  </div>
+                  <button
+                    onClick={() => handleShiftDate(1)}
+                    className="p-1.5 rounded-lg bg-surface border border-border/70 text-text-muted hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+                    title="Next Day"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="h-5 w-px bg-border/70 mx-1.5" />
+
+                <div className="flex items-center gap-1">
+                  {[
+                    { id: 'POINTS', label: 'Points' },
+                    { id: 'WIN_RATE', label: 'Win %' },
+                    { id: 'WINS', label: 'Wins' }
+                  ].map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => setSortBy(s.id as any)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                        sortBy === s.id
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative w-60 shrink-0">
+                <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search athlete..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+                />
+                {searchTerm && (
+                  <button
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* FULL STANDINGS TABLE (DESKTOP) */}
-            <div className="hidden md:block bg-surface border border-foreground/5 rounded-[24px] overflow-hidden shadow-sm">
+            <div className="hidden md:block bg-card border border-border/80 rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-foreground/5 bg-foreground/[0.02]">
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center w-16">Rank</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Athlete</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">Played</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">Won</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">Lost</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">Win %</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">Recent Form</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-right">Points</th>
+                    <tr className="border-b border-border/70 bg-surface/50">
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center w-16">Rank</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Athlete</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Played</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Won</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Lost</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Win %</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Recent Form</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-right">Points</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-foreground/5">
+                  <tbody className="divide-y divide-border/60">
                     {sortedLeaderboard.map((item, index) => {
                       const rank = index + 1;
                       const hasPlayed = item.matchesPlayed > 0;
@@ -607,30 +734,28 @@ export default function LeaderboardPage() {
                       const isBronze = rank === 3 && hasPlayed;
 
                       return (
-                        <tr key={item.memberUuid} className="hover:bg-foreground/[0.02] transition-colors group">
-                          {/* Rank */}
-                          <td className="px-6 py-4 text-center">
+                        <tr key={item.memberUuid} className="hover:bg-surface/40 transition-colors">
+                          <td className="px-5 py-3.5 text-center">
                             {isGold ? (
-                              <span className="w-7 h-7 rounded-lg bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 font-black text-xs inline-flex items-center justify-center">
-                                🥇
+                              <span className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-xs inline-flex items-center justify-center">
+                                #1
                               </span>
                             ) : isSilver ? (
-                              <span className="w-7 h-7 rounded-lg bg-slate-300/20 text-slate-300 border border-slate-300/30 font-black text-xs inline-flex items-center justify-center">
-                                🥈
+                              <span className="w-7 h-7 rounded-lg bg-slate-400/15 text-slate-600 dark:text-slate-300 font-bold text-xs inline-flex items-center justify-center">
+                                #2
                               </span>
                             ) : isBronze ? (
-                              <span className="w-7 h-7 rounded-lg bg-amber-700/20 text-amber-500 border border-amber-700/30 font-black text-xs inline-flex items-center justify-center">
-                                🥉
+                              <span className="w-7 h-7 rounded-lg bg-orange-500/15 text-orange-600 dark:text-orange-400 font-bold text-xs inline-flex items-center justify-center">
+                                #3
                               </span>
                             ) : (
-                              <span className="font-mono font-bold text-xs text-foreground/40">#{rank}</span>
+                              <span className="font-mono font-medium text-xs text-text-muted">#{rank}</span>
                             )}
                           </td>
 
-                          {/* Athlete Info */}
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-3.5">
                             <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-xl bg-foreground/10 border border-foreground/10 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
+                              <div className="w-9 h-9 rounded-xl bg-primary/10 overflow-hidden flex items-center justify-center shrink-0">
                                 {item.photo ? (
                                   <img
                                     src={UserService.getPhotoUrl(item.photo)}
@@ -638,49 +763,45 @@ export default function LeaderboardPage() {
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
-                                  <span className="text-xs font-black text-primary">
+                                  <span className="text-xs font-bold text-primary">
                                     {item.fullName?.charAt(0)?.toUpperCase()}
                                   </span>
                                 )}
                               </div>
                               <div>
-                                <div className={`font-extrabold text-sm ${isGold ? 'text-primary font-black' : 'text-foreground'}`}>
+                                <div className={`text-sm font-semibold ${isGold ? 'text-primary' : 'text-foreground'}`}>
                                   {item.fullName}
                                 </div>
-                                <div className="text-[11px] font-mono text-foreground/40">
+                                <div className="text-xs font-mono text-text-muted">
                                   {item.phone ? `+91 ${item.phone}` : item.role || 'Member'}
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          {/* Played */}
-                          <td className="px-6 py-4 text-center font-mono font-bold text-xs text-foreground">
+                          <td className="px-5 py-3.5 text-center font-mono text-xs font-semibold text-foreground">
                             {item.matchesPlayed}
                           </td>
 
-                          {/* Won */}
-                          <td className="px-6 py-4 text-center font-mono font-black text-xs text-emerald-400">
+                          <td className="px-5 py-3.5 text-center font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                             {item.wins}
                           </td>
 
-                          {/* Lost */}
-                          <td className="px-6 py-4 text-center font-mono font-bold text-xs text-red-400/80">
+                          <td className="px-5 py-3.5 text-center font-mono text-xs font-semibold text-rose-600 dark:text-rose-400">
                             {item.losses}
                           </td>
 
-                          {/* Win % */}
-                          <td className="px-6 py-4 text-center">
+                          <td className="px-5 py-3.5 text-center">
                             <div className="flex items-center justify-center gap-2">
-                              <span className="font-mono font-black text-xs text-foreground">{item.winRate}%</span>
-                              <div className="w-12 h-1.5 rounded-full bg-foreground/10 overflow-hidden">
+                              <span className="font-mono text-xs font-semibold text-foreground">{item.winRate}%</span>
+                              <div className="w-12 h-1.5 rounded-full bg-surface overflow-hidden">
                                 <div
                                   className={`h-full rounded-full ${
                                     item.winRate >= 70
-                                      ? 'bg-emerald-400'
+                                      ? 'bg-emerald-500'
                                       : item.winRate >= 50
                                       ? 'bg-primary'
-                                      : 'bg-foreground/40'
+                                      : 'bg-text-muted/40'
                                   }`}
                                   style={{ width: `${item.winRate}%` }}
                                 />
@@ -688,17 +809,16 @@ export default function LeaderboardPage() {
                             </div>
                           </td>
 
-                          {/* Recent Form */}
-                          <td className="px-6 py-4 text-center">
+                          <td className="px-5 py-3.5 text-center">
                             {item.form.length > 0 ? (
                               <div className="flex items-center justify-center gap-1">
                                 {item.form.map((res, i) => (
                                   <span
                                     key={i}
-                                    className={`w-4 h-4 rounded-md text-[9px] font-black flex items-center justify-center ${
+                                    className={`w-5 h-5 rounded-md text-[10px] font-bold flex items-center justify-center ${
                                       res === 'W'
-                                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                        : 'bg-red-500/20 text-red-400 border border-red-500/30'
+                                        ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
                                     }`}
                                   >
                                     {res}
@@ -706,13 +826,12 @@ export default function LeaderboardPage() {
                                 ))}
                               </div>
                             ) : (
-                              <span className="text-xs text-foreground/30">-</span>
+                              <span className="text-xs text-text-muted">—</span>
                             )}
                           </td>
 
-                          {/* Points */}
-                          <td className="px-6 py-4 text-right">
-                            <span className="inline-flex items-center px-3 py-1 rounded-xl bg-background border font-mono font-black text-sm text-primary shadow-inner" style={{ borderColor: 'var(--athlon-border)' }}>
+                          <td className="px-5 py-3.5 text-right">
+                            <span className="inline-flex items-center px-3 py-1 rounded-lg bg-primary/10 font-mono font-bold text-xs text-primary">
                               {item.points} PTS
                             </span>
                           </td>
@@ -843,12 +962,14 @@ export default function LeaderboardPage() {
       </div>
 
       {/* ── MOBILE FLOATING ACTION BUTTON (FAB) ── */}
-      <Athlon3DFAB
-        href={`/org/${orgUuid}/matches`}
-        label="Record Match"
-        title="Record Match"
-        ariaLabel="Record Match"
-      />
+      <div className="block md:hidden">
+        <Athlon3DFAB
+          href={`/org/${orgUuid}/matches`}
+          label="Record Match"
+          title="Record Match"
+          ariaLabel="Record Match"
+        />
+      </div>
     </div>
   );
 }

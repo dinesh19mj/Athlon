@@ -306,14 +306,13 @@ export default function AdminSubscriptionPlansPage() {
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const [vRes, tRes, aRes, clRes, coRes, cmRes, legRes] = await Promise.all([
+      const [vRes, tRes, aRes, clRes, coRes, cmRes] = await Promise.all([
         SubscriptionService.getVenuePlans().catch(() => null),
         OrganizerSubscriptionService.getPlans().catch(() => null),
         AcademySubscriptionService.getPlans().catch(() => null),
         ClubSubscriptionService.getPlans().catch(() => null),
         CoachSubscriptionService.getPlans().catch(() => null),
         CommunitySubscriptionService.getPlans().catch(() => null),
-        AdminService.getAllPackages().catch(() => null),
       ]);
 
       const extractArray = <T,>(res: any): T[] => {
@@ -331,7 +330,7 @@ export default function AdminSubscriptionPlansPage() {
       setClubPlans(extractArray<ClubSubscriptionPlan>(clRes));
       setCoachPlans(extractArray<CoachSubscriptionPlan>(coRes));
       setCommunityPlans(extractArray<CommunitySubscriptionPlan>(cmRes));
-      setLegacyPackages(extractArray<SubscriptionPackageItem>(legRes));
+      setLegacyPackages([]);
     } catch (err) {
       console.error('Failed to load subscription plans', err);
     } finally {
@@ -602,17 +601,184 @@ export default function AdminSubscriptionPlansPage() {
     <div className="space-y-4 sm:space-y-6 pb-24 max-w-7xl mx-auto px-1 sm:px-2">
       {/* Toast Notification */}
       {notification && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-2xl shadow-2xl border bg-emerald-600 text-white flex items-center gap-2.5 animate-in fade-in slide-in-from-bottom-5">
-          <CheckCircle2 className="w-5 h-5 shrink-0" />
-          <span className="text-xs font-bold">{notification}</span>
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 md:top-auto md:bottom-5 md:left-auto md:right-5 md:translate-x-0 z-50 max-w-[92vw] px-3.5 py-2.5 rounded-xl shadow-2xl border border-primary/50 bg-card text-foreground flex items-center gap-2.5 animate-in fade-in slide-in-from-top-4 md:slide-in-from-bottom-5">
+          <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+          <span className="text-xs font-bold truncate">{notification}</span>
         </div>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          1. ARENA HERO BANNER
+          1A. MOBILE COMPACT HEADER & CONTROLS (max-width: md)
+          ───────────────────────────────────────────────────────────── */}
+      <div className="block md:hidden space-y-2.5">
+        {/* Compact Header Row */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
+              style={{
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
+                color: 'var(--athlon-primary)',
+              }}
+            >
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
+                  Plans &amp; Quotas
+                </h1>
+                <span
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  {totalModernPlans}
+                </span>
+              </div>
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
+                6 verticals · Live pricing &amp; limits
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={fetchPlans}
+              disabled={loading}
+              className="w-8 h-8 rounded-xl bg-card border border-border/80 text-primary flex items-center justify-center active:scale-95 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+              title="Refresh Plans"
+              aria-label="Refresh Plans"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => openCreatePlanModal(activeCategory === 'ALL' || activeCategory === 'LEGACY' ? 'VENUE' : activeCategory)}
+              className="h-8 px-3 rounded-xl bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
+              style={{ boxShadow: '0 4px 14px var(--athlon-primary-glow)' }}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>Plan</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Search + Billing Cycle Toggle on One Row */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex-1 min-w-0">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search plans..."
+              className="w-full h-10 pl-9 pr-8 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary shadow-xs transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-text-muted hover:text-foreground cursor-pointer"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+
+          <div className="flex items-center p-1 rounded-xl bg-card border border-border/80 shadow-xs h-10 shrink-0">
+            <button
+              type="button"
+              onClick={() => setBillingCycle('MONTHLY')}
+              className={`h-8 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                billingCycle === 'MONTHLY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              Mo
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('YEARLY')}
+              className={`h-8 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                billingCycle === 'YEARLY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              Yr
+            </button>
+          </div>
+        </div>
+
+        {/* Swipeable Vertical Chips */}
+        <div className="-mx-1 px-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar hide-scrollbar">
+          {categoryTabs
+            .filter((t) => t.id !== 'LEGACY' || t.count > 0)
+            .map((tab) => {
+              const isSelected = activeCategory === tab.id;
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={`mob-${tab.id}`}
+                  type="button"
+                  onClick={() => setActiveCategory(tab.id)}
+                  className={`shrink-0 h-8 px-2.5 rounded-xl text-[11px] font-bold whitespace-nowrap border flex items-center gap-1.5 active:scale-95 transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs font-black'
+                      : 'bg-card border-border/80 text-text-secondary hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`text-[9.5px] font-mono font-black px-1.5 py-0.5 rounded-full leading-none ${
+                      isSelected
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+        </div>
+
+        {/* Compact Price Filter Strip */}
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-card border border-border/80 shadow-xs">
+          {(['ALL', 'FREE', 'PAID'] as PriceFilter[]).map((f) => {
+            const isSelected = priceFilter === f;
+            return (
+              <button
+                key={`mob-price-${f}`}
+                type="button"
+                onClick={() => setPriceFilter(f)}
+                className={`py-1 rounded-lg text-[10.5px] font-bold transition-all cursor-pointer ${
+                  isSelected
+                    ? 'bg-surface text-foreground font-black shadow-xs border border-border/70'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                {f === 'ALL' ? 'All Prices' : f === 'FREE' ? 'Free (₹0)' : 'Paid Only'}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ─────────────────────────────────────────────────────────────
+          1B. DESKTOP ARENA HERO BANNER (min-width: md)
           ───────────────────────────────────────────────────────────── */}
       <div
-        className="relative overflow-hidden rounded-2xl sm:rounded-3xl border p-4 sm:p-7 shadow-lg transition-all"
+        className="hidden md:block relative overflow-hidden rounded-3xl border p-7 shadow-lg transition-all"
         style={{
           backgroundColor: 'var(--athlon-card)',
           borderColor: 'var(--athlon-border)',
@@ -620,24 +786,31 @@ export default function AdminSubscriptionPlansPage() {
       >
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[10px] sm:text-xs font-black uppercase tracking-wider">
+            <div
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-black uppercase tracking-wider"
+              style={{
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
+                color: 'var(--athlon-primary)',
+              }}
+            >
               <Sparkles className="w-3 h-3" />
               <span>Athlon Subscription Matrix</span>
             </div>
             <h1
-              className="text-lg sm:text-2xl font-black uppercase tracking-tight leading-tight"
+              className="text-2xl font-black uppercase tracking-tight leading-tight"
               style={{ color: 'var(--athlon-text)' }}
             >
               Subscription Packages &amp; Quotas
             </h1>
-            <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--athlon-text-secondary)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'var(--athlon-text-secondary)' }}>
               Configure live pricing, capacity quotas, and feature entitlements across all 6 sports verticals.
             </p>
           </div>
 
           {/* Quick Metrics Bar */}
           <div
-            className="grid grid-cols-3 divide-x rounded-xl border text-center shrink-0 self-stretch sm:self-start lg:self-auto"
+            className="grid grid-cols-3 divide-x rounded-xl border text-center shrink-0"
             style={{
               backgroundColor: 'var(--athlon-surface)',
               borderColor: 'var(--athlon-border)',
@@ -647,7 +820,7 @@ export default function AdminSubscriptionPlansPage() {
               <div className="text-[9px] font-mono uppercase" style={{ color: 'var(--athlon-text-muted)' }}>
                 Active Plans
               </div>
-              <div className="text-lg sm:text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+              <div className="text-xl font-black font-mono text-primary">
                 {totalModernPlans}
               </div>
             </div>
@@ -655,7 +828,7 @@ export default function AdminSubscriptionPlansPage() {
               <div className="text-[9px] font-mono uppercase" style={{ color: 'var(--athlon-text-muted)' }}>
                 Verticals
               </div>
-              <div className="text-lg sm:text-xl font-black font-mono" style={{ color: 'var(--athlon-text)' }}>
+              <div className="text-xl font-black font-mono" style={{ color: 'var(--athlon-text)' }}>
                 6
               </div>
             </div>
@@ -663,7 +836,7 @@ export default function AdminSubscriptionPlansPage() {
               <div className="text-[9px] font-mono uppercase" style={{ color: 'var(--athlon-text-muted)' }}>
                 Archived
               </div>
-              <div className="text-lg sm:text-xl font-black font-mono" style={{ color: 'var(--athlon-text-muted)' }}>
+              <div className="text-xl font-black font-mono" style={{ color: 'var(--athlon-text-muted)' }}>
                 {legacyPackages.length}
               </div>
             </div>
@@ -677,45 +850,46 @@ export default function AdminSubscriptionPlansPage() {
         >
           {/* Billing Cycle Switcher */}
           <div
-            className="flex items-center gap-1 p-1 rounded-xl border w-full sm:w-auto"
+            className="flex items-center gap-1 p-1 rounded-xl border"
             style={{
               backgroundColor: 'var(--athlon-surface)',
               borderColor: 'var(--athlon-border)',
             }}
           >
             <button
+              type="button"
               onClick={() => setBillingCycle('MONTHLY')}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
                 billingCycle === 'MONTHLY'
-                  ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-black shadow-sm'
-                  : 'hover:opacity-80'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-text-secondary hover:text-foreground'
               }`}
-              style={billingCycle !== 'MONTHLY' ? { color: 'var(--athlon-text-secondary)' } : undefined}
             >
               Monthly
             </button>
             <button
+              type="button"
               onClick={() => setBillingCycle('YEARLY')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
                 billingCycle === 'YEARLY'
-                  ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-black shadow-sm'
-                  : 'hover:opacity-80'
+                  ? 'bg-primary text-primary-foreground shadow-sm'
+                  : 'text-text-secondary hover:text-foreground'
               }`}
-              style={billingCycle !== 'YEARLY' ? { color: 'var(--athlon-text-secondary)' } : undefined}
             >
               <span>Annual</span>
-              <span className="text-[8.5px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-bold">
+              <span className="text-[8.5px] px-1.5 py-0.5 rounded-full bg-primary/15 text-primary font-bold">
                 Save ~17%
               </span>
             </button>
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="flex items-center gap-2 justify-end">
             <button
+              type="button"
               onClick={fetchPlans}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all disabled:opacity-50 hover:opacity-90 active:scale-95 shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all disabled:opacity-50 hover:opacity-90 active:scale-95 shadow-xs cursor-pointer"
               style={{
                 backgroundColor: 'var(--athlon-surface)',
                 borderColor: 'var(--athlon-border)',
@@ -730,23 +904,19 @@ export default function AdminSubscriptionPlansPage() {
               <span>Refresh</span>
             </button>
 
-            {/* CREATE NEW MODERN PLAN BUTTON (POST /plans/create) */}
             <button
+              type="button"
               onClick={() => openCreatePlanModal(activeCategory === 'ALL' || activeCategory === 'LEGACY' ? 'VENUE' : activeCategory)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all active:scale-95 hover:opacity-90"
-              style={{
-                backgroundColor: 'var(--athlon-primary)',
-                color: '#000000',
-              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-primary text-primary-foreground shadow-md transition-all active:scale-95 hover:opacity-90 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Add Plan</span>
             </button>
 
-            {/* Create Legacy Package */}
             <button
+              type="button"
               onClick={() => setIsLegacyModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all hover:opacity-80"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all hover:opacity-80 cursor-pointer"
               style={{
                 backgroundColor: 'var(--athlon-surface)',
                 borderColor: 'var(--athlon-border)',
@@ -755,16 +925,16 @@ export default function AdminSubscriptionPlansPage() {
               title="Add classic row to subscription_packages table"
             >
               <Archive className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Classic</span>
+              <span>Classic</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          2. SEARCH & FILTER CONTROLS
+          2. DESKTOP SEARCH & FILTER CONTROLS
           ───────────────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="hidden md:flex sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="relative flex-1">
           <Search
             className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -784,8 +954,9 @@ export default function AdminSubscriptionPlansPage() {
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-100"
+              className="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-100 cursor-pointer"
               style={{ color: 'var(--athlon-text-muted)' }}
             >
               <X className="w-3.5 h-3.5" />
@@ -794,7 +965,7 @@ export default function AdminSubscriptionPlansPage() {
         </div>
 
         <div
-          className="flex items-center gap-1 p-1 rounded-xl border text-xs font-bold self-start sm:self-auto shrink-0"
+          className="flex items-center gap-1 p-1 rounded-xl border text-xs font-bold shrink-0"
           style={{
             backgroundColor: 'var(--athlon-surface)',
             borderColor: 'var(--athlon-border)',
@@ -806,8 +977,9 @@ export default function AdminSubscriptionPlansPage() {
           {(['ALL', 'FREE', 'PAID'] as PriceFilter[]).map((f) => (
             <button
               key={f}
+              type="button"
               onClick={() => setPriceFilter(f)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                 priceFilter === f ? 'shadow-xs font-black' : 'hover:opacity-80'
               }`}
               style={
@@ -828,10 +1000,10 @@ export default function AdminSubscriptionPlansPage() {
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          3. SWIPEABLE CATEGORY TABS
+          3. DESKTOP CATEGORY TABS
           ───────────────────────────────────────────────────────────── */}
       <div
-        className="flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar border-b"
+        className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1.5 no-scrollbar border-b"
         style={{ borderColor: 'var(--athlon-border)' }}
       >
         {categoryTabs.map((tab) => {
@@ -840,8 +1012,9 @@ export default function AdminSubscriptionPlansPage() {
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveCategory(tab.id)}
-              className={`group flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 ${
+              className={`group flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border shrink-0 cursor-pointer ${
                 isSelected ? 'shadow-sm font-black' : 'border-transparent hover:opacity-90'
               }`}
               style={
@@ -864,13 +1037,13 @@ export default function AdminSubscriptionPlansPage() {
               />
               <span>{tab.label}</span>
               <span
-                className="text-[9px] px-1.5 py-0.2 rounded-full font-mono border"
+                className="text-[9px] px-1.5 py-0.5 rounded-full font-mono border"
                 style={
                   isSelected
                     ? {
-                        backgroundColor: 'rgba(var(--primary-rgb, 16), 0.15)',
+                        backgroundColor: 'var(--athlon-primary-soft)',
                         color: 'var(--athlon-primary)',
-                        borderColor: 'rgba(var(--primary-rgb, 16), 0.3)',
+                        borderColor: 'var(--athlon-primary)',
                       }
                     : {
                         backgroundColor: 'var(--athlon-surface)',
@@ -1216,19 +1389,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 1. VENUES */}
                 {(activeCategory === 'VENUE' || activeCategory === 'ALL') && filteredVenuePlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🏟️</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                          Sports Venues &amp; Turfs ({filteredVenuePlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">🏟️</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Venues &amp; Turfs ({filteredVenuePlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('VENUE')}
-                        className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Venue Plan</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Venue Plan</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
@@ -1240,19 +1415,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 2. TOURNAMENTS */}
                 {(activeCategory === 'TOURNAMENT' || activeCategory === 'ALL') && filteredTournamentPlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🏆</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                          Tournament Organizers ({filteredTournamentPlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">🏆</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Tournaments ({filteredTournamentPlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('TOURNAMENT')}
-                        className="text-[11px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Tournament Pack</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Tournament Pack</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -1264,19 +1441,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 3. ACADEMIES */}
                 {(activeCategory === 'ACADEMY' || activeCategory === 'ALL') && filteredAcademyPlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🎓</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                          Sports Academies ({filteredAcademyPlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">🎓</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Academies ({filteredAcademyPlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('ACADEMY')}
-                        className="text-[11px] font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Academy Plan</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Academy Plan</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -1288,19 +1467,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 4. CLUBS */}
                 {(activeCategory === 'CLUB' || activeCategory === 'ALL') && filteredClubPlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">👥</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                          Recreational Clubs ({filteredClubPlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">👥</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Clubs ({filteredClubPlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('CLUB')}
-                        className="text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Club Plan</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Club Plan</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
@@ -1312,19 +1493,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 5. COACHES */}
                 {(activeCategory === 'COACH' || activeCategory === 'ALL') && filteredCoachPlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🏋️‍♂️</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-rose-700 dark:text-rose-400">
-                          Solo Coaches &amp; Trainers ({filteredCoachPlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">🏋️‍♂️</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Coaches &amp; Trainers ({filteredCoachPlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('COACH')}
-                        className="text-[11px] font-black uppercase tracking-wider text-rose-700 dark:text-rose-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Coach Plan</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Coach Plan</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 max-w-2xl">
@@ -1336,19 +1519,21 @@ export default function AdminSubscriptionPlansPage() {
                 {/* 6. COMMUNITIES */}
                 {(activeCategory === 'COMMUNITY' || activeCategory === 'ALL') && filteredCommunityPlans.length > 0 && (
                   <section className="space-y-3">
-                    <div className="flex items-center justify-between pb-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base">🌐</span>
-                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                          Communities &amp; Groups ({filteredCommunityPlans.length})
+                    <div className="flex items-center justify-between gap-2 pb-1">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-base shrink-0">🌐</span>
+                        <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-primary truncate">
+                          Communities ({filteredCommunityPlans.length})
                         </h2>
                       </div>
                       <button
+                        type="button"
                         onClick={() => openCreatePlanModal('COMMUNITY')}
-                        className="text-[11px] font-black uppercase tracking-wider text-teal-700 dark:text-teal-400 hover:underline flex items-center gap-1"
+                        className="shrink-0 h-7 px-2.5 rounded-lg bg-primary/10 border border-primary/25 text-[10px] font-black uppercase tracking-wider text-primary flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Community Plan</span>
+                        <span className="sm:hidden">Add</span>
+                        <span className="hidden sm:inline">Add Community Plan</span>
                       </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 max-w-2xl">

@@ -252,7 +252,9 @@ export default function StaffPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
+    <>
+    {/* ── MOBILE VIEW (< md) — UNTOUCHED ── */}
+    <div className="block md:hidden min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 max-w-5xl mx-auto space-y-4">
 
       {/* ── TOAST NOTIFICATIONS ── */}
       {(toastSuccess || toastError) && (
@@ -586,6 +588,283 @@ export default function StaffPage() {
           ariaLabel="Add Staff Member"
         />
       )}
+    </div>
+
+    {/* ── DESKTOP VIEW (md and above) — REDESIGNED ── */}
+    <div className="hidden md:block min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 animate-in fade-in duration-300">
+        {(toastSuccess || toastError) && (
+          <div className="space-y-2">
+            {toastSuccess && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{toastSuccess}</span>
+              </div>
+            )}
+            {toastError && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-error/10 border border-error/25 text-error text-xs font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{toastError}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Streamlined Header & 3 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">Staff</h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
+                  {staffList.length} {staffList.length === 1 ? 'Member' : 'Members'}
+                </span>
+              </div>
+              <p className="text-xs text-text-muted">
+                Manage operations managers, front desk executives, and administrative staff for {orgName}.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href={`/org/${orgUuid}/centres`}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground transition-colors"
+              >
+                <Building2 className="w-4 h-4 text-primary" />
+                <span>Campuses ({centres.length})</span>
+              </Link>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={openAddStaffModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Staff</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Total Staff</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{staffList.length}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Briefcase className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Management</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">
+                  {staffList.filter((s) => (s.role || '').toUpperCase().includes('MANAGER') || (s.role || '').toUpperCase().includes('ADMIN')).length}
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <UserCheck className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Campuses</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{centres.length}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                <Building2 className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified Filter & Search Bar */}
+        <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setSelectedRole('ALL')}
+              className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                selectedRole === 'ALL'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              All Departments ({staffList.length})
+            </button>
+            {STAFF_ROLES.map((r) => (
+              <button
+                key={r.value}
+                type="button"
+                onClick={() => setSelectedRole(r.value)}
+                className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                  selectedRole === r.value
+                    ? 'bg-primary/12 text-primary font-semibold'
+                    : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                }`}
+              >
+                {r.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-64 lg:w-72 shrink-0">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search staff by name or phone..."
+              className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-surface border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop 3-Column Staff Grid */}
+        {loading ? (
+          <div className="py-20 text-center space-y-2 rounded-2xl bg-card border border-border/80">
+            <Loader2 className="w-7 h-7 animate-spin text-primary mx-auto" />
+            <p className="text-xs text-text-muted font-medium">Loading staff roster...</p>
+          </div>
+        ) : filteredStaff.length === 0 ? (
+          <div className="py-16 px-8 text-center rounded-2xl bg-card border border-border/80 shadow-xs space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+              <Briefcase className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">
+                {searchTerm ? 'No matching staff' : 'No staff members yet'}
+              </h3>
+              <p className="text-xs text-text-muted max-w-sm mx-auto">
+                {searchTerm
+                  ? 'Try clearing your search query or switching the department filter.'
+                  : 'Register campus managers, receptionists, supervisors, and administrative staff.'}
+              </p>
+            </div>
+            {canManage && (
+              <button
+                type="button"
+                onClick={openAddStaffModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add First Staff Member</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+            {filteredStaff.map((staff) => {
+              const cleanPhone = (staff.phone || '').replace(/[^0-9]/g, '');
+              const roleObj =
+                STAFF_ROLES.find((r) => r.value === (staff.role || '').toUpperCase()) || {
+                  value: staff.role || 'STAFF',
+                  label: staff.role || 'Staff Member',
+                  badgeClass: 'bg-primary/10 text-primary border-primary/20',
+                };
+
+              return (
+                <div
+                  key={staff.staffUuid || staff.phone}
+                  className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                          {staff.fullName ? staff.fullName.slice(0, 2).toUpperCase() : 'ST'}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-foreground truncate">{staff.fullName || 'Athlon Staff'}</h3>
+                          <p className="text-xs text-text-muted font-mono truncate">{staff.phone || 'Verified Staff'}</p>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${roleObj.badgeClass}`}>
+                        {roleObj.label}
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-surface/60 border border-border/70 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-muted">Campus</span>
+                        <span className="font-medium text-foreground truncate">{staff.centreName || 'All Campuses'}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-muted">Status</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">{staff.status || 'Active'}</span>
+                      </div>
+                      {staff.email && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-muted">Email</span>
+                          <span className="font-medium text-foreground truncate max-w-[180px]">{staff.email}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      {staff.phone && (
+                        <a
+                          href={`tel:${staff.phone}`}
+                          className="p-2 rounded-lg bg-surface border border-border/80 hover:border-primary/40 text-foreground/75 hover:text-primary transition-colors"
+                          title="Call Staff"
+                        >
+                          <Phone className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {cleanPhone && (
+                        <a
+                          href={`https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 rounded-lg bg-surface border border-border/80 hover:border-emerald-500/40 text-emerald-600 dark:text-emerald-400 transition-colors"
+                          title="WhatsApp"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {staff.email && (
+                        <a
+                          href={`mailto:${staff.email}`}
+                          className="p-2 rounded-lg bg-surface border border-border/80 hover:border-primary/40 text-foreground/75 hover:text-primary transition-colors"
+                          title="Email"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
+
+                    {canManage && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveStaff(staff)}
+                        className="p-1.5 rounded-lg text-text-muted hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
+                        title="Remove Staff"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
 
       {/* ══════════════════════════════════════════════════════════════════
           TOP-PLACED DIALOG MODAL: ADD STAFF VIA PHONE VERIFICATION
@@ -764,6 +1043,6 @@ export default function StaffPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

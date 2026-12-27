@@ -393,9 +393,9 @@ export default function CommunityFeedPage() {
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
       }}
     >
-      <div className="w-full max-w-lg md:max-w-4xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-2">
-        {/* ── UNIFIED HERO + ACTIONS + 3-COLUMN INTERACTIVE TELEMETRY CARD ── */}
-        <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
+      <div className="w-full max-w-lg md:max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-6 pt-2 md:pt-4">
+        {/* ── MOBILE ONLY (< md): UNIFIED HERO + ACTIONS + 3-COLUMN TELEMETRY CARD (UNTOUCHED) ── */}
+        <section className="block md:hidden w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
           <div className="px-3.5 sm:px-5 pt-3.5 pb-3 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
@@ -496,6 +496,120 @@ export default function CommunityFeedPage() {
               <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/50 mt-1">
                 Polls
               </div>
+            </button>
+          </div>
+        </section>
+
+        {/* ── DESKTOP ONLY (>= md): CLEAN WORKSPACE LOCKER ROOM HEADER ── */}
+        <section className="hidden md:block rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-6">
+            <div className="flex items-center gap-4 min-w-0">
+              <div
+                className="w-12 h-12 rounded-2xl border border-primary/25 flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <MessageSquare className="w-6 h-6" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-black tracking-tight text-foreground truncate">
+                    Locker Room
+                  </h1>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-primary/25 text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    {community?.primarySport || 'Badminton'}
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted">
+                  Match stories, pinned club bulletins, live polls, and athlete discussions.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowPollModal(true)}
+                className="h-10 px-4 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <Vote className="w-4 h-4 text-primary" />
+                <span>New Poll</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAnnounceModal(true)}
+                className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
+              >
+                <Bell className="w-4 h-4" />
+                <span>Post Bulletin</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                title="Share Locker Room"
+                className="w-10 h-10 rounded-xl border border-border/80 bg-surface hover:border-primary/40 flex items-center justify-center text-primary transition-all cursor-pointer"
+              >
+                <Share2 className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => fetchFeedData(true)}
+                disabled={refreshing}
+                title="Refresh Feed"
+                className="w-10 h-10 rounded-xl border border-border/80 bg-surface hover:border-primary/40 flex items-center justify-center text-text-muted hover:text-foreground transition-all cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          {/* 3-Column Divided Interactive KPI Strip */}
+          <div className="grid grid-cols-3 divide-x divide-border/70 rounded-xl border border-border/70 bg-surface/60">
+            <button
+              type="button"
+              onClick={() => setActiveTab('POSTS')}
+              className="px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-card/60 transition-colors cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Discussions</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : posts.length}
+                </div>
+              </div>
+              <MessageSquare className="w-4 h-4 text-primary shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('ANNOUNCEMENTS')}
+              className="px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-card/60 transition-colors cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Bulletins</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : announcements.length}
+                </div>
+              </div>
+              <Bell className="w-4 h-4 text-primary shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('POLLS')}
+              className="px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-card/60 transition-colors cursor-pointer"
+            >
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Active Polls</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : polls.length}
+                </div>
+              </div>
+              <Vote className="w-4 h-4 text-primary shrink-0" />
             </button>
           </div>
         </section>
@@ -1004,13 +1118,15 @@ export default function CommunityFeedPage() {
         )}
       </div>
 
-      {/* ─── Athlon 3D Floating Action Button ─── */}
-      <Athlon3DFAB
-        onClick={scrollToComposer}
-        label="Share Update"
-        title="Share Update"
-        className="fixed bottom-22 right-4 md:bottom-8 md:right-8 z-40"
-      />
+      {/* ─── Athlon 3D Floating Action Button (Mobile Only — Desktop uses Header CTAs) ─── */}
+      <div className="block md:hidden">
+        <Athlon3DFAB
+          onClick={scrollToComposer}
+          label="Share Update"
+          title="Share Update"
+          className="fixed bottom-22 right-4 z-40"
+        />
+      </div>
 
       {/* ─── Create Poll Modal ─── */}
       {showPollModal && (

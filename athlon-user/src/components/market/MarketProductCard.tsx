@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Heart, Store, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { MarketProduct, MarketplaceApi } from '@/lib/api/marketplace';
 
 interface MarketProductCardProps {
@@ -27,44 +27,6 @@ export function MarketProductCard({
     setIsWishlisted(nextState);
     onWishlistChange?.(product.id, nextState);
   };
-
-  const getConditionBadge = () => {
-    switch (product.condition) {
-      case 'NEW':
-        return {
-          label: 'NEW',
-          dot: '#22C55E',
-          cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
-        };
-      case 'LIKE_NEW':
-        return {
-          label: 'LIKE NEW',
-          dot: '#38BDF8',
-          cls: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
-        };
-      case 'EXCELLENT':
-        return {
-          label: 'EXCELLENT',
-          dot: '#A855F7',
-          cls: 'bg-purple-500/20 text-purple-300 border-purple-500/35',
-        };
-      case 'GOOD':
-        return {
-          label: 'GOOD',
-          dot: '#F59E0B',
-          cls: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
-        };
-      default:
-        return {
-          label: 'PRE-OWNED',
-          dot: '#94A3B8',
-          cls: 'bg-slate-500/20 text-slate-300 border-slate-500/35',
-        };
-    }
-  };
-
-  const condition = getConditionBadge();
-  const isShop = product.sellerType === 'SHOP';
 
   const discountPercent =
     product.originalPrice && product.originalPrice > product.price
@@ -100,25 +62,8 @@ export function MarketProductCard({
           loading="lazy"
         />
 
-        {/* Ambient Top & Bottom Glass Vignettes */}
+        {/* Ambient Top Glass Vignette */}
         <div className="absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-black/60 to-transparent pointer-events-none z-0" />
-        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none z-0" />
-
-        {/* Condition Glass Pill (Top Left) */}
-        <div className="absolute top-2 left-2 z-10">
-          <div
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8px] sm:text-[8.5px] font-black uppercase tracking-wider backdrop-blur-md border shadow-sm ${condition.cls}`}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{
-                backgroundColor: condition.dot,
-                boxShadow: `0 0 5px ${condition.dot}`,
-              }}
-            />
-            <span>{condition.label}</span>
-          </div>
-        </div>
 
         {/* Wishlist Frosted Heart (Top Right) */}
         <button
@@ -136,30 +81,6 @@ export function MarketProductCard({
             strokeWidth={isWishlisted ? 2.5 : 2}
           />
         </button>
-
-        {/* Floating Price & Discount Pill on Image Scrim (Bottom) */}
-        <div className="absolute bottom-1.5 inset-x-1.5 z-10 flex items-center justify-between">
-          <div className="flex items-baseline gap-1 px-2 py-0.5 rounded-lg bg-black/75 backdrop-blur-md border border-white/10 shadow-md">
-            <span className="text-[12px] sm:text-[13px] font-black font-mono text-white tracking-tight">
-              ₹{product.price.toLocaleString('en-IN')}
-            </span>
-            {product.originalPrice && product.originalPrice > product.price && (
-              <span className="text-[9.5px] font-mono text-white/45 line-through">
-                ₹{product.originalPrice >= 1000 ? `${(product.originalPrice / 1000).toFixed(1)}k` : product.originalPrice}
-              </span>
-            )}
-          </div>
-
-          {discountPercent > 0 ? (
-            <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black font-mono bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 backdrop-blur-md shadow-sm">
-              {discountPercent}% OFF
-            </span>
-          ) : product.negotiable ? (
-            <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider bg-emerald-500/25 text-emerald-300 border border-emerald-400/40 backdrop-blur-md shadow-sm">
-              Offer
-            </span>
-          ) : null}
-        </div>
       </div>
 
       {/* ─── Compact Content Body ─── */}
@@ -169,34 +90,28 @@ export function MarketProductCard({
           {product.name}
         </h3>
 
-        {/* Compact Metadata Line: Seller + Location */}
-        <div className="flex items-center justify-between gap-1.5 text-[9.5px] sm:text-[10px] text-foreground/55 pt-0.5">
-          {/* Seller */}
-          <div className="flex items-center gap-1 min-w-0 max-w-[55%]">
-            <div className="relative shrink-0">
-              <img
-                src={product.sellerAvatar || '/placeholder.png'}
-                alt={product.sellerName}
-                className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full object-cover border border-white/20"
-              />
-              {isShop && (
-                <div className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-blue-500 border border-black" />
-              )}
-            </div>
-            <span className="truncate font-semibold text-foreground/75 group-hover:text-foreground">
-              {product.sellerName}
+        {/* Price & Discount Row */}
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-baseline gap-1 min-w-0">
+            <span className="text-[12px] sm:text-[13px] font-black font-mono text-foreground tracking-tight">
+              ₹{product.price.toLocaleString('en-IN')}
             </span>
+            {product.originalPrice && product.originalPrice > product.price && (
+              <span className="text-[9.5px] font-mono text-foreground/45 line-through">
+                ₹{product.originalPrice >= 1000 ? `${(product.originalPrice / 1000).toFixed(1)}k` : product.originalPrice}
+              </span>
+            )}
           </div>
 
-          {/* Location */}
-          {product.location && (
-            <div className="flex items-center gap-0.5 shrink-0 text-foreground/45">
-              <MapPin className="w-2.5 h-2.5 text-primary/70 shrink-0" />
-              <span className="truncate max-w-[70px] sm:max-w-[90px]">
-                {product.location.split(',')[0]}
-              </span>
-            </div>
-          )}
+          {discountPercent > 0 ? (
+            <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black font-mono bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 shrink-0">
+              {discountPercent}% OFF
+            </span>
+          ) : product.negotiable ? (
+            <span className="px-1.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-500/35 shrink-0">
+              Offer
+            </span>
+          ) : null}
         </div>
       </div>
     </Link>

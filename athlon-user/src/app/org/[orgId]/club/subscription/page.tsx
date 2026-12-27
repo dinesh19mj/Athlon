@@ -166,7 +166,9 @@ export default function ClubSubscriptionHubPage() {
   const isActivePaid = entitlements?.subscriptionStatus === 'ACTIVE';
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20">
+    <>
+    {/* ── MOBILE VIEW (UNTOUCHED) ── */}
+    <div className="block md:hidden min-h-screen bg-background text-foreground pb-20">
       {/* ── TOP NAV HEADER ─────────────────────────────────────────────────── */}
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -544,6 +546,277 @@ export default function ClubSubscriptionHubPage() {
         </div>
       </div>
     </div>
+
+    {/* ── DESKTOP VIEW ── */}
+    <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+      {successMessage && (
+        <div className="px-4 py-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{successMessage}</span>
+          </div>
+          <button onClick={() => setSuccessMessage(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="px-4 py-3 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          <button onClick={() => setErrorMessage(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="px-4 py-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+          <Clock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-foreground">Subscription Request Pending Approval</span>
+              <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                Pending
+              </span>
+            </div>
+            <p className="text-xs text-text-muted">
+              Requested <strong className="text-foreground">{entitlements.pendingPlanName || 'Club Access Pass'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current pass stays active until approved.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Header & 3 Capacity KPI Pods */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Subscription &amp; Club Pass
+              </h1>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  isExpired
+                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                    : isTrialActive
+                    ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                    : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {isTrialActive ? `Trial · ${daysRemaining}d Left` : isExpired ? 'Trial Expired' : 'Active Pass'}
+              </span>
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              {currentOrganization?.name || 'Club'} — One all-inclusive pass for court batches, attendance, shared kitty, fees, and leaderboards.
+            </p>
+          </div>
+
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-border/80 shrink-0">
+            <button
+              type="button"
+              onClick={() => setBillingCycle('MONTHLY')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                billingCycle === 'MONTHLY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('YEARLY')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                billingCycle === 'YEARLY'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              <span>Annual</span>
+              <span
+                className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                  billingCycle === 'YEARLY'
+                    ? 'bg-primary-foreground/20 text-primary-foreground'
+                    : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                Save 17%
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-text-muted">Member Roster</span>
+              <span className="text-xs font-semibold text-primary tabular-nums">{memberUsagePercent}%</span>
+            </div>
+            <div className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-2xl font-bold text-foreground">{currentMembers}</span>
+              <span className="text-xs text-text-muted">/ {maxMembers} members</span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+              <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${memberUsagePercent}%` }} />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Admins &amp; Captains</p>
+              <div className="flex items-baseline gap-1.5 tabular-nums mt-0.5">
+                <span className="text-2xl font-bold text-foreground">{entitlements?.currentManagers ?? 1}</span>
+                <span className="text-xs text-text-muted">/ {entitlements?.maxManagers ?? 3} logins</span>
+              </div>
+              <p className="text-[11px] text-text-muted mt-1">Scorekeeping &amp; batch permissions</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">
+                {isTrialActive ? 'Trial Remaining' : 'Pass Status'}
+              </p>
+              <div className="flex items-baseline gap-1.5 tabular-nums mt-0.5">
+                <span className="text-2xl font-bold text-foreground">{daysRemaining}</span>
+                <span className="text-xs text-text-muted">days left</span>
+              </div>
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
+                {isExpired ? 'Renewal required' : 'All features unlocked'}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* All-in-One Plan Card */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs grid grid-cols-12 gap-6 items-center">
+        <div className="col-span-7 space-y-4">
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+              All-in-One Plan
+            </span>
+            <span className="text-xs text-text-muted font-medium">No hidden tiers</span>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-bold text-foreground">Club Batch Operations Pass</h2>
+            <p className="text-sm text-text-muted mt-1 leading-relaxed max-w-xl">
+              Everything your sports club needs to manage members, daily attendance, match scoring, shared kitty expenses, and live leaderboards.
+            </p>
+          </div>
+
+          <div className="flex items-baseline gap-2 pt-1">
+            <span className="text-4xl font-bold text-foreground tabular-nums">₹{currentPrice}</span>
+            <span className="text-sm text-text-muted">
+              {billingCycle === 'YEARLY' ? '/ year (after 30-day free trial)' : '/ month (after 30-day free trial)'}
+            </span>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={handleSubscribe}
+              disabled={actionLoading}
+              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
+            >
+              {actionLoading ? (
+                <span className="inline-block w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <CreditCard className="w-4 h-4" />
+                  <span>
+                    {isExpired
+                      ? `Activate Pass · ₹${currentPrice}`
+                      : `Subscribe for ₹${currentPrice} (${billingCycle === 'YEARLY' ? 'Annual' : 'Monthly'})`}
+                  </span>
+                </>
+              )}
+            </button>
+            <p className="text-xs text-text-muted mt-2">
+              Cancel anytime · Instant workspace activation
+            </p>
+          </div>
+        </div>
+
+        <div className="col-span-5 bg-surface/60 border border-border/70 rounded-xl p-5 space-y-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
+            Included in Club Pass
+          </h3>
+          <ul className="space-y-2.5 text-xs text-foreground">
+            {[
+              '30-Day Full Access Free Trial',
+              'Up to 100 Active Club Members',
+              '3 Batch Admins & Captain Logins',
+              'Court Batch Scheduling & Daily Attendance',
+              'Shared Kitty & Expense Splitter',
+              'Member Fee Dues & Payment Tracking',
+              'Intra-Club Match Scoring & ELO Leaderboard',
+              'Shuttlecock & Equipment Inventory Tracking',
+            ].map((feat) => (
+              <li key={feat} className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* FAQ Section */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="w-4 h-4 text-primary" />
+          <h3 className="text-base font-bold text-foreground">Frequently Asked Questions</h3>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            {
+              q: 'How does the 30-day free trial work?',
+              a: 'Every newly created Club immediately receives 30 days of full access to batch scheduling, attendance, shared kitty, and leaderboards with no upfront payment.',
+            },
+            {
+              q: 'What happens after the 30-day trial expires?',
+              a: 'Renew your Club Pass for ₹249/month (or ₹2,490/year) to continue adding members and managing club operations.',
+            },
+            {
+              q: 'How many members and admins can we add?',
+              a: 'Includes capacity for up to 100 active members and 3 admin/captain accounts.',
+            },
+            {
+              q: 'Can members check attendance and expenses on mobile?',
+              a: 'Yes — members can view sessions, mark RSVPs, inspect shared kitty transparency, and track leaderboard standings.',
+            },
+          ].map((faq, idx) => (
+            <div
+              key={faq.q}
+              className="border border-border/70 rounded-xl p-4 bg-surface/50 hover:bg-surface/80 transition-colors cursor-pointer"
+              onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
+            >
+              <div className="flex items-center justify-between gap-2 text-xs font-semibold text-foreground">
+                <span>{faq.q}</span>
+                <span className="text-text-muted shrink-0">{openFaqIndex === idx ? '−' : '+'}</span>
+              </div>
+              {openFaqIndex === idx && (
+                <p className="text-xs text-text-muted mt-2 leading-relaxed">{faq.a}</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    </>
   );
 }
 

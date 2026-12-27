@@ -594,7 +594,9 @@ export default function StudentsPage() {
   const isCoach = activeOrg?.type === 'COACH';
 
   return (
-    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
+    <>
+    {/* ── MOBILE VIEW (< md) — UNTOUCHED ── */}
+    <div className="block md:hidden min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 max-w-5xl mx-auto space-y-4">
 
       {/* ── TOAST NOTIFICATIONS ── */}
       {(toastSuccess || toastError) && (
@@ -1026,6 +1028,310 @@ export default function StudentsPage() {
           ariaLabel="Enroll Student"
         />
       )}
+    </div>
+
+    {/* ── DESKTOP VIEW (md and above) — REDESIGNED ── */}
+    <div className="hidden md:block min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 animate-in fade-in duration-300">
+        {(toastSuccess || toastError) && (
+          <div className="space-y-2">
+            {toastSuccess && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                {toastSuccess}
+              </div>
+            )}
+            {toastError && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-error/10 border border-error/25 text-error text-xs font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {toastError}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Streamlined Header & 3 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  {isCoach ? 'Trainee Roster' : 'Students'}
+                </h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
+                  {totalStudentsCount} {isCoach ? 'Trainees' : 'Athletes'}
+                </span>
+              </div>
+              <p className="text-xs text-text-muted">
+                Manage enrolled trainees, batch allocations, guardian contacts, and skill levels for {orgName}.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href={`/org/${orgUuid}/batches`}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span>Batches ({batches.length})</span>
+              </Link>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={openEnrollModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>{isCoach ? 'Add Trainee' : 'Enroll Student'}</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Total {isCoach ? 'Trainees' : 'Athletes'}</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{totalStudentsCount}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <GraduationCap className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Assigned to Batches</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{assignedCount}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Sparkles className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Unassigned</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{unassignedCount}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified Filter & Search Bar */}
+        <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setSelectedLevel('ALL')}
+              className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                selectedLevel === 'ALL'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              All Levels ({totalStudentsCount})
+            </button>
+            {LEVEL_OPTIONS.map((lvl) => {
+              const count = students.filter((s) => s.level?.toUpperCase() === lvl.value).length;
+              const active = selectedLevel === lvl.value;
+              return (
+                <button
+                  key={lvl.value}
+                  type="button"
+                  onClick={() => setSelectedLevel(lvl.value)}
+                  className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                    active
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  <span>{lvl.label}</span>
+                  {count > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface text-text-muted tabular-nums font-semibold">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {batches.length > 0 && (
+              <select
+                value={selectedBatch}
+                onChange={(e) => setSelectedBatch(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground focus:outline-none focus:border-primary cursor-pointer"
+              >
+                <option value="ALL">All Batches</option>
+                {batches.map((b) => (
+                  <option key={b.batchUuid} value={b.batchUuid}>
+                    {b.batchName}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="relative w-64 lg:w-72">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search athlete, parent, phone..."
+                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-surface border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop 3-Column Students Grid */}
+        {loading ? (
+          <div className="py-20 text-center space-y-2 rounded-2xl bg-card border border-border/80">
+            <Loader2 className="w-7 h-7 animate-spin text-primary mx-auto" />
+            <p className="text-xs text-text-muted font-medium">Loading athlete roster...</p>
+          </div>
+        ) : filteredStudents.length === 0 ? (
+          <div className="py-16 px-8 text-center rounded-2xl bg-card border border-border/80 shadow-xs space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+              <GraduationCap className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">
+                {searchTerm || selectedLevel !== 'ALL' || selectedBatch !== 'ALL'
+                  ? 'No matching students'
+                  : 'No students enrolled yet'}
+              </h3>
+              <p className="text-xs text-text-muted max-w-sm mx-auto">
+                {searchTerm || selectedLevel !== 'ALL' || selectedBatch !== 'ALL'
+                  ? 'Try adjusting your search query or clearing your level and batch filters.'
+                  : 'Enroll your first academy athlete to organize batches, track attendance, and manage fees.'}
+              </p>
+            </div>
+            {!searchTerm && canManage && (
+              <button
+                type="button"
+                onClick={openEnrollModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{isCoach ? 'Add Trainee' : 'Enroll First Student'}</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+            {filteredStudents.map((student) => {
+              const lvlObj =
+                LEVEL_OPTIONS.find((l) => l.value === (student.level || 'BEGINNER').toUpperCase()) ||
+                LEVEL_OPTIONS[0];
+              const sportName = student.sportType || 'Badminton';
+
+              return (
+                <div
+                  key={student.studentUuid}
+                  className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                          {student.fullName.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-foreground truncate">{student.fullName}</h3>
+                          <p className="text-xs text-text-muted truncate">
+                            {student.age ? `${student.age} yrs` : 'Athlete'}
+                            {student.gender ? ` · ${student.gender}` : ''}
+                            {student.bloodGroup ? ` · ${student.bloodGroup}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${lvlObj.color}`}>
+                        {student.level || 'Beginner'}
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-surface/60 border border-border/70 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-muted">Batch</span>
+                        <span className="font-semibold text-foreground truncate">
+                          {student.batchName || 'Unassigned'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-muted">Discipline</span>
+                        <span className="font-medium text-foreground">{sportName}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-text-muted">Guardian</span>
+                        <span className="font-medium text-foreground truncate">
+                          {student.parentName || 'Self / Not Listed'}
+                        </span>
+                      </div>
+                      {student.parentPhone && (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-text-muted">Phone</span>
+                          <span className="font-mono font-medium text-primary">{student.parentPhone}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
+                    {student.parentPhone ? (
+                      <a
+                        href={`tel:${student.parentPhone}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground hover:text-primary transition-colors"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-primary" />
+                        <span>Call</span>
+                      </a>
+                    ) : (
+                      <span className="text-xs text-text-muted">No phone</span>
+                    )}
+
+                    {canManage && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(student)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-foreground/75 hover:text-foreground hover:bg-surface transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteStudent(student)}
+                          className="p-1.5 rounded-lg text-text-muted hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
+                          title="Delete Student"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
 
       {/* ══════════════════════════════════════════════════════════════════
           BOTTOM SHEET MODAL: ENROLL / EDIT STUDENT
@@ -1378,6 +1684,6 @@ export default function StudentsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

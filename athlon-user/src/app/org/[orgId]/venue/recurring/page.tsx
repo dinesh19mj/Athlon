@@ -674,162 +674,157 @@ export default function VenueRecurringPage() {
       {/* 2. DESKTOP VIEW (hidden md:block) - ATHLETIC CADENCE COMMAND CENTER       */}
       {/* ========================================================================= */}
       <div className="hidden md:block space-y-5">
-
-        {/* Desktop Header */}
-        <div className="flex items-center justify-between gap-4 pb-1">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
-              <span>Venue Operations</span>
-              <span>/</span>
-              <span className="text-foreground">Recurring Cadence</span>
+        {/* 1. Clean Top Header Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground truncate">
+                Recurring Series
+              </h1>
+              {venue?.name && (
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-card border border-border/80 text-text-muted font-semibold">
+                  {venue.name}
+                </span>
+              )}
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground">
-              Recurring Schedules
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Weekly repeating batches for academies, clubs, and training sessions.
+            <p className="text-xs font-medium text-text-muted">
+              Weekly repeating schedules for academies, clubs, coaches, and long-term contracts
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={handleRefresh}
-              disabled={refreshing}
-              title="Refresh schedules"
-              className="p-2.5 rounded-xl bg-card border border-border/80 hover:bg-white/5 active:scale-95 text-muted-foreground hover:text-foreground transition-all shadow-sm"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-            </button>
-
-            <button
-              onClick={handleOpenCreateSeriesModal}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              New Series
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleOpenCreateSeriesModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xs cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4" />
+            <span>New Series</span>
+          </button>
         </div>
 
-        {/* 4 Clean Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Active Series</span>
-              <Layers className="w-4 h-4 text-primary" />
+        {/* 2. Sleek Divided 4-Column Telemetry Strip */}
+        <div className="rounded-2xl border border-border/80 bg-card shadow-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/60 overflow-hidden">
+          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-semibold text-text-muted">Active Series</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.activeCount}</span>
+                <span className="text-[11px] text-text-muted tabular-nums">/ {metrics.total} total</span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-foreground">{metrics.activeCount}</span>
-              <span className="text-xs text-muted-foreground font-medium">/ {metrics.total} total</span>
-            </div>
-            <div className="mt-2.5 w-full bg-white/5 rounded-full h-1 overflow-hidden">
-              <div
-                className="bg-primary h-full rounded-full transition-all duration-500"
-                style={{ width: `${metrics.total ? (metrics.activeCount / metrics.total) * 100 : 0}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-emerald-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Reserved Hours</span>
-              <Clock className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-400">{metrics.weeklyHours}</span>
-              <span className="text-xs text-muted-foreground font-medium">hrs / week</span>
-            </div>
-            <div className="mt-2 text-[11px] text-muted-foreground font-medium">
-              Across {metrics.activeCourtsUtilized} court{metrics.activeCourtsUtilized !== 1 ? 's' : ''}
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Layers className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-indigo-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Categories</span>
-              <BarChart2 className="w-4 h-4 text-indigo-400" />
+          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-semibold text-text-muted">Reserved Hours</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.weeklyHours}</span>
+                <span className="text-[11px] text-text-muted">
+                  hrs/wk · {metrics.activeCourtsUtilized} {metrics.activeCourtsUtilized === 1 ? 'court' : 'courts'}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 items-center mt-1">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                Academy: {metrics.academyCount}
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Club: {metrics.clubCount}
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Coach: {metrics.coachCount}
-              </span>
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Clock className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-blue-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Date Overrides</span>
-              <Shield className="w-4 h-4 text-blue-400" />
+          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-text-muted">Categories</div>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-semibold text-foreground tabular-nums">
+                <span>Academy {metrics.academyCount}</span>
+                <span className="text-text-muted">·</span>
+                <span>Club {metrics.clubCount}</span>
+                <span className="text-text-muted">·</span>
+                <span>Coach {metrics.coachCount}</span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-blue-400">{metrics.totalExceptions}</span>
-              <span className="text-xs text-muted-foreground font-medium">exceptions recorded</span>
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <BarChart2 className="w-4 h-4" />
             </div>
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Collision guard active</span>
+          </div>
+
+          <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-[11px] font-semibold text-text-muted">Date Overrides</div>
+              <div className="flex items-baseline gap-1.5 mt-0.5">
+                <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.totalExceptions}</span>
+                <span className="text-[11px] text-text-muted">skip dates</span>
+              </div>
+            </div>
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Shield className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="p-3 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row items-center justify-between gap-3 shadow-sm">
-          {/* Left: Search & Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* Search Input */}
-            <div className="relative min-w-[220px] max-w-sm flex-1">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* 3. Unified Filter Command Bar */}
+        <div className="p-3.5 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1">
+            <div className="relative min-w-[220px] max-w-xs flex-1">
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search series or court..."
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary transition-colors"
+                className="w-full pl-9 pr-7 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground placeholder:text-text-muted/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground text-xs font-bold cursor-pointer"
                 >
                   ✕
                 </button>
               )}
             </div>
 
-            {/* Type Filters */}
-            <div className="flex items-center gap-1 p-1 bg-background border border-border/80 rounded-xl">
+            <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
               {[
                 { key: 'ALL', label: 'All' },
                 { key: 'ACADEMY_BATCH', label: 'Academy' },
                 { key: 'CLUB', label: 'Club' },
                 { key: 'COACH', label: 'Coach' },
-                { key: 'CUSTOMER', label: 'Contract' }
+                { key: 'CUSTOMER', label: 'Contract' },
               ].map((tab) => (
                 <button
                   key={tab.key}
+                  type="button"
                   onClick={() => setDesktopTypeFilter(tab.key)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${desktopTypeFilter === tab.key
-                      ? 'bg-primary text-black shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
-                    }`}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    desktopTypeFilter === tab.key
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
 
-            {/* Facility Select */}
             {facilities.length > 0 && (
               <select
                 value={desktopFacilityFilter}
                 onChange={(e) => setDesktopFacilityFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
               >
                 <option value="ALL">All Courts</option>
                 {facilities.map((fac) => (
@@ -840,11 +835,10 @@ export default function VenueRecurringPage() {
               </select>
             )}
 
-            {/* Status Select */}
             <select
               value={desktopStatusFilter}
               onChange={(e) => setDesktopStatusFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
             >
               <option value="ALL">All Status</option>
               <option value="ACTIVE">Active</option>
@@ -852,88 +846,89 @@ export default function VenueRecurringPage() {
             </select>
           </div>
 
-          {/* Right: Results count & View Mode Switcher */}
-          <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-            <span className="text-xs text-muted-foreground font-medium">
-              <strong className="text-foreground">{filteredSeries.length}</strong> of {seriesList.length}
+          <div className="flex items-center gap-3 shrink-0 justify-between lg:justify-end">
+            <span className="text-xs text-text-muted font-medium tabular-nums">
+              <strong className="text-foreground font-bold">{filteredSeries.length}</strong> of {seriesList.length}
             </span>
 
-            <div className="flex items-center p-0.5 bg-background border border-border/80 rounded-xl">
+            <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
               <button
+                type="button"
                 onClick={() => setDesktopViewMode('cards')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'cards'
-                    ? 'bg-white/10 text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                title="Cards View"
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  desktopViewMode === 'cards'
+                    ? 'bg-card text-foreground shadow-xs border border-border/70'
+                    : 'text-text-muted hover:text-foreground border border-transparent'
+                }`}
               >
-                <Layers className="w-3.5 h-3.5" /> Grid
+                <Layers className="w-3.5 h-3.5" />
+                <span>Grid</span>
               </button>
               <button
+                type="button"
                 onClick={() => setDesktopViewMode('table')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'table'
-                    ? 'bg-white/10 text-foreground'
-                    : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                title="Ledger Table"
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  desktopViewMode === 'table'
+                    ? 'bg-card text-foreground shadow-xs border border-border/70'
+                    : 'text-text-muted hover:text-foreground border border-transparent'
+                }`}
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Table
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Table</span>
               </button>
             </div>
           </div>
         </div>
 
-
-        {/* Content Display: Cards vs Table */}
+        {/* 4. Content Display: Cards vs Table */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-56 rounded-3xl bg-card border border-border" />
+              <div key={i} className="h-56 rounded-2xl bg-card border border-border/70" />
             ))}
           </div>
         ) : filteredSeries.length === 0 ? (
-          <div className="p-16 text-center rounded-3xl bg-card border border-border/80 space-y-4 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20">
-              <Layers className="w-8 h-8" />
+          <div className="p-14 text-center rounded-3xl bg-card border border-border/80 space-y-3 max-w-lg mx-auto">
+            <div
+              className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center mx-auto"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Layers className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-black text-foreground">No Recurring Series Found</h3>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto">
+              <h3 className="text-base font-bold text-foreground">No Recurring Series Found</h3>
+              <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
                 {searchQuery || desktopTypeFilter !== 'ALL' || desktopFacilityFilter !== 'ALL' || desktopStatusFilter !== 'ALL'
-                  ? 'No series match the active filter criteria. Clear search or reset filters.'
-                  : 'Start by creating your first weekly repeating academy batch or club reservation.'}
+                  ? 'No series match your active filter criteria. Try resetting filters.'
+                  : 'Create your first weekly repeating academy batch, club series, or coaching slot.'}
               </p>
             </div>
-            {(searchQuery || desktopTypeFilter !== 'ALL' || desktopFacilityFilter !== 'ALL' || desktopStatusFilter !== 'ALL') ? (
+            {searchQuery || desktopTypeFilter !== 'ALL' || desktopFacilityFilter !== 'ALL' || desktopStatusFilter !== 'ALL' ? (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery('');
                   setDesktopTypeFilter('ALL');
                   setDesktopFacilityFilter('ALL');
                   setDesktopStatusFilter('ALL');
                 }}
-                className="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-foreground hover:bg-white/20 transition-all"
+                className="px-4 py-2 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 transition-all cursor-pointer"
               >
-                Reset All Filters
+                Reset Filters
               </button>
             ) : (
               <button
-                onClick={() => {
-                  setTitle('');
-                  setNotes('');
-                  setConflictReport(null);
-                  setCreateError(null);
-                  setIsCreateModalOpen(true);
-                }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 shadow-lg shadow-primary/20"
+                type="button"
+                onClick={handleOpenCreateSeriesModal}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 shadow-xs cursor-pointer"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" /> Create First Series
+                <Plus className="w-4 h-4" />
+                <span>Create First Series</span>
               </button>
             )}
           </div>
         ) : desktopViewMode === 'cards' ? (
-          /* ================= GRID VIEW ================= */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredSeries.map((s) => {
               const meta = getTypeMeta(s.reservationType);
               const IconComp = meta.icon;
@@ -944,59 +939,65 @@ export default function VenueRecurringPage() {
               return (
                 <div
                   key={s.recurringReservationId}
-                  className={`group relative p-5 rounded-3xl bg-card border transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-lg ${s.status === 'ACTIVE'
-                      ? 'border-border/80 hover:border-primary/50'
-                      : 'border-border/40 opacity-75 hover:opacity-100 hover:border-amber-500/40'
-                    }`}
+                  className={`p-5 rounded-2xl bg-card border transition-all flex flex-col justify-between gap-4 shadow-xs ${
+                    s.status === 'ACTIVE'
+                      ? 'border-border/80 hover:border-primary/40'
+                      : 'border-border/60 opacity-80 hover:opacity-100'
+                  }`}
                 >
-                  <div className="space-y-4">
-                    {/* Top Row: Type Pill + Facility + Status Badge */}
+                  <div className="space-y-3.5">
+                    {/* Top Row */}
                     <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border ${meta.badgeClass}`}>
+                      <div className="space-y-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold text-primary border border-primary/20"
+                            style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                          >
                             <IconComp className="w-3 h-3" />
-                            {meta.label}
+                            <span>{meta.label}</span>
                           </span>
-                          <span className="text-xs font-bold text-foreground/70 truncate max-w-[140px]">
+                          <span className="text-xs font-semibold text-text-muted truncate max-w-[140px]">
                             {s.facilityName}
                           </span>
                         </div>
-
-                        <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors line-clamp-1 pt-0.5">
-                          {s.title}
-                        </h3>
+                        <h3 className="text-sm font-extrabold text-foreground truncate pt-0.5">{s.title}</h3>
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-full text-[10px] font-black border flex items-center gap-1.5 shrink-0 ${s.status === 'ACTIVE'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          }`}
+                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1.5 shrink-0 ${
+                          s.status === 'ACTIVE'
+                            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                            : 'bg-warning/12 text-warning border-warning/25'
+                        }`}
                       >
-                        <span className={`w-1.5 h-1.5 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-                        {s.status}
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-warning'
+                          }`}
+                        />
+                        <span>{s.status === 'ACTIVE' ? 'Active' : 'Paused'}</span>
                       </span>
                     </div>
 
-                    {/* Time Window & Duration Pill */}
-                    <div className="p-3 rounded-2xl bg-background/60 border border-border/60 flex items-center justify-between">
-                      <div className="flex items-center gap-2 text-xs font-black text-foreground">
-                        <Clock className="w-4 h-4 text-primary" />
+                    {/* Time Window Box */}
+                    <div className="p-3 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 text-xs font-bold font-mono text-foreground">
+                        <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
                         <span>
-                          {s.startTime.slice(0, 5)} - {s.endTime.slice(0, 5)}
+                          {s.startTime.slice(0, 5)} – {s.endTime.slice(0, 5)}
                         </span>
                       </div>
-                      <span className="px-2 py-0.5 rounded-md bg-white/5 text-[11px] font-bold text-foreground/70 font-mono">
-                        {durationMins} min / session
+                      <span className="text-[11px] font-semibold text-text-muted tabular-nums">
+                        {durationMins}m / session
                       </span>
                     </div>
 
-                    {/* Weekly Cadence Days Visualizer */}
+                    {/* Weekly Days */}
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                        <span>Weekly Days</span>
-                        <span className="font-mono text-foreground/70">{activeDays.length} days/wk</span>
+                      <div className="flex items-center justify-between text-[11px] font-semibold text-text-muted">
+                        <span>Weekly Cadence</span>
+                        <span className="tabular-nums">{activeDays.length} days/wk</span>
                       </div>
                       <div className="grid grid-cols-7 gap-1">
                         {daysList.map((d) => {
@@ -1004,10 +1005,11 @@ export default function VenueRecurringPage() {
                           return (
                             <div
                               key={d.key}
-                              className={`py-1 text-center rounded-lg text-[10px] font-black transition-all ${isActive
-                                  ? 'bg-primary/20 text-primary border border-primary/30 shadow-sm'
-                                  : 'bg-white/[0.03] text-foreground/25 border border-transparent'
-                                }`}
+                              className={`py-1 text-center rounded-lg text-[10.5px] font-bold border ${
+                                isActive
+                                  ? 'bg-primary/12 text-primary border-primary/25'
+                                  : 'bg-surface/50 text-text-muted/45 border-transparent'
+                              }`}
                               title={`${d.full}: ${isActive ? 'Scheduled' : 'Off'}`}
                             >
                               {d.label}
@@ -1017,67 +1019,68 @@ export default function VenueRecurringPage() {
                       </div>
                     </div>
 
-                    {/* Schedule Date Window */}
-                    <div className="text-[11px] text-muted-foreground flex items-center justify-between border-t border-border/40 pt-2.5">
-                      <span className="flex items-center gap-1.5 font-medium">
-                        <Calendar className="w-3.5 h-3.5 text-muted-foreground/60" />
-                        <span>{s.startDate} to {s.endDate || 'Ongoing'}</span>
+                    {/* Date Range */}
+                    <div className="text-xs text-text-muted flex items-center justify-between pt-2 border-t border-border/60">
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        <span>
+                          {s.startDate} to {s.endDate || 'Ongoing'}
+                        </span>
                       </span>
 
                       {s.exceptions && s.exceptions.length > 0 && (
-                        <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 font-bold text-[10px] flex items-center gap-1">
+                        <span className="px-2 py-0.5 rounded-full bg-warning/12 text-warning font-bold text-[10.5px] inline-flex items-center gap-1">
                           <AlertCircle className="w-3 h-3" />
-                          {s.exceptions.length} skip{s.exceptions.length !== 1 ? 's' : ''}
+                          <span>
+                            {s.exceptions.length} skip{s.exceptions.length !== 1 ? 's' : ''}
+                          </span>
                         </span>
                       )}
                     </div>
                   </div>
 
-                  {/* Card Actions Footer */}
-                  <div className="pt-4 mt-4 border-t border-border/60 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      {/* Pause / Resume Button */}
-                      <button
-                        onClick={() => handleToggleStatus(s)}
-                        disabled={isUpdatingThis}
-                        title={s.status === 'ACTIVE' ? 'Pause Cadence' : 'Resume Cadence'}
-                        className={`p-2 rounded-xl border text-xs font-bold transition-all flex items-center gap-1 ${s.status === 'ACTIVE'
-                            ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30'
-                            : 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-                          }`}
-                      >
-                        {isUpdatingThis ? (
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                        ) : s.status === 'ACTIVE' ? (
-                          <Pause className="w-3.5 h-3.5" />
-                        ) : (
-                          <Play className="w-3.5 h-3.5" />
-                        )}
-                        <span className="text-[11px] hidden sm:inline">
-                          {s.status === 'ACTIVE' ? 'Pause' : 'Resume'}
-                        </span>
-                      </button>
-
-                      {/* Add Date Exception Button */}
-                      <button
-                        onClick={() => {
-                          setActiveSeries(s);
-                          setExceptionDate(new Date().toISOString().split('T')[0]);
-                          setIsExceptionModalOpen(true);
-                        }}
-                        className="px-2.5 py-2 rounded-xl bg-background border border-border hover:bg-white/5 text-[11px] font-bold text-foreground/90 transition-all flex items-center gap-1"
-                        title="Skip a specific holiday / rain date"
-                      >
-                        <Plus className="w-3.5 h-3.5 text-primary" /> Skip Date
-                      </button>
-                    </div>
-
-                    {/* View Details / Drawer Button */}
+                  {/* Card Actions */}
+                  <div className="flex items-center gap-2 pt-1">
                     <button
-                      onClick={() => setInspectedSeries(s)}
-                      className="px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/10 text-[11px] font-bold text-primary flex items-center gap-1 transition-all"
+                      type="button"
+                      onClick={() => handleToggleStatus(s)}
+                      disabled={isUpdatingThis}
+                      className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                        s.status === 'ACTIVE'
+                          ? 'bg-warning/10 hover:bg-warning/15 text-warning border-warning/25'
+                          : 'bg-emerald-500/10 hover:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                      }`}
                     >
-                      <Eye className="w-3.5 h-3.5" /> Details
+                      {isUpdatingThis ? (
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      ) : s.status === 'ACTIVE' ? (
+                        <Pause className="w-3.5 h-3.5" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5" />
+                      )}
+                      <span>{s.status === 'ACTIVE' ? 'Pause' : 'Resume'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveSeries(s);
+                        setExceptionDate(new Date().toISOString().split('T')[0]);
+                        setIsExceptionModalOpen(true);
+                      }}
+                      className="flex-1 px-3 py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground transition-all inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5 text-primary" />
+                      <span>Skip Date</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setInspectedSeries(s)}
+                      className="px-3 py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-text-muted" />
+                      <span>Details</span>
                     </button>
                   </div>
                 </div>
@@ -1085,71 +1088,46 @@ export default function VenueRecurringPage() {
             })}
           </div>
         ) : (
-          /* ================= LEDGER TABLE VIEW ================= */
-          <div className="rounded-3xl bg-card border border-border/80 overflow-hidden shadow-sm">
+          <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-border/80 bg-background/50 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                    <th className="p-4">Series & Category</th>
-                    <th className="p-4">Facility Court</th>
-                    <th className="p-4">Weekly Cadence</th>
-                    <th className="p-4">Time Window</th>
-                    <th className="p-4">Date Period</th>
-                    <th className="p-4">Overrides</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4 text-right">Actions</th>
+                  <tr className="border-b border-border/80 bg-surface text-text-muted font-bold">
+                    <th className="px-4 py-3">Series</th>
+                    <th className="px-4 py-3">Court</th>
+                    <th className="px-4 py-3">Weekly Cadence</th>
+                    <th className="px-4 py-3">Time</th>
+                    <th className="px-4 py-3">Period</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/50 text-xs">
+                <tbody className="divide-y divide-border/60">
                   {filteredSeries.map((s) => {
                     const meta = getTypeMeta(s.reservationType);
-                    const IconComp = meta.icon;
                     const durationMins = getSeriesDurationMinutes(s);
                     const activeDays = s.daysOfWeek ? s.daysOfWeek.split(',').filter(Boolean) : [];
                     const isUpdatingThis = updatingStatusId === s.recurringReservationId;
 
                     return (
-                      <tr key={s.recurringReservationId} className="hover:bg-white/[0.02] transition-colors group">
-                        {/* Title & Category */}
-                        <td className="p-4">
-                          <div className="space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border ${meta.badgeClass}`}>
-                                <IconComp className="w-2.5 h-2.5" />
-                                {meta.label}
-                              </span>
-                              <span className="font-mono text-[10px] text-foreground/40">
-                                #{s.recurringReservationId}
-                              </span>
-                            </div>
-                            <div className="font-black text-foreground group-hover:text-primary transition-colors text-sm">
-                              {s.title}
-                            </div>
-                          </div>
+                      <tr key={s.recurringReservationId} className="hover:bg-surface/40 transition-colors">
+                        <td className="px-4 py-3.5">
+                          <div className="font-bold text-foreground">{s.title}</div>
+                          <div className="text-[11px] text-text-muted font-medium">{meta.label}</div>
                         </td>
-
-                        {/* Facility */}
-                        <td className="p-4 font-bold text-foreground/80">
-                          <div className="flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-primary/70" />
-                            <span>{s.facilityName}</span>
-                          </div>
-                        </td>
-
-                        {/* Weekly Cadence Days */}
-                        <td className="p-4">
+                        <td className="px-4 py-3.5 font-semibold text-foreground">{s.facilityName}</td>
+                        <td className="px-4 py-3.5">
                           <div className="flex items-center gap-1">
                             {daysList.map((d) => {
                               const isActive = activeDays.includes(d.key);
                               return (
                                 <span
                                   key={d.key}
-                                  className={`w-5 h-5 rounded flex items-center justify-center text-[9px] font-black ${isActive
-                                      ? 'bg-primary/20 text-primary border border-primary/40'
-                                      : 'bg-white/[0.03] text-foreground/20'
-                                    }`}
-                                  title={`${d.full}: ${isActive ? 'Yes' : 'No'}`}
+                                  className={`w-5 h-5 rounded flex items-center justify-center text-[10px] font-bold border ${
+                                    isActive
+                                      ? 'bg-primary/12 text-primary border-primary/25'
+                                      : 'bg-surface/60 text-text-muted/40 border-transparent'
+                                  }`}
                                 >
                                   {d.label[0]}
                                 </span>
@@ -1157,87 +1135,65 @@ export default function VenueRecurringPage() {
                             })}
                           </div>
                         </td>
-
-                        {/* Time Window */}
-                        <td className="p-4">
-                          <div className="space-y-0.5">
-                            <div className="font-black text-foreground flex items-center gap-1">
-                              <Clock className="w-3.5 h-3.5 text-primary" />
-                              <span>{s.startTime.slice(0, 5)} - {s.endTime.slice(0, 5)}</span>
-                            </div>
-                            <div className="text-[10px] font-mono text-muted-foreground">
-                              {durationMins} minutes
-                            </div>
+                        <td className="px-4 py-3.5">
+                          <div className="font-mono font-bold text-foreground whitespace-nowrap">
+                            {s.startTime.slice(0, 5)} – {s.endTime.slice(0, 5)}
                           </div>
+                          <div className="text-[11px] text-text-muted">{durationMins}m</div>
                         </td>
-
-                        {/* Date Period */}
-                        <td className="p-4">
-                          <div className="text-muted-foreground font-mono text-[11px]">
-                            <div>{s.startDate}</div>
-                            <div className="text-[10px] text-foreground/40">to {s.endDate || 'Indefinite'}</div>
-                          </div>
+                        <td className="px-4 py-3.5 text-text-muted font-mono text-[11px] whitespace-nowrap">
+                          {s.startDate} → {s.endDate || 'Ongoing'}
                         </td>
-
-                        {/* Overrides */}
-                        <td className="p-4">
-                          {s.exceptions && s.exceptions.length > 0 ? (
-                            <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] font-bold inline-flex items-center gap-1">
-                              <AlertCircle className="w-3 h-3" />
-                              {s.exceptions.length} skip{s.exceptions.length !== 1 ? 's' : ''}
-                            </span>
-                          ) : (
-                            <span className="text-foreground/30 text-[11px] font-mono">None</span>
-                          )}
-                        </td>
-
-                        {/* Status */}
-                        <td className="p-4">
+                        <td className="px-4 py-3.5">
                           <span
-                            className={`px-2.5 py-1 rounded-full text-[10px] font-black border inline-flex items-center gap-1.5 ${s.status === 'ACTIVE'
-                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                              }`}
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-flex items-center gap-1.5 ${
+                              s.status === 'ACTIVE'
+                                ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                : 'bg-warning/12 text-warning border-warning/25'
+                            }`}
                           >
-                            <span className={`w-1.5 h-1.5 rounded-full ${s.status === 'ACTIVE' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-                            {s.status}
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                s.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-warning'
+                              }`}
+                            />
+                            <span>{s.status === 'ACTIVE' ? 'Active' : 'Paused'}</span>
                           </span>
                         </td>
-
-                        {/* Actions */}
-                        <td className="p-4 text-right">
+                        <td className="px-4 py-3.5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
+                              type="button"
                               onClick={() => handleToggleStatus(s)}
                               disabled={isUpdatingThis}
                               title={s.status === 'ACTIVE' ? 'Pause Series' : 'Resume Series'}
-                              className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-foreground/80 hover:text-foreground"
+                              className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-foreground cursor-pointer"
                             >
                               {isUpdatingThis ? (
                                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                               ) : s.status === 'ACTIVE' ? (
-                                <Pause className="w-3.5 h-3.5 text-amber-400" />
+                                <Pause className="w-3.5 h-3.5 text-warning" />
                               ) : (
-                                <Play className="w-3.5 h-3.5 text-emerald-400" />
+                                <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                               )}
                             </button>
-
                             <button
+                              type="button"
                               onClick={() => {
                                 setActiveSeries(s);
                                 setExceptionDate(new Date().toISOString().split('T')[0]);
                                 setIsExceptionModalOpen(true);
                               }}
                               title="Add Date Exception"
-                              className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-primary"
+                              className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-primary cursor-pointer"
                             >
                               <Plus className="w-3.5 h-3.5" />
                             </button>
-
                             <button
+                              type="button"
                               onClick={() => setInspectedSeries(s)}
                               title="Inspect Details"
-                              className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-foreground/70 hover:text-foreground"
+                              className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>

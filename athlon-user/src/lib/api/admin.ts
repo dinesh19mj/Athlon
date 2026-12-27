@@ -16,13 +16,13 @@ export interface AdminDashboardStats {
 export interface AdminUserItem {
   userId: number;
   userUuid: string;
-  email: string;
+  email?: string | null;
   isActive: number;
   createdAt: string;
-  firstName?: string;
-  lastName?: string;
-  phone?: string;
-  city?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  city?: string | null;
   roles: string[];
   organizationCount: number;
 }

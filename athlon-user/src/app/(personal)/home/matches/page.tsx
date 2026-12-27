@@ -32,6 +32,8 @@ import {
   Phone,
   List,
   GalleryHorizontal,
+  LayoutGrid,
+  Columns3,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { MatchService, Match } from '@/lib/api/matches';
@@ -106,6 +108,7 @@ export default function PlayerMatchesPage() {
   const [matchFilter, setMatchFilter] = useState<'ALL' | 'COMPLETED' | 'LIVE' | 'UPCOMING'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [umpireViewMode, setUmpireViewMode] = useState<'slide' | 'list'>('slide');
+  const [desktopViewMode, setDesktopViewMode] = useState<'scroll' | 'grid'>('scroll');
 
   const [userMatches, setUserMatches] = useState<Match[]>([]);
   const [umpireMatches, setUmpireMatches] = useState<Match[]>([]);
@@ -118,6 +121,8 @@ export default function PlayerMatchesPage() {
   const matchesTrackRef = useRef<HTMLDivElement>(null);
   const umpireTrackRef = useRef<HTMLDivElement>(null);
   const lineupsTrackRef = useRef<HTMLDivElement>(null);
+  const desktopMatchesRailRef = useRef<HTMLDivElement>(null);
+  const desktopUmpireRailRef = useRef<HTMLDivElement>(null);
 
   const scrollContainer = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
     if (ref.current) {
@@ -1787,720 +1792,892 @@ export default function PlayerMatchesPage() {
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (>= md) - REDESIGNED PREMIUM ATHLON EXPERIENCE
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block min-h-screen bg-background text-foreground pb-24">
-        {/* Desktop Ambient Hero Banner & Telemetry HUD (No Sticky Navbar) */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Subtle Ambient Glows */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden md:block min-h-screen bg-background text-foreground pb-20">
+        {/* 1. Desktop Compact Editorial Header + Search Console (Unified with Venues, Academies & Tournaments) */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+          </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-            {/* Header + Telemetry Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              {/* Left Title */}
-              <div className="space-y-2 max-w-xl">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href="/home"
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all shadow-xs active:scale-95 shrink-0 hover:bg-white/5 cursor-pointer text-foreground/80 hover:text-foreground mr-1"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                    title="Return to Athlete Workspace"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </Link>
-
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Athlete Competitive Workspace
-                  </div>
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Competitive Schedule</span>
                 </div>
-
-                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight uppercase">
-                  Tournaments &amp; Matches
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  My Matches &amp; <span className="text-primary">Tournaments</span>
                 </h1>
-                <p className="text-sm text-foreground/60 leading-relaxed font-medium">
-                  Review your registered tournament draws, live match scores, team fixtures, and official umpire assignments.
+                <p className="text-sm text-text-muted leading-relaxed">
+                  Track your registered tournament draws, live match scores, team fixtures, and official umpire duties.
                 </p>
               </div>
 
-              {/* Right: 4 Telemetry Stat Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs cursor-pointer hover:border-primary/40 transition-all"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  onClick={() => setActiveTab('tournaments')}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-foreground/50">Events</span>
-                    <Trophy className="w-4 h-4 text-primary" />
-                  </div>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-2xl font-black font-mono text-foreground">{userTournaments.length}</span>
-                    <span className="text-[9px] font-bold text-foreground/40 uppercase">Tournaments</span>
+              {/* 2 Compact Highlight Pills (Matching Venues, Academies & Tournaments) */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Activity className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Live Fixtures</div>
+                    <div className="text-[10.5px] text-text-muted">Draws &amp; scorecards</div>
                   </div>
                 </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs cursor-pointer hover:border-red-500/40 transition-all"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  onClick={() => {
-                    setActiveTab('matches');
-                    setMatchFilter('LIVE');
-                  }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-red-500/80">Live Now</span>
-                    <Radio className="w-4 h-4 text-red-500 animate-pulse" />
-                  </div>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-2xl font-black font-mono text-red-400">{liveMatches.length}</span>
-                    <span className="text-[9px] font-bold text-red-500/50 uppercase">Broadcasting</span>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs cursor-pointer hover:border-emerald-500/40 transition-all"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  onClick={() => {
-                    setActiveTab('matches');
-                    setMatchFilter('UPCOMING');
-                  }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-500/80">Scheduled</span>
-                    <Calendar className="w-4 h-4 text-emerald-400" />
-                  </div>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-2xl font-black font-mono text-emerald-400">{upcomingMatches.length}</span>
-                    <span className="text-[9px] font-bold text-emerald-500/50 uppercase">Fixtures</span>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs cursor-pointer hover:border-red-500/40 transition-all"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  onClick={() => setActiveTab('umpiring')}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-blue-500/80">Umpiring</span>
-                    <Shield className="w-4 h-4 text-blue-400" />
-                  </div>
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-2xl font-black font-mono text-blue-400">{umpireMatches.length}</span>
-                    <span className="text-[9px] font-bold text-blue-500/50 uppercase">Assigned</span>
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Shield className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Umpire Panel</div>
+                    <div className="text-[10.5px] text-text-muted">Official assignments</div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Desktop Unified Tab & Filter Command Dock */}
-            <div
-              className="p-4 rounded-2xl border space-y-4 shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-                {/* 3 Main Segmented Action Tabs */}
-                <div className="flex items-center gap-1.5 p-1 rounded-2xl border shadow-inner max-w-fit" style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}>
+            {/* Unified Search Console */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={
+                    activeTab === 'tournaments'
+                      ? 'Search tournaments, sports, or venues...'
+                      : activeTab === 'matches'
+                      ? 'Search matches, teams, or courts...'
+                      : 'Search umpiring fixtures...'
+                  }
+                  className="w-full h-11 pl-10 pr-9 rounded-xl bg-transparent text-sm text-foreground placeholder:text-text-muted focus:outline-none"
+                />
+                {searchQuery && (
                   <button
-                    onClick={() => setActiveTab('tournaments')}
-                    className={`flex items-center gap-2 py-2 px-4 text-xs font-black uppercase tracking-tight rounded-xl transition-all cursor-pointer ${
-                      activeTab === 'tournaments'
-                        ? 'bg-primary text-black shadow-sm'
-                        : 'text-foreground/60 hover:text-foreground'
-                    }`}
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
                   >
-                    <Trophy className="w-3.5 h-3.5" />
-                    <span>Tournaments</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold bg-black/15 text-foreground/80">
-                      {userTournaments.length}
-                    </span>
+                    <X className="w-4 h-4" />
                   </button>
-
-                  <button
-                    onClick={() => setActiveTab('matches')}
-                    className={`flex items-center gap-2 py-2 px-4 text-xs font-black uppercase tracking-tight rounded-xl transition-all cursor-pointer ${
-                      activeTab === 'matches'
-                        ? 'bg-emerald-500 text-black shadow-sm'
-                        : 'text-foreground/60 hover:text-foreground'
-                    }`}
-                  >
-                    <Activity className="w-3.5 h-3.5" />
-                    <span>Matches &amp; Scores</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold bg-black/15 text-foreground/80">
-                      {userMatches.length}
-                    </span>
-                  </button>
-
-                  <button
-                    onClick={() => setActiveTab('umpiring')}
-                    className={`flex items-center gap-2 py-2 px-4 text-xs font-black uppercase tracking-tight rounded-xl transition-all cursor-pointer ${
-                      activeTab === 'umpiring'
-                        ? 'bg-red-500 text-white shadow-sm'
-                        : 'text-foreground/60 hover:text-foreground'
-                    }`}
-                  >
-                    <Shield className="w-3.5 h-3.5" />
-                    <span>Umpiring Duties</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold bg-black/15 text-white/90">
-                      {umpireMatches.length}
-                    </span>
-                  </button>
-                </div>
-
-                {/* Search Box */}
-                <div className="relative w-full sm:w-72">
-                  <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={
-                      activeTab === 'tournaments'
-                        ? 'Search tournaments...'
-                        : activeTab === 'matches'
-                        ? 'Search matches, teams...'
-                        : 'Search umpiring fixtures...'
-                    }
-                    className="w-full pl-10 pr-9 py-2 rounded-xl text-xs font-bold border transition-all outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text)',
-                    }}
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground text-xs"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
+                )}
               </div>
 
-              {/* Sub-Filters Ribbon */}
-              {activeTab === 'tournaments' && (
-                <div className="flex items-center gap-2 pt-2 border-t flex-wrap" style={{ borderColor: 'var(--athlon-border)' }}>
-                  <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mr-1">Filter:</span>
-                  {(
-                    [
-                      { id: 'ALL', label: 'All Events', count: userTournaments.length },
-                      {
-                        id: 'COMPLETED',
-                        label: 'Finished',
-                        count: userTournaments.filter((t) => t.status === 'COMPLETED').length,
-                      },
-                      {
-                        id: 'LIVE',
-                        label: 'Live / Active',
-                        count: userTournaments.filter((t) => t.status === 'LIVE' || t.status === 'ONGOING').length,
-                      },
-                      {
-                        id: 'REGISTERED',
-                        label: 'Registered',
-                        count: userTournaments.filter((t) => t.status === 'REGISTERED').length,
-                      },
-                    ] as const
-                  ).map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setTournamentFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 border cursor-pointer ${
-                        tournamentFilter === f.id
-                          ? 'bg-primary text-black border-primary shadow-xs'
-                          : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                      }`}
-                    >
-                      <span>{f.label}</span>
-                      <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-black/10 text-foreground/80">
-                        {f.count}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'matches' && (
-                <div className="flex items-center gap-2 pt-2 border-t flex-wrap" style={{ borderColor: 'var(--athlon-border)' }}>
-                  <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mr-1">Filter:</span>
-                  {(
-                    [
-                      { id: 'ALL', label: 'All Matches', count: userMatches.length },
-                      { id: 'LIVE', label: 'Live Now', count: liveMatches.length },
-                      { id: 'UPCOMING', label: 'Upcoming', count: upcomingMatches.length },
-                      { id: 'COMPLETED', label: 'Finished', count: completedMatches.length },
-                    ] as const
-                  ).map((f) => (
-                    <button
-                      key={f.id}
-                      onClick={() => setMatchFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider shrink-0 transition-all flex items-center gap-1.5 border cursor-pointer ${
-                        matchFilter === f.id
-                          ? 'bg-emerald-500 text-black border-emerald-500 shadow-xs'
-                          : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                      }`}
-                    >
-                      <span>{f.label}</span>
-                      <span className="px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold bg-black/10 text-foreground/80">
-                        {f.count}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('matches');
+                  setMatchFilter(matchFilter === 'LIVE' ? 'ALL' : 'LIVE');
+                }}
+                className={`h-11 px-4 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
+                  activeTab === 'matches' && matchFilter === 'LIVE'
+                    ? 'bg-error text-white border-error shadow-xs'
+                    : 'bg-surface border-border/80 text-foreground/80 hover:border-primary/40 hover:text-foreground'
+                }`}
+              >
+                <Radio
+                  className={`w-3.5 h-3.5 ${
+                    activeTab === 'matches' && matchFilter === 'LIVE' ? '' : 'text-error'
+                  } ${liveMatches.length > 0 ? 'animate-pulse' : ''}`}
+                />
+                <span>Live Now</span>
+                {liveMatches.length > 0 && (
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                      activeTab === 'matches' && matchFilter === 'LIVE' ? '' : 'bg-error/15 text-error'
+                    }`}
+                    style={
+                      activeTab === 'matches' && matchFilter === 'LIVE'
+                        ? { backgroundColor: 'rgba(0, 0, 0, 0.22)', color: '#FFFFFF' }
+                        : undefined
+                    }
+                  >
+                    {liveMatches.length}
+                  </span>
+                )}
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Desktop Main Content Feed */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8">
-          {loading ? (
-            <div className="flex justify-center items-center py-20 text-foreground/50">
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-10 h-10 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
-                <p className="text-xs font-black uppercase tracking-wider">Loading your tournaments &amp; fixtures...</p>
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-6">
+          {/* 2. Clean Unboxed Tab & Sub-Filter Bar */}
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Primary Tabs */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('tournaments')}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                    activeTab === 'tournaments'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Tournaments</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums leading-none ${
+                      activeTab === 'tournaments'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {userTournaments.length}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('matches')}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                    activeTab === 'matches'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <Activity className="w-3.5 h-3.5" />
+                  <span>Matches &amp; Scores</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums leading-none ${
+                      activeTab === 'matches'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {userMatches.length}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('umpiring')}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
+                    activeTab === 'umpiring'
+                      ? 'bg-error text-white border-error shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <Shield className="w-3.5 h-3.5" />
+                  <span>Umpiring Duties</span>
+                  <span
+                    className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums leading-none ${
+                      activeTab === 'umpiring' ? '' : 'bg-surface text-text-muted'
+                    }`}
+                    style={
+                      activeTab === 'umpiring'
+                        ? { backgroundColor: 'rgba(0, 0, 0, 0.22)', color: '#FFFFFF' }
+                        : undefined
+                    }
+                  >
+                    {umpireMatches.length}
+                  </span>
+                </button>
               </div>
-            </div>
-          ) : (
-            <div>
-              {/* TAB 1: TOURNAMENTS */}
-              {activeTab === 'tournaments' && (
-                <div className="space-y-6">
-                  {filteredTournaments.length === 0 ? (
-                    <div
-                      className="rounded-[28px] border p-16 text-center space-y-4 shadow-sm max-w-xl mx-auto"
-                      style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <Trophy className="w-16 h-16 text-foreground/30 mx-auto" />
-                      <div className="space-y-1.5">
-                        <h3 className="text-lg font-black uppercase tracking-tight text-foreground">
-                          No Tournaments Found
-                        </h3>
-                        <p className="text-xs text-foreground/60 max-w-sm mx-auto leading-relaxed">
-                          {searchQuery
-                            ? `No tournament entries matching "${searchQuery}".`
-                            : "You haven't participated in any tournaments yet under this filter."}
-                        </p>
-                      </div>
-                      <Link
-                        href="/tournaments"
-                        className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl hover:scale-105 transition-all shadow-md"
+
+              {/* Right Controls: Scrolling Cards / Grid Switcher + Rail Arrows */}
+              {(activeTab === 'matches' || activeTab === 'umpiring') && (
+                <div className="flex items-center gap-2 shrink-0">
+                  {desktopViewMode === 'scroll' && (
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          scrollContainer(
+                            activeTab === 'matches' ? desktopMatchesRailRef : desktopUmpireRailRef,
+                            'left'
+                          )
+                        }
+                        aria-label="Scroll left"
+                        className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/40 text-text-muted hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
                       >
-                        <span>Browse Upcoming Tournaments</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 gap-6">
-                      {filteredTournaments.map((tour) => {
-                        const isCompleted = tour.status === 'COMPLETED';
-                        const isLive = tour.status === 'LIVE';
-                        const isOngoing = tour.status === 'ONGOING';
-                        const tournamentTargetUrl = `/tournaments/${tour.tournamentUuid || tour.id}`;
-
-                        return (
-                          <div
-                            key={tour.id}
-                            className="rounded-[24px] border p-6 lg:p-7 shadow-md hover:border-primary/40 transition-all group overflow-hidden relative"
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
-                          >
-                            {/* Top Status Gradient Bar */}
-                            <div
-                              className={`absolute top-0 left-0 right-0 h-1.5 ${
-                                isCompleted
-                                  ? 'bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500'
-                                  : isLive
-                                  ? 'bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 animate-pulse'
-                                  : 'bg-gradient-to-r from-primary to-emerald-400'
-                              }`}
-                            />
-
-                            {/* Tournament Header */}
-                            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b" style={{ borderColor: 'var(--athlon-border)' }}>
-                              <div className="space-y-2 flex-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span
-                                    className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 border ${
-                                      isCompleted
-                                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                                        : isLive
-                                        ? 'bg-red-500/15 text-red-400 border-red-500/30 animate-pulse'
-                                        : isOngoing
-                                        ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
-                                        : 'bg-primary/15 text-primary border-primary/30'
-                                    }`}
-                                  >
-                                    {isCompleted && <Trophy className="w-3 h-3 text-amber-400" />}
-                                    {isLive && <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />}
-                                    <span>
-                                      {isCompleted
-                                        ? 'TOURNAMENT FINISHED'
-                                        : isLive
-                                        ? 'LIVE TOURNAMENT'
-                                        : isOngoing
-                                        ? 'IN PROGRESS'
-                                        : 'REGISTERED ENTRY'}
-                                    </span>
-                                  </span>
-
-                                  {tour.sport && (
-                                    <span
-                                      className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border"
-                                      style={{
-                                        backgroundColor: 'var(--athlon-surface)',
-                                        borderColor: 'var(--athlon-border)',
-                                        color: 'var(--athlon-text-muted)',
-                                      }}
-                                    >
-                                      {tour.sport}
-                                    </span>
-                                  )}
-
-                                  {tour.tournamentType && (
-                                    <span
-                                      className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border"
-                                      style={{
-                                        backgroundColor: 'var(--athlon-surface)',
-                                        borderColor: 'var(--athlon-border)',
-                                        color: 'var(--athlon-text-muted)',
-                                      }}
-                                    >
-                                      {tour.tournamentType.replace(/_/g, ' ')}
-                                    </span>
-                                  )}
-                                </div>
-
-                                <h2 className="text-xl lg:text-2xl font-black text-foreground tracking-tight group-hover:text-primary transition-colors">
-                                  {tour.name}
-                                </h2>
-
-                                <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-foreground/60">
-                                  <div className="flex items-center gap-1.5">
-                                    <Calendar className="w-3.5 h-3.5 text-primary" />
-                                    <span>
-                                      {tour.startDate
-                                        ? new Date(tour.startDate).toLocaleDateString('en-US', {
-                                            month: 'short',
-                                            day: 'numeric',
-                                            year: 'numeric',
-                                          })
-                                        : 'Date TBA'}
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5">
-                                    <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-                                    <span>{tour.location || 'Venue TBA'}</span>
-                                  </div>
-
-                                  {tour.registration && (
-                                    <div className="flex items-center gap-1.5 bg-primary/10 px-2.5 py-0.5 rounded-lg border border-primary/25 text-primary text-xs font-bold">
-                                      <CheckCircle2 className="w-3 h-3" />
-                                      <span>
-                                        Entry: {tour.registration.teamName || tour.registration.category || 'Registered'}
-                                      </span>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-
-                              <Link
-                                href={tournamentTargetUrl}
-                                className="px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-primary text-black hover:bg-primary-hover active:scale-95 transition-all flex items-center gap-1.5 shadow-md shrink-0 cursor-pointer"
-                              >
-                                <Trophy className="w-4 h-4" />
-                                <span>Tournament Hub &amp; Results</span>
-                              </Link>
-                            </div>
-
-                            {/* Nested Matches */}
-                            <div className="pt-5 space-y-3">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <Activity className="w-4 h-4 text-primary" />
-                                  <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                                    Your Matches in this Event ({tour.userMatches.length})
-                                  </h3>
-                                </div>
-                                {isCompleted && (
-                                  <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                                    All Concluded
-                                  </span>
-                                )}
-                              </div>
-
-                              {tour.userMatches.length === 0 ? (
-                                <div
-                                  className="border rounded-2xl p-5 text-center text-xs text-foreground/50"
-                                  style={{
-                                    backgroundColor: 'var(--athlon-surface)',
-                                    borderColor: 'var(--athlon-border)',
-                                  }}
-                                >
-                                  Fixtures and match schedules for this tournament will appear once draws are generated.
-                                </div>
-                              ) : (
-                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                  {tour.userMatches.map((m) => {
-                                    const { date, time } = formatMatchDateTime(m);
-                                    const mScores = parseSetScores(m.setScores);
-                                    const isMLive = m.status === 'LIVE' || m.status === 'IN_PROGRESS';
-                                    const isMCompleted = m.status === 'COMPLETED';
-
-                                    return (
-                                      <div
-                                        key={m.id || m.uuid}
-                                        className="border rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-xs hover:border-primary/40 transition-all"
-                                        style={{
-                                          backgroundColor: 'var(--athlon-surface)',
-                                          borderColor: 'var(--athlon-border)',
-                                        }}
-                                      >
-                                        <div className="flex items-center justify-between text-xs">
-                                          <span className="font-bold uppercase tracking-wider text-foreground/80">
-                                            {m.roundName || (m.roundNumber ? `Round ${m.roundNumber}` : 'Match Fixture')}
-                                          </span>
-                                          <span
-                                            className={`px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider border ${
-                                              isMLive
-                                                ? 'bg-red-500/20 text-red-400 border-red-500/30 animate-pulse'
-                                                : isMCompleted
-                                                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                                                : 'bg-foreground/5 text-foreground/60 border-foreground/10'
-                                            }`}
-                                          >
-                                            {isMLive ? '● LIVE' : m.status || 'SCHEDULED'}
-                                          </span>
-                                        </div>
-
-                                        {/* Teams Box */}
-                                        <div
-                                          className="border rounded-xl p-3 space-y-2"
-                                          style={{
-                                            backgroundColor: 'var(--athlon-card)',
-                                            borderColor: 'var(--athlon-border)',
-                                          }}
-                                        >
-                                          <div className="flex items-center justify-between">
-                                            <div className="flex-1 min-w-0">
-                                              {renderTeamName(m.teamAName, 'Team A', 'left')}
-                                            </div>
-                                          </div>
-                                          <div className="flex items-center gap-2">
-                                            <div className="h-px flex-1 bg-border/60" />
-                                            <span className="text-[9px] font-mono font-bold text-primary uppercase px-2 py-0.2 rounded" style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}>
-                                              VS
-                                            </span>
-                                            <div className="h-px flex-1 bg-border/60" />
-                                          </div>
-                                          <div className="flex items-center justify-between">
-                                            <div className="flex-1 min-w-0">
-                                              {renderTeamName(m.teamBName, 'Team B', 'left')}
-                                            </div>
-                                          </div>
-                                        </div>
-
-                                        {/* Set Scores */}
-                                        {mScores.length > 0 && (
-                                          <div className="flex flex-wrap items-center gap-1.5">
-                                            <span className="text-[10px] font-bold text-foreground/50 uppercase">Scores:</span>
-                                            {mScores.map((score, idx) => (
-                                              <span
-                                                key={idx}
-                                                className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/25"
-                                              >
-                                                S{idx + 1}: {score}
-                                              </span>
-                                            ))}
-                                          </div>
-                                        )}
-
-                                        {/* Footer */}
-                                        <div className="flex items-center justify-between text-xs text-foreground/60 pt-2 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-                                          <div className="flex items-center gap-1.5 font-medium">
-                                            <Clock className="w-3.5 h-3.5 text-amber-400" />
-                                            <span>{date} • {time}</span>
-                                          </div>
-
-                                          {m.uuid && (
-                                            <Link
-                                              href={`/live-score/${m.uuid}`}
-                                              className="font-black text-xs text-primary hover:underline inline-flex items-center gap-1"
-                                            >
-                                              <span>Scorecard</span>
-                                              <ChevronRight className="w-3.5 h-3.5" />
-                                            </Link>
-                                          )}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          scrollContainer(
+                            activeTab === 'matches' ? desktopMatchesRailRef : desktopUmpireRailRef,
+                            'right'
+                          )
+                        }
+                        aria-label="Scroll right"
+                        className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/40 text-text-muted hover:text-foreground flex items-center justify-center transition-colors cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
                     </div>
                   )}
+
+                  <div className="flex items-center p-0.5 rounded-xl bg-card border border-border/80">
+                    <button
+                      type="button"
+                      onClick={() => setDesktopViewMode('scroll')}
+                      title="Scrolling Cards"
+                      className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                        desktopViewMode === 'scroll'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-text-muted hover:text-foreground'
+                      }`}
+                    >
+                      <Columns3 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDesktopViewMode('grid')}
+                      title="Grid View"
+                      className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                        desktopViewMode === 'grid'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-text-muted hover:text-foreground'
+                      }`}
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               )}
+            </div>
 
-              {/* TAB 2: MATCHES */}
-              {activeTab === 'matches' && (
-                <div className="space-y-8">
-                  {/* Action Required: Lineups */}
-                  {pendingLineups.length > 0 && (
-                    <div className="space-y-4">
-                      <h2 className="text-xs font-black uppercase tracking-widest text-orange-500 flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4" />
-                        <span>Action Required: Team Lineups ({pendingLineups.length})</span>
-                      </h2>
+            {/* Sub-Filters Row */}
+            {activeTab === 'tournaments' && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {(
+                  [
+                    { id: 'ALL', label: 'All Events', count: userTournaments.length },
+                    {
+                      id: 'LIVE',
+                      label: 'Live / Active',
+                      count: userTournaments.filter((t) => t.status === 'LIVE' || t.status === 'ONGOING').length,
+                    },
+                    {
+                      id: 'REGISTERED',
+                      label: 'Registered',
+                      count: userTournaments.filter((t) => t.status === 'REGISTERED').length,
+                    },
+                    {
+                      id: 'COMPLETED',
+                      label: 'Finished',
+                      count: userTournaments.filter((t) => t.status === 'COMPLETED').length,
+                    },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setTournamentFilter(f.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition-all inline-flex items-center gap-1.5 border cursor-pointer ${
+                      tournamentFilter === f.id
+                        ? 'bg-primary/15 text-primary border-primary/35'
+                        : 'bg-surface hover:border-primary/30 text-text-muted hover:text-foreground border-border/70'
+                    }`}
+                  >
+                    <span>{f.label}</span>
+                    <span className="text-[10px] font-mono opacity-80 tabular-nums">{f.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {pendingLineups.map((match) => {
-                          const btnProps = getLineupButtonProps(match);
-                          const { date, time } = formatMatchDateTime(match);
+            {activeTab === 'matches' && (
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {(
+                  [
+                    { id: 'ALL', label: 'All Matches', count: userMatches.length },
+                    { id: 'LIVE', label: 'Live Now', count: liveMatches.length },
+                    { id: 'UPCOMING', label: 'Upcoming', count: upcomingMatches.length },
+                    { id: 'COMPLETED', label: 'Finished', count: completedMatches.length },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setMatchFilter(f.id)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold shrink-0 transition-all inline-flex items-center gap-1.5 border cursor-pointer ${
+                      matchFilter === f.id
+                        ? 'bg-primary/15 text-primary border-primary/35'
+                        : 'bg-surface hover:border-primary/30 text-text-muted hover:text-foreground border-border/70'
+                    }`}
+                  >
+                    <span>{f.label}</span>
+                    <span className="text-[10px] font-mono opacity-80 tabular-nums">{f.count}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* 3. Main Content Area */}
+          <main>
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-56 rounded-2xl border border-border/70 bg-card p-5 animate-pulse space-y-4"
+                  >
+                    <div className="h-4 w-28 rounded-full bg-surface" />
+                    <div className="h-6 w-3/4 rounded-lg bg-surface" />
+                    <div className="h-20 rounded-xl bg-surface" />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div>
+                {/* TAB 1: TOURNAMENTS */}
+                {activeTab === 'tournaments' && (
+                  <div className="space-y-5">
+                    {filteredTournaments.length === 0 ? (
+                      <div className="rounded-3xl border border-border/80 bg-card p-14 text-center space-y-4 max-w-lg mx-auto">
+                        <div
+                          className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center text-primary"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        >
+                          <Trophy className="w-7 h-7" />
+                        </div>
+                        <div className="space-y-1.5">
+                          <h3 className="text-lg font-bold text-foreground">No Tournaments Found</h3>
+                          <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
+                            {searchQuery
+                              ? `No tournament entries matching "${searchQuery}".`
+                              : "You haven't participated in any tournaments yet under this filter."}
+                          </p>
+                        </div>
+                        <Link
+                          href="/home/tournaments"
+                          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground font-bold text-xs rounded-xl hover:opacity-95 transition-all shadow-xs"
+                        >
+                          <span>Explore Tournaments</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 gap-5">
+                        {filteredTournaments.map((tour) => {
+                          const isCompleted = tour.status === 'COMPLETED';
+                          const isLive = tour.status === 'LIVE';
+                          const isOngoing = tour.status === 'ONGOING';
+                          const tournamentTargetUrl = `/tournaments/${tour.tournamentUuid || tour.id}`;
 
                           return (
                             <div
-                              key={match.id}
-                              className={`border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all group ${btnProps.cardBg}`}
+                              key={tour.id}
+                              className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs hover:border-primary/40 transition-all group"
                             >
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between">
-                                  <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${btnProps.badgeColor}`}>
-                                    {btnProps.statusText}
-                                  </span>
-                                  <span className="text-[10px] font-bold text-foreground/50 uppercase">Team Event</span>
+                              {/* Tournament Header */}
+                              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-border/60">
+                                <div className="space-y-2 flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span
+                                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border ${
+                                        isCompleted
+                                          ? 'bg-primary/10 text-primary border-primary/25'
+                                          : isLive
+                                          ? 'bg-error/10 text-error border-error/25'
+                                          : isOngoing
+                                          ? 'bg-primary/10 text-primary border-primary/25'
+                                          : 'bg-surface text-foreground border-border/80'
+                                      }`}
+                                    >
+                                      {isLive && <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />}
+                                      {isCompleted && <CheckCircle2 className="w-3.5 h-3.5" />}
+                                      <span>
+                                        {isCompleted
+                                          ? 'Completed'
+                                          : isLive
+                                          ? 'Live Tournament'
+                                          : isOngoing
+                                          ? 'In Progress'
+                                          : 'Registered'}
+                                      </span>
+                                    </span>
+
+                                    {tour.sport && (
+                                      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface border border-border/70 text-text-muted">
+                                        {tour.sport}
+                                      </span>
+                                    )}
+
+                                    {tour.tournamentType && (
+                                      <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface border border-border/70 text-text-muted capitalize">
+                                        {tour.tournamentType.replace(/_/g, ' ').toLowerCase()}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <h2 className="text-xl font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors">
+                                    {tour.name}
+                                  </h2>
+
+                                  <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-text-muted">
+                                    <div className="flex items-center gap-1.5">
+                                      <Calendar className="w-3.5 h-3.5 text-primary" />
+                                      <span>
+                                        {tour.startDate
+                                          ? new Date(tour.startDate).toLocaleDateString('en-US', {
+                                              month: 'short',
+                                              day: 'numeric',
+                                              year: 'numeric',
+                                            })
+                                          : 'Date TBA'}
+                                      </span>
+                                    </div>
+
+                                    <div className="flex items-center gap-1.5">
+                                      <MapPin className="w-3.5 h-3.5 text-primary" />
+                                      <span>{tour.location || 'Venue TBA'}</span>
+                                    </div>
+
+                                    {tour.registration && (
+                                      <div
+                                        className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-primary/20 text-primary text-xs font-semibold"
+                                        style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                                      >
+                                        <CheckCircle2 className="w-3 h-3" />
+                                        <span>
+                                          Entry: {tour.registration.teamName || tour.registration.category || 'Registered'}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
                                 </div>
 
-                                <h3 className="text-sm font-black tracking-tight text-foreground group-hover:text-primary transition-colors">
-                                  {match.teamAName && match.teamBName
-                                    ? `${match.teamAName} vs ${match.teamBName}`
-                                    : `Team Event Match #${match.id}`}
-                                </h3>
-
-                                <div className="flex items-center gap-3 text-xs text-foreground/60 font-medium">
-                                  <div className="flex items-center gap-1">
-                                    <Calendar className="w-3 h-3 text-primary" /> {date}
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <Clock className="w-3 h-3 text-amber-400" /> {time}
-                                  </div>
-                                </div>
+                                <Link
+                                  href={tournamentTargetUrl}
+                                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:opacity-95 active:scale-[0.98] transition-all inline-flex items-center gap-1.5 shadow-xs shrink-0"
+                                >
+                                  <Trophy className="w-3.5 h-3.5" />
+                                  <span>Tournament Hub</span>
+                                  <ChevronRight className="w-3.5 h-3.5" />
+                                </Link>
                               </div>
 
-                              <button
-                                onClick={() => router.push(`/home/team-events/${match.uuid}/lineup`)}
-                                className={`w-full py-2.5 px-3 text-xs font-black uppercase tracking-wider rounded-xl shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer ${btnProps.color}`}
-                              >
-                                {btnProps.icon}
-                                <span>{btnProps.text}</span>
-                              </button>
+                              {/* Nested Matches */}
+                              <div className="pt-4 space-y-3">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <Activity className="w-4 h-4 text-primary" />
+                                    <h3 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                                      Your Fixtures ({tour.userMatches.length})
+                                    </h3>
+                                  </div>
+                                  {isCompleted && (
+                                    <span className="text-[11px] font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full border border-primary/20">
+                                      All Concluded
+                                    </span>
+                                  )}
+                                </div>
+
+                                {tour.userMatches.length === 0 ? (
+                                  <div className="border border-border/70 bg-surface/50 rounded-xl p-4 text-center text-xs text-text-muted">
+                                    Fixtures and match schedules for this tournament will appear once draws are generated.
+                                  </div>
+                                ) : (
+                                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                                    {tour.userMatches.map((m) => {
+                                      const { date, time } = formatMatchDateTime(m);
+                                      const mScores = parseSetScores(m.setScores);
+                                      const isMLive = m.status === 'LIVE' || m.status === 'IN_PROGRESS';
+                                      const isMCompleted = m.status === 'COMPLETED';
+
+                                      return (
+                                        <div
+                                          key={m.id || m.uuid}
+                                          className="border border-border/70 bg-surface/50 rounded-xl p-4 flex flex-col justify-between gap-3 hover:border-primary/35 transition-all"
+                                        >
+                                          <div className="flex items-center justify-between text-xs">
+                                            <span className="font-bold text-foreground">
+                                              {m.roundName || (m.roundNumber ? `Round ${m.roundNumber}` : 'Match Fixture')}
+                                            </span>
+                                            <span
+                                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                                                isMLive
+                                                  ? 'bg-error/15 text-error border-error/25'
+                                                  : isMCompleted
+                                                  ? 'bg-primary/10 text-primary border-primary/20'
+                                                  : 'bg-card text-text-muted border-border/70'
+                                              }`}
+                                            >
+                                              {isMLive ? '● Live' : m.status || 'Scheduled'}
+                                            </span>
+                                          </div>
+
+                                          {/* Teams Box */}
+                                          <div className="border border-border/70 bg-card rounded-xl p-3 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex-1 min-w-0">
+                                                {renderTeamName(m.teamAName, 'Team A', 'left')}
+                                              </div>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                              <div className="h-px flex-1 bg-border/60" />
+                                              <span className="text-[10px] font-bold text-primary uppercase px-2 py-0.5 rounded-full bg-surface border border-border/70">
+                                                VS
+                                              </span>
+                                              <div className="h-px flex-1 bg-border/60" />
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                              <div className="flex-1 min-w-0">
+                                                {renderTeamName(m.teamBName, 'Team B', 'left')}
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          {/* Set Scores */}
+                                          {mScores.length > 0 && (
+                                            <div className="flex flex-wrap items-center gap-1.5">
+                                              <span className="text-[11px] font-semibold text-text-muted">Scores:</span>
+                                              {mScores.map((score, idx) => (
+                                                <span
+                                                  key={idx}
+                                                  className="px-2 py-0.5 rounded-md text-xs font-mono font-bold text-primary border border-primary/20"
+                                                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                                                >
+                                                  S{idx + 1}: {score}
+                                                </span>
+                                              ))}
+                                            </div>
+                                          )}
+
+                                          {/* Footer */}
+                                          <div className="flex items-center justify-between text-xs text-text-muted pt-2 border-t border-border/60">
+                                            <div className="flex items-center gap-1.5 font-medium">
+                                              <Clock className="w-3.5 h-3.5 text-primary" />
+                                              <span>
+                                                {date} · {time}
+                                              </span>
+                                            </div>
+
+                                            {m.uuid && (
+                                              <Link
+                                                href={`/live-score/${m.uuid}`}
+                                                className="font-bold text-xs text-primary hover:underline inline-flex items-center gap-0.5"
+                                              >
+                                                <span>Scorecard</span>
+                                                <ChevronRight className="w-3.5 h-3.5" />
+                                              </Link>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           );
                         })}
                       </div>
-                    </div>
-                  )}
+                    )}
+                  </div>
+                )}
 
-                  {/* Matches Grid */}
+                {/* TAB 2: MATCHES */}
+                {activeTab === 'matches' && (
+                  <div className="space-y-7">
+                    {/* Action Required: Lineups */}
+                    {pendingLineups.length > 0 && (
+                      <div className="space-y-3.5">
+                        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-warning">
+                          <AlertCircle className="w-4 h-4" />
+                          <span>Action Required: Team Lineups ({pendingLineups.length})</span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {pendingLineups.map((match) => {
+                            const btnProps = getLineupButtonProps(match);
+                            const { date, time } = formatMatchDateTime(match);
+
+                            return (
+                              <div
+                                key={match.id}
+                                className={`border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all group ${btnProps.cardBg}`}
+                              >
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${btnProps.badgeColor}`}
+                                    >
+                                      {btnProps.statusText}
+                                    </span>
+                                    <span className="text-[11px] font-semibold text-text-muted">Team Event</span>
+                                  </div>
+
+                                  <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">
+                                    {match.teamAName && match.teamBName
+                                      ? `${match.teamAName} vs ${match.teamBName}`
+                                      : `Team Event Match #${match.id}`}
+                                  </h3>
+
+                                  <div className="flex items-center gap-3 text-xs text-text-muted font-medium">
+                                    <div className="flex items-center gap-1">
+                                      <Calendar className="w-3.5 h-3.5 text-primary" /> {date}
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <Clock className="w-3.5 h-3.5 text-primary" /> {time}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => router.push(`/home/team-events/${match.uuid}/lineup`)}
+                                  className={`w-full py-2.5 px-3 text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 active:scale-[0.98] transition-all cursor-pointer ${btnProps.color}`}
+                                >
+                                  {btnProps.icon}
+                                  <span>{btnProps.text}</span>
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Matches Feed (Scroll Default / Grid Toggle) */}
+                    <div className="space-y-3.5">
+                      <div className="flex items-center justify-between">
+                        <h2 className="text-base font-bold text-foreground">
+                          Match Schedule &amp; Results{' '}
+                          <span className="text-text-muted font-semibold">({filteredMatches.length})</span>
+                        </h2>
+                      </div>
+
+                      {filteredMatches.length === 0 ? (
+                        <div className="rounded-3xl border border-border/80 bg-card p-14 text-center space-y-3 max-w-lg mx-auto">
+                          <div
+                            className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center text-primary"
+                            style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                          >
+                            <Activity className="w-6 h-6" />
+                          </div>
+                          <h3 className="text-base font-bold text-foreground">No Matches Found</h3>
+                          <p className="text-sm text-text-muted max-w-sm mx-auto">
+                            No match fixtures match your current filter criteria.
+                          </p>
+                        </div>
+                      ) : (
+                        <div
+                          ref={desktopMatchesRailRef}
+                          className={
+                            desktopViewMode === 'scroll'
+                              ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 hide-scrollbar items-stretch'
+                              : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch'
+                          }
+                        >
+                          {filteredMatches.map((match) => {
+                            const { date, time } = formatMatchDateTime(match);
+                            const isLive = match.status === 'LIVE' || match.status === 'IN_PROGRESS';
+                            const isCompleted = match.status === 'COMPLETED';
+                            const mScores = parseSetScores(match.setScores);
+
+                            return (
+                              <div
+                                key={match.id || match.uuid}
+                                className={`rounded-2xl border border-border/80 bg-card p-5 flex flex-col justify-between gap-4 shadow-xs hover:border-primary/40 transition-all group ${
+                                  desktopViewMode === 'scroll' ? 'w-[350px] shrink-0 snap-start' : ''
+                                }`}
+                              >
+                                <div className="space-y-3">
+                                  {/* Match Status & Court */}
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span
+                                      className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border ${
+                                        isLive
+                                          ? 'bg-error/15 text-error border-error/25'
+                                          : isCompleted
+                                          ? 'bg-primary/10 text-primary border-primary/20'
+                                          : 'bg-surface text-text-muted border-border/70'
+                                      }`}
+                                    >
+                                      {isLive && <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />}
+                                      <span>{isLive ? 'Live Now' : match.status || 'Scheduled'}</span>
+                                    </span>
+                                    <span className="text-xs font-semibold text-text-muted truncate">
+                                      {match.courtName || (match.courtId ? `Court ${match.courtId}` : 'Court TBD')}
+                                    </span>
+                                  </div>
+
+                                  <div>
+                                    <h3 className="text-base font-extrabold text-foreground tracking-tight group-hover:text-primary transition-colors truncate">
+                                      {match.tournamentName || `Tournament #${match.tournamentId}`}
+                                    </h3>
+                                    <p className="text-xs font-medium text-text-muted mt-0.5">
+                                      {match.sportType || 'Badminton'}
+                                      {match.roundName ? ` · ${match.roundName}` : ''}
+                                    </p>
+                                  </div>
+
+                                  {/* Head-to-head matchup box */}
+                                  <div className="border border-border/70 bg-surface/60 rounded-xl p-3.5 space-y-2">
+                                    <div className="flex items-center justify-between">
+                                      <div className="min-w-0 flex-1">
+                                        {renderTeamName(match.teamAName, 'Team A', 'left')}
+                                      </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2">
+                                      <div className="h-px flex-1 bg-border/60" />
+                                      <span className="text-[10px] font-bold text-primary uppercase px-2 py-0.5 rounded-full bg-card border border-border/70">
+                                        VS
+                                      </span>
+                                      <div className="h-px flex-1 bg-border/60" />
+                                    </div>
+
+                                    <div className="flex items-center justify-between">
+                                      <div className="min-w-0 flex-1">
+                                        {renderTeamName(match.teamBName, 'Team B', 'right')}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Set Scores */}
+                                  {mScores.length > 0 && (
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="text-[11px] font-semibold text-text-muted">Sets:</span>
+                                      {mScores.map((s, idx) => (
+                                        <span
+                                          key={idx}
+                                          className="px-2 py-0.5 rounded-md text-xs font-mono font-bold text-primary border border-primary/20"
+                                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                                        >
+                                          {s}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Footer */}
+                                <div className="space-y-3 pt-3 border-t border-border/60">
+                                  <div className="flex items-center gap-1.5 text-xs text-text-muted font-medium">
+                                    <Clock className="w-3.5 h-3.5 text-primary" />
+                                    <span>
+                                      {date} · {time}
+                                    </span>
+                                  </div>
+
+                                  <div className="flex items-center gap-2">
+                                    {match.uuid && (
+                                      <Link
+                                        href={`/live-score/${match.uuid}`}
+                                        className={`flex-1 py-2.5 rounded-xl text-xs font-bold text-center flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                                          isLive
+                                            ? 'bg-error hover:bg-error/90 text-white shadow-xs'
+                                            : 'bg-surface hover:border-primary/40 border border-border/80 text-foreground'
+                                        }`}
+                                      >
+                                        <Trophy className="w-3.5 h-3.5" />
+                                        <span>{isLive ? 'Watch Live Score' : 'Full Scorecard'}</span>
+                                      </Link>
+                                    )}
+
+                                    {(match.tournamentUuid || match.tournamentId) && (
+                                      <Link
+                                        href={`/tournaments/${match.tournamentUuid || match.tournamentId}`}
+                                        title="View Tournament Results"
+                                        className="p-2.5 rounded-xl border border-border/80 bg-surface text-text-muted hover:text-foreground hover:border-primary/40 transition-all shrink-0"
+                                      >
+                                        <ExternalLink className="w-4 h-4" />
+                                      </Link>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB 3: UMPIRING */}
+                {activeTab === 'umpiring' && (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-base font-black uppercase tracking-wide text-foreground">
-                        Match Schedule &amp; Results ({filteredMatches.length})
-                      </h2>
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-base font-bold text-foreground">
+                          Umpiring Assignments{' '}
+                          <span className="text-text-muted font-semibold">({umpireMatches.length})</span>
+                        </h2>
+                        <p className="text-xs text-text-muted mt-0.5">
+                          Official court referee assignments and live digital score tracking duties
+                        </p>
+                      </div>
                     </div>
 
-                    {filteredMatches.length === 0 ? (
-                      <div
-                        className="rounded-[28px] border p-16 text-center space-y-3 shadow-sm max-w-xl mx-auto"
-                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                      >
-                        <Activity className="w-12 h-12 text-foreground/30 mx-auto" />
-                        <h3 className="text-sm font-black text-foreground uppercase tracking-wider">
-                          No Matches Found
-                        </h3>
-                        <p className="text-xs text-foreground/50 max-w-sm mx-auto">
-                          No match fixtures match your current filter criteria.
+                    {umpireMatches.length === 0 ? (
+                      <div className="rounded-3xl border border-border/80 bg-card p-14 text-center space-y-3 max-w-lg mx-auto">
+                        <div className="w-14 h-14 rounded-2xl mx-auto flex items-center justify-center bg-error/10 text-error">
+                          <Shield className="w-7 h-7" />
+                        </div>
+                        <h3 className="text-lg font-bold text-foreground">No Umpiring Assignments</h3>
+                        <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
+                          When a tournament organizer assigns your registered phone number as an official umpire, your
+                          matches will appear here with instant digital scoring controls.
                         </p>
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-                        {filteredMatches.map((match) => {
+                      <div
+                        ref={desktopUmpireRailRef}
+                        className={
+                          desktopViewMode === 'scroll'
+                            ? 'flex gap-5 overflow-x-auto snap-x snap-mandatory pb-3 hide-scrollbar items-stretch'
+                            : 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch'
+                        }
+                      >
+                        {umpireMatches.map((match) => {
                           const { date, time } = formatMatchDateTime(match);
                           const isLive = match.status === 'LIVE' || match.status === 'IN_PROGRESS';
                           const isCompleted = match.status === 'COMPLETED';
-                          const mScores = parseSetScores(match.setScores);
 
                           return (
                             <div
                               key={match.id || match.uuid}
-                              className="rounded-[24px] border p-5 flex flex-col justify-between gap-4 shadow-md hover:border-primary/50 transition-all group relative overflow-hidden"
-                              style={{
-                                backgroundColor: 'var(--athlon-card)',
-                                borderColor: 'var(--athlon-border)',
-                              }}
+                              className={`rounded-2xl border border-border/80 bg-card p-5 flex flex-col justify-between gap-4 shadow-xs hover:border-error/40 transition-all group ${
+                                desktopViewMode === 'scroll' ? 'w-[350px] shrink-0 snap-start' : ''
+                              }`}
                             >
-                              <div
-                                className={`absolute top-0 left-0 right-0 h-1 ${
-                                  isLive ? 'bg-red-500 animate-pulse' : isCompleted ? 'bg-emerald-500' : 'bg-primary'
-                                }`}
-                              />
-
                               <div className="space-y-3">
-                                {/* Match Status & Court */}
-                                <div className="flex items-center justify-between gap-2 pt-0.5">
+                                <div className="flex items-center justify-between text-xs">
                                   <span
-                                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold inline-flex items-center gap-1.5 border ${
                                       isLive
-                                        ? 'bg-red-500/15 text-red-400 border-red-500/25 animate-pulse'
+                                        ? 'bg-error/15 text-error border-error/25'
                                         : isCompleted
-                                        ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                                        : 'bg-primary/10 text-primary border border-primary/20'
+                                        ? 'bg-primary/10 text-primary border-primary/20'
+                                        : 'bg-error/10 text-error border-error/20'
                                     }`}
                                   >
-                                    {isLive ? '● LIVE NOW' : match.status || 'SCHEDULED'}
+                                    {isLive && <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />}
+                                    <span>{isLive ? 'Live' : isCompleted ? 'Completed' : 'Assigned Umpire'}</span>
                                   </span>
-                                  <span className="text-xs font-bold text-foreground/50 truncate">
+                                  <span className="text-xs font-semibold text-text-muted">
                                     {match.courtName || (match.courtId ? `Court ${match.courtId}` : 'Court TBD')}
                                   </span>
                                 </div>
 
                                 <div>
-                                  <h3 className="text-base font-black text-foreground tracking-tight group-hover:text-primary transition-colors truncate">
+                                  <h3 className="text-base font-extrabold text-foreground truncate">
                                     {match.tournamentName || `Tournament #${match.tournamentId}`}
                                   </h3>
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-0.5">
-                                    {match.sportType || 'Badminton'} {match.roundName ? `• ${match.roundName}` : ''}
+                                  <p className="text-xs font-medium text-text-muted mt-0.5">
+                                    {match.sportType || 'Badminton'}
                                   </p>
                                 </div>
 
-                                {/* Head to head arena box */}
-                                <div
-                                  className="border rounded-2xl p-3.5 space-y-2"
-                                  style={{
-                                    backgroundColor: 'var(--athlon-surface)',
-                                    borderColor: 'var(--athlon-border)',
-                                  }}
-                                >
+                                <div className="border border-border/70 bg-surface/60 rounded-xl p-3.5 space-y-2">
                                   <div className="flex items-center justify-between">
                                     <div className="min-w-0 flex-1">
                                       {renderTeamName(match.teamAName, 'Team A', 'left')}
@@ -2509,7 +2686,7 @@ export default function PlayerMatchesPage() {
 
                                   <div className="flex items-center gap-2">
                                     <div className="h-px flex-1 bg-border/60" />
-                                    <span className="text-[9px] font-mono font-black text-primary uppercase px-2 py-0.2 rounded-full border" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
+                                    <span className="text-[10px] font-bold text-error uppercase px-2 py-0.5 rounded-full bg-card border border-border/70">
                                       VS
                                     </span>
                                     <div className="h-px flex-1 bg-border/60" />
@@ -2521,58 +2698,76 @@ export default function PlayerMatchesPage() {
                                     </div>
                                   </div>
                                 </div>
-
-                                {/* Set Scores */}
-                                {mScores.length > 0 && (
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="text-[10px] font-bold text-foreground/50 uppercase">Set Scores:</span>
-                                    {mScores.map((s, idx) => (
-                                      <span
-                                        key={idx}
-                                        className="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-primary/10 text-primary border border-primary/25"
-                                      >
-                                        {s}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
                               </div>
 
-                              {/* Footer */}
-                              <div className="space-y-3 pt-3 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-                                <div className="flex items-center justify-between text-xs text-foreground/60">
-                                  <div className="flex items-center gap-1.5 font-medium">
-                                    <Clock className="w-3.5 h-3.5 text-amber-400" />
-                                    <span>{date} • {time}</span>
-                                  </div>
+                              <div className="space-y-3 pt-3 border-t border-border/60">
+                                <div className="flex items-center gap-1.5 text-xs text-text-muted font-medium">
+                                  <Clock className="w-3.5 h-3.5 text-primary" />
+                                  <span>
+                                    {date} · {time}
+                                  </span>
                                 </div>
 
-                                <div className="flex items-center gap-2">
-                                  {match.uuid && (
-                                    <Link
-                                      href={`/live-score/${match.uuid}`}
-                                      className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider text-center flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer ${
-                                        isLive
-                                          ? 'bg-red-500 hover:bg-red-600 text-white'
-                                          : 'bg-surface hover:bg-surface-elevated border border-primary/30 text-primary'
-                                      }`}
-                                    >
-                                      <Trophy className="w-3.5 h-3.5" />
-                                      <span>{isLive ? 'Watch Live Score' : 'Full Scorecard'}</span>
-                                    </Link>
-                                  )}
+                                {isCompleted ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const isTeamEvent =
+                                        match.tournamentType === 'TEAM_EVENT' ||
+                                        match.tournamentType === 'TEAM_LEAGUE' ||
+                                        match.status === 'WAITING_FOR_LINEUPS';
+                                      if (isTeamEvent) {
+                                        router.push(`/home/team-events/${match.uuid}/score`);
+                                      } else {
+                                        router.push(`/live-score/${match.uuid}`);
+                                      }
+                                    }}
+                                    className="w-full py-2.5 rounded-xl border border-primary/30 text-primary font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-primary/10 transition-all cursor-pointer"
+                                  >
+                                    <Trophy className="w-4 h-4" />
+                                    <span>View Scorecard</span>
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const isTeamEvent =
+                                        match.tournamentType === 'TEAM_EVENT' ||
+                                        match.tournamentType === 'TEAM_LEAGUE' ||
+                                        match.status === 'WAITING_FOR_LINEUPS';
+                                      if (isTeamEvent) {
+                                        router.push(`/home/team-events/${match.uuid}/score`);
+                                        return;
+                                      }
 
-                                  {(match.tournamentUuid || match.tournamentId) && (
-                                    <Link
-                                      href={`/tournaments/${match.tournamentUuid || match.tournamentId}`}
-                                      title="View Tournament Results"
-                                      className="p-2.5 rounded-xl border text-foreground/60 hover:text-foreground hover:bg-white/5 transition-all shrink-0"
-                                      style={{ borderColor: 'var(--athlon-border)' }}
-                                    >
-                                      <ExternalLink className="w-4 h-4" />
-                                    </Link>
-                                  )}
-                                </div>
+                                      const sport = match.sportType || 'Badminton';
+                                      const teamAStr = match.teamAName
+                                        ? encodeURIComponent(match.teamAName.replace(/\s*&\s*/g, ','))
+                                        : '';
+                                      const teamBStr = match.teamBName
+                                        ? encodeURIComponent(match.teamBName.replace(/\s*&\s*/g, ','))
+                                        : '';
+                                      const teamANameStr = match.teamAName ? encodeURIComponent(match.teamAName) : '';
+                                      const teamBNameStr = match.teamBName ? encodeURIComponent(match.teamBName) : '';
+                                      const tournamentNameStr = match.tournamentName
+                                        ? encodeURIComponent(match.tournamentName)
+                                        : '';
+                                      const courtNameStr = match.courtName
+                                        ? encodeURIComponent(match.courtName)
+                                        : match.courtId
+                                        ? encodeURIComponent(`Court ${match.courtId}`)
+                                        : '';
+
+                                      router.push(
+                                        `/match-setup?matchId=${match.uuid}&sport=${sport}&teamA=${teamAStr}&teamB=${teamBStr}&teamAName=${teamANameStr}&teamBName=${teamBNameStr}&tournamentName=${tournamentNameStr}&courtName=${courtNameStr}&fromUmpire=true`
+                                      );
+                                    }}
+                                    className="w-full py-2.5 rounded-xl bg-error hover:bg-error/90 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+                                  >
+                                    <Activity className="w-4 h-4" />
+                                    <span>{isLive ? 'Resume Scoring' : 'Start Scoring'}</span>
+                                  </button>
+                                )}
                               </div>
                             </div>
                           );
@@ -2580,230 +2775,11 @@ export default function PlayerMatchesPage() {
                       </div>
                     )}
                   </div>
-                </div>
-              )}
-
-              {/* TAB 3: UMPIRING */}
-              {activeTab === 'umpiring' && (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <h2 className="text-base font-black uppercase tracking-wide text-foreground">
-                        Umpiring Assignments ({umpireMatches.length})
-                      </h2>
-                      <p className="text-xs text-foreground/50">
-                        Official court referee assignments and live digital score tracking duties
-                      </p>
-                    </div>
-
-                    {/* Slide / List Segmented Pill Toggle */}
-                    {umpireMatches.length > 0 && (
-                      <div
-                        className="inline-flex items-center p-1 rounded-full border shadow-xs shrink-0"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setUmpireViewMode('list')}
-                          title="List View"
-                          className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                            umpireViewMode === 'list'
-                              ? 'bg-primary text-primary-foreground shadow-xs'
-                              : 'text-foreground/60 hover:text-foreground'
-                          }`}
-                        >
-                          <List className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setUmpireViewMode('slide')}
-                          title="Slide View"
-                          className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${
-                            umpireViewMode === 'slide'
-                              ? 'bg-primary text-primary-foreground shadow-xs'
-                              : 'text-foreground/60 hover:text-foreground'
-                          }`}
-                        >
-                          <GalleryHorizontal className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  {umpireMatches.length === 0 ? (
-                    <div
-                      className="rounded-[28px] border p-16 text-center space-y-3 shadow-sm max-w-xl mx-auto"
-                      style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <Shield className="w-16 h-16 text-foreground/30 mx-auto" />
-                      <h3 className="text-lg font-black text-foreground uppercase tracking-tight">No Umpiring Assignments</h3>
-                      <p className="text-xs text-foreground/50 max-w-sm mx-auto leading-relaxed">
-                        When a tournament organizer assigns your registered phone number as an official umpire, your
-                        matches will appear here with instant digital scoring controls.
-                      </p>
-                    </div>
-                  ) : (
-                    <div
-                      className={
-                        umpireViewMode === 'slide'
-                          ? 'flex gap-6 overflow-x-auto snap-x snap-mandatory pb-3 scrollbar-none items-stretch'
-                          : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch'
-                      }
-                    >
-                      {umpireMatches.map((match) => {
-                        const { date, time } = formatMatchDateTime(match);
-                        const isLive = match.status === 'LIVE' || match.status === 'IN_PROGRESS';
-                        const isCompleted = match.status === 'COMPLETED';
-
-                        return (
-                          <div
-                            key={match.id || match.uuid}
-                            className={`rounded-[24px] border p-5 flex flex-col justify-between gap-4 shadow-md hover:border-red-500/50 transition-all group relative overflow-hidden ${
-                              umpireViewMode === 'slide' ? 'w-[360px] shrink-0 snap-start' : ''
-                            }`}
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
-                          >
-                            <div className="h-1 w-full bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 absolute top-0 left-0 right-0" />
-
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between text-xs pt-0.5">
-                                <span
-                                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                                    isLive
-                                      ? 'bg-red-500/15 text-red-400 border-red-500/25 animate-pulse'
-                                      : isCompleted
-                                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                                      : 'bg-red-500/10 text-red-400 border-red-500/20'
-                                  }`}
-                                >
-                                  {isLive ? '● LIVE' : isCompleted ? 'Completed' : 'Assigned Umpire'}
-                                </span>
-                                <span className="font-mono text-xs text-foreground/60 font-bold">
-                                  {match.courtName || (match.courtId ? `Court ${match.courtId}` : 'Court TBD')}
-                                </span>
-                              </div>
-
-                              <div>
-                                <h3 className="text-base font-black text-foreground truncate">
-                                  {match.tournamentName || `Tournament #${match.tournamentId}`}
-                                </h3>
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-foreground/50 mt-0.5">
-                                  {match.sportType || 'Badminton'}
-                                </p>
-                              </div>
-
-                              <div
-                                className="border rounded-2xl p-3.5 space-y-2"
-                                style={{
-                                  backgroundColor: 'var(--athlon-surface)',
-                                  borderColor: 'var(--athlon-border)',
-                                }}
-                              >
-                                <div className="flex items-center justify-between">
-                                  <div className="min-w-0 flex-1">
-                                    {renderTeamName(match.teamAName, 'Team A', 'left')}
-                                  </div>
-                                </div>
-
-                                <div className="flex items-center gap-2">
-                                  <div className="h-px flex-1 bg-border/60" />
-                                  <span className="text-[9px] font-mono font-black text-red-400 uppercase px-2 py-0.2 rounded-full border" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
-                                    VS
-                                  </span>
-                                  <div className="h-px flex-1 bg-border/60" />
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                  <div className="min-w-0 flex-1">
-                                    {renderTeamName(match.teamBName, 'Team B', 'right')}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className="space-y-3 pt-3 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-                              <div className="flex items-center justify-between text-xs text-foreground/60">
-                                <div className="flex items-center gap-1.5 font-medium">
-                                  <Clock className="w-3.5 h-3.5 text-amber-400" />
-                                  <span>{date} • {time}</span>
-                                </div>
-                              </div>
-
-                              {isCompleted ? (
-                                <button
-                                  onClick={() => {
-                                    const isTeamEvent =
-                                      match.tournamentType === 'TEAM_EVENT' ||
-                                      match.tournamentType === 'TEAM_LEAGUE' ||
-                                      match.status === 'WAITING_FOR_LINEUPS';
-                                    if (isTeamEvent) {
-                                      router.push(`/home/team-events/${match.uuid}/score`);
-                                    } else {
-                                      router.push(`/live-score/${match.uuid}`);
-                                    }
-                                  }}
-                                  className="w-full py-2.5 rounded-xl border border-emerald-500/30 text-emerald-400 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-emerald-500/10 transition-all cursor-pointer"
-                                >
-                                  <Trophy className="w-4 h-4" />
-                                  <span>View Scorecard</span>
-                                </button>
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    const isTeamEvent =
-                                      match.tournamentType === 'TEAM_EVENT' ||
-                                      match.tournamentType === 'TEAM_LEAGUE' ||
-                                      match.status === 'WAITING_FOR_LINEUPS';
-                                    if (isTeamEvent) {
-                                      router.push(`/home/team-events/${match.uuid}/score`);
-                                      return;
-                                    }
-
-                                    const sport = match.sportType || 'Badminton';
-                                    const teamAStr = match.teamAName
-                                      ? encodeURIComponent(match.teamAName.replace(/\s*&\s*/g, ','))
-                                      : '';
-                                    const teamBStr = match.teamBName
-                                      ? encodeURIComponent(match.teamBName.replace(/\s*&\s*/g, ','))
-                                      : '';
-                                    const teamANameStr = match.teamAName ? encodeURIComponent(match.teamAName) : '';
-                                    const teamBNameStr = match.teamBName ? encodeURIComponent(match.teamBName) : '';
-                                    const tournamentNameStr = match.tournamentName
-                                      ? encodeURIComponent(match.tournamentName)
-                                      : '';
-                                    const courtNameStr = match.courtName
-                                      ? encodeURIComponent(match.courtName)
-                                      : match.courtId
-                                      ? encodeURIComponent(`Court ${match.courtId}`)
-                                      : '';
-
-                                    router.push(
-                                      `/match-setup?matchId=${match.uuid}&sport=${sport}&teamA=${teamAStr}&teamB=${teamBStr}&teamAName=${teamANameStr}&teamBName=${teamBNameStr}&tournamentName=${tournamentNameStr}&courtName=${courtNameStr}&fromUmpire=true`
-                                    );
-                                  }}
-                                  className="w-full py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-red-500/25 active:scale-95 transition-all cursor-pointer"
-                                >
-                                  <Activity className="w-4 h-4 animate-pulse" />
-                                  <span>{isLive ? 'Resume Scoring' : 'Start Scoring'}</span>
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </main>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
       </div>
 
       <style

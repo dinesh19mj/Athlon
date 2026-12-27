@@ -108,62 +108,60 @@ export function OrganizerPaywallModal() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={closePaywall}
     >
       <div
-        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0F1726] shadow-2xl text-slate-900 dark:text-white"
+        className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-border/80 bg-card shadow-2xl text-foreground"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Accent Bar */}
-        <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#8C1D40] via-rose-500 to-amber-500" />
-
         {/* Close Button */}
         <button
+          type="button"
           onClick={closePaywall}
-          className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:text-white/50 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 transition-colors"
+          className="absolute top-4 right-4 p-2 rounded-xl text-text-muted hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="p-6 md:p-8 space-y-6">
+        <div className="p-6 space-y-5">
           {/* Header Badge & Title */}
           <div className="flex items-start gap-3.5 pr-8">
-            <div className="w-12 h-12 rounded-2xl bg-[#8C1D40]/10 dark:bg-amber-500/15 border border-[#8C1D40]/20 dark:border-amber-500/30 flex items-center justify-center text-[#8C1D40] dark:text-amber-400 shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
               {paywall.isCreditExhausted ? (
                 paywall.creditType === 'AUCTION_ACTIVATION_CREDIT' ? (
-                  <Gavel className="w-6 h-6" />
+                  <Gavel className="w-5 h-5" />
                 ) : (
-                  <Ticket className="w-6 h-6" />
+                  <Ticket className="w-5 h-5" />
                 )
               ) : paywall.isQuotaLimit ? (
-                <ShieldAlert className="w-6 h-6" />
+                <ShieldAlert className="w-5 h-5" />
               ) : (
-                <Crown className="w-6 h-6" />
+                <Crown className="w-5 h-5" />
               )}
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#8C1D40]/10 text-[#8C1D40] dark:bg-amber-500/20 dark:text-amber-400 border border-[#8C1D40]/20 dark:border-amber-500/30">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
                   {paywall.isCreditExhausted
                     ? 'Credit Required'
                     : paywall.isQuotaLimit
-                    ? 'Plan Quota Reached'
-                    : 'Plan Feature Locked'}
+                    ? 'Quota Reached'
+                    : 'PRO Feature'}
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white/70">
+                <span className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-surface border border-border/70 text-text-muted">
                   Current: {currentPlanName}
                 </span>
               </div>
-              <h3 className="text-xl font-black text-slate-900 dark:text-white mt-1.5">
+              <h3 className="text-lg font-bold text-foreground mt-1.5 tracking-tight">
                 {paywall.title}
               </h3>
             </div>
           </div>
 
           {/* Description & Usage Bar */}
-          <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 p-4 space-y-3">
-            <p className="text-sm text-slate-600 dark:text-white/80 leading-relaxed">
+          <div className="rounded-xl bg-surface/60 border border-border/70 p-4 space-y-3">
+            <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed">
               {paywall.description}
             </p>
 
@@ -171,14 +169,14 @@ export function OrganizerPaywallModal() {
               typeof paywall.currentUsage === 'number' &&
               typeof paywall.maxAllowed === 'number' && (
                 <div className="pt-1">
-                  <div className="flex justify-between text-xs font-bold text-slate-500 dark:text-white/60 mb-1.5">
+                  <div className="flex justify-between text-xs font-medium text-text-muted mb-1.5">
                     <span>
                       Current {paywall.limitLabel || 'Usage'}: {paywall.currentUsage} / {paywall.maxAllowed}
                     </span>
-                    <span className="text-rose-600 dark:text-rose-400 font-black">100% Cap Reached</span>
+                    <span className="text-error font-semibold">Limit Reached</span>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#8C1D40] to-rose-500 rounded-full w-full" />
+                  <div className="w-full h-1.5 rounded-full bg-border/60 overflow-hidden">
+                    <div className="h-full bg-error rounded-full w-full" />
                   </div>
                 </div>
               )}
@@ -186,30 +184,30 @@ export function OrganizerPaywallModal() {
 
           {/* Recommended Plan Card */}
           {recommended && (
-            <div className="rounded-2xl border-2 border-[#8C1D40]/25 dark:border-amber-500/30 bg-gradient-to-br from-[#8C1D40]/[0.04] to-amber-500/[0.04] p-4 space-y-3">
-              <div className="flex items-center justify-between">
+            <div className="rounded-xl border border-primary/25 bg-surface/60 p-4 space-y-3">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#8C1D40] dark:text-amber-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-primary">
                     Recommended Pack
                   </span>
-                  <h4 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
+                  <h4 className="text-base font-bold text-foreground flex items-center gap-1.5 mt-0.5">
+                    <Sparkles className="w-4 h-4 text-primary" />
                     {recommended.name}
                   </h4>
                 </div>
                 <div className="text-right">
-                  <div className="text-xl font-black text-[#8C1D40] dark:text-amber-400">
+                  <div className="text-xl font-extrabold text-foreground tabular-nums">
                     ₹{(recommended.packagePrice || 0).toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[10px] font-bold text-slate-500 dark:text-white/50 uppercase">
+                  <div className="text-[11px] font-medium text-text-muted">
                     {recommended.tournamentCredits} Event Pack
                   </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 pt-1">
+              <div className="grid grid-cols-1 gap-2 pt-2 border-t border-border/60">
                 {dynamicHighlights.map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs text-slate-700 dark:text-white/85 font-medium">
+                  <div key={idx} className="flex items-center gap-2 text-xs text-foreground/85">
                     <div className="w-4 h-4 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </div>
@@ -221,12 +219,13 @@ export function OrganizerPaywallModal() {
           )}
 
           {/* Action Buttons */}
-          <div className="pt-1 flex flex-col sm:flex-row gap-3">
+          <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
             {wallet && (recommended || (paywall.isCreditExhausted && paywall.creditType === 'AUCTION_ACTIVATION_CREDIT')) && (
               <button
+                type="button"
                 onClick={handleInstantUpgrade}
                 disabled={upgrading}
-                className="flex-1 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#8C1D40] to-rose-600 hover:opacity-95 font-black text-xs uppercase tracking-wider text-white flex items-center justify-center gap-2 shadow-lg shadow-[#8C1D40]/25 transition-all disabled:opacity-60"
+                className="flex-1 py-2.5 px-4 rounded-xl bg-primary text-primary-foreground hover:opacity-90 font-semibold text-xs flex items-center justify-center gap-2 shadow-xs transition-all disabled:opacity-60 cursor-pointer"
               >
                 {upgrading ? (
                   <>
@@ -247,10 +246,11 @@ export function OrganizerPaywallModal() {
             )}
 
             <button
+              type="button"
               onClick={handleGoToSubscription}
-              className="py-3.5 px-4 rounded-2xl border border-slate-200 dark:border-white/15 hover:bg-slate-100 dark:hover:bg-white/5 font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-white/85 flex items-center justify-center gap-1.5 transition-colors"
+              className="py-2.5 px-4 rounded-xl bg-surface border border-border/80 hover:border-primary/40 hover:text-primary font-semibold text-xs text-foreground flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span>Compare All Packs</span>
+              <span>Compare Packs</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

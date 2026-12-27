@@ -417,62 +417,91 @@ export default function MembersPage() {
       )}
 
       {/* ── HEADER SECTION (DESKTOP) ── */}
-      <div className="hidden md:flex md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1 flex-wrap">
-            <h2 className="text-3xl font-extrabold text-foreground tracking-tight">Club Member</h2>
-            <span className="px-3 py-1 rounded-full text-xs font-black bg-primary/15 text-primary border border-primary/25">
-              {members.length} {members.length === 1 ? 'Member' : 'Members'}
-            </span>
-            {clubSport && (
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center gap-1.5">
-                <span>{AVAILABLE_SPORTS.find(s => s.name === clubSport)?.icon || '🏅'}</span>
-                <span>Sport: {clubSport}</span>
+      <div className="hidden md:block bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">Club Members</h2>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                {members.length} {members.length === 1 ? 'Member' : 'Members'}
+              </span>
+              {clubSport && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface border border-border/70 text-foreground/80">
+                  {clubSport}
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              Manage club roster, roles, and athlete contact details for {org?.name || 'your club'}.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {canManage ? (
+              clubSport ? (
+                <button
+                  onClick={openAddMemberModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4" /> Add Member
+                </button>
+              ) : (
+                <button
+                  onClick={() =>
+                    showAlertModal(
+                      'Primary Sport Required',
+                      'Please select and save your club’s primary sport below before adding members.',
+                      'warning'
+                    )
+                  }
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border/80 text-text-muted text-sm font-semibold cursor-not-allowed opacity-75"
+                  title="Configure club sport first"
+                >
+                  <Lock className="w-4 h-4" /> Add Member
+                </button>
+              )
+            ) : (
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-text-muted">
+                <Lock className="w-3.5 h-3.5" /> Read-Only
               </span>
             )}
           </div>
-          <p className="text-foreground/50 font-medium text-sm">
-            Manage members for {org?.name || 'your club'}.
-          </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-foreground/10 text-sm font-bold text-foreground hover:bg-foreground/5 transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
-          </button>
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Total Members</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{members.length}</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </div>
+          </div>
 
-          {canManage ? (
-            clubSport ? (
-              <button
-                onClick={openAddMemberModal}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black text-sm font-black tracking-wide hover:opacity-90 transition-all shadow-lg shadow-primary/20 hover:scale-[1.02] active:scale-[0.98]"
-              >
-                <UserPlus className="w-4 h-4" /> Add Member
-              </button>
-            ) : (
-              <button
-                onClick={() =>
-                  showAlertModal(
-                    'Primary Sport Required',
-                    'Please select and save your club’s primary sport below before adding members.',
-                    'warning'
-                  )
-                }
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-foreground/10 border border-foreground/10 text-foreground/50 text-sm font-bold tracking-wide cursor-not-allowed opacity-75"
-                title="Configure club sport first"
-              >
-                <Lock className="w-4 h-4" /> Add Member
-              </button>
-            )
-          ) : (
-            <span className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-foreground/5 border border-foreground/10 text-xs font-bold text-foreground/60">
-              <Lock className="w-3.5 h-3.5" /> Member View (Read-Only)
-            </span>
-          )}
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Admins &amp; Coaches</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                {members.filter((m) => ['ADMIN', 'COACH', 'OWNER'].includes((m.role || '').toUpperCase())).length}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+              <Shield className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Primary Sport</p>
+              <p className="text-lg font-bold text-foreground truncate mt-1">
+                {clubSport || 'Not Set'}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Trophy className="w-4 h-4" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -600,8 +629,8 @@ export default function MembersPage() {
         </div>
       )}
 
-      {/* ── SEARCH & FILTER CONTROLS ── */}
-      <div className="space-y-2">
+      {/* ── SEARCH & FILTER CONTROLS (MOBILE UNTOUCHED) ── */}
+      <div className="block md:hidden space-y-2">
         <div className="relative">
           <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
           <input
@@ -648,6 +677,53 @@ export default function MembersPage() {
         </div>
       </div>
 
+      {/* ── DESKTOP UNIFIED FILTER & SEARCH BAR ── */}
+      <div className="hidden md:flex p-2 rounded-2xl bg-card border border-border/80 items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-center gap-1">
+          {['ALL', 'MEMBER', 'COACH', 'ADMIN', 'STUDENT'].map((roleKey) => {
+            const count = roleKey === 'ALL'
+              ? members.length
+              : members.filter(m => (m.role || '').toUpperCase() === roleKey).length;
+            const active = roleFilter === roleKey;
+            return (
+              <button
+                key={roleKey}
+                onClick={() => setRoleFilter(roleKey)}
+                className={`px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+                  active
+                    ? 'bg-primary/12 text-primary font-semibold'
+                    : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                }`}
+              >
+                <span>{roleKey === 'ALL' ? 'All' : roleKey.charAt(0) + roleKey.slice(1).toLowerCase()}</span>
+                <span className={`text-[11px] tabular-nums ${active ? 'text-primary' : 'text-text-muted/70'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-72 shrink-0">
+          <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            placeholder="Search name, phone, email, role..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* ── MEMBERS DIRECTORY ── */}
       <div>
         {loading ? (
@@ -686,28 +762,28 @@ export default function MembersPage() {
           </div>
         ) : (
           <>
-            {/* Desktop Table View (Untouched) */}
-            <div className="hidden md:block bg-surface border border-foreground/5 rounded-[24px] overflow-hidden shadow-sm">
+            {/* Desktop Table View */}
+            <div className="hidden md:block bg-card border border-border/80 rounded-2xl overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-foreground/5 bg-foreground/[0.02]">
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Member</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Phone &amp; Contact</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Role</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Status</th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">Joined</th>
+                    <tr className="border-b border-border/70 bg-surface/50">
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Member</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Phone &amp; Contact</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Role</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Status</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Joined</th>
                       {canManage && (
-                        <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-right">Actions</th>
+                        <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-right">Actions</th>
                       )}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-foreground/5">
+                  <tbody className="divide-y divide-border/60">
                     {filteredMembers.map((member) => (
-                      <tr key={member.organizationMemberUuid} className="hover:bg-foreground/[0.02] transition-colors group">
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3.5">
-                            <div className="w-10 h-10 rounded-2xl bg-foreground/10 border border-foreground/10 overflow-hidden flex items-center justify-center text-foreground font-bold shrink-0 shadow-inner">
+                      <tr key={member.organizationMemberUuid} className="hover:bg-surface/40 transition-colors group">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-primary/10 overflow-hidden flex items-center justify-center text-primary font-bold shrink-0">
                               {member.photo ? (
                                 <img
                                   src={UserService.getPhotoUrl(member.photo)}
@@ -715,33 +791,30 @@ export default function MembersPage() {
                                   className="w-full h-full object-cover"
                                 />
                               ) : (
-                                <span className="text-sm font-black text-primary">
+                                <span className="text-xs font-bold text-primary">
                                   {member.fullName?.charAt(0)?.toUpperCase() || 'A'}
                                 </span>
                               )}
                             </div>
-                            <div>
-                              <div className="font-black text-sm text-foreground flex items-center gap-2">
-                                <span>{member.fullName}</span>
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                              </div>
+                            <div className="font-semibold text-sm text-foreground">
+                              {member.fullName}
                             </div>
                           </div>
                         </td>
 
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-2 text-xs font-mono font-semibold text-foreground/80">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-1.5 text-xs font-mono text-text-muted">
                             <Phone className="w-3.5 h-3.5 text-primary/70 shrink-0" />
-                            <span>{member.phone ? `+91 ${member.phone}` : '-'}</span>
+                            <span>{member.phone ? `+91 ${member.phone}` : '—'}</span>
                           </div>
                         </td>
 
-                        <td className="px-6 py-4">
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-foreground/5 border border-foreground/10 text-foreground/80">
+                        <td className="px-5 py-3.5">
+                          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-surface border border-border/70 text-foreground/80">
                             {member.role === 'ADMIN' ? (
-                              <Shield className="w-3.5 h-3.5 text-purple-400" />
+                              <Shield className="w-3.5 h-3.5 text-purple-500" />
                             ) : member.role === 'COACH' ? (
-                              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+                              <Trophy className="w-3.5 h-3.5 text-amber-500" />
                             ) : (
                               <User className="w-3.5 h-3.5 text-primary/70" />
                             )}
@@ -749,22 +822,21 @@ export default function MembersPage() {
                           </div>
                         </td>
 
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <td className="px-5 py-3.5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                             {member.status || 'Active'}
                           </span>
                         </td>
 
-                        <td className="px-6 py-4 text-xs font-medium text-foreground/50">
+                        <td className="px-5 py-3.5 text-xs text-text-muted">
                           {member.joinedAt ? new Date(member.joinedAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recently'}
                         </td>
 
                         {canManage && (
-                          <td className="px-6 py-4 text-right">
+                          <td className="px-5 py-3.5 text-right">
                             <button
                               onClick={() => handleRemoveMember(member.organizationMemberUuid, member.fullName)}
-                              className="p-2 rounded-xl text-foreground/40 hover:text-red-400 hover:bg-red-500/10 transition-colors opacity-80 group-hover:opacity-100"
+                              className="p-2 rounded-lg text-text-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                               title="Remove member"
                             >
                               <Trash2 className="w-4 h-4" />

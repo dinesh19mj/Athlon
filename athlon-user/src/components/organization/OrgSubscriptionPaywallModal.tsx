@@ -162,15 +162,13 @@ export function OrgSubscriptionPaywallModal() {
       : 100;
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg rounded-3xl border border-border bg-card text-foreground shadow-2xl overflow-hidden">
-        {/* Top Accent Strip */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-emerald-500 via-primary to-teal-400" />
-
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
+      <div className="relative w-full max-w-lg rounded-2xl border border-border/80 bg-card text-foreground shadow-2xl overflow-hidden">
         {/* Close Button */}
         <button
+          type="button"
           onClick={closePaywall}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-foreground/5 hover:bg-foreground/10 flex items-center justify-center text-foreground/60 hover:text-foreground transition-colors"
+          className="absolute top-4 right-4 w-8 h-8 rounded-xl bg-surface hover:bg-surface-hover flex items-center justify-center text-text-muted hover:text-foreground transition-colors cursor-pointer"
           aria-label="Close modal"
         >
           <X className="w-4 h-4" />
@@ -232,14 +230,14 @@ export function OrgSubscriptionPaywallModal() {
                   Instant activation • Unlocks capacity & features immediately
                 </div>
               </div>
-              <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-border">
+              <div className="flex items-center gap-1 bg-background p-1 rounded-xl border border-border/80">
                 <button
                   type="button"
                   onClick={() => setBillingCycle('MONTHLY')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
                     billingCycle === 'MONTHLY'
-                      ? 'bg-primary text-black'
-                      : 'text-foreground/60 hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-text-muted hover:text-foreground'
                   }`}
                 >
                   Monthly
@@ -247,10 +245,10 @@ export function OrgSubscriptionPaywallModal() {
                 <button
                   type="button"
                   onClick={() => setBillingCycle('YEARLY')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all cursor-pointer ${
                     billingCycle === 'YEARLY'
-                      ? 'bg-primary text-black'
-                      : 'text-foreground/60 hover:text-foreground'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-text-muted hover:text-foreground'
                   }`}
                 >
                   Yearly

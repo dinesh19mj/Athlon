@@ -56,21 +56,29 @@ export default function AdminPaymentsPage() {
     .filter((p) => p.paymentStatus === 'PENDING')
     .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 
+  const formatPaymentMethod = (method?: string): string => {
+    if (!method) return 'Manual';
+    if (method === 'MANUAL_VERIFICATION') return 'Manual';
+    return method
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  };
+
   return (
     <div className="space-y-6">
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Adapts dynamically to Light/Dark Mode & User's Selected Theme
+          MOBILE VIEW (max-width: md) — CLEAN PAYMENTS LEDGER
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-4 pb-10">
-        {/* Mobile Header Bar */}
-        <div className="flex items-center justify-between px-0.5 pb-1">
+      <div className="block md:hidden space-y-3 pb-10">
+        {/* 1. Compact Header */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
                 color: 'var(--athlon-primary)',
               }}
             >
@@ -78,101 +86,69 @@ export default function AdminPaymentsPage() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
+                <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
                   Payments
                 </h1>
                 <span
-                  className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0"
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
                   style={{
-                    backgroundColor: 'rgba(var(--primary-rgb, 16), 0.1)',
-                    borderColor: 'rgba(var(--primary-rgb, 16), 0.25)',
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
                     color: 'var(--athlon-primary)',
                   }}
                 >
                   {filteredRecords.length}
                 </span>
               </div>
-              <p
-                className="text-[10px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                Revenue &amp; settlement overview
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
+                Revenue &amp; settlement ledger
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={fetchPayments}
             disabled={loading}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text)',
-            }}
+            className="w-9 h-9 rounded-xl bg-card border border-border/80 text-primary flex items-center justify-center transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50 cursor-pointer"
             title="Refresh Payments"
-            aria-label="Refresh"
+            aria-label="Refresh Payments"
           >
-            <RefreshCw
-              className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
-              style={{ color: 'var(--athlon-primary)' }}
-            />
-            <span>Sync</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
-        {/* Mobile Mini KPI Matrix */}
-        <div className="grid grid-cols-2 gap-2">
-          <div
-            className="p-3 rounded-2xl border space-y-1"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div
-              className="text-[9.5px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--athlon-text-muted)' }}
-            >
-              Verified Revenue
+        {/* 2. Unified Revenue Strip */}
+        <div className="grid grid-cols-2 divide-x divide-border/70 rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden">
+          <div className="p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[9.5px] font-bold uppercase tracking-wider text-text-muted">
+                Verified
+              </span>
+              <span className="w-2 h-2 rounded-full bg-primary shrink-0" />
             </div>
-            <div className="text-lg font-black" style={{ color: 'var(--athlon-text)' }}>
+            <div className="text-lg font-black font-mono text-primary leading-tight mt-1 tabular-nums">
               ₹{totalVerifiedVolume.toLocaleString()}
             </div>
-            <div className="text-[9px] font-semibold text-emerald-500">Confirmed</div>
+            <div className="text-[10px] text-text-muted mt-0.5">Confirmed revenue</div>
           </div>
 
-          <div
-            className="p-3 rounded-2xl border space-y-1"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div
-              className="text-[9.5px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--athlon-text-muted)' }}
-            >
-              Pending In Queue
+          <div className="p-3">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[9.5px] font-bold uppercase tracking-wider text-text-muted">
+                Pending
+              </span>
+              <span className="w-2 h-2 rounded-full bg-warning shrink-0" />
             </div>
-            <div className="text-lg font-black" style={{ color: 'var(--athlon-text)' }}>
+            <div className="text-lg font-black font-mono text-foreground leading-tight mt-1 tabular-nums">
               ₹{totalPendingVolume.toLocaleString()}
             </div>
-            <div className="text-[9px] font-semibold text-amber-500">Review Required</div>
+            <div className="text-[10px] text-text-muted mt-0.5">Awaiting review</div>
           </div>
         </div>
 
-        {/* Status Filter Tabs */}
-        <div
-          className="flex items-center p-1 rounded-xl border gap-1 shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        {/* 3. Status Filter Tabs */}
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-card border border-border/80 shadow-xs">
           {(['ALL', 'VERIFIED', 'PENDING'] as const).map((tab) => {
             const isActive = statusFilter === tab;
             return (
@@ -180,18 +156,11 @@ export default function AdminPaymentsPage() {
                 key={tab}
                 type="button"
                 onClick={() => setStatusFilter(tab)}
-                className="flex-1 py-1.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all text-center"
-                style={
+                className={`py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-center cursor-pointer ${
                   isActive
-                    ? {
-                        backgroundColor: 'var(--athlon-primary)',
-                        color: '#000000',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-                      }
-                    : {
-                        color: 'var(--athlon-text-muted)',
-                      }
-                }
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
               >
                 {tab}
               </button>
@@ -199,101 +168,120 @@ export default function AdminPaymentsPage() {
           })}
         </div>
 
-        {/* Mobile Payment Cards */}
+        {/* 4. Clean 2-Tier Payment Cards */}
         <div className="space-y-2.5">
           {loading ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <RefreshCw
-                className="w-5 h-5 mx-auto animate-spin"
-                style={{ color: 'var(--athlon-primary)' }}
-              />
-              <p className="text-xs font-semibold" style={{ color: 'var(--athlon-text-muted)' }}>
+            <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+              <RefreshCw className="w-5 h-5 mx-auto animate-spin text-primary" />
+              <p className="text-xs font-semibold text-text-muted">
                 Loading payment records...
               </p>
             </div>
           ) : filteredRecords.length === 0 ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <CreditCard className="w-6 h-6 mx-auto opacity-40" style={{ color: 'var(--athlon-text-muted)' }} />
-              <p className="text-xs font-semibold" style={{ color: 'var(--athlon-text-muted)' }}>
+            <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+              <CreditCard className="w-6 h-6 mx-auto opacity-40 text-text-muted" />
+              <p className="text-xs font-semibold text-text-muted">
                 No transactions recorded in this status.
               </p>
             </div>
           ) : (
-            filteredRecords.map((item) => (
-              <div
-                key={item.requestUuid}
-                className="p-3.5 rounded-2xl border space-y-2.5 shadow-xs"
-                style={{
-                  backgroundColor: 'var(--athlon-card)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div
-                      className="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                        color: 'var(--athlon-text)',
-                      }}
-                    >
-                      <CreditCard className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs truncate" style={{ color: 'var(--athlon-text)' }}>
-                        Org #{item.organizationId}
+            filteredRecords.map((item) => {
+              const isVerified = item.paymentStatus === 'VERIFIED';
+              const orgLabel = item.organizationName || `Org #${item.organizationId}`;
+              const planLabel = item.planName || item.planCode;
+              const methodLabel = formatPaymentMethod(item.paymentMethod);
+
+              return (
+                <div
+                  key={item.requestUuid}
+                  className="rounded-2xl bg-card border border-border/80 p-3 shadow-xs transition-all"
+                >
+                  {/* Top Tier: Avatar, Org + Method, Status Pill */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div
+                        className="w-10 h-10 rounded-xl border flex items-center justify-center font-black text-sm uppercase shrink-0"
+                        style={
+                          isVerified
+                            ? {
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                borderColor: 'var(--athlon-primary)',
+                                color: 'var(--athlon-primary)',
+                              }
+                            : {
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                borderColor: 'rgba(245, 158, 11, 0.3)',
+                                color: 'var(--athlon-warning)',
+                              }
+                        }
+                      >
+                        {item.organizationName ? (
+                          item.organizationName.charAt(0)
+                        ) : (
+                          <CreditCard className="w-4 h-4" />
+                        )}
                       </div>
-                      <div className="text-[9.5px] font-mono truncate" style={{ color: 'var(--athlon-text-muted)' }}>
-                        Ref: {item.paymentReference || 'N/A'}
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[13.5px] font-black text-foreground truncate leading-snug">
+                          {orgLabel}
+                        </h3>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted min-w-0">
+                          {planLabel && (
+                            <>
+                              <span className="font-bold text-primary shrink-0">{planLabel}</span>
+                              <span className="opacity-40 shrink-0">·</span>
+                            </>
+                          )}
+                          <span className="truncate font-medium">{methodLabel}</span>
+                        </div>
                       </div>
                     </div>
+
+                    {isVerified ? (
+                      <span
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wide shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'var(--athlon-primary)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        Verified
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning/12 text-warning border border-warning/30 text-[9.5px] font-black uppercase tracking-wide shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-warning" />
+                        Pending
+                      </span>
+                    )}
                   </div>
 
-                  {item.paymentStatus === 'VERIFIED' ? (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                      <CheckCircle2 className="w-2.5 h-2.5" /> Verified
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 border border-amber-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                      <Clock className="w-2.5 h-2.5" /> Pending
-                    </span>
-                  )}
-                </div>
+                  {/* Bottom Tier: Amount + Reference */}
+                  <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                    <div className="flex items-baseline gap-1 shrink-0">
+                      <span className="text-sm font-black font-mono text-foreground tabular-nums">
+                        ₹{Number(item.amount || 0).toLocaleString()}
+                      </span>
+                      {item.billingPeriodMonths ? (
+                        <span className="text-[10.5px] font-semibold text-text-muted">
+                          / {item.billingPeriodMonths} mo
+                        </span>
+                      ) : item.currency && item.currency !== 'INR' ? (
+                        <span className="text-[10.5px] font-semibold text-text-muted">
+                          {item.currency}
+                        </span>
+                      ) : null}
+                    </div>
 
-                <div
-                  className="pt-2 border-t flex items-center justify-between text-xs"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="font-black text-sm" style={{ color: 'var(--athlon-text)' }}>
-                    ₹{item.amount} {item.currency}
-                  </span>
-
-                  <span
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[9.5px] font-bold"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text)',
-                    }}
-                  >
-                    {item.paymentMethod}
-                  </span>
+                    <span className="text-[10px] font-mono text-text-muted truncate max-w-[175px]">
+                      {item.paymentReference || 'No reference'}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>

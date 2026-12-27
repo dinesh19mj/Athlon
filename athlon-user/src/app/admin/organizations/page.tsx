@@ -22,12 +22,13 @@ import {
 import { AdminService, AdminOrganizationItem, PageResponse } from '@/lib/api/admin';
 
 const ORG_TYPES = [
-  { key: 'ALL', label: 'All Modules' },
+  { key: 'ALL', label: 'All' },
   { key: 'CLUB', label: 'Clubs' },
   { key: 'ACADEMY', label: 'Academies' },
   { key: 'COURT', label: 'Venues' },
   { key: 'ORGANIZER', label: 'Organizers' },
   { key: 'COACH', label: 'Coaches' },
+  { key: 'COMMUNITY', label: 'Communities' },
 ];
 
 export default function AdminOrganizationsPage() {
@@ -45,13 +46,14 @@ export default function AdminOrganizationsPage() {
   const [submittingAction, setSubmittingAction] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const fetchOrganizations = async () => {
+  const fetchOrganizations = async (searchOverride?: string) => {
     setLoading(true);
     try {
       const statusParam = statusFilter === 'ACTIVE' ? 1 : statusFilter === 'SUSPENDED' ? 0 : undefined;
       const typeParam = typeFilter === 'ALL' ? undefined : typeFilter;
+      const effectiveSearch = (searchOverride ?? search).trim();
       const res = await AdminService.getOrganizations({
-        search: search.trim() || undefined,
+        search: effectiveSearch || undefined,
         type: typeParam,
         status: statusParam,
         page,
@@ -68,7 +70,11 @@ export default function AdminOrganizationsPage() {
   };
 
   useEffect(() => {
-    fetchOrganizations();
+    const run = async () => {
+      await fetchOrganizations();
+    };
+    void run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, typeFilter, statusFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -88,11 +94,33 @@ export default function AdminOrganizationsPage() {
       setStatusAction(null);
       setActionReason('');
       fetchOrganizations();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Status update failed', err);
-      setActionError(err?.message || 'Failed to update organization status.');
+      const apiErr = err as { message?: string };
+      setActionError(apiErr?.message || 'Failed to update organization status.');
     } finally {
       setSubmittingAction(false);
+    }
+  };
+
+  const getTypeLabel = (type: string): string => {
+    switch (type?.toUpperCase()) {
+      case 'ACADEMY':
+        return 'Academy';
+      case 'CLUB':
+        return 'Club';
+      case 'COURT':
+      case 'VENUE':
+      case 'VENUE_MANAGER':
+        return 'Venue';
+      case 'ORGANIZER':
+        return 'Organizer';
+      case 'COACH':
+        return 'Coach';
+      case 'COMMUNITY':
+        return 'Community';
+      default:
+        return type ? type.charAt(0) + type.slice(1).toLowerCase() : 'Org';
     }
   };
 
@@ -117,152 +145,117 @@ export default function AdminOrganizationsPage() {
   return (
     <div className="space-y-6">
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Adapts dynamically to Light/Dark Mode & User's Selected Theme
+          MOBILE VIEW (max-width: md) — CLEAN WORKSPACE CARDS
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-4 pb-10">
-        {/* 1. Mobile Compact Header */}
-        <div className="flex items-center justify-between px-0.5 pb-1">
+      <div className="block md:hidden space-y-3 pb-10">
+        {/* 1. Compact Header */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
                 color: 'var(--athlon-primary)',
               }}
             >
               <Building2 className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-black uppercase tracking-tight text-foreground truncate leading-none">
                   Workspaces
                 </h1>
                 <span
-                  className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0"
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
                   style={{
-                    backgroundColor: 'rgba(var(--primary-rgb, 16), 0.1)',
-                    borderColor: 'rgba(var(--primary-rgb, 16), 0.25)',
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
                     color: 'var(--athlon-primary)',
                   }}
                 >
                   {orgsPage?.totalElements ?? 0}
                 </span>
               </div>
-              <p
-                className="text-[10px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
+              <p className="text-[11px] text-text-muted truncate mt-0.5">
                 Tenant organizations &amp; facilities
               </p>
             </div>
           </div>
 
           <button
-            onClick={fetchOrganizations}
+            type="button"
+            onClick={() => fetchOrganizations()}
             disabled={loading}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text)',
-            }}
+            className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-primary active:scale-95 transition-all shadow-xs shrink-0 disabled:opacity-50 cursor-pointer"
             title="Refresh Workspaces"
-            aria-label="Refresh"
+            aria-label="Refresh Workspaces"
           >
-            <RefreshCw
-              className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
-              style={{ color: 'var(--athlon-primary)' }}
-            />
-            <span>Sync</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
-        {/* 2. Mobile Search Input, Status Tabs & Module Pills */}
-        <div
-          className="p-3 rounded-2xl border space-y-2.5 shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Search Field */}
-          <form onSubmit={handleSearchSubmit} className="relative w-full">
-            <Search
-              className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: 'var(--athlon-text-muted)' }}
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by organization..."
-              className="w-full pl-9 pr-8 py-2 rounded-xl text-xs border focus:outline-none transition-colors"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  setPage(0);
-                  setTimeout(fetchOrganizations, 0);
-                }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md hover:opacity-75"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </form>
-
-          {/* Status Segmented Tabs */}
-          <div
-            className="flex items-center p-1 rounded-xl border gap-1"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            {(['ALL', 'ACTIVE', 'SUSPENDED'] as const).map((tab) => {
-              const isActive = statusFilter === tab;
-              return (
+        {/* 2. Compact 2-Row Filter Bar: Search + Status on Row 1, Type Chips on Row 2 */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <form onSubmit={handleSearchSubmit} className="relative flex-1 min-w-0">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search workspace..."
+                className="w-full h-10 pl-9 pr-8 rounded-xl text-xs font-medium bg-card border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary shadow-xs transition-colors"
+              />
+              {search && (
                 <button
-                  key={tab}
                   type="button"
                   onClick={() => {
-                    setStatusFilter(tab);
+                    setSearch('');
                     setPage(0);
+                    fetchOrganizations('');
                   }}
-                  className="flex-1 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-center"
-                  style={
-                    isActive
-                      ? {
-                          backgroundColor: 'var(--athlon-primary)',
-                          color: '#000000',
-                          boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-                        }
-                      : {
-                          color: 'var(--athlon-text-muted)',
-                        }
-                  }
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-text-muted hover:text-foreground cursor-pointer"
+                  aria-label="Clear search"
                 >
-                  {tab}
+                  <X className="w-3.5 h-3.5" />
                 </button>
-              );
-            })}
+              )}
+            </form>
+
+            {/* Compact Status Selector */}
+            <div className="flex items-center p-1 rounded-xl bg-card border border-border/80 shadow-xs h-10 shrink-0">
+              {(
+                [
+                  { key: 'ALL', label: 'All' },
+                  { key: 'ACTIVE', label: 'Live' },
+                  { key: 'SUSPENDED', label: 'Off' },
+                ] as const
+              ).map((tab) => {
+                const isActive = statusFilter === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(tab.key);
+                      setPage(0);
+                    }}
+                    className={`h-8 px-2.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Horizontal Module Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pt-1 scrollbar-none">
+          {/* Horizontal Type Filter Chips */}
+          <div className="-mx-3.5 px-3.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none hide-scrollbar">
             {ORG_TYPES.map((t) => {
               const isActive = typeFilter === t.key;
               return (
@@ -273,20 +266,11 @@ export default function AdminOrganizationsPage() {
                     setTypeFilter(t.key);
                     setPage(0);
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap border transition-all shrink-0"
-                  style={
+                  className={`shrink-0 h-7 px-3 rounded-full text-[10.5px] font-bold whitespace-nowrap border transition-all active:scale-95 cursor-pointer ${
                     isActive
-                      ? {
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-primary)',
-                          color: 'var(--athlon-primary)',
-                        }
-                      : {
-                          backgroundColor: 'transparent',
-                          borderColor: 'var(--athlon-border)',
-                          color: 'var(--athlon-text-muted)',
-                        }
-                  }
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-text-muted hover:text-foreground'
+                  }`}
                 >
                   {t.label}
                 </button>
@@ -295,215 +279,165 @@ export default function AdminOrganizationsPage() {
           </div>
         </div>
 
-        {/* 3. Mobile Organization Cards List */}
-        <div className="space-y-2.5">
-          {loading ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <RefreshCw
-                className="w-5 h-5 mx-auto animate-spin"
-                style={{ color: 'var(--athlon-primary)' }}
-              />
-              <p
-                className="text-xs font-semibold"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                Loading workspaces...
-              </p>
-            </div>
-          ) : !orgsPage?.content || orgsPage.content.length === 0 ? (
-            <div
-              className="p-8 rounded-2xl border text-center space-y-2"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <Building2
-                className="w-6 h-6 mx-auto opacity-40"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              />
-              <p
-                className="text-xs font-semibold"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                No organizations found matching query.
-              </p>
-            </div>
-          ) : (
-            orgsPage.content.map((org) => {
+        {/* 3. Clean 2-Tier Workspace Cards */}
+        {loading ? (
+          <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+            <RefreshCw className="w-5 h-5 mx-auto animate-spin text-primary" />
+            <p className="text-xs font-semibold text-text-muted">Loading workspaces...</p>
+          </div>
+        ) : !orgsPage?.content || orgsPage.content.length === 0 ? (
+          <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+            <Building2 className="w-6 h-6 mx-auto opacity-40 text-text-muted" />
+            <p className="text-xs font-semibold text-text-muted">
+              No workspaces found matching query.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {orgsPage.content.map((org) => {
               const isSuspended = org.isActive === 0;
+              const orgName = org.name?.trim() || 'Untitled Workspace';
+              const typeLabel = getTypeLabel(org.type);
 
               return (
                 <div
                   key={org.organizationUuid}
-                  className="p-3.5 rounded-2xl border space-y-3 shadow-xs transition-all"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
+                  className={`rounded-2xl bg-card border p-3 shadow-xs transition-all ${
+                    isSuspended ? 'border-error/30 bg-error/[0.02]' : 'border-border/80'
+                  }`}
                 >
-                  {/* Card Header: Avatar, Name & Status */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  {/* Top Tier: Avatar, Full Name & Metadata, Status Pill */}
+                  <div className="flex items-start justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <div
-                        className="w-9 h-9 rounded-xl border flex items-center justify-center font-bold text-xs uppercase shrink-0"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-border)',
-                          color: 'var(--athlon-text)',
-                        }}
+                        className="w-10 h-10 rounded-xl border flex items-center justify-center font-black text-sm uppercase shrink-0"
+                        style={
+                          isSuspended
+                            ? {
+                                backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                                borderColor: 'rgba(239, 68, 68, 0.25)',
+                                color: 'var(--athlon-error)',
+                              }
+                            : {
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                borderColor: 'var(--athlon-primary)',
+                                color: 'var(--athlon-primary)',
+                              }
+                        }
                       >
-                        {org.name.charAt(0)}
+                        {orgName.charAt(0)}
                       </div>
-                      <div className="min-w-0">
-                        <div
-                          className="font-bold text-xs truncate leading-tight"
-                          style={{ color: 'var(--athlon-text)' }}
-                        >
-                          {org.name}
-                        </div>
-                        <div
-                          className="text-[9.5px] font-mono truncate mt-0.5"
-                          style={{ color: 'var(--athlon-text-muted)' }}
-                        >
-                          {org.organizationUuid}
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-[13.5px] font-black text-foreground truncate leading-snug">
+                          {orgName}
+                        </h3>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted min-w-0">
+                          <span className="font-bold text-primary shrink-0">{typeLabel}</span>
+                          {org.ownerEmail && (
+                            <>
+                              <span className="opacity-40 shrink-0">·</span>
+                              <span className="truncate">{org.ownerEmail}</span>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
 
-                    {/* Status Pill */}
+                    {/* Refined Status Pill */}
                     {isSuspended ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500 border border-red-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                        <XCircle className="w-2.5 h-2.5" /> Suspended
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error/12 text-error border border-error/25 text-[9.5px] font-black uppercase tracking-wide shrink-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error" />
+                        Suspended
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25 text-[9.5px] font-bold uppercase shrink-0">
-                        <CheckCircle2 className="w-2.5 h-2.5" /> Active
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Card Meta Row: Module Type, Owner & Plan */}
-                  <div
-                    className="pt-2 border-t flex flex-wrap items-center justify-between gap-2 text-[10px]"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {getTypeBadge(org.type)}
-                      {org.ownerEmail && (
-                        <span
-                          className="inline-flex items-center gap-1 text-[10px] truncate max-w-[140px]"
-                          style={{ color: 'var(--athlon-text-muted)' }}
-                        >
-                          <Mail className="w-3 h-3 shrink-0" />
-                          <span className="truncate">{org.ownerEmail}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Plan indicator */}
-                    {org.activePackageName ? (
-                      <div
-                        className="inline-flex items-center gap-1 font-bold text-[10px]"
-                        style={{ color: 'var(--athlon-primary)' }}
-                      >
-                        <Package className="w-3 h-3" />
-                        <span>{org.activePackageName}</span>
-                      </div>
                     ) : (
                       <span
-                        className="text-[9.5px] italic"
-                        style={{ color: 'var(--athlon-text-muted)' }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wide shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'var(--athlon-primary)',
+                          color: 'var(--athlon-primary)',
+                        }}
                       >
-                        Free / No Plan
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        Active
                       </span>
                     )}
                   </div>
 
-                  {/* Card Action Row */}
-                  <div
-                    className="pt-2 border-t flex items-center justify-end"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
+                  {/* Bottom Tier: Plan Info & Action */}
+                  <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 text-[11px]">
+                      <Package
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          org.activePackageName ? 'text-primary' : 'text-text-muted opacity-60'
+                        }`}
+                      />
+                      <span
+                        className={`truncate ${
+                          org.activePackageName
+                            ? 'font-bold text-foreground'
+                            : 'text-text-muted font-medium'
+                        }`}
+                      >
+                        {org.activePackageName || 'Free Plan'}
+                      </span>
+                    </div>
+
                     {isSuspended ? (
                       <button
+                        type="button"
                         onClick={() => {
                           setSelectedOrg(org);
                           setStatusAction('ACTIVATE');
                         }}
-                        className="w-full py-1.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                        className="h-7 px-3 rounded-lg bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all shrink-0 cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3 h-3" />
-                        Reactivate Workspace
+                        <UserCheck className="w-3 h-3" />
+                        <span>Reactivate</span>
                       </button>
                     ) : (
                       <button
+                        type="button"
                         onClick={() => {
                           setSelectedOrg(org);
                           setStatusAction('SUSPEND');
                         }}
-                        className="w-full py-1.5 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 text-[10px] font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 active:scale-[0.98]"
+                        className="h-7 px-2.5 rounded-lg bg-surface hover:bg-error/10 border border-border/80 hover:border-error/30 text-text-secondary hover:text-error text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all shrink-0 cursor-pointer"
                       >
                         <ShieldAlert className="w-3 h-3" />
-                        Suspend Workspace
+                        <span>Suspend</span>
                       </button>
                     )}
                   </div>
                 </div>
               );
-            })
-          )}
-        </div>
+            })}
+          </div>
+        )}
 
-        {/* 4. Mobile Pagination */}
+        {/* 4. Compact Pagination */}
         {orgsPage && orgsPage.totalPages > 1 && (
-          <div
-            className="flex items-center justify-between p-3 rounded-2xl border text-xs"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text-muted)',
-            }}
-          >
-            <div>
-              Page{' '}
-              <span className="font-bold" style={{ color: 'var(--athlon-text)' }}>
-                {orgsPage.number + 1}
-              </span>{' '}
-              of{' '}
-              <span className="font-bold" style={{ color: 'var(--athlon-text)' }}>
-                {orgsPage.totalPages}
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-card border border-border/80 text-[11px] text-text-muted shadow-xs">
+            <span>
+              Page <strong className="text-foreground">{orgsPage.number + 1}</strong> of{' '}
+              <strong className="text-foreground">{orgsPage.totalPages}</strong>
+            </span>
+            <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={orgsPage.number === 0}
-                className="p-1.5 rounded-lg border transition-all disabled:opacity-30 disabled:pointer-events-none"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                className="w-7 h-7 rounded-lg bg-surface border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setPage((p) => Math.min(orgsPage.totalPages - 1, p + 1))}
                 disabled={orgsPage.number >= orgsPage.totalPages - 1}
-                className="p-1.5 rounded-lg border transition-all disabled:opacity-30 disabled:pointer-events-none"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-text)',
-                }}
+                className="w-7 h-7 rounded-lg bg-surface border border-border/80 text-foreground flex items-center justify-center transition-all disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -548,7 +482,7 @@ export default function AdminOrganizationsPage() {
           </div>
 
           <button
-            onClick={fetchOrganizations}
+            onClick={() => fetchOrganizations()}
             disabled={loading}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all self-start sm:self-auto disabled:opacity-50 hover:opacity-90"
             style={{

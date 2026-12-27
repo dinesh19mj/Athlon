@@ -481,10 +481,10 @@ export default function ClubAnalyticsPage() {
       <div className="px-3.5 pt-2.5 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-3.5 sm:space-y-5 animate-in fade-in duration-300">
 
         {/* ══════════════════════════════════════════════════════════════════════
-            UNIFIED HERO HEADER & TIME FILTER CARD
+            UNIFIED HERO HEADER & TIME FILTER CARD (MOBILE UNTOUCHED)
            ══════════════════════════════════════════════════════════════════════ */}
         <div
-          className="rounded-[22px] border shadow-xs overflow-hidden"
+          className="block md:hidden rounded-[22px] border shadow-xs overflow-hidden"
           style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
         >
           {/* Top Title Row */}
@@ -567,9 +567,67 @@ export default function ClubAnalyticsPage() {
         </div>
 
         {/* ══════════════════════════════════════════════════════════════════════
-            DOMAIN TAB SWITCHER
+            DESKTOP HEADER & TIME FILTER CARD
            ══════════════════════════════════════════════════════════════════════ */}
-        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-0.5">
+        <div className="hidden md:block bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">Club Analytics</h1>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                  {dateLabel}
+                </span>
+              </div>
+              <p className="text-sm text-text-muted mt-1">
+                Performance insights across matches, daily attendance, inventory valuation, and club treasury.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-surface border border-border/80">
+                {(
+                  [
+                    { id: 'THIS_MONTH', label: 'Month' },
+                    { id: '3_MONTHS', label: '3M' },
+                    { id: '6_MONTHS', label: '6M' },
+                    { id: 'YTD', label: 'YTD' },
+                    { id: 'ALL', label: 'All' }
+                  ] as { id: TimeRangePreset; label: string }[]
+                ).map(preset => (
+                  <button
+                    key={preset.id}
+                    onClick={() => setTimeRange(preset.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      timeRange === preset.id
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1.5 bg-surface px-3 py-2 rounded-xl border border-border/80">
+                <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                <input
+                  type="month"
+                  value={selectedMonth}
+                  onChange={e => {
+                    setSelectedMonth(e.target.value);
+                    setTimeRange('CUSTOM_MONTH');
+                  }}
+                  className="bg-transparent text-xs font-semibold text-foreground focus:outline-none cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ══════════════════════════════════════════════════════════════════════
+            DOMAIN TAB SWITCHER (MOBILE UNTOUCHED)
+           ══════════════════════════════════════════════════════════════════════ */}
+        <div className="flex md:hidden items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar pb-0.5">
           {(
             [
               { id: 'OVERVIEW', shortLabel: 'Overview', icon: Sparkles },
@@ -589,6 +647,36 @@ export default function ClubAnalyticsPage() {
                   isActive
                     ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                     : 'bg-card text-foreground/70 border-border/80 hover:text-foreground hover:border-primary/40'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Desktop Domain Tab Bar */}
+        <div className="hidden md:flex p-1.5 rounded-2xl bg-card border border-border/80 items-center gap-1 shadow-xs">
+          {(
+            [
+              { id: 'OVERVIEW', shortLabel: 'Overview', icon: Sparkles },
+              { id: 'MATCHES', shortLabel: 'Matches', icon: Activity },
+              { id: 'ATTENDANCE', shortLabel: 'Attendance', icon: CalendarDays },
+              { id: 'INVENTORY', shortLabel: 'Inventory', icon: Package },
+              { id: 'FINANCES', shortLabel: 'Finances', icon: CreditCard }
+            ] as { id: AnalyticsDomain; shortLabel: string; icon: any }[]
+          ).map(tab => {
+            const Icon = tab.icon;
+            const isActive = activeDomain === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveDomain(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? 'bg-primary/12 text-primary font-semibold'
+                    : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

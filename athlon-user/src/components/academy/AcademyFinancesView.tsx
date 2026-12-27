@@ -370,7 +370,7 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
             <button
               onClick={() => loadAllData(true)}
               disabled={refreshing}
-              className="w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-primary flex items-center justify-center active:scale-95 transition-all disabled:opacity-50"
+              className="md:hidden w-9 h-9 rounded-xl bg-surface border border-border/80 text-foreground/70 hover:text-primary flex items-center justify-center active:scale-95 transition-all disabled:opacity-50"
               title="Refresh Finances"
               aria-label="Refresh finances"
             >
@@ -379,13 +379,14 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
 
             {canManage && (
               <button
+                type="button"
                 onClick={() => {
                   resetForm();
                   setIsRecordModalOpen(true);
                 }}
-                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-all shadow-sm active:scale-95 shrink-0"
+                className="hidden md:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-all shadow-xs active:scale-95 shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-4 h-4" />
                 <span>Record Transaction</span>
               </button>
             )}
@@ -531,30 +532,30 @@ export default function AcademyFinancesView({ orgUuid, orgName }: AcademyFinance
             {/* Desktop Filters (hidden on mobile) */}
             <div className="hidden sm:flex items-center gap-2">
               {/* Type Filter */}
-              <div
-                className="flex items-center p-0.5 rounded-xl border bg-background shrink-0"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
+              <div className="flex items-center p-1 rounded-xl border border-border/80 bg-card shrink-0 gap-0.5">
                 <button
+                  type="button"
                   onClick={() => setTypeFilter('ALL')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    typeFilter === 'ALL' ? 'bg-primary text-black font-black shadow-sm' : 'text-foreground/60 hover:text-foreground'
+                  className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                    typeFilter === 'ALL' ? 'bg-primary/12 text-primary font-semibold' : 'text-foreground/70 hover:text-foreground font-medium'
                   }`}
                 >
                   All
                 </button>
                 <button
+                  type="button"
                   onClick={() => setTypeFilter('INCOME')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    typeFilter === 'INCOME' ? 'bg-emerald-500 text-black font-black shadow-sm' : 'text-foreground/60 hover:text-foreground'
+                  className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                    typeFilter === 'INCOME' ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-foreground/70 hover:text-foreground font-medium'
                   }`}
                 >
                   Income
                 </button>
                 <button
+                  type="button"
                   onClick={() => setTypeFilter('EXPENSE')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    typeFilter === 'EXPENSE' ? 'bg-rose-500 text-white font-black shadow-sm' : 'text-foreground/60 hover:text-foreground'
+                  className={`px-3 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
+                    typeFilter === 'EXPENSE' ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold' : 'text-foreground/70 hover:text-foreground font-medium'
                   }`}
                 >
                   Expense

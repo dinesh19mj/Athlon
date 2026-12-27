@@ -1388,7 +1388,7 @@ export default function PublicTournamentDetailsPage() {
         >
           <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
             <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <AthlonLogo height={44} />
+              <AthlonLogo height={96} className="-my-2" />
             </Link>
 
             <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">

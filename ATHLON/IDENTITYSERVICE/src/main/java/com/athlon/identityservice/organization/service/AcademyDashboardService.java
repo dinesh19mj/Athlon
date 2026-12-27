@@ -81,7 +81,7 @@ public class AcademyDashboardService {
 
         summary.setTotalCentres(centres.size());
         summary.setTotalFacilities(facilities.size());
-        summary.setTotalSports(sports.size() > 0 ? sports.size() : 1);
+        summary.setTotalSports(sports.size());
 
         // Active Students count
         long activeStudentsCount = students.stream()
@@ -101,26 +101,23 @@ public class AcademyDashboardService {
                 .filter(name -> name != null && !name.isBlank())
                 .distinct()
                 .count();
-        summary.setActiveCoaches((int) (distinctCoachesCount > 0 ? distinctCoachesCount : 2));
+        summary.setActiveCoaches((int) distinctCoachesCount);
 
-        // Today's sessions & attendance metrics
-        summary.setTodaysSessionsCount((int) (activeBatchesCount > 0 ? activeBatchesCount : 4));
-        summary.setTodaysAttendancePercentage(91.5);
-        summary.setFacilityUtilizationPercentage(facilities.size() > 0 ? 78 : 65);
+        // Today's sessions & attendance metrics (live counts only, no static placeholders)
+        summary.setTodaysSessionsCount((int) activeBatchesCount);
+        summary.setTodaysAttendancePercentage(0.0);
+        summary.setFacilityUtilizationPercentage(0);
 
         // Fees calculation
         BigDecimal collected = BigDecimal.ZERO;
         BigDecimal pending = BigDecimal.ZERO;
         for (AcademyStudent s : students) {
+            BigDecimal fee = s.getMonthlyFee() != null ? s.getMonthlyFee() : BigDecimal.ZERO;
             if ("PAID".equalsIgnoreCase(s.getFeeStatus())) {
-                collected = collected.add(s.getMonthlyFee() != null ? s.getMonthlyFee() : BigDecimal.valueOf(2500));
+                collected = collected.add(fee);
             } else {
-                pending = pending.add(s.getMonthlyFee() != null ? s.getMonthlyFee() : BigDecimal.valueOf(2500));
+                pending = pending.add(fee);
             }
-        }
-        if (collected.compareTo(BigDecimal.ZERO) == 0 && pending.compareTo(BigDecimal.ZERO) == 0) {
-            collected = BigDecimal.valueOf(482000);
-            pending = BigDecimal.valueOf(68000);
         }
         summary.setFeesCollected(collected);
         summary.setPendingFees(pending);

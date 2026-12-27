@@ -474,285 +474,213 @@ export default function RegistrationsPage() {
         </div>
       </div>
 
-      {/* ─── Luxury High-Tech Desktop View (Redesigned) ──────────────────── */}
-      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-24 space-y-8">
-        {/* Executive Header Banner */}
-        <div
-          className="relative rounded-3xl border p-6 lg:p-8 overflow-hidden shadow-sm"
-          style={{
-            backgroundColor: "var(--athlon-card)",
-            borderColor: "var(--athlon-border)",
-          }}
-        >
-          {/* Subtle Ambient Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div>
-              {/* Badge & Breadcrumb */}
-              <div className="flex items-center gap-2.5 mb-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-                </span>
-                <span className="text-xs font-black uppercase tracking-wider text-primary">
-                  Athlon Command Center
-                </span>
-                <span className="text-foreground/30">•</span>
-                <span className="text-xs font-semibold text-foreground/50">
-                  Registrations & Roster Management
-                </span>
-              </div>
-
-              <h1 className="text-2xl lg:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-                Tournament Registrations
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+      {/* ─── Desktop View (Redesigned) ───────────────────────────────────── */}
+      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+        {/* Streamlined Header & 4 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1 max-w-2xl">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Tournament Registrations
+                </h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
                   {globalStats.tournamentsCount} Active {globalStats.tournamentsCount === 1 ? "Event" : "Events"}
                 </span>
-              </h1>
-              <p className="text-sm text-foreground/60 mt-1.5 max-w-2xl">
-                Oversee athlete applications, verify payments, approve official rosters, and track inflow across all your tournaments from a unified operations deck.
+              </div>
+              <p className="text-xs text-text-muted leading-relaxed">
+                Oversee athlete applications, verify payments, approve official rosters, and track inflow across your tournaments.
               </p>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 href={`/org/${orgId}/tournaments`}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 border shadow-xs hover:border-primary/50 transition-all active:scale-95"
-                style={{
-                  backgroundColor: "var(--athlon-surface)",
-                  borderColor: "var(--athlon-border)",
-                  color: "var(--athlon-text)",
-                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary transition-all"
               >
                 <Trophy className="w-4 h-4 text-primary" />
                 <span>All Tournaments</span>
               </Link>
             </div>
           </div>
-        </div>
 
-        {/* ─── 4-Metric Executive Telemetry HUD ────────────────────────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* 1. Verified Inflow */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-emerald-500/40 transition-all group"
-            style={{
-              backgroundColor: "var(--athlon-card)",
-              borderColor: "var(--athlon-border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Verified Inflow
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          {/* 4 Metric Pods */}
+          <div className="grid grid-cols-4 gap-3.5 pt-4 border-t border-border/70">
+            {/* 1. Verified Inflow */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Verified Inflow
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  ₹{globalStats.totalRevenue.toLocaleString("en-IN")}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Paid &amp; confirmed fees
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                 <CreditCard className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">
-              ₹{globalStats.totalRevenue.toLocaleString("en-IN")}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Paid & confirmed entry fees</span>
-            </div>
-          </div>
 
-          {/* 2. Total Registrations */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-blue-500/40 transition-all group"
-            style={{
-              backgroundColor: "var(--athlon-card)",
-              borderColor: "var(--athlon-border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Total Athletes
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 dark:text-blue-400">
+            {/* 2. Total Athletes */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Total Athletes
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  {globalStats.totalEntries}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  {globalStats.totalApproved} confirmed on roster
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-foreground mt-2">
-              {globalStats.totalEntries}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-              <span>{globalStats.totalApproved} Confirmed on roster</span>
-            </div>
-          </div>
 
-          {/* 3. Pending Review Queue */}
-          <div
-            className={`rounded-2xl border p-5 relative overflow-hidden shadow-xs transition-all group ${
-              globalStats.totalPending > 0
-                ? "border-amber-500/40 bg-amber-500/[0.03]"
-                : "hover:border-primary/40"
-            }`}
-            style={{
-              backgroundColor: globalStats.totalPending > 0 ? undefined : "var(--athlon-card)",
-              borderColor: globalStats.totalPending > 0 ? "rgba(245, 158, 11, 0.35)" : "var(--athlon-border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Pending Verification
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
+            {/* 3. Pending Verification */}
+            <div
+              className={`px-4 py-3.5 rounded-xl border flex items-center justify-between gap-3 ${
+                globalStats.totalPending > 0
+                  ? "bg-amber-500/[0.06] border-amber-500/30"
+                  : "bg-surface/60 border-border/70"
+              }`}
+            >
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Pending Verification
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums flex items-center gap-2">
+                  <span>{globalStats.totalPending}</span>
+                  {globalStats.totalPending > 0 && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                      Action
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  {globalStats.totalPending > 0 ? "Awaiting review" : "All reviewed"}
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
-            <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-2 flex items-center gap-2">
-              {globalStats.totalPending}
-              {globalStats.totalPending > 0 && (
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 animate-pulse uppercase tracking-wider">
-                  Needs Action
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <span>{globalStats.totalPending > 0 ? "Pending organizer decision" : "All applications reviewed"}</span>
-            </div>
-          </div>
 
-          {/* 4. Global Approval Velocity */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-primary/40 transition-all group"
-            style={{
-              backgroundColor: "var(--athlon-card)",
-              borderColor: "var(--athlon-border)",
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Approval Rate
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+            {/* 4. Approval Rate */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Approval Rate
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  {globalStats.totalEntries > 0
+                    ? Math.round((globalStats.totalApproved / globalStats.totalEntries) * 100)
+                    : 100}%
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Across {globalStats.tournamentsCount} hosted events
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                 <TrendingUp className="w-4 h-4" />
               </div>
-            </div>
-            <div className="text-2xl font-black text-foreground mt-2">
-              {globalStats.totalEntries > 0
-                ? Math.round((globalStats.totalApproved / globalStats.totalEntries) * 100)
-                : 100}%
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <Trophy className="w-3.5 h-3.5 text-primary" />
-              <span>Across {globalStats.tournamentsCount} hosted events</span>
             </div>
           </div>
         </div>
 
-        {/* ─── Search & Status Filter Deck ─────────────────────────────── */}
-        <div
-          className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 p-4 rounded-2xl border shadow-xs"
-          style={{
-            backgroundColor: "var(--athlon-card)",
-            borderColor: "var(--athlon-border)",
-          }}
-        >
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search tournament name, sport or venue..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs font-medium focus:outline-none focus:border-primary transition-all placeholder:text-foreground/40 shadow-2xs"
-              style={{
-                backgroundColor: "var(--athlon-surface)",
-                borderColor: "var(--athlon-border-subtle)",
-                color: "var(--athlon-text)",
-              }}
-            />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-1 text-xs"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
+        {/* ─── Unified Filter & Search Bar ─────────────────────────────── */}
+        <div className="flex items-center justify-between gap-3 p-2 rounded-2xl bg-card border border-border/80 shadow-xs">
           {/* Status Tabs */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {(["ALL", "UPCOMING", "ONGOING", "COMPLETED"] as const).map((st) => {
               const isActive = statusFilter === st;
               return (
                 <button
                   key={st}
+                  type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer capitalize ${
                     isActive
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                      : "text-foreground/60 hover:text-foreground border-transparent hover:border-black/10 dark:hover:border-white/10"
+                      ? "bg-primary/12 text-primary font-semibold"
+                      : "text-foreground/70 hover:text-foreground hover:bg-surface font-medium"
                   }`}
-                  style={!isActive ? { backgroundColor: "var(--athlon-surface)" } : {}}
                 >
-                  {st === "ALL" ? "All Events" : st}
+                  {st === "ALL" ? "All Events" : st.toLowerCase()}
                 </button>
               );
             })}
+          </div>
+
+          {/* Search Box */}
+          <div className="relative w-72 lg:w-80">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search tournament name, sport or venue..."
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface border border-border/80 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground p-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
         {/* ─── Desktop Tournament Cards Grid ───────────────────────────── */}
         {loading ? (
           <div className="py-24 text-center space-y-3">
-            <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto" />
-            <p className="text-xs font-bold uppercase tracking-widest text-foreground/40">
-              Loading Tournaments & Roster Telemetry...
+            <RefreshCw className="w-7 h-7 text-primary animate-spin mx-auto" />
+            <p className="text-xs font-medium text-text-muted">
+              Loading tournaments &amp; registrations...
             </p>
           </div>
         ) : filteredTournaments.length === 0 ? (
-          <div
-            className="py-20 text-center rounded-3xl border border-dashed flex flex-col items-center justify-center p-8 shadow-xs"
-            style={{
-              backgroundColor: "var(--athlon-card)",
-              borderColor: "var(--athlon-border)",
-            }}
-          >
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
-              <Trophy className="w-7 h-7" />
+          <div className="py-16 px-8 text-center rounded-2xl bg-card border border-border/80 shadow-xs flex flex-col items-center justify-center">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4">
+              <Trophy className="w-6 h-6" />
             </div>
-            <h3 className="text-base font-black text-foreground mb-1">No Tournaments Found</h3>
-            <p className="text-xs text-foreground/50 max-w-sm mb-4">
+            <h3 className="text-base font-bold text-foreground mb-1">No Tournaments Found</h3>
+            <p className="text-xs text-text-muted max-w-sm mb-5 leading-relaxed">
               {searchQuery || statusFilter !== "ALL"
                 ? "No tournament matches your search query or filter selection."
                 : "Create your first tournament to start receiving and managing athlete registrations."}
             </p>
             {searchQuery || statusFilter !== "ALL" ? (
               <button
+                type="button"
                 onClick={() => {
                   setSearchQuery("");
                   setStatusFilter("ALL");
                 }}
-                className="px-4 py-2 border text-foreground text-xs font-bold rounded-xl transition-colors hover:border-primary"
-                style={{
-                  backgroundColor: "var(--athlon-surface)",
-                  borderColor: "var(--athlon-border)",
-                }}
+                className="px-4 py-2 rounded-xl bg-surface border border-border/80 text-foreground text-xs font-semibold hover:border-primary/40 transition-colors cursor-pointer"
               >
                 Clear Filters
               </button>
             ) : (
               <Link
-                href={`/org/${orgId}/tournaments`}
-                className="px-5 py-2.5 bg-primary text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl shadow-md flex items-center gap-2 hover:opacity-95 transition-opacity"
+                href={`/org/${orgId}/tournaments/create`}
+                className="px-4 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl shadow-xs inline-flex items-center gap-2 hover:opacity-90 transition-opacity"
               >
                 <Trophy className="w-4 h-4" />
-                <span>+ Create Tournament</span>
+                <span>Create Tournament</span>
               </Link>
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTournaments.map((t) => {
               const counts = tournamentRegCounts[t.tournamentId] || {
                 total: 0,
@@ -768,35 +696,27 @@ export default function RegistrationsPage() {
                 <div
                   key={t.tournamentId || t.tournamentUuid}
                   onClick={() => setSelectedTournament(t)}
-                  className="rounded-2xl border p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer group relative overflow-hidden"
-                  style={{
-                    backgroundColor: "var(--athlon-card)",
-                    borderColor:
-                      counts.pending > 0 ? "rgba(245, 158, 11, 0.4)" : "var(--athlon-border)",
-                  }}
+                  className={`rounded-2xl bg-card border p-5 flex flex-col justify-between shadow-xs transition-all cursor-pointer group ${
+                    counts.pending > 0
+                      ? "border-amber-500/35 hover:border-amber-500/60"
+                      : "border-border/80 hover:border-primary/40"
+                  }`}
                 >
-                  {/* Subtle top indicator bar */}
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1 transition-colors ${
-                      counts.pending > 0 ? "bg-amber-500" : "bg-primary/40 group-hover:bg-primary"
-                    }`}
-                  />
-
                   <div>
-                    {/* Header: 3D Icon, Status & Pending Alert */}
+                    {/* Header: Icon, Status & Pending Alert */}
                     <div className="flex items-start justify-between gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                        <Athlon3DIcon type="tournaments" size={24} />
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+                        <Athlon3DIcon type="tournaments" size={22} />
                       </div>
 
                       <div className="flex items-center gap-1.5 flex-wrap justify-end">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider border ${statusCfg.className}`}
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${statusCfg.className}`}
                         >
                           {statusCfg.label}
                         </span>
                         {counts.pending > 0 && (
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 animate-pulse flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 inline-flex items-center gap-1">
                             <Clock className="w-2.5 h-2.5" />
                             <span>{counts.pending} Pending</span>
                           </span>
@@ -806,24 +726,24 @@ export default function RegistrationsPage() {
 
                     {/* Tournament Title & Info */}
                     <div className="mt-3.5">
-                      <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors line-clamp-1">
+                      <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors line-clamp-1">
                         {t.name}
                       </h3>
 
-                      <div className="flex items-center gap-2 mt-1.5 text-xs text-foreground/60 flex-wrap">
-                        <span className="font-extrabold text-foreground/80 uppercase tracking-wider">
+                      <div className="flex items-center gap-2 mt-1.5 text-xs text-text-muted flex-wrap">
+                        <span className="font-semibold text-foreground/80">
                           {t.sport || "Sport"}
                         </span>
-                        <span>•</span>
-                        <span className="flex items-center gap-1">
-                          <Calendar className="w-3.5 h-3.5 text-foreground/40 shrink-0" />
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 shrink-0" />
                           {formatDateStr(t.startDate)}
                         </span>
                         {t.location && (
                           <>
-                            <span>•</span>
-                            <span className="flex items-center gap-1 truncate max-w-[140px]">
-                              <MapPin className="w-3.5 h-3.5 text-foreground/40 shrink-0" />
+                            <span>·</span>
+                            <span className="inline-flex items-center gap-1 truncate max-w-[140px]">
+                              <MapPin className="w-3.5 h-3.5 shrink-0" />
                               <span className="truncate">{t.location}</span>
                             </span>
                           </>
@@ -832,22 +752,19 @@ export default function RegistrationsPage() {
                     </div>
 
                     {/* Capacity Progress Bar */}
-                    <div
-                      className="mt-4 pt-3 border-t space-y-1.5"
-                      style={{ borderColor: "var(--athlon-border-subtle)" }}
-                    >
-                      <div className="flex items-center justify-between text-xs font-bold text-foreground/60">
-                        <span className="flex items-center gap-1.5">
+                    <div className="mt-4 pt-3 border-t border-border/60 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-text-muted">
+                        <span className="inline-flex items-center gap-1.5 font-medium">
                           <Users className="w-3.5 h-3.5 text-primary" /> Roster Capacity
                         </span>
-                        <span className="font-black text-foreground">
+                        <span className="font-semibold text-foreground tabular-nums">
                           {counts.total} / {capacity}{" "}
-                          <span className="text-[10px] font-semibold text-foreground/50">
+                          <span className="text-[11px] font-normal text-text-muted">
                             ({fillPct}%)
                           </span>
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                      <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-500 bg-primary"
                           style={{ width: `${fillPct}%` }}
@@ -857,28 +774,25 @@ export default function RegistrationsPage() {
                   </div>
 
                   {/* Card Bottom: Telemetry Badges & Action */}
-                  <div
-                    className="mt-4 pt-3 border-t flex items-center justify-between gap-2"
-                    style={{ borderColor: "var(--athlon-border-subtle)" }}
-                  >
+                  <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="inline-flex items-center gap-1 text-[10.5px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
                         <CheckCircle2 className="w-3 h-3" /> {counts.approved} Approved
                       </span>
                       {t.registrationFees ? (
-                        <span className="text-xs font-bold text-foreground/60">
+                        <span className="text-xs font-medium text-text-muted tabular-nums">
                           ₹{t.registrationFees} / entry
                         </span>
                       ) : (
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                           Free Entry
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 text-xs font-black text-primary group-hover:translate-x-1 transition-transform shrink-0">
-                      <span>View Registrations</span>
-                      <ChevronRight className="w-4 h-4" />
+                    <div className="inline-flex items-center gap-1 text-xs font-semibold text-primary group-hover:translate-x-0.5 transition-transform shrink-0">
+                      <span>View</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </div>
                   </div>
                 </div>

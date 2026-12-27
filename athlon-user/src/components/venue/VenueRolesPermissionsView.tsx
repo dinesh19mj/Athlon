@@ -374,25 +374,16 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
         </div>
       )}
 
-      {/* ── Top Header Banner ── */}
-      <div
-        className="rounded-3xl border p-5 sm:p-7 relative overflow-hidden shadow-sm"
-        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-      >
-        <div className="absolute top-0 right-0 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
-          <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[11px] font-black uppercase tracking-wider">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Venue Access Control &amp; Operations Team
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight">
-              Venue Roles &amp; Permission Matrix
-            </h1>
-            <p className="text-xs sm:text-sm text-foreground/60 font-medium">
-              Manage front desk executives, court supervisors, facility caretakers, and customize fine-grained module access for{' '}
-              <strong className="text-foreground font-bold">{orgName}</strong>.
+      {/* ── Top Header Card ── */}
+      <div className="rounded-2xl bg-card border border-border/80 p-5 shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <h2 className="text-lg font-bold text-foreground tracking-tight">
+              Venue Roles &amp; Permissions
+            </h2>
+            <p className="text-xs text-text-muted">
+              Manage front desk executives, court supervisors, and customize module access for{' '}
+              <span className="text-foreground font-semibold">{orgName}</span>.
             </p>
           </div>
 
@@ -400,7 +391,7 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="px-4 py-2.5 rounded-2xl bg-primary text-primary-foreground text-xs font-black flex items-center gap-2 shadow-lg shadow-primary/20 hover:brightness-110 active:scale-95 transition-all"
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold flex items-center gap-2 shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />
                 <span>Add Venue Staff</span>
@@ -410,25 +401,25 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
         </div>
 
         {/* Sub-tab Navigation */}
-        <div className="flex items-center gap-2 mt-6 pt-5 border-t border-border">
+        <div className="flex items-center gap-1.5 pt-3 border-t border-border/70">
           <button
             onClick={() => setActiveTab('STAFF')}
-            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 border ${
+            className={`px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'STAFF'
-                ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-[1.02]'
-                : 'bg-surface/80 border-border text-foreground/70 hover:text-foreground'
+                ? 'bg-primary/12 text-primary font-semibold'
+                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
             }`}
           >
             <Users className="w-4 h-4" />
-            <span>Staff &amp; Operations Team ({staffList.length})</span>
+            <span>Staff Directory ({staffList.length})</span>
           </button>
 
           <button
             onClick={() => setActiveTab('PERMISSIONS')}
-            className={`px-4 py-2 rounded-2xl text-xs font-black transition-all flex items-center gap-2 border ${
+            className={`px-3.5 py-2 rounded-xl text-xs transition-all flex items-center gap-2 cursor-pointer ${
               activeTab === 'PERMISSIONS'
-                ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-[1.02]'
-                : 'bg-surface/80 border-border text-foreground/70 hover:text-foreground'
+                ? 'bg-primary/12 text-primary font-semibold'
+                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
             }`}
           >
             <Shield className="w-4 h-4" />
@@ -629,25 +620,21 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
           TAB 2: ROLE PERMISSION MATRIX
          ══════════════════════════════════════════════════════════════════════ */}
       {activeTab === 'PERMISSIONS' && (
-        <div className="space-y-6 animate-in fade-in duration-300">
+        <div className="space-y-4 animate-in fade-in duration-300">
           {/* Role Switcher Pills */}
-          <div
-            className="p-2 rounded-2xl border flex items-center gap-2 overflow-x-auto hide-scrollbar"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
+          <div className="p-1.5 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-1 overflow-x-auto hide-scrollbar">
             {VENUE_ROLES_CONFIG.map((r) => {
               const isSelected = selectedMatrixRole === r.id;
               return (
                 <button
                   key={r.id}
                   onClick={() => setSelectedMatrixRole(r.id)}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all shrink-0 border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
                     isSelected
-                      ? 'bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-[1.02]'
-                      : 'border-border bg-surface hover:bg-surface-hover text-foreground/70 hover:text-foreground'
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
                   }`}
                 >
-                  <span>{r.icon}</span>
                   <span>{r.label}</span>
                 </button>
               );
@@ -655,22 +642,19 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
           </div>
 
           {/* Selected Role Info Card */}
-          <div
-            className="p-5 rounded-3xl border flex flex-col md:flex-row md:items-center justify-between gap-4"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
+          <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-xl shrink-0">
-                {currentRoleConfig.icon}
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Shield className="w-5 h-5" />
               </div>
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-base font-black text-foreground">{currentRoleConfig.label}</h3>
-                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-black border uppercase tracking-wider ${currentRoleConfig.badgeClass}`}>
+                  <h3 className="text-sm font-bold text-foreground">{currentRoleConfig.label}</h3>
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border uppercase tracking-wider ${currentRoleConfig.badgeClass}`}>
                     {currentRoleConfig.id}
                   </span>
                 </div>
-                <p className="text-xs text-foreground/60 font-medium max-w-xl">
+                <p className="text-xs text-text-muted max-w-xl">
                   {currentRoleConfig.description}
                 </p>
               </div>
@@ -683,40 +667,37 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
                   onClick={() => {
                     VENUE_MODULES_CONFIG.forEach((m) => handleSetPermission(currentRoleConfig.id, m.id, 'MANAGE'));
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[11px] font-black hover:bg-emerald-500/25 transition-all"
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-500/20 transition-all cursor-pointer"
                 >
-                  Set All MANAGE
+                  Set All Manage
                 </button>
                 <button
                   onClick={() => {
                     VENUE_MODULES_CONFIG.forEach((m) => handleSetPermission(currentRoleConfig.id, m.id, 'VIEW'));
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-600 dark:text-blue-400 text-[11px] font-black hover:bg-blue-500/25 transition-all"
+                  className="px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-semibold hover:bg-sky-500/20 transition-all cursor-pointer"
                 >
-                  Set All VIEW
+                  Set All View
                 </button>
               </div>
             )}
           </div>
 
           {/* 9-Module Permission Matrix Grid */}
-          <div
-            className="rounded-3xl border overflow-hidden shadow-sm"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="p-4 border-b border-border flex items-center justify-between bg-surface/50">
+          <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
+            <div className="px-5 py-3.5 border-b border-border/70 flex items-center justify-between bg-surface/40">
               <div className="flex items-center gap-2">
                 <SlidersHorizontal className="w-4 h-4 text-primary" />
-                <h4 className="text-xs font-black uppercase tracking-wider text-foreground">
-                  Module Permissions for {currentRoleConfig.label}
+                <h4 className="text-xs font-bold uppercase tracking-wider text-foreground">
+                  Module Permissions · {currentRoleConfig.label}
                 </h4>
               </div>
-              <span className="text-[11px] font-bold text-foreground/50">
-                {VENUE_MODULES_CONFIG.length} Modules Managed
+              <span className="text-xs text-text-muted font-medium">
+                {VENUE_MODULES_CONFIG.length} modules
               </span>
             </div>
 
-            <div className="divide-y divide-border">
+            <div className="divide-y divide-border/70">
               {VENUE_MODULES_CONFIG.map((mod) => {
                 const rolePerms = permissionsMatrix[currentRoleConfig.id] || VENUE_DEFAULT_PERMISSIONS[currentRoleConfig.id] || {};
                 const currentLevel: VenueAccessLevel = rolePerms[mod.id] || 'VIEW';
@@ -724,64 +705,59 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
                 return (
                   <div
                     key={mod.id}
-                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-surface/30 transition-colors"
+                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface/40 transition-colors"
                   >
-                    <div className="flex items-start gap-3.5 max-w-lg">
-                      <div className="w-10 h-10 rounded-xl bg-surface border border-border flex items-center justify-center text-lg shrink-0 shadow-inner">
-                        {mod.icon}
+                    <div className="space-y-0.5 max-w-lg">
+                      <div className="flex items-center gap-2">
+                        <h5 className="text-sm font-semibold text-foreground">{mod.name}</h5>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium uppercase tracking-wider bg-surface border border-border/70 text-text-muted">
+                          {mod.category}
+                        </span>
                       </div>
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-2">
-                          <h5 className="text-sm font-black text-foreground">{mod.name}</h5>
-                          <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider bg-surface border border-border text-foreground/60">
-                            {mod.category}
-                          </span>
-                        </div>
-                        <p className="text-xs text-foreground/50 font-medium">
-                          {mod.description}
-                        </p>
-                      </div>
+                      <p className="text-xs text-text-muted">
+                        {mod.description}
+                      </p>
                     </div>
 
                     {/* MANAGE / VIEW / NONE Tri-State Selector */}
-                    <div className="flex items-center gap-1.5 bg-surface p-1 rounded-2xl border border-border shrink-0 self-start sm:self-center">
+                    <div className="flex items-center gap-1 bg-surface p-1 rounded-xl border border-border/80 shrink-0 self-start sm:self-center">
                       <button
                         onClick={() => handleSetPermission(currentRoleConfig.id, mod.id, 'MANAGE')}
                         disabled={!canManage}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                           currentLevel === 'MANAGE'
-                            ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/25 scale-[1.03]'
-                            : 'text-foreground/60 hover:text-foreground'
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'text-text-muted hover:text-foreground'
                         }`}
                       >
                         <Lock className="w-3.5 h-3.5" />
-                        <span>MANAGE</span>
+                        <span>Manage</span>
                       </button>
 
                       <button
                         onClick={() => handleSetPermission(currentRoleConfig.id, mod.id, 'VIEW')}
                         disabled={!canManage}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                           currentLevel === 'VIEW'
-                            ? 'bg-blue-500 text-white shadow-md shadow-blue-500/25 scale-[1.03]'
-                            : 'text-foreground/60 hover:text-foreground'
+                            ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                            : 'text-text-muted hover:text-foreground'
                         }`}
                       >
                         <Eye className="w-3.5 h-3.5" />
-                        <span>VIEW</span>
+                        <span>View</span>
                       </button>
 
                       <button
                         onClick={() => handleSetPermission(currentRoleConfig.id, mod.id, 'NONE')}
                         disabled={!canManage}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                           currentLevel === 'NONE'
-                            ? 'bg-red-500/20 text-red-500 border border-red-500/30 scale-[1.03]'
-                            : 'text-foreground/60 hover:text-foreground'
+                            ? 'bg-error/15 text-error'
+                            : 'text-text-muted hover:text-foreground'
                         }`}
                       >
                         <EyeOff className="w-3.5 h-3.5" />
-                        <span>NONE</span>
+                        <span>None</span>
                       </button>
                     </div>
                   </div>
@@ -791,20 +767,20 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
 
             {/* Bottom Actions Bar */}
             {canManage && (
-              <div className="p-4 sm:p-5 border-t border-border bg-surface/50 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="px-5 py-3.5 border-t border-border/70 bg-surface/40 flex flex-col sm:flex-row items-center justify-between gap-3">
                 <button
                   onClick={handleResetToDefaults}
                   disabled={resettingPermissions}
-                  className="text-xs font-bold text-red-500 hover:underline flex items-center gap-1.5"
+                  className="text-xs font-semibold text-error hover:underline flex items-center gap-1.5 cursor-pointer"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${resettingPermissions ? 'animate-spin' : ''}`} />
-                  <span>Reset All Roles to Default Matrix</span>
+                  <span>Reset to Default Matrix</span>
                 </button>
 
                 <button
                   onClick={handleSavePermissions}
                   disabled={savingPermissions}
-                  className="w-full sm:w-auto px-6 py-2.5 rounded-2xl bg-primary text-primary-foreground text-xs font-black flex items-center justify-center gap-2 shadow-lg shadow-primary/25 hover:brightness-110 active:scale-95 transition-all"
+                  className="w-full sm:w-auto px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 >
                   {savingPermissions ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
                   <span>Save Permission Matrix</span>

@@ -306,7 +306,7 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
+    <>
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-card border border-primary/30 shadow-2xl text-foreground font-semibold text-xs tracking-wide animate-in fade-in slide-in-from-top-4 duration-300">
@@ -314,6 +314,9 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
           <span>{toastMessage}</span>
         </div>
       )}
+
+      {/* ── MOBILE VIEW (UNTOUCHED) ── */}
+      <div className="block md:hidden min-h-screen bg-background text-foreground px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-7xl mx-auto space-y-4 sm:space-y-6">
 
       {/* ── UNIFIED HERO HEADER & TELEMETRY CARD ── */}
       <div
@@ -666,6 +669,327 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
                       >
                         <SlidersHorizontal className="w-3.5 h-3.5" />
                         <span>Adjust / Use Stock</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      </div>
+
+      {/* ── DESKTOP VIEW ── */}
+      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+        {/* Header & KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Inventory &amp; Supplies
+                </h1>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                  {summary?.totalCategories || items.length} SKUs
+                </span>
+              </div>
+              <p className="text-sm text-text-muted mt-1">
+                {orgName} — Track shuttlecocks, rackets, training gear, stock alerts, and usage logs.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                onClick={() => handleOpenLogs()}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-sm font-semibold text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+              >
+                <History className="w-4 h-4 text-primary" />
+                Stock History
+              </button>
+              {canManage && (
+                <button
+                  onClick={() => handleOpenAddModal()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add Equipment
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border/70">
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Total SKUs</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                  {summary?.totalCategories || items.length}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <Package className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Units in Stock</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                  {summary?.totalQuantity ?? items.reduce((acc, i) => acc + (i.quantity || 0), 0)}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <Boxes className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Low / Depleted</p>
+                <p
+                  className={`text-2xl font-bold tabular-nums mt-0.5 ${
+                    (summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0) > 0
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
+                  {(summary?.lowStockCount || 0) + (summary?.outOfStockCount || 0)}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <AlertTriangle className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Estimated Value</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                  ₹{Number(summary?.estimatedTotalValue || 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified Filter & Search Bar */}
+        <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1">
+              {[
+                { id: 'ALL', label: 'All Status' },
+                { id: 'LOW_STOCK', label: 'Low Stock' },
+                { id: 'OUT_OF_STOCK', label: 'Depleted' },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  onClick={() => setSelectedStatus(st.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors cursor-pointer ${
+                    selectedStatus === st.id
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="h-5 w-px bg-border/70 mx-1" />
+
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-3 py-1.5 rounded-xl bg-surface/60 border border-border/70 text-xs font-medium text-foreground focus:outline-none focus:border-primary/60 cursor-pointer"
+            >
+              <option value="ALL">All Categories</option>
+              {CATEGORIES.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="relative w-72 shrink-0">
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search equipment, location, notes..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop Items Grid */}
+        {loading ? (
+          <div className="bg-card border border-border/80 rounded-2xl py-20 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="w-6 h-6 text-primary animate-spin" />
+            <p className="text-sm text-text-muted font-medium">Loading academy equipment...</p>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="bg-card border border-border/80 rounded-2xl py-16 px-6 text-center flex flex-col items-center justify-center gap-3">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+              <Package className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-foreground">
+                {searchTerm || selectedCategory !== 'ALL' || selectedStatus !== 'ALL'
+                  ? 'No Matching Equipment'
+                  : 'No Equipment Added Yet'}
+              </h3>
+              <p className="text-sm text-text-muted mt-1 max-w-sm mx-auto">
+                {searchTerm || selectedCategory !== 'ALL' || selectedStatus !== 'ALL'
+                  ? 'Try adjusting your search query or clearing active status and category filters.'
+                  : 'Track academy shuttles, rackets, cones, medical kits, and gear stock.'}
+              </p>
+            </div>
+            {canManage && (
+              <button
+                onClick={() => handleOpenAddModal()}
+                className="mt-1 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 transition-all cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                Add First Item
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+            {filteredItems.map((item) => {
+              const catMeta = CATEGORIES.find((c) => c.id === item.category) || {
+                label: item.category,
+              };
+              const isLow = item.status === 'LOW_STOCK';
+              const isOut = item.status === 'OUT_OF_STOCK' || item.quantity <= 0;
+
+              return (
+                <div
+                  key={item.itemUuid}
+                  className="rounded-2xl bg-card border border-border/80 p-5 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="px-2.5 py-0.5 rounded-md bg-surface border border-border/70 text-[11px] font-medium text-text-muted truncate">
+                          {catMeta.label}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                            isOut
+                              ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                              : isLow
+                              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                              : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          {isOut ? 'Depleted' : isLow ? 'Low Stock' : 'In Stock'}
+                        </span>
+                      </div>
+
+                      {canManage && (
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => handleOpenAddModal(item)}
+                            className="p-1.5 rounded-lg text-text-muted hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
+                            title="Edit item"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => handleDeleteItem(item.itemUuid)}
+                            className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            title="Delete item"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <h4 className="text-base font-semibold text-foreground line-clamp-1">
+                        {item.itemName}
+                      </h4>
+                      {item.location && (
+                        <div className="flex items-center gap-1.5 text-xs text-text-muted mt-1">
+                          <MapPin className="w-3.5 h-3.5 text-primary/70 shrink-0" />
+                          <span className="truncate">{item.location}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3 flex items-center justify-between">
+                      <div>
+                        <span className="text-[11px] font-medium text-text-muted block">Available</span>
+                        <div className="flex items-baseline gap-1.5 mt-0.5">
+                          <span
+                            className={`text-xl font-bold tabular-nums ${
+                              isOut
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : isLow
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-foreground'
+                            }`}
+                          >
+                            {item.quantity}
+                          </span>
+                          <span className="text-xs font-medium text-text-muted">
+                            {item.unit || 'Units'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right">
+                        <span className="text-[11px] font-medium text-text-muted block">Min Alert</span>
+                        <span className="text-xs font-semibold tabular-nums text-foreground mt-0.5 block">
+                          {item.minThreshold} {item.unit || 'Units'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-text-muted">
+                      {item.unitCost ? (
+                        <span className="font-medium text-foreground">
+                          ₹{item.unitCost}{' '}
+                          <span className="text-text-muted font-normal">/ {item.unit}</span>
+                        </span>
+                      ) : (
+                        <span className="text-text-muted/70">No unit cost</span>
+                      )}
+
+                      <button
+                        onClick={() => handleOpenLogs(item.itemUuid)}
+                        className="inline-flex items-center gap-0.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                      >
+                        History
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {canManage && (
+                    <div className="pt-3.5 border-t border-border/70">
+                      <button
+                        onClick={() => handleOpenAdjustModal(item)}
+                        className="w-full py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 hover:text-primary text-xs font-semibold text-foreground flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                        Adjust Stock
                       </button>
                     </div>
                   )}
@@ -1130,13 +1454,15 @@ export default function AcademyInventoryView({ orgUuid, orgName }: AcademyInvent
 
       {/* ── MOBILE FLOATING ACTION BUTTON (+) ── */}
       {canManage && (
-        <Athlon3DFAB
-          onClick={() => handleOpenAddModal()}
-          label="Add Equipment"
-          title="Add Equipment"
-          ariaLabel="Add Equipment"
-        />
+        <div className="block md:hidden">
+          <Athlon3DFAB
+            onClick={() => handleOpenAddModal()}
+            label="Add Equipment"
+            title="Add Equipment"
+            ariaLabel="Add Equipment"
+          />
+        </div>
       )}
-    </div>
+    </>
   );
 }

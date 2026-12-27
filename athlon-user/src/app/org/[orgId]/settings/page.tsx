@@ -512,160 +512,65 @@ function SettingsContent() {
         </div>
       </div>
 
-      {/* Desktop Rich Command Card (hidden on mobile) */}
-      <div
-        className="hidden sm:block relative overflow-hidden rounded-[28px] sm:rounded-[32px] p-6 sm:p-7 md:p-8 border shadow-xl transition-all select-none"
-        style={{
-          backgroundColor: 'var(--athlon-card)',
-          borderColor: 'var(--athlon-border)',
-          boxShadow:
-            '0 20px 48px -12px var(--athlon-shadow, rgba(0, 0, 0, 0.16)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-        }}
-      >
-        {/* Top Edge Neon Energy Accent Rail */}
-        <div
-          className="absolute top-0 inset-x-0 h-[2.5px] opacity-90 pointer-events-none z-0"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-          }}
-        />
-
-        {/* Ambient Neon Spotlight Glows */}
-        <div
-          className="absolute -top-24 -right-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-30 dark:opacity-50 z-0"
-          style={{
-            background:
-              'radial-gradient(circle, var(--athlon-primary) 0%, rgba(251, 146, 60, 0.25) 45%, transparent 75%)',
-          }}
-        />
-        <div
-          className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-35 z-0"
-          style={{
-            background: 'radial-gradient(circle, var(--athlon-primary) 0%, transparent 75%)',
-          }}
-        />
-
-        {/* Foreground Content */}
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          {/* Left Brand Identity & Breadcrumbs */}
-          <div className="flex items-start sm:items-center gap-4 sm:gap-5 min-w-0">
-            {/* Org Emblem / Logo */}
-            <div className="relative group shrink-0">
-              <div
-                className="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl sm:rounded-3xl border-2 flex items-center justify-center shrink-0 shadow-xl overflow-hidden transition-all duration-300 group-hover:scale-105"
-                style={{
-                  backgroundColor: 'var(--athlon-primary-soft)',
-                  borderColor: 'var(--athlon-primary)',
-                  boxShadow: '0 12px 28px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.2))',
-                }}
-              >
-                {(org as any)?.logo ? (
-                  <img
-                    src={(org as any).logo}
-                    alt={org.name}
-                    className="w-full h-full object-cover rounded-2xl"
-                  />
-                ) : (
-                  <Settings
-                    className="w-8 h-8 transition-transform duration-700 group-hover:rotate-90"
-                    style={{ color: 'var(--athlon-primary)' }}
-                  />
-                )}
-              </div>
-              <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-card flex items-center justify-center shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
-              </span>
-            </div>
-
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span
-                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                    color: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                  WORKSPACE COMMAND DECK
-                </span>
-                <span className="text-border text-xs">•</span>
-                <span className="text-[11px] font-bold text-foreground/60 uppercase tracking-wide truncate">
-                  {org.name}
-                </span>
-                <span className="text-border text-xs">•</span>
-                <span className="text-[11px] font-mono font-bold text-primary uppercase">
-                  {currentTabMeta.category}
-                </span>
-              </div>
-
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight flex items-center gap-2">
-                <span>Workspace Settings</span>
-              </h1>
-              <p className="text-foreground/65 text-xs sm:text-sm font-medium mt-1 max-w-2xl leading-relaxed">
-                Configure identity parameters, staff permissions, branding theme, financial gateways, and SaaS licenses for{' '}
-                <span
-                  className="inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded-md border text-foreground"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
-                  <Building2 className="w-3 h-3 text-primary shrink-0" />
-                  {org.name}
-                </span>
-              </p>
-            </div>
+      {/* Desktop Streamlined Header (hidden on mobile) */}
+      <div className="hidden sm:flex items-center justify-between gap-4 bg-card border border-border/80 rounded-2xl px-6 py-4 shadow-xs">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-xl border border-border/80 bg-surface flex items-center justify-center shrink-0 overflow-hidden">
+            {(org as any)?.logo ? (
+              <img
+                src={(org as any).logo}
+                alt={org.name}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <Settings className="w-5 h-5 text-primary" />
+            )}
           </div>
-
-          {/* Right Telemetry & Actions */}
-          <div className="flex flex-wrap lg:flex-col items-start lg:items-end justify-between gap-3 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-border/60">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-foreground/80 bg-foreground/[0.04] border border-border/80 backdrop-blur-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Active &amp; Synced
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl font-bold text-foreground tracking-tight">
+                Workspace Settings
+              </h1>
+              <span className="px-2 py-0.5 rounded-md bg-surface border border-border/80 text-[11px] font-semibold text-foreground/80">
+                {org.name}
               </span>
-
               {isAdmin && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-black text-amber-600 dark:text-amber-400 uppercase tracking-wide shadow-xs">
-                  <ShieldCheck className="w-3.5 h-3.5 text-amber-500" />
-                  Administrator
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/20 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
+                  <ShieldCheck className="w-3 h-3" />
+                  Admin
                 </span>
               )}
-
-              <span
-                className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border shadow-xs"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-primary)',
-                }}
-              >
-                {org.type} Edition
-              </span>
             </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/org/${org.id || orgId}/dashboard`}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all active:scale-95 text-foreground hover:text-primary hover:border-primary/50 shadow-xs"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Dashboard</span>
-              </Link>
-            </div>
+            <p className="text-xs text-text-muted mt-0.5 truncate">
+              Manage profile, access permissions, appearance, payments, and billing.
+            </p>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href={`/org/${org.id || orgId}/dashboard`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Dashboard</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              window.location.href = '/';
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface border border-border/80 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/30 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Log Out</span>
+          </button>
         </div>
       </div>
 
-      {/* ── 2. MOBILE HORIZONTAL PILL BAR & DESKTOP CATEGORIZED SIDEBAR ── */}
-      <div className="flex flex-col md:flex-row gap-5 md:gap-8 w-full max-w-full">
+      {/* ── 2. MOBILE HORIZONTAL PILL BAR & DESKTOP HORIZONTAL TAB BAR ── */}
+      <div className="flex flex-col gap-5 w-full max-w-full">
         {/* Mobile Navigation Tabs (Horizontal on mobile) */}
         <div className="block md:hidden w-full shrink-0 max-w-full">
           <div className="p-1 rounded-2xl bg-card/70 backdrop-blur-md border border-border/70 flex gap-1.5 overflow-x-auto pb-1.5 hide-scrollbar w-full max-w-full shadow-xs">
@@ -774,172 +679,60 @@ function SettingsContent() {
           </div>
         </div>
 
-        {/* Desktop Categorized Navigation Sidebar (Desktop Only) */}
-        <div className="hidden md:flex md:w-72 lg:w-80 flex-col shrink-0 space-y-6">
-          <div
-            className="p-3.5 rounded-3xl border shadow-lg space-y-5 transition-all"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-              boxShadow: '0 12px 36px -10px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), 0 0 0 1px var(--athlon-border)',
-            }}
-          >
-            {navGroups.map((group, gIdx) => {
-              const visibleItems = group.items.filter((item) => item.show);
-              if (visibleItems.length === 0) return null;
+        {/* Desktop Horizontal Settings Tab Bar (Desktop Only) */}
+        <div className="hidden md:flex items-center justify-between gap-2 bg-card border border-border/80 rounded-2xl p-1.5 shadow-xs overflow-x-auto hide-scrollbar">
+          <div className="flex items-center gap-1 min-w-0">
+            {navGroups
+              .flatMap((g) => g.items as any[])
+              .filter((item) => item.show && !item.isDanger)
+              .map((item) => {
+                const IconComp = item.icon;
+                const isActive = activeTab === item.id;
+                const shortLabel =
+                  item.id === 'permissions'
+                    ? 'Permissions'
+                    : item.id === 'appearance'
+                      ? 'Appearance'
+                      : item.id === 'payments'
+                        ? 'Payments'
+                        : item.label;
 
-              return (
-                <div key={gIdx} className="space-y-1.5">
-                  <div className="px-2 text-[9.5px] font-black text-foreground/45 uppercase tracking-widest flex items-center justify-between">
-                    <span>{group.group}</span>
-                    <span className="text-[9px] font-mono text-foreground/30">{visibleItems.length}</span>
-                  </div>
-
-                  <div className="space-y-1">
-                    {visibleItems.map((item) => {
-                      const IconComp = item.icon;
-                      const isActive = activeTab === item.id;
-                      const isDanger = (item as any).isDanger;
-
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setActiveTab(item.id as any)}
-                          className={`w-full text-left p-2.5 rounded-2xl transition-all duration-200 group flex items-center justify-between relative overflow-hidden ${isActive
-                              ? isDanger
-                                ? 'bg-red-500/15 text-red-400 border border-red-500/35 shadow-sm'
-                                : 'bg-primary text-black font-black shadow-md shadow-primary/25 border border-primary'
-                              : 'text-foreground/75 hover:text-foreground hover:bg-foreground/[0.04] border border-transparent'
-                            }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${isActive
-                                  ? isDanger
-                                    ? 'bg-red-500 text-white'
-                                    : 'bg-black text-primary'
-                                  : 'bg-foreground/5 text-foreground/70 group-hover:bg-primary/10 group-hover:text-primary'
-                                }`}
-                            >
-                              <IconComp className="w-4 h-4" />
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div
-                                className={`text-xs font-bold truncate leading-tight ${isActive ? (isDanger ? 'text-red-400 font-black' : 'text-black font-black') : 'text-foreground font-bold'
-                                  }`}
-                              >
-                                {item.label}
-                              </div>
-                              <div
-                                className={`text-[10px] truncate leading-tight mt-0.5 font-medium ${isActive
-                                    ? isDanger
-                                      ? 'text-red-400/80'
-                                      : 'text-black/70'
-                                    : 'text-foreground/50'
-                                  }`}
-                              >
-                                {item.description}
-                              </div>
-                            </div>
-                          </div>
-
-                          <ChevronRight
-                            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isActive
-                                ? isDanger
-                                  ? 'text-red-400 translate-x-0.5'
-                                  : 'text-black translate-x-0.5'
-                                : 'text-foreground/25 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5'
-                              }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id as any)}
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] transition-all whitespace-nowrap cursor-pointer ${
+                      isActive
+                        ? 'bg-primary/12 text-primary font-semibold'
+                        : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                    }`}
+                  >
+                    <IconComp className="w-4 h-4 shrink-0" />
+                    <span>{shortLabel}</span>
+                  </button>
+                );
+              })}
           </div>
 
-          {/* Bottom System & Logout Card */}
-          <div
-            className="p-3.5 rounded-2xl border flex items-center justify-between gap-3 shadow-xs"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="min-w-0">
-              <span className="text-[10px] font-black uppercase tracking-wider text-foreground block">
-                Athlon Core Engine
-              </span>
-              <span className="text-[9.5px] text-foreground/50 font-medium">
-                v2.4 • Edge Live Synced
-              </span>
-            </div>
-
+          <div className="flex items-center gap-2 shrink-0 pl-2 border-l border-border/70">
             <button
               type="button"
-              onClick={() => {
-                logout();
-                window.location.href = '/';
-              }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-rose-500 hover:text-white hover:bg-rose-500 border border-rose-500/25 transition-all active:scale-95 shrink-0"
+              onClick={() => setActiveTab('danger')}
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-[13px] transition-all whitespace-nowrap cursor-pointer ${
+                activeTab === 'danger'
+                  ? 'bg-error/12 text-error font-semibold'
+                  : 'text-error/75 hover:text-error hover:bg-error/10 font-medium'
+              }`}
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Log Out</span>
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span>Danger Zone</span>
             </button>
           </div>
         </div>
 
         {/* ── Settings Content Area ── */}
         <div className="flex-grow min-w-0 w-full max-w-full overflow-x-hidden space-y-4">
-          {/* Desktop Active Tab Header Card (hidden on mobile) */}
-          <div
-            className="hidden sm:flex items-center justify-between p-5 rounded-2xl border shadow-sm transition-all"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div
-                className="w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 shadow-xs"
-                style={{
-                  backgroundColor: 'var(--athlon-primary-soft)',
-                  borderColor: 'var(--athlon-primary)',
-                  color: 'var(--athlon-primary)',
-                }}
-              >
-                {React.createElement(currentTabMeta.icon, { className: 'w-5 h-5' })}
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[9.5px] font-black uppercase tracking-wider px-2 py-0.2 rounded-md bg-foreground/5 text-foreground/60 border border-border">
-                    {currentTabMeta.category}
-                  </span>
-                  <span className="text-border">•</span>
-                  <span className="text-[10px] font-bold text-primary">
-                    {currentTabMeta.badge}
-                  </span>
-                </div>
-                <h2 className="text-lg font-black text-foreground tracking-tight truncate">
-                  {currentTabMeta.title}
-                </h2>
-                <p className="text-xs text-foreground/55 font-medium truncate">
-                  {currentTabMeta.desc}
-                </p>
-              </div>
-            </div>
-
-            <div className="hidden lg:flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold text-foreground/70 bg-foreground/[0.03] border border-border">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Live Configuration
-              </span>
-            </div>
-          </div>
           {/* 1. Profile Editor Tab (Always OrganizationProfileEditor) */}
           {activeTab === 'profile' && (
             <div className="animate-in fade-in duration-300">
@@ -972,140 +765,109 @@ function SettingsContent() {
             </div>
           )}
 
-          {/* Other Tabs in Card */}
-          {activeTab !== 'profile' && !(activeTab === 'permissions' && (org.type === 'ACADEMY' || org.type === 'CLUB' || org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || isVenueOrg)) && (
-            <div
-              className="rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 md:p-9 border shadow-xl relative overflow-hidden backdrop-blur-md transition-all"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-                boxShadow:
-                  '0 20px 48px -12px var(--athlon-shadow, rgba(0, 0, 0, 0.14)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)',
-              }}
-            >
-              {/* Top Accent Energy Line */}
-              <div
-                className="absolute top-0 inset-x-0 h-[2px] opacity-85 pointer-events-none z-0"
-                style={{
-                  background:
-                    'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-                }}
+          {/* Payments & Settlements Tab (Direct) */}
+          {activeTab === 'payments' && (
+            <div className="animate-in fade-in duration-300">
+              <OrganizationPaymentsSettings
+                organizationId={org.id || orgId}
+                organizationName={org.name}
+                organizationType={org.type}
               />
+            </div>
+          )}
+
+          {/* Other Tabs in Card */}
+          {activeTab !== 'profile' && activeTab !== 'payments' && !(activeTab === 'permissions' && (org.type === 'ACADEMY' || org.type === 'CLUB' || org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || isVenueOrg)) && (
+            <div className="rounded-2xl p-5 sm:p-6 bg-card border border-border/80 shadow-xs transition-all">
 
               {/* ─── Appearance Tab ───────────────────────────────────────────── */}
               {activeTab === 'appearance' && (
-                <div className="space-y-6 animate-in fade-in duration-300 relative z-10">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-foreground mb-1.5 tracking-tight flex items-center gap-2">
-                      <Palette className="w-6 h-6 text-primary" />
+                <div className="space-y-5 animate-in fade-in duration-300">
+                  <div className="border-b border-border/70 pb-4">
+                    <h2 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
+                      <Palette className="w-5 h-5 text-primary" />
                       <span>Appearance &amp; Accent Theme</span>
                     </h2>
-                    <p className="text-xs sm:text-sm font-medium text-foreground/60 mb-6 max-w-2xl leading-relaxed">
-                      Personalize the sports-tech accent glow, contrast themes, and visual tone across your organization workspace console and management screens.
+                    <p className="text-xs text-text-muted mt-0.5 max-w-2xl">
+                      Customize the display mode, icon style, and accent color across your workspace.
                     </p>
-                    <ThemeSelector showPreviews={true} />
                   </div>
+                  <ThemeSelector showPreviews={true} />
                 </div>
               )}
 
               {/* ─── Notifications Tab ────────────────────────────────────────── */}
               {activeTab === 'notifications' && (
-                <div className="space-y-6 animate-in fade-in duration-300 relative z-10">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-foreground mb-1.5 tracking-tight flex items-center gap-2">
-                      <Bell className="w-6 h-6 text-primary" />
+                <div className="space-y-5 animate-in fade-in duration-300">
+                  <div className="border-b border-border/70 pb-4">
+                    <h2 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
+                      <Bell className="w-5 h-5 text-primary" />
                       <span>Notification Preferences</span>
                     </h2>
-                    <p className="text-xs sm:text-sm font-medium text-foreground/60 mb-6 max-w-2xl leading-relaxed">
-                      Control automated event triggers, WhatsApp notifications, payment receipts, and weekly digests for workspace administrators.
+                    <p className="text-xs text-text-muted mt-0.5 max-w-2xl">
+                      Control automated alerts, payment notifications, and weekly digests for workspace administrators.
                     </p>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {[
-                        {
-                          tag: 'MEMBERSHIP',
-                          title: 'New Member Registrations',
-                          desc: 'Instant alert when a player, student, or guest enrolls or checks in.',
-                        },
-                        {
-                          tag: 'TREASURY',
-                          title: 'Fee Payment & Settlement Alerts',
-                          desc: 'Push notification on successful UPI transactions and monthly dues.',
-                        },
-                        {
-                          tag: 'OPERATIONS',
-                          title: 'Schedule & Slot Timetable Changes',
-                          desc: 'Real-time alert when a coach or manager modifies court sessions.',
-                        },
-                        {
-                          tag: 'INSIGHTS',
-                          title: 'Weekly Performance Digest',
-                          desc: 'Consolidated report on court occupancy, revenue, and attendance.',
-                        },
-                      ].map((item, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center justify-between p-4 border rounded-2xl transition-all hover:border-primary/40 group"
-                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                        >
-                          <div className="space-y-1 pr-3">
-                            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-foreground/5 text-foreground/60 border border-border">
-                              {item.tag}
-                            </span>
-                            <div className="font-bold text-foreground text-xs sm:text-sm mt-1">{item.title}</div>
-                            <div className="text-[11px] text-foreground/50 leading-relaxed">{item.desc}</div>
-                          </div>
-                          <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                            <input type="checkbox" className="sr-only peer" defaultChecked={i < 3} />
-                            <div className="w-11 h-6 bg-foreground/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                          </label>
-                        </div>
-                      ))}
-                    </div>
                   </div>
-                </div>
-              )}
 
-              {/* ─── Payments & Settlements Tab ─────────────────────────────── */}
-              {activeTab === 'payments' && (
-                <div className="space-y-6 animate-in fade-in duration-300">
-                  <OrganizationPaymentsSettings
-                    organizationId={org.id || orgId}
-                    organizationName={org.name}
-                    organizationType={org.type}
-                  />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {[
+                      {
+                        tag: 'Membership',
+                        title: 'New Member Registrations',
+                        desc: 'Instant alert when a player, student, or guest enrolls or checks in.',
+                      },
+                      {
+                        tag: 'Treasury',
+                        title: 'Fee Payment & Settlement Alerts',
+                        desc: 'Notification on successful UPI transactions and monthly dues.',
+                      },
+                      {
+                        tag: 'Operations',
+                        title: 'Schedule & Slot Timetable Changes',
+                        desc: 'Real-time alert when a coach or manager modifies court sessions.',
+                      },
+                      {
+                        tag: 'Insights',
+                        title: 'Weekly Performance Digest',
+                        desc: 'Consolidated report on court occupancy, revenue, and attendance.',
+                      },
+                    ].map((item, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between p-4 bg-surface/60 border border-border/80 rounded-xl transition-colors hover:border-primary/35"
+                      >
+                        <div className="space-y-1 pr-3">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                            {item.tag}
+                          </span>
+                          <div className="font-semibold text-foreground text-sm">{item.title}</div>
+                          <div className="text-xs text-text-muted leading-relaxed">{item.desc}</div>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer shrink-0">
+                          <input type="checkbox" className="sr-only peer" defaultChecked={i < 3} />
+                          <div className="w-11 h-6 bg-foreground/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               {/* ─── Billing Tab ──────────────────────────────────────────────── */}
               {activeTab === 'billing' && (
-                <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300">
+                <div className="space-y-5 animate-in fade-in duration-300">
                   <div className="space-y-4">
                     {/* Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span
-                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border shadow-xs"
-                            style={{
-                              backgroundColor: 'var(--athlon-primary-soft)',
-                              borderColor: 'var(--athlon-primary)',
-                              color: 'var(--athlon-primary)',
-                            }}
-                          >
-                            <CreditCard className="w-3 h-3" />
-                            License &amp; Subscriptions
-                          </span>
-                        </div>
-                        <h2 className="text-lg sm:text-xl md:text-2xl font-black text-foreground tracking-tight">
-                          {isCommunityOrg ? 'Community Tier & Features' : 'Billing & Plan'}
-                        </h2>
-                        <p className="text-[11px] sm:text-xs text-foreground/60 font-medium leading-relaxed max-w-xl">
-                          {isCommunityOrg
-                            ? 'Manage your community plan tier, unlock tournament features, and configure play settings.'
-                            : 'Manage your ATHLON license, billing intervals, and invoice download history.'}
-                        </p>
-                      </div>
+                    <div className="border-b border-border/70 pb-4">
+                      <h2 className="text-lg font-bold text-foreground tracking-tight flex items-center gap-2">
+                        <Crown className="w-5 h-5 text-primary" />
+                        <span>{isCommunityOrg ? 'Community Tier & Features' : 'Plan & Billing'}</span>
+                      </h2>
+                      <p className="text-xs text-text-muted mt-0.5 max-w-xl">
+                        {isCommunityOrg
+                          ? 'Manage your community plan tier, unlock tournament features, and configure play settings.'
+                          : 'Manage your active ATHLON license, billing intervals, and GST tax invoices.'}
+                      </p>
                     </div>
 
                     {planMessage && (
@@ -1428,21 +1190,8 @@ function SettingsContent() {
                         }
 
                     return (
-                    <div
-                      className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 border shadow-md transition-all"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                        boxShadow: '0 12px 32px -8px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)',
-                      }}
-                    >
-                      {/* Ambient Glow */}
-                      <div
-                        className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-25"
-                        style={{ backgroundColor: 'var(--athlon-primary)' }}
-                      />
-
-                      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="rounded-2xl p-4 sm:p-5 bg-surface/60 border border-border/80 transition-all">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-3">
                           <div className="flex items-center gap-2.5">
                             <div
@@ -1558,15 +1307,11 @@ function SettingsContent() {
                               else if (org.type === 'COMMUNITY') router.push(`/org/${orgId}/community/subscription`);
                               else router.push(`/home/subscription`);
                             }}
-                            className="px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-primary/25 flex items-center gap-2 hover:brightness-110 cursor-pointer"
-                            style={{
-                              backgroundColor: 'var(--athlon-primary)',
-                              color: '#000000',
-                            }}
+                            className="px-4 py-2.5 sm:px-5 sm:py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs active:scale-95 transition-all shadow-xs flex items-center gap-2 hover:opacity-90 cursor-pointer"
                           >
-                            <Zap className="w-3.5 h-3.5 fill-black stroke-black" />
+                            <Zap className="w-3.5 h-3.5" />
                             <span>Manage Subscription</span>
-                            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+                            <ArrowUpRight className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -1788,50 +1533,40 @@ function SettingsContent() {
 
               {/* ─── Danger Tab ───────────────────────────────────────────────── */}
               {activeTab === 'danger' && (
-                <div className="space-y-6 animate-in fade-in duration-300 relative z-10">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-black uppercase tracking-wider">
-                        SECURITY RISK ZONE
-                      </span>
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-black text-red-500 mb-1.5 tracking-tight flex items-center gap-2">
-                      <ShieldAlert className="w-6 h-6 text-red-500" />
+                <div className="space-y-5 animate-in fade-in duration-300">
+                  <div className="border-b border-border/70 pb-4">
+                    <h2 className="text-lg font-bold text-error tracking-tight flex items-center gap-2">
+                      <ShieldAlert className="w-5 h-5 text-error" />
                       <span>Danger Zone</span>
                     </h2>
-                    <p className="text-xs sm:text-sm font-medium text-foreground/60 mb-6 max-w-2xl leading-relaxed">
-                      Irreversible and destructive actions for this organization workspace. These actions cannot be undone.
+                    <p className="text-xs text-text-muted mt-0.5 max-w-2xl">
+                      Irreversible and destructive actions for this workspace. These actions cannot be undone.
                     </p>
+                  </div>
 
-                    <div className="border border-red-500/30 bg-red-500/5 rounded-3xl p-5 sm:p-7 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-48 h-48 bg-red-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                      <div className="relative z-10">
-                        <div className="flex items-center gap-2 text-red-500 font-black text-sm sm:text-base mb-2">
+                  <div className="border border-error/25 bg-error/5 rounded-2xl p-5 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="space-y-1 max-w-2xl">
+                        <div className="flex items-center gap-2 text-error font-bold text-sm">
                           <ShieldAlert className="w-4 h-4 shrink-0" />
                           <span>Decommission &amp; Delete Workspace</span>
                         </div>
-                        <p className="text-xs sm:text-sm text-foreground/70 mb-6 leading-relaxed max-w-2xl">
-                          Once you permanently delete <strong>{org.name}</strong>, all member enrollments, tournament draws, transaction history, court timetable schedules, and team configurations will be irreversibly erased from ATHLON cloud clusters.
+                        <p className="text-xs text-foreground/75 leading-relaxed">
+                          Permanently deleting <strong>{org.name}</strong> will erase all member enrollments, bookings, transaction history, court schedules, and team configurations.
                         </p>
-
-                        <div className="flex flex-wrap items-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (window.confirm(`Are you absolutely sure you want to permanently delete workspace "${org.name}"? This action CANNOT be undone.`)) {
-                                alert('Workspace deletion request initiated. For security reasons, please contact workspace superadmin.');
-                              }
-                            }}
-                            className="px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-black uppercase tracking-wider transition-all shadow-lg shadow-red-500/25 active:scale-95 cursor-pointer"
-                          >
-                            Delete {org.name} Workspace
-                          </button>
-                          <span className="text-[11px] font-medium text-foreground/50">
-                            Requires superadmin security key
-                          </span>
-                        </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (window.confirm(`Are you absolutely sure you want to permanently delete workspace "${org.name}"? This action CANNOT be undone.`)) {
+                            alert('Workspace deletion request initiated. For security reasons, please contact workspace superadmin.');
+                          }
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-error hover:opacity-90 text-white text-xs font-semibold transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+                      >
+                        Delete Workspace
+                      </button>
                     </div>
                   </div>
                 </div>

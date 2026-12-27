@@ -5,23 +5,21 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ChevronLeft,
+  ChevronRight,
   Share2,
   Heart,
   MapPin,
   ShieldCheck,
   Store,
-  Tag,
   CheckCircle2,
-  Clock,
   MessageSquare,
-  DollarSign,
+  BadgeIndianRupee,
   AlertCircle,
   Truck,
-  RotateCcw,
-  Sparkles,
   ShoppingBag,
-  CreditCard,
   Loader2,
+  X,
+  Check,
 } from 'lucide-react';
 import {
   MarketProduct,
@@ -29,6 +27,18 @@ import {
 } from '@/lib/api/marketplace';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { AuthModal } from '@/components/auth/AuthModal';
+
+function formatCondition(cond?: string): string {
+  if (!cond) return 'Pre-Owned';
+  const map: Record<string, string> = {
+    NEW: 'Brand New',
+    LIKE_NEW: 'Like New',
+    EXCELLENT: 'Excellent',
+    GOOD: 'Good',
+    FAIR: 'Fair',
+  };
+  return map[cond.toUpperCase()] || cond.replace(/_/g, ' ');
+}
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -39,6 +49,8 @@ export default function ProductDetailPage() {
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   // Buy / Checkout Modal State
   const [isBuyModalOpen, setIsBuyModalOpen] = useState(false);
@@ -85,6 +97,17 @@ export default function ProductDetailPage() {
     if (!product) return;
     const nextState = await MarketplaceApi.toggleWishlist(product.id);
     setIsWishlisted(nextState);
+  };
+
+  const handleShare = () => {
+    if (!product) return;
+    if (navigator.share) {
+      navigator.share({ title: product.name, url: window.location.href }).catch(() => {});
+    } else {
+      navigator.clipboard?.writeText(window.location.href);
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    }
   };
 
   const handleBuyNowClick = () => {
@@ -157,40 +180,58 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="aspect-[4/3] rounded-3xl bg-card animate-pulse border border-white/5" />
+      <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 space-y-4">
+        <div className="h-9 w-32 rounded-xl bg-card animate-pulse" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="aspect-[4/3] rounded-2xl bg-card animate-pulse border border-border/60" />
+          <div className="space-y-3">
+            <div className="h-5 w-40 rounded-lg bg-card animate-pulse" />
+            <div className="h-8 w-3/4 rounded-lg bg-card animate-pulse" />
+            <div className="h-24 rounded-2xl bg-card animate-pulse" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (!product) {
     return (
-      <div className="max-w-md mx-auto px-4 py-16 text-center">
-        <AlertCircle className="w-12 h-12 text-foreground/40 mx-auto mb-3" />
-        <h2 className="text-lg font-bold text-foreground">Gear Not Found</h2>
-        <p className="text-xs text-foreground/60 mt-1 mb-6">
-          This product listing may have been sold, paused, or removed by the seller.
+      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-3">
+        <div className="w-12 h-12 rounded-2xl bg-card border border-border/80 flex items-center justify-center mx-auto text-text-muted">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <h2 className="text-base font-black text-foreground">Gear Not Found</h2>
+        <p className="text-xs text-text-muted">
+          This listing may have been sold, paused, or removed by the seller.
         </p>
-        <Link
-          href="/market"
-          className="px-5 py-2.5 rounded-full text-xs font-black bg-primary text-primary-foreground hover:opacity-90"
-        >
-          Return to Market
-        </Link>
+        <div className="pt-2">
+          <Link
+            href="/market"
+            className="inline-flex items-center justify-center h-10 px-5 rounded-xl text-xs font-black bg-primary text-primary-foreground hover:brightness-110 transition-all"
+          >
+            Back to Store
+          </Link>
+        </div>
       </div>
     );
   }
 
   const isShop = product.sellerType === 'SHOP';
+  const gallery = product.images?.length > 0 ? product.images : [product.primaryImage];
+  const discountPct =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+      : null;
+  const sellerInitial = (product.sellerName || 'A').charAt(0).toUpperCase();
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-16 space-y-6">
-      {/* ─── Top Bar Navigation ─── */}
-      <div className="flex items-center justify-between">
+    <div className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-3 pb-28 sm:pb-16 space-y-4 animate-in fade-in duration-200">
+      {/* ─── 1. Compact Top Bar ─── */}
+      <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => router.back()}
-          className="flex items-center gap-1.5 text-xs font-bold text-foreground/70 hover:text-foreground p-2 rounded-full hover:bg-card transition-all"
+          className="h-9 px-3 rounded-xl bg-card border border-border/80 text-foreground/80 hover:text-foreground inline-flex items-center gap-1.5 text-xs font-bold active:scale-95 transition-all shadow-xs cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Back</span>
@@ -200,243 +241,362 @@ export default function ProductDetailPage() {
           <button
             type="button"
             onClick={handleToggleWishlist}
-            className={`p-2.5 rounded-full border transition-all ${
-              isWishlisted ? 'border-red-500/40 text-red-500 bg-red-500/10' : 'border-white/10 text-foreground/70 hover:text-foreground bg-card'
+            className={`w-9 h-9 rounded-xl border flex items-center justify-center transition-all active:scale-95 shadow-xs cursor-pointer ${
+              isWishlisted
+                ? 'border-error/40 text-error bg-error/10'
+                : 'border-border/80 text-foreground/75 hover:text-foreground bg-card'
             }`}
-            title="Wishlist"
+            aria-label="Wishlist"
           >
-            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-red-500' : ''}`} />
+            <Heart className={`w-4 h-4 ${isWishlisted ? 'fill-current' : ''}`} />
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              if (navigator.share) {
-                navigator.share({ title: product.name, url: window.location.href });
-              } else {
-                navigator.clipboard.writeText(window.location.href);
-                alert('Product link copied to clipboard!');
-              }
-            }}
-            className="p-2.5 rounded-full border border-white/10 text-foreground/70 hover:text-foreground bg-card hover:bg-surface transition-all"
-            title="Share"
+            onClick={handleShare}
+            className="h-9 px-3 rounded-xl border border-border/80 text-foreground/75 hover:text-foreground bg-card inline-flex items-center gap-1.5 text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
+            aria-label="Share"
           >
-            <Share2 className="w-4 h-4" />
+            {copiedShare ? (
+              <>
+                <Check className="w-3.5 h-3.5 text-primary" />
+                <span className="text-primary">Copied</span>
+              </>
+            ) : (
+              <Share2 className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-10">
-        {/* ─── Left: Image Gallery ─── */}
-        <div className="space-y-3">
-          <div className="relative aspect-[4/3] w-full rounded-3xl overflow-hidden border border-white/10 bg-surface shadow-2xl">
+      {/* ─── 2. Main 2-Column Layout ─── */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-8 items-start">
+        {/* Left: Adaptive Image Gallery (Portrait & Landscape Safe) */}
+        <div className="space-y-2.5">
+          <div className="relative h-[290px] sm:h-[380px] w-full rounded-2xl overflow-hidden border border-border/80 bg-surface shadow-xs flex items-center justify-center group">
+            {/* Soft ambient blurred backdrop so portrait & wide landscape photos blend naturally */}
             <img
-              src={product.images[activeImageIdx] || product.primaryImage}
-              alt={product.name}
-              className="w-full h-full object-cover"
+              src={gallery[activeImageIdx] || product.primaryImage}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-25 pointer-events-none select-none"
             />
-            {/* Condition Pill */}
-            <div className="absolute top-3 left-3 z-10">
-              <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/20">
-                {product.condition}
-              </span>
-            </div>
+
+            {/* Uncropped Main Product Photo */}
+            <button
+              type="button"
+              onClick={() => setIsLightboxOpen(true)}
+              className="relative z-10 w-full h-full flex items-center justify-center p-2.5 cursor-zoom-in focus:outline-none"
+              aria-label="View full image"
+            >
+              <img
+                src={gallery[activeImageIdx] || product.primaryImage}
+                alt={product.name}
+                className="max-w-full max-h-full w-auto h-auto object-contain rounded-lg drop-shadow-sm"
+              />
+            </button>
+
+            {/* Prev / Next Navigation Arrows */}
+            {gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/90 border border-border/80 hover:border-primary/50 hover:text-primary backdrop-blur-md text-foreground flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-card/90 border border-border/80 hover:border-primary/50 hover:text-primary backdrop-blur-md text-foreground flex items-center justify-center shadow-xs transition-all active:scale-95 cursor-pointer"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
 
-          {/* Thumbnails */}
-          {product.images.length > 1 && (
-            <div className="flex items-center gap-2 overflow-x-auto pb-1">
-              {product.images.map((img, idx) => (
+          {/* Thumbnails (Uncropped for Portrait & Landscape) */}
+          {gallery.length > 1 && (
+            <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar py-0.5">
+              {gallery.map((img, idx) => (
                 <button
                   key={idx}
+                  type="button"
                   onClick={() => setActiveImageIdx(idx)}
-                  className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition-all ${
-                    activeImageIdx === idx ? 'border-primary scale-105' : 'border-transparent opacity-60 hover:opacity-100'
+                  className={`w-14 h-14 rounded-xl overflow-hidden border-2 bg-surface p-0.5 flex items-center justify-center shrink-0 transition-all cursor-pointer ${
+                    activeImageIdx === idx
+                      ? 'border-primary shadow-xs'
+                      : 'border-border/70 opacity-65 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
+                  <img src={img} alt={`View ${idx + 1}`} className="max-w-full max-h-full w-auto h-auto object-contain rounded-md" />
                 </button>
               ))}
             </div>
           )}
         </div>
 
-        {/* ─── Right: Product Details & Purchase Controls ─── */}
-        <div className="flex flex-col justify-between space-y-6">
-          <div className="space-y-4">
-            {/* Sport & Category Breadcrumbs */}
-            <div className="flex items-center gap-2 text-[11px] font-bold text-foreground/50 uppercase tracking-wider">
-              <span>{product.sport}</span>
-              <span>•</span>
-              <span>{product.categoryName}</span>
-              <span>•</span>
-              <span className="text-primary">{product.brand}</span>
-            </div>
+        {/* Right: Product Info, Price, Actions & Seller */}
+        <div className="space-y-4">
+          {/* Title & Breadcrumb */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider text-text-muted flex-wrap">
+                <span>{product.sport}</span>
+                <span>·</span>
+                <span>{product.categoryName}</span>
+                <span>·</span>
+                <span className="text-primary">{product.brand}</span>
+              </div>
 
-            {/* Title */}
+              <span
+                className="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border shrink-0"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 28%, transparent)',
+                  color: 'var(--athlon-primary)',
+                }}
+              >
+                {formatCondition(product.condition)}
+              </span>
+            </div>
             <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight leading-snug">
               {product.name}
             </h1>
+          </div>
 
-            {/* Pricing Section */}
-            <div className="p-4 rounded-2xl border bg-card/60 backdrop-blur-md space-y-1.5" style={{ borderColor: 'var(--athlon-border)' }}>
-              <div className="flex items-baseline gap-3">
-                <span className="text-2xl sm:text-3xl font-black text-foreground">
-                  ₹{product.price.toLocaleString('en-IN')}
-                </span>
-                {product.originalPrice && product.originalPrice > product.price && (
-                  <span className="text-sm text-foreground/40 line-through">
-                    ₹{product.originalPrice.toLocaleString('en-IN')}
-                  </span>
-                )}
+          {/* Pricing + Action Card */}
+          <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs">
+            {/* Top: Price & Value Summary */}
+            <div className="p-4 space-y-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-2 flex-wrap">
+                    <span className="text-[26px] sm:text-3xl font-black tracking-tight tabular-nums text-foreground leading-none">
+                      ₹{product.price.toLocaleString('en-IN')}
+                    </span>
+
+                    {product.originalPrice && product.originalPrice > product.price && (
+                      <span className="text-xs font-medium tabular-nums text-text-muted line-through">
+                        ₹{product.originalPrice.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+
+                  {discountPct !== null && product.originalPrice ? (
+                    <p className="text-[11.5px] font-bold text-primary">
+                      You save ₹{(product.originalPrice - product.price).toLocaleString('en-IN')} ({discountPct}% off)
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-text-muted">
+                      Direct community sale · Zero buyer markup
+                    </p>
+                  )}
+                </div>
+
                 {product.negotiable && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  <span
+                    className="px-2.5 py-1 rounded-lg text-[10px] font-bold border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 26%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
                     Negotiable
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-foreground/50">
-                Direct community transaction • Zero platform markup for buyers
-              </p>
             </div>
 
-            {/* Seller Card */}
-            <div
-              className="p-4 rounded-2xl border flex items-center justify-between gap-4"
-              style={{
-                backgroundColor: 'var(--athlon-surface, #0D1612)',
-                borderColor: 'var(--athlon-border, rgba(255, 255, 255, 0.08))',
-              }}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="relative shrink-0">
-                  <img
-                    src={product.sellerAvatar || '/placeholder.png'}
-                    alt={product.sellerName}
-                    className="w-10 h-10 rounded-full object-cover border border-white/10"
-                  />
-                  {isShop && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-blue-500 border border-black" />
-                  )}
+            {/* Bottom: Action Zone */}
+            <div className="p-3.5 border-t border-border/60 bg-surface/50 space-y-2">
+              <button
+                type="button"
+                onClick={handleBuyNowClick}
+                className="w-full h-11 px-4 rounded-xl bg-primary text-primary-foreground text-[13px] font-black tracking-tight flex items-center justify-center gap-2 active:scale-[0.985] hover:brightness-110 transition-all cursor-pointer"
+                style={{ boxShadow: '0 4px 14px var(--athlon-primary-glow)' }}
+              >
+                <ShoppingBag className="w-4 h-4" />
+                <span>Buy Now</span>
+              </button>
+
+              <div className={`grid gap-2 ${product.negotiable ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                {product.negotiable && (
+                  <button
+                    type="button"
+                    onClick={handleMakeOfferClick}
+                    className="h-10 px-3 rounded-xl bg-card border border-border/80 hover:border-primary/50 text-foreground hover:text-primary text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.985] transition-all shadow-2xs cursor-pointer"
+                  >
+                    <BadgeIndianRupee className="w-4 h-4 text-primary shrink-0" />
+                    <span>Make Offer</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleEnquireClick}
+                  className="h-10 px-3 rounded-xl bg-card border border-border/80 hover:border-primary/50 text-foreground hover:text-primary text-xs font-bold flex items-center justify-center gap-1.5 active:scale-[0.985] transition-all shadow-2xs cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4 text-primary shrink-0" />
+                  <span>Ask Seller</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Seller Card */}
+          <div className="rounded-2xl border border-border/80 bg-card overflow-hidden shadow-xs">
+            <div className="p-3.5 flex items-center gap-3">
+              {product.sellerAvatar ? (
+                <img
+                  src={product.sellerAvatar}
+                  alt={product.sellerName}
+                  className="w-11 h-11 rounded-full object-cover border border-border/80 shrink-0"
+                />
+              ) : (
+                <div
+                  className="w-11 h-11 rounded-full flex items-center justify-center font-black text-sm border shrink-0"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 25%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  {sellerInitial}
                 </div>
-                <div className="flex flex-col min-w-0 leading-tight">
-                  <span className="text-sm font-black text-foreground truncate">
+              )}
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[14px] font-black text-foreground truncate leading-tight">
                     {product.sellerName}
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-primary mt-0.5 flex items-center gap-1">
+                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-text-muted shrink-0">
+                    Seller
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
                     {isShop ? (
                       <>
-                        <Store className="w-3 h-3 text-blue-400 shrink-0" />
-                        <span>VERIFIED SPORTS SHOP</span>
+                        <Store className="w-3 h-3 shrink-0" />
+                        <span>Verified Shop</span>
                       </>
                     ) : (
                       <>
-                        <ShieldCheck className="w-3 h-3 text-primary shrink-0" />
-                        <span>ATHLON VERIFIED PLAYER</span>
+                        <ShieldCheck className="w-3 h-3 shrink-0" />
+                        <span>Verified Player</span>
                       </>
                     )}
                   </span>
                 </div>
               </div>
-
-              <div className="flex items-center gap-1 text-[11px] text-foreground/60 shrink-0">
-                <MapPin className="w-3.5 h-3.5 text-foreground/40" />
-                <span>{product.location}</span>
-              </div>
             </div>
 
-            {/* Description */}
-            <div className="space-y-2">
-              <h2 className="text-xs font-black uppercase tracking-wider text-foreground/60">
-                Seller Description
+            {product.location && (
+              <div className="px-3.5 py-2 border-t border-border/60 bg-surface/50 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-foreground/80 min-w-0">
+                  <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span className="truncate">{product.location}</span>
+                </span>
+                <span className="text-[10.5px] font-medium text-text-muted shrink-0">
+                  {isShop ? 'Pro Storefront' : 'Community Seller'}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Description & Specs Card */}
+          <div className="rounded-2xl border border-border/80 bg-card p-4 space-y-4 shadow-xs">
+            <div className="space-y-1.5">
+              <h2 className="text-[11px] font-black uppercase tracking-wider text-text-muted">
+                Description
               </h2>
-              <p className="text-xs sm:text-sm text-foreground/80 leading-relaxed whitespace-pre-line">
-                {product.description}
+              <p className="text-[13px] text-foreground/85 leading-relaxed whitespace-pre-line">
+                {product.description || 'No additional description provided by the seller.'}
               </p>
             </div>
 
-            {/* Technical Attributes */}
             {product.attributes && Object.keys(product.attributes).length > 0 && (
-              <div className="space-y-2 pt-2 border-t border-white/5">
-                <h2 className="text-xs font-black uppercase tracking-wider text-foreground/60">
-                  Equipment Specifications
+              <div className="space-y-2 pt-3 border-t border-border/60">
+                <h2 className="text-[11px] font-black uppercase tracking-wider text-text-muted">
+                  Specifications
                 </h2>
                 <div className="grid grid-cols-2 gap-2">
                   {Object.entries(product.attributes).map(([key, value]) => (
                     <div
                       key={key}
-                      className="p-2.5 rounded-xl border border-white/5 bg-card/40 flex flex-col"
+                      className="p-2.5 rounded-xl bg-surface border border-border/70 flex flex-col"
                     >
-                      <span className="text-[10px] font-bold text-foreground/40 uppercase">{key}</span>
-                      <span className="text-xs font-bold text-foreground mt-0.5">{value}</span>
+                      <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider">
+                        {key}
+                      </span>
+                      <span className="text-xs font-bold text-foreground mt-0.5 truncate">
+                        {value}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
           </div>
-
-          {/* ─── Bottom Action Bar ─── */}
-          <div className="pt-4 border-t border-white/10 space-y-3">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleBuyNowClick}
-                className="flex-1 py-3 px-4 rounded-xl text-xs font-black bg-primary text-primary-foreground hover:opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg shadow-primary/20 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary, #22C55E)',
-                  color: 'var(--athlon-primary-foreground, #000)',
-                }}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Buy Now • ₹{product.price.toLocaleString('en-IN')}</span>
-              </button>
-
-              {product.negotiable && (
-                <button
-                  type="button"
-                  onClick={handleMakeOfferClick}
-                  className="py-3 px-4 rounded-xl text-xs font-black border border-white/20 hover:border-primary text-foreground hover:text-primary transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <DollarSign className="w-4 h-4" />
-                  <span>Make Offer</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={handleEnquireClick}
-                className="py-3 px-4 rounded-xl text-xs font-bold border border-white/10 hover:border-white/20 text-foreground/80 hover:text-foreground transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Ask Seller</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
 
       {/* ─── Buy / Instant Checkout Modal ─── */}
       {isBuyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-md rounded-3xl p-6 border bg-card space-y-4 max-h-[90vh] overflow-y-auto" style={{ borderColor: 'var(--athlon-border)' }}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-black text-foreground">Complete Purchase</h3>
-                <p className="text-xs text-foreground/60">{product.name}</p>
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsBuyModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-border/80 bg-card shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
+            <div className="px-4 sm:px-5 pt-3.5 pb-3 border-b border-border/70 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-black text-foreground leading-tight">Complete Purchase</h3>
+                <p className="text-[11px] text-text-muted truncate">{product.name}</p>
               </div>
-              <span className="text-sm font-black text-primary">₹{product.price.toLocaleString('en-IN')}</span>
+              <button
+                type="button"
+                onClick={() => setIsBuyModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 text-text-muted hover:text-foreground flex items-center justify-center shrink-0 cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
 
             {orderSuccess ? (
-              <div className="p-6 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-                <h4 className="text-base font-black text-foreground">Order Placed Successfully!</h4>
-                <p className="text-xs text-foreground/80 font-mono bg-black/40 py-1.5 px-3 rounded-lg inline-block">
+              <div className="p-6 text-center space-y-3">
+                <div
+                  className="w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 30%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <CheckCircle2 className="w-6 h-6" />
+                </div>
+                <h4 className="text-base font-black text-foreground">Order Placed!</h4>
+                <p className="text-xs font-mono font-bold text-foreground bg-surface border border-border/80 py-1.5 px-3 rounded-lg inline-block">
                   Order ID: {confirmedOrderNumber}
                 </p>
-                <p className="text-xs text-foreground/60">
-                  Seller has been notified to prepare and dispatch your gear via insured sports delivery.
+                <p className="text-xs text-text-muted">
+                  Seller has been notified to prepare and dispatch your gear.
                 </p>
                 <button
                   type="button"
@@ -445,108 +605,105 @@ export default function ProductDetailPage() {
                     setOrderSuccess(false);
                     router.push('/market/my');
                   }}
-                  className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black cursor-pointer"
+                  className="w-full h-10 rounded-xl bg-primary text-primary-foreground text-xs font-black cursor-pointer"
                 >
-                  View in My Market
+                  View in My Store
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmitPurchase} className="space-y-4">
-                {/* Cost breakdown */}
-                <div className="p-3.5 rounded-2xl bg-surface/60 border border-white/5 space-y-1.5 text-xs">
-                  <div className="flex justify-between text-foreground/70">
+              <form onSubmit={handleSubmitPurchase} className="p-4 sm:p-5 space-y-3.5 overflow-y-auto">
+                <div className="p-3.5 rounded-xl bg-surface border border-border/70 space-y-1.5 text-xs">
+                  <div className="flex justify-between text-text-muted">
                     <span>Gear Price</span>
-                    <span>₹{product.price.toLocaleString('en-IN')}</span>
+                    <span className="font-mono font-semibold text-foreground">
+                      ₹{product.price.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                  <div className="flex justify-between text-foreground/70">
+                  <div className="flex justify-between text-text-muted">
                     <span>Insured Sports Courier</span>
-                    <span>₹150</span>
+                    <span className="font-mono font-semibold text-foreground">₹150</span>
                   </div>
-                  <div className="flex justify-between font-black text-foreground pt-1.5 border-t border-white/10 text-sm">
-                    <span>Total Amount</span>
-                    <span className="text-primary">₹{(product.price + 150).toLocaleString('en-IN')}</span>
+                  <div className="flex justify-between font-black text-foreground pt-2 border-t border-border/70 text-sm">
+                    <span>Total</span>
+                    <span className="font-mono text-primary">
+                      ₹{(product.price + 150).toLocaleString('en-IN')}
+                    </span>
                   </div>
                 </div>
 
-                {/* Delivery Address */}
-                <div>
-                  <label className="text-xs font-bold text-foreground/70 block mb-1">Delivery Address *</label>
+                <div className="space-y-1">
+                  <label className="text-[11.5px] font-bold text-foreground/80 block">Delivery Address *</label>
                   <textarea
                     required
                     rows={2}
                     value={buyerAddress}
                     onChange={(e) => setBuyerAddress(e.target.value)}
                     placeholder="House/Apartment, Street, Landmark, City, Pincode"
-                    className="w-full p-3 rounded-xl border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-full p-3 rounded-xl border border-border/80 bg-surface text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60"
                   />
                 </div>
 
-                {/* Contact Phone */}
-                <div>
-                  <label className="text-xs font-bold text-foreground/70 block mb-1">Contact Phone *</label>
+                <div className="space-y-1">
+                  <label className="text-[11.5px] font-bold text-foreground/80 block">Contact Phone *</label>
                   <input
                     type="tel"
                     required
                     value={buyerPhone}
                     onChange={(e) => setBuyerPhone(e.target.value)}
                     placeholder="e.g. +91 98765 43210"
-                    className="w-full px-3 py-2.5 rounded-xl border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-full h-10 px-3 rounded-xl border border-border/80 bg-surface text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60"
                   />
                 </div>
 
-                {/* Payment method selection */}
-                <div>
-                  <label className="text-xs font-bold text-foreground/70 block mb-1">Payment Method</label>
+                <div className="space-y-1.5">
+                  <label className="text-[11.5px] font-bold text-foreground/80 block">Payment Method</label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('COMMUNITY_ESCROW')}
-                      className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
+                      className={`p-3 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
                         paymentMethod === 'COMMUNITY_ESCROW'
                           ? 'border-primary bg-primary/10'
-                          : 'border-white/10 bg-surface/40'
+                          : 'border-border/80 bg-surface'
                       }`}
                     >
                       <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                        Community Escrow
+                        <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+                        Escrow
                       </span>
-                      <span className="text-[10px] text-foreground/50">Funds held until delivered</span>
+                      <span className="text-[10px] text-text-muted">Held until delivered</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => setPaymentMethod('COD')}
-                      className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
+                      className={`p-3 rounded-xl border text-left flex flex-col gap-0.5 transition-all cursor-pointer ${
                         paymentMethod === 'COD'
                           ? 'border-primary bg-primary/10'
-                          : 'border-white/10 bg-surface/40'
+                          : 'border-border/80 bg-surface'
                       }`}
                     >
                       <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                        <Truck className="w-3.5 h-3.5 text-primary" />
+                        <Truck className="w-3.5 h-3.5 text-primary shrink-0" />
                         Cash on Delivery
                       </span>
-                      <span className="text-[10px] text-foreground/50">Pay upon gear arrival</span>
+                      <span className="text-[10px] text-text-muted">Pay on arrival</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-2 pt-2">
+                <div className="flex items-center gap-2 pt-1">
                   <button
                     type="button"
                     onClick={() => setIsBuyModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-bold text-foreground/70"
+                    className="h-10 px-4 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground/80 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={buying}
-                    className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-xs font-black flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                   >
                     {buying ? (
                       <>
@@ -554,7 +711,7 @@ export default function ProductDetailPage() {
                         <span>Processing...</span>
                       </>
                     ) : (
-                      <span>Confirm &amp; Place Order</span>
+                      <span>Confirm Order</span>
                     )}
                   </button>
                 </div>
@@ -566,23 +723,46 @@ export default function ProductDetailPage() {
 
       {/* ─── Make Offer Modal ─── */}
       {isOfferModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl p-6 border bg-card space-y-4" style={{ borderColor: 'var(--athlon-border)' }}>
-            <h3 className="text-base font-black text-foreground">Make an Offer</h3>
-            <p className="text-xs text-foreground/60">
-              Listed Price: <strong className="text-foreground">₹{product.price.toLocaleString('en-IN')}</strong>
-            </p>
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsOfferModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 border border-border/80 bg-card space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-foreground">Make an Offer</h3>
+                <p className="text-[11px] text-text-muted">
+                  Listed at <strong className="text-foreground font-mono">₹{product.price.toLocaleString('en-IN')}</strong>
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsOfferModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 text-text-muted flex items-center justify-center cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             {offerSuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-center space-y-1">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                <p className="text-xs font-bold text-white">Offer Submitted!</p>
-                <p className="text-[10px] text-white/70">The seller will be notified to review or counter.</p>
+              <div
+                className="p-4 rounded-2xl border text-center space-y-1.5"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 30%, transparent)',
+                }}
+              >
+                <CheckCircle2 className="w-7 h-7 text-primary mx-auto" />
+                <p className="text-xs font-black text-foreground">Offer Submitted!</p>
+                <p className="text-[11px] text-text-muted">The seller will review or counter your offer.</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmitOffer} className="space-y-4">
-                <div>
-                  <label className="text-xs font-bold text-foreground/70 block mb-1">Your Price (₹)</label>
+              <form onSubmit={handleSubmitOffer} className="space-y-3.5">
+                <div className="space-y-1">
+                  <label className="text-[11.5px] font-bold text-foreground/80 block">Your Offer (₹)</label>
                   <input
                     type="number"
                     required
@@ -590,9 +770,8 @@ export default function ProductDetailPage() {
                     max={product.price}
                     value={offeredAmount}
                     onChange={(e) => setOfferedAmount(e.target.value)}
-                    placeholder="Enter offer amount..."
-                    className="w-full px-4 py-3 rounded-xl border bg-surface text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    placeholder="Enter your price..."
+                    className="w-full h-11 px-3.5 rounded-xl border border-border/80 bg-surface text-sm font-mono font-bold text-foreground focus:outline-none focus:border-primary/60"
                   />
                 </div>
 
@@ -600,13 +779,13 @@ export default function ProductDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsOfferModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-bold text-foreground/70"
+                    className="h-10 px-4 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground/80 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black"
+                    className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-xs font-black cursor-pointer"
                   >
                     Send Offer
                   </button>
@@ -619,47 +798,115 @@ export default function ProductDetailPage() {
 
       {/* ─── Enquiry Modal ─── */}
       {isEnquiryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl p-6 border bg-card space-y-4" style={{ borderColor: 'var(--athlon-border)' }}>
-            <h3 className="text-base font-black text-foreground">Enquire about this gear</h3>
-            <p className="text-xs text-foreground/60">Direct question for {product.sellerName}</p>
+        <div
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsEnquiryModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-sm rounded-t-3xl sm:rounded-3xl p-5 border border-border/80 bg-card space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-base font-black text-foreground">Ask Seller</h3>
+                <p className="text-[11px] text-text-muted">Message {product.sellerName}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsEnquiryModalOpen(false)}
+                className="w-8 h-8 rounded-xl bg-surface border border-border/80 text-text-muted flex items-center justify-center cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
             {enquirySuccess ? (
-              <div className="p-4 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-center space-y-1">
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 mx-auto" />
-                <p className="text-xs font-bold text-white">Message Sent!</p>
-                <p className="text-[10px] text-white/70">The seller will respond via your notifications.</p>
+              <div
+                className="p-4 rounded-2xl border text-center space-y-1.5"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 30%, transparent)',
+                }}
+              >
+                <CheckCircle2 className="w-7 h-7 text-primary mx-auto" />
+                <p className="text-xs font-black text-foreground">Message Sent!</p>
+                <p className="text-[11px] text-text-muted">The seller will respond via your notifications.</p>
               </div>
             ) : (
-              <form onSubmit={handleSubmitEnquiry} className="space-y-4">
-                <div>
-                  <textarea
-                    required
-                    rows={3}
-                    value={enquiryMessage}
-                    onChange={(e) => setEnquiryMessage(e.target.value)}
-                    placeholder="Is this still available? Can we meet at the stadium court?"
-                    className="w-full p-3 rounded-xl border bg-surface text-xs focus:outline-none focus:ring-1 focus:ring-primary"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  />
-                </div>
+              <form onSubmit={handleSubmitEnquiry} className="space-y-3.5">
+                <textarea
+                  required
+                  rows={3}
+                  value={enquiryMessage}
+                  onChange={(e) => setEnquiryMessage(e.target.value)}
+                  placeholder="Is this still available? Can we meet at the court?"
+                  className="w-full p-3 rounded-xl border border-border/80 bg-surface text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60"
+                />
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setIsEnquiryModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-xl border border-white/10 text-xs font-bold text-foreground/70"
+                    className="h-10 px-4 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground/80 cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black"
+                    className="flex-1 h-10 rounded-xl bg-primary text-primary-foreground text-xs font-black cursor-pointer"
                   >
                     Send Message
                   </button>
                 </div>
               </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Fullscreen Image Lightbox (Light & Dark Theme Aware) */}
+      {isLightboxOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-background/95 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsLightboxOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setIsLightboxOpen(false)}
+            className="absolute top-4 right-4 z-20 w-10 h-10 rounded-xl bg-card border border-border/80 hover:border-primary/50 hover:text-primary text-foreground shadow-md flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close fullscreen view"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          <div className="relative w-full max-w-4xl h-[76dvh] flex items-center justify-center">
+            <img
+              src={gallery[activeImageIdx] || product.primaryImage}
+              alt={product.name}
+              className="max-w-full max-h-full w-auto h-auto object-contain rounded-2xl shadow-lg"
+            />
+
+            {gallery.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev === 0 ? gallery.length - 1 : prev - 1))}
+                  className="absolute left-1 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border/80 hover:border-primary/50 hover:text-primary text-foreground shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveImageIdx((prev) => (prev === gallery.length - 1 ? 0 : prev + 1))}
+                  className="absolute right-1 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-card border border-border/80 hover:border-primary/50 hover:text-primary text-foreground shadow-md flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
             )}
           </div>
         </div>

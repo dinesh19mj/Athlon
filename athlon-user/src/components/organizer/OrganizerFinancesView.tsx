@@ -814,353 +814,261 @@ export default function OrganizerFinancesView({ orgUuid, orgName }: OrganizerFin
       </div>
 
       {/* ========================================================================= */}
-      {/* 🖥️ DESKTOP VIEW (LUXURY SPORTS-TECH COMMAND CONSOLE)                       */}
+      {/* 🖥️ DESKTOP VIEW (REDESIGNED)                                              */}
       {/* ========================================================================= */}
-      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-24 space-y-8 animate-in fade-in duration-300">
-        {/* Executive Command Banner */}
-        <div
-          className="relative rounded-3xl border p-6 lg:p-8 overflow-hidden shadow-sm"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div>
-              {/* Badge & Breadcrumb */}
-              <div className="flex items-center gap-2.5 mb-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-                </span>
-                <span className="text-xs font-black uppercase tracking-wider text-primary">
-                  Tournament Operations Suite
-                </span>
-                <span className="text-foreground/30">•</span>
-                <span className="text-xs font-semibold text-foreground/50">
-                  Treasury &amp; Financial Ledger
-                </span>
-              </div>
-
-              <h1 className="text-2xl lg:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-                Tournament Financial Treasury
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 animate-in fade-in duration-300">
+        {/* Streamlined Header & 4 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1 max-w-2xl">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Tournament Financial Treasury
+                </h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
                   {filteredFinances.length} {filteredFinances.length === 1 ? 'Record' : 'Records'}
                 </span>
-              </h1>
-              <p className="text-sm text-foreground/60 mt-1.5 max-w-2xl">
-                Oversee tournament registration fees, sponsorship revenues, court rentals, umpire stipends, and prize allocations with real-time audit tracking.
+              </div>
+              <p className="text-xs text-text-muted leading-relaxed">
+                Track registration fees, sponsorships, court rentals, umpire stipends, and prize payouts in one ledger.
               </p>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="p-2.5 rounded-xl border text-foreground/70 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/10 active:scale-95 transition-all shadow-xs disabled:opacity-50"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-                title="Refresh Financial Ledger"
+            {canManage && (
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleOpenAdd('EXPENSE')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-semibold active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Cost</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleOpenAdd('INCOME')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <IndianRupee className="w-3.5 h-3.5" />
+                  <span>Log Revenue</span>
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* 4 Metric Pods */}
+          <div className="grid grid-cols-4 gap-3.5 pt-4 border-t border-border/70">
+            {/* 1. Net P&L */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-text-muted truncate">
+                    Net P&amp;L
+                  </span>
+                  <span
+                    className={`text-[9.5px] font-semibold px-1.5 py-0.5 rounded-md ${
+                      Number(summary?.netProfit || 0) >= 0
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {Number(summary?.netProfit || 0) >= 0 ? 'Surplus' : 'Deficit'}
+                  </span>
+                </div>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  ₹{Number(summary?.netProfit || 0).toLocaleString('en-IN')}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Net balance across events
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Wallet className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* 2. Total Revenue */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Total Revenue
+                </span>
+                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  +₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Entries, sponsors &amp; stalls
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <ArrowUpRight className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* 3. Total Costs */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Total Costs
+                </span>
+                <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tabular-nums">
+                  -₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Courts, prizes &amp; umpires
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                <ArrowDownRight className="w-4 h-4" />
+              </div>
+            </div>
+
+            {/* 4. Pending Settlements */}
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Pending Settlements
+                </span>
+                <div className="flex items-baseline gap-1.5 tabular-nums">
+                  <span className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
+                    +₹{Number(summary?.pendingReceivables || 0).toLocaleString('en-IN')}
+                  </span>
+                  <span className="text-xs text-text-muted">/</span>
+                  <span className="text-lg font-extrabold text-rose-600 dark:text-rose-400">
+                    -₹{Number(summary?.pendingPayables || 0).toLocaleString('en-IN')}
+                  </span>
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Receivables vs payables
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Clock className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── Unified Filter & Search Bar ─────────────────────────────── */}
+        <div className="flex items-center justify-between gap-3 p-2 rounded-2xl bg-card border border-border/80 shadow-xs">
+          {/* Type Filter Tabs */}
+          <div className="flex items-center gap-1">
+            {(['ALL', 'INCOME', 'EXPENSE'] as const).map((t) => {
+              const isSelected = typeFilter === t;
+              const label = t === 'ALL' ? 'All Records' : t === 'INCOME' ? 'Revenue (+)' : 'Costs (-)';
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTypeFilter(t)}
+                  className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer ${
+                    isSelected
+                      ? t === 'INCOME'
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold'
+                        : t === 'EXPENSE'
+                        ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 font-semibold'
+                        : 'bg-primary/12 text-primary font-semibold'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            {/* Tournament Selector */}
+            {tournaments.length > 0 && (
+              <select
+                value={selectedTournamentUuid}
+                onChange={(e) => setSelectedTournamentUuid(e.target.value)}
+                className="px-3 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground focus:outline-none focus:border-primary cursor-pointer"
               >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
+                <option value="ALL">All Tournaments</option>
+                {tournaments.map((t) => (
+                  <option key={t.tournamentUuid} value={t.tournamentUuid}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            )}
 
-              {canManage && (
-                <>
-                  <button
-                    onClick={() => handleOpenAdd('EXPENSE')}
-                    className="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500 hover:text-white text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-xs active:scale-95 transition-all"
-                  >
-                    <Plus className="w-4 h-4 stroke-[3]" />
-                    <span>Add Cost</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleOpenAdd('INCOME')}
-                    className="px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider bg-emerald-500 text-black shadow-md hover:opacity-95 active:scale-95 transition-all flex items-center gap-2"
-                  >
-                    <IndianRupee className="w-4 h-4 stroke-[3]" />
-                    <span>Log Revenue</span>
-                  </button>
-                </>
+            {/* Search Box */}
+            <div className="relative w-72 lg:w-80">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search description, sponsor, vendor, receipt..."
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface border border-border/80 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground p-0.5 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
               )}
             </div>
           </div>
         </div>
 
-        {/* ─── 4-Metric Executive Telemetry HUD ────────────────────────── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* 1. Net P&L */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-primary/40 transition-all group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Net Tournament P&amp;L
-              </span>
-              <span
-                className={`text-[9.5px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider border ${
-                  Number(summary?.netProfit || 0) >= 0
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                }`}
-              >
-                {Number(summary?.netProfit || 0) >= 0 ? 'Surplus' : 'Deficit'}
-              </span>
-            </div>
-            <div
-              className={`text-2xl font-black mt-2 font-mono tracking-tight ${
-                Number(summary?.netProfit || 0) >= 0
-                  ? 'text-primary'
-                  : 'text-rose-600 dark:text-rose-400'
-              }`}
-            >
-              ₹{Number(summary?.netProfit || 0).toLocaleString('en-IN')}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <Wallet className="w-3.5 h-3.5 text-primary" />
-              <span>Overall net balance across events</span>
-            </div>
-          </div>
-
-          {/* 2. Total Inflow / Revenue */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-emerald-500/40 transition-all group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Total Revenue
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                <ArrowUpRight className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2 font-mono tracking-tight">
-              +₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Entry fees, sponsorships &amp; stalls</span>
-            </div>
-          </div>
-
-          {/* 3. Total Outflow / Costs */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-rose-500/40 transition-all group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                Total Costs
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                <ArrowDownRight className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-2 font-mono tracking-tight">
-              -₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <Tag className="w-3.5 h-3.5 text-rose-500" />
-              <span>Court rent, prizes, umpires &amp; gear</span>
-            </div>
-          </div>
-
-          {/* 4. Pending Settlements */}
-          <div
-            className="rounded-2xl border p-5 relative overflow-hidden shadow-xs hover:border-amber-500/40 transition-all group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-foreground/50">
-                Pending Settlements
-              </span>
-              <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2 font-mono mt-2">
-              <span className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                +₹{Number(summary?.pendingReceivables || 0).toLocaleString('en-IN')}
-              </span>
-              <span className="text-xs text-foreground/30">/</span>
-              <span className="text-lg font-black text-rose-600 dark:text-rose-400">
-                -₹{Number(summary?.pendingPayables || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-medium text-foreground/50">
-              <span>Uncollected entries vs pending payables</span>
-            </div>
-          </div>
-        </div>
-
-        {/* ─── Search & Filter Command Deck ────────────────────────────── */}
-        <div
-          className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-4 rounded-2xl border shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search description, sponsor, vendor, receipt..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border text-xs font-medium focus:outline-none focus:border-primary transition-all placeholder:text-foreground/40 shadow-2xs"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border-subtle)',
-                color: 'var(--athlon-text)',
-              }}
-            />
-            {searchTerm && (
-              <button
-                onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-1 text-xs"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            {/* Tournament Selector */}
-            {tournaments.length > 0 && (
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-foreground/50">Event:</span>
-                <select
-                  value={selectedTournamentUuid}
-                  onChange={(e) => setSelectedTournamentUuid(e.target.value)}
-                  className="px-3 py-2 rounded-xl border text-xs font-bold transition-all focus:outline-none focus:border-primary cursor-pointer shadow-2xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border-subtle)',
-                    color: 'var(--athlon-text)',
-                  }}
-                >
-                  <option value="ALL">All Tournaments</option>
-                  {tournaments.map((t) => (
-                    <option key={t.tournamentUuid} value={t.tournamentUuid}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {/* Type Filter Tabs */}
-            <div
-              className="flex items-center gap-1 p-1 rounded-xl border"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border-subtle)',
-              }}
-            >
-              {(['ALL', 'INCOME', 'EXPENSE'] as const).map((t) => {
-                const isSelected = typeFilter === t;
-                const label = t === 'ALL' ? 'All Records' : t === 'INCOME' ? 'Revenue (+)' : 'Costs (-)';
-                return (
-                  <button
-                    key={t}
-                    onClick={() => setTypeFilter(t)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
-                      isSelected
-                        ? t === 'INCOME'
-                          ? 'bg-emerald-500 text-black shadow-sm font-black'
-                          : t === 'EXPENSE'
-                          ? 'bg-rose-500 text-white shadow-sm font-black'
-                          : 'bg-primary text-primary-foreground shadow-sm font-black'
-                        : 'text-foreground/60 hover:text-foreground'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
         {/* ─── Desktop Financial Ledger Data Table ─────────────────────── */}
-        <div
-          className="rounded-2xl border shadow-xs overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        <div className="rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden">
           {loading ? (
             <div className="py-24 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto" />
-              <p className="text-xs font-bold uppercase tracking-widest text-foreground/40">
-                Loading Tournament Ledger &amp; Cashflow...
+              <RefreshCw className="w-7 h-7 text-primary animate-spin mx-auto" />
+              <p className="text-xs font-medium text-text-muted">
+                Loading financial ledger...
               </p>
             </div>
           ) : filteredFinances.length === 0 ? (
-            <div className="py-20 text-center flex flex-col items-center justify-center p-8">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-3">
+            <div className="py-16 px-8 text-center flex flex-col items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4">
                 <Receipt className="w-6 h-6" />
               </div>
-              <h4 className="text-base font-black text-foreground mb-1">No Financial Records Found</h4>
-              <p className="text-xs text-foreground/50 max-w-sm mb-4">
+              <h4 className="text-base font-bold text-foreground mb-1">No Financial Records Found</h4>
+              <p className="text-xs text-text-muted max-w-sm mb-5 leading-relaxed">
                 {searchTerm || selectedTournamentUuid !== 'ALL' || typeFilter !== 'ALL'
                   ? 'No transactions match your search query or filter selection.'
                   : 'Start tracking venue costs, umpire stipends, shuttle purchases, entry fee inflows, and brand deals.'}
               </p>
               {searchTerm || selectedTournamentUuid !== 'ALL' || typeFilter !== 'ALL' ? (
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchTerm('');
                     setSelectedTournamentUuid('ALL');
                     setTypeFilter('ALL');
                     setSelectedCategory('ALL');
                   }}
-                  className="px-4 py-2 border text-foreground text-xs font-bold rounded-xl transition-colors hover:border-primary"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
+                  className="px-4 py-2 rounded-xl bg-surface border border-border/80 text-foreground text-xs font-semibold hover:border-primary/40 transition-colors cursor-pointer"
                 >
-                  Reset All Filters
+                  Reset Filters
                 </button>
               ) : canManage ? (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <button
+                    type="button"
                     onClick={() => handleOpenAdd('EXPENSE')}
-                    className="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-black shadow-md"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition-colors cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5 inline mr-1" /> Add Cost
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Cost</span>
                   </button>
                   <button
+                    type="button"
                     onClick={() => handleOpenAdd('INCOME')}
-                    className="px-4 py-2 rounded-xl bg-emerald-500 text-black text-xs font-black shadow-md"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <IndianRupee className="w-3.5 h-3.5 inline mr-1" /> Log Revenue
+                    <IndianRupee className="w-3.5 h-3.5" />
+                    <span>Log Revenue</span>
                   </button>
                 </div>
               ) : null}

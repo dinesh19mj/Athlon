@@ -710,32 +710,34 @@ export default function VenueFacilitiesPage() {
       {/* 2. DESKTOP VIEW (hidden md:block) - ATHLETIC STADIUM ASSET COMMAND CENTER */}
       {/* ========================================================================= */}
       <div className="hidden md:block space-y-5">
-
-        {/* Desktop Header */}
-        <div className="flex items-center justify-between gap-4 pb-1">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
-              <span>Venue Infrastructure</span>
-              <span>/</span>
-              <span className="text-foreground">Courts &amp; Facilities</span>
+        {/* 1. Clean Top Header Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground truncate">
+                Facilities &amp; Courts
+              </h1>
+              {venue?.name && (
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-card border border-border/80 text-text-muted font-semibold">
+                  {venue.name}
+                </span>
+              )}
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground">
-              Courts &amp; Facilities
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Manage courts, sport mappings, amenities, operating hours, and court rules.
+            <p className="text-xs font-medium text-text-muted">
+              Manage courts, sport mappings, amenities, operating hours, and court rules
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <div className="p-1 rounded-xl bg-card border border-border/80 flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => setActiveSection('courts')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${activeSection === 'courts'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'courts'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>Courts ({metrics.total})</span>
@@ -743,10 +745,11 @@ export default function VenueFacilitiesPage() {
               <button
                 type="button"
                 onClick={() => setActiveSection('setup')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer ${activeSection === 'setup'
-                  ? 'bg-primary text-primary-foreground shadow-xs'
-                  : 'text-muted-foreground hover:text-foreground'
-                  }`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeSection === 'setup'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>Amenities, Hours &amp; Rules</span>
@@ -754,20 +757,12 @@ export default function VenueFacilitiesPage() {
             </div>
 
             <button
-              onClick={handleRefresh}
-              disabled={refreshing}
-              title="Refresh Facilities"
-              className="p-2.5 rounded-xl bg-card border border-border/80 hover:bg-surface active:scale-95 text-muted-foreground hover:text-foreground transition-all shadow-sm"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-            </button>
-
-            <button
+              type="button"
               onClick={openCreateModal}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              New Facility
+              <Plus className="w-4 h-4" />
+              <span>New Facility</span>
             </button>
           </div>
         </div>
@@ -778,99 +773,101 @@ export default function VenueFacilitiesPage() {
           </div>
         ) : (
           <>
-
-            {/* 4 Clean Stat Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
-              <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-primary/40 transition-all">
-                <div className="flex items-center justify-between text-muted-foreground mb-2">
-                  <span className="text-xs font-semibold">Facilities</span>
-                  <Building2 className="w-4 h-4 text-primary" />
+            {/* 2. Sleek Divided 4-Column Telemetry Strip */}
+            <div className="rounded-2xl border border-border/80 bg-card shadow-xs grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border/60 overflow-hidden">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-semibold text-text-muted">Facilities</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.total}</span>
+                    <span className="text-[11px] text-text-muted tabular-nums">/ {metrics.quotaMax} capacity</span>
+                  </div>
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-foreground">{metrics.total}</span>
-                  <span className="text-xs text-muted-foreground font-medium">/ {metrics.quotaMax} capacity</span>
-                </div>
-                <div className="mt-2.5 w-full bg-white/5 rounded-full h-1 overflow-hidden">
-                  <div
-                    className="bg-primary h-full rounded-full transition-all duration-500"
-                    style={{ width: `${Math.min(100, (metrics.total / metrics.quotaMax) * 100)}%` }}
-                  />
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Building2 className="w-4 h-4" />
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-blue-500/40 transition-all">
-                <div className="flex items-center justify-between text-muted-foreground mb-2">
-                  <span className="text-xs font-semibold">Sports Mapped</span>
-                  <Compass className="w-4 h-4 text-blue-400" />
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-semibold text-text-muted">Sports Mapped</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.sportsCount}</span>
+                    <span className="text-[11px] text-text-muted">
+                      {metrics.indoorCount} indoor · {metrics.outdoorCount} outdoor
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-blue-400">{metrics.sportsCount}</span>
-                  <span className="text-xs text-muted-foreground font-medium">sports</span>
-                </div>
-                <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground font-medium">
-                  <span>{metrics.indoorCount} Indoor</span>
-                  <span>•</span>
-                  <span>{metrics.outdoorCount} Outdoor</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-emerald-500/40 transition-all">
-                <div className="flex items-center justify-between text-muted-foreground mb-2">
-                  <span className="text-xs font-semibold">Avg Base Tariff</span>
-                  <IndianRupee className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-emerald-400">₹{metrics.avgRate}</span>
-                  <span className="text-xs text-muted-foreground font-medium">/ slot</span>
-                </div>
-                <div className="mt-2 text-[11px] text-muted-foreground font-mono">
-                  ₹{metrics.minRate} - ₹{metrics.maxRate} range
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Compass className="w-4 h-4" />
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-amber-500/40 transition-all">
-                <div className="flex items-center justify-between text-muted-foreground mb-2">
-                  <span className="text-xs font-semibold">Online Status</span>
-                  <CheckCircle2 className="w-4 h-4 text-amber-400" />
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-semibold text-text-muted">Avg Base Tariff</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-xl font-extrabold tabular-nums text-foreground">₹{metrics.avgRate}</span>
+                    <span className="text-[11px] text-text-muted tabular-nums">
+                      ₹{metrics.minRate}–₹{metrics.maxRate}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-2xl font-black text-amber-400">{metrics.bookingEnabledCount}</span>
-                  <span className="text-xs text-muted-foreground font-medium">of {metrics.total} bookable</span>
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <IndianRupee className="w-4 h-4" />
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Public booking active</span>
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-semibold text-text-muted">Online Status</div>
+                  <div className="flex items-baseline gap-1.5 mt-0.5">
+                    <span className="text-xl font-extrabold tabular-nums text-foreground">{metrics.bookingEnabledCount}</span>
+                    <span className="text-[11px] text-text-muted">of {metrics.total} bookable</span>
+                  </div>
+                </div>
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <CheckCircle2 className="w-4 h-4" />
                 </div>
               </div>
             </div>
 
-            {/* Filter Toolbar */}
-            <div className="p-3 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row items-center justify-between gap-3 shadow-sm">
-              {/* Left: Search Bar & Filters */}
-              <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                {/* Search Input */}
-                <div className="relative min-w-[220px] max-w-sm flex-1">
-                  <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+            {/* 3. Unified Filter Command Bar */}
+            <div className="p-3.5 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+              <div className="flex flex-wrap items-center gap-2.5 flex-1">
+                <div className="relative min-w-[200px] max-w-xs flex-1">
+                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search court, sport..."
-                    className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary transition-colors"
+                    className="w-full pl-9 pr-7 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground placeholder:text-text-muted/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground text-xs font-bold cursor-pointer"
                     >
                       ✕
                     </button>
                   )}
                 </div>
 
-                {/* Type Filter Pills */}
-                <div className="flex items-center gap-1 p-1 bg-background border border-border/80 rounded-xl">
+                <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
                   {[
                     { key: 'ALL', label: 'All' },
                     { key: 'COURT', label: 'Courts' },
@@ -880,34 +877,33 @@ export default function VenueFacilitiesPage() {
                   ].map((tab) => (
                     <button
                       key={tab.key}
+                      type="button"
                       onClick={() => setDesktopTypeFilter(tab.key)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${desktopTypeFilter === tab.key
-                        ? 'bg-primary text-black shadow-sm font-black'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
-                        }`}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                        desktopTypeFilter === tab.key
+                          ? 'bg-primary text-primary-foreground shadow-xs'
+                          : 'text-text-muted hover:text-foreground'
+                      }`}
                     >
                       {tab.label}
                     </button>
                   ))}
                 </div>
 
-                {/* Environment Filter */}
                 <select
                   value={desktopEnvironmentFilter}
                   onChange={(e) => setDesktopEnvironmentFilter(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
                 >
                   <option value="ALL">All Environments</option>
                   <option value="INDOOR">Indoor</option>
                   <option value="OUTDOOR">Outdoor</option>
                 </select>
 
-
-                {/* Surface Filter */}
                 <select
                   value={desktopSurfaceFilter}
                   onChange={(e) => setDesktopSurfaceFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-background border border-border/80 text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
                 >
                   <option value="ALL">All Surfaces</option>
                   <option value="SYNTHETIC">Synthetic Mat</option>
@@ -919,203 +915,207 @@ export default function VenueFacilitiesPage() {
                 </select>
               </div>
 
-              {/* Right: Results count and View Mode Switcher */}
-              <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-                <span className="text-xs font-mono text-muted-foreground">
-                  Showing <strong className="text-foreground">{filteredFacilities.length}</strong> of {facilities.length}
+              <div className="flex items-center gap-3 shrink-0 justify-between lg:justify-end">
+                <span className="text-xs text-text-muted font-medium tabular-nums">
+                  <strong className="text-foreground font-bold">{filteredFacilities.length}</strong> of {facilities.length}
                 </span>
 
-                <div className="flex items-center p-1 bg-background border border-border/80 rounded-xl">
+                <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
                   <button
+                    type="button"
                     onClick={() => setDesktopViewMode('grid')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'grid'
-                      ? 'bg-white/10 text-foreground font-black'
-                      : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    title="Cards Grid"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      desktopViewMode === 'grid'
+                        ? 'bg-card text-foreground shadow-xs border border-border/70'
+                        : 'text-text-muted hover:text-foreground border border-transparent'
+                    }`}
                   >
-                    <Layers className="w-3.5 h-3.5" /> Grid
+                    <Layers className="w-3.5 h-3.5" />
+                    <span>Grid</span>
                   </button>
                   <button
+                    type="button"
                     onClick={() => setDesktopViewMode('table')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${desktopViewMode === 'table'
-                      ? 'bg-white/10 text-foreground font-black'
-                      : 'text-muted-foreground hover:text-foreground'
-                      }`}
-                    title="Ledger Table"
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      desktopViewMode === 'table'
+                        ? 'bg-card text-foreground shadow-xs border border-border/70'
+                        : 'text-text-muted hover:text-foreground border border-transparent'
+                    }`}
                   >
-                    <SlidersHorizontal className="w-3.5 h-3.5" /> Ledger
+                    <SlidersHorizontal className="w-3.5 h-3.5" />
+                    <span>Table</span>
                   </button>
                 </div>
               </div>
             </div>
 
-            {/* Content Display: Grid vs Table */}
+            {/* 4. Content Display: Grid vs Table */}
             {loading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="h-64 rounded-3xl bg-card border border-border" />
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-60 rounded-2xl bg-card border border-border/70" />
                 ))}
               </div>
             ) : filteredFacilities.length === 0 ? (
-              <div className="p-16 text-center rounded-3xl bg-card border border-border/80 space-y-4 shadow-sm">
-                <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20">
-                  <Building2 className="w-8 h-8" />
+              <div className="p-14 text-center rounded-3xl bg-card border border-border/80 space-y-3 max-w-lg mx-auto">
+                <div
+                  className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center mx-auto"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Building2 className="w-6 h-6" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-base font-black text-foreground">No Facilities Found</h3>
-                  <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                  <h3 className="text-base font-bold text-foreground">No Facilities Found</h3>
+                  <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
                     {searchQuery || desktopTypeFilter !== 'ALL' || desktopEnvironmentFilter !== 'ALL' || desktopSurfaceFilter !== 'ALL'
-                      ? 'No courts or facilities match the active filter criteria. Clear search or reset filters.'
-                      : 'Get started by creating your first athletic court or turf unit.'}
+                      ? 'No courts or facilities match your active filter criteria.'
+                      : 'Get started by adding your first court or turf unit.'}
                   </p>
                 </div>
-                {(searchQuery || desktopTypeFilter !== 'ALL' || desktopEnvironmentFilter !== 'ALL' || desktopSurfaceFilter !== 'ALL') ? (
+                {searchQuery || desktopTypeFilter !== 'ALL' || desktopEnvironmentFilter !== 'ALL' || desktopSurfaceFilter !== 'ALL' ? (
                   <button
+                    type="button"
                     onClick={() => {
                       setSearchQuery('');
                       setDesktopTypeFilter('ALL');
                       setDesktopEnvironmentFilter('ALL');
                       setDesktopSurfaceFilter('ALL');
                     }}
-                    className="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-foreground hover:bg-white/20 transition-all"
+                    className="px-4 py-2 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 transition-all cursor-pointer"
                   >
-                    Reset All Filters
+                    Reset Filters
                   </button>
                 ) : (
                   <button
+                    type="button"
                     onClick={openCreateModal}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 shadow-lg shadow-primary/20"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 shadow-xs cursor-pointer"
                   >
-                    <Plus className="w-4 h-4 stroke-[2.5]" /> Add First Facility
+                    <Plus className="w-4 h-4" />
+                    <span>Add First Facility</span>
                   </button>
                 )}
               </div>
             ) : desktopViewMode === 'grid' ? (
-              /* ================= GRID VIEW ================= */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
                 {filteredFacilities.map((fac) => {
-                  const standardRate = fac.pricingRules?.find(p => p.pricingType === 'STANDARD')?.price;
-                  const primarySport = fac.sports?.[0]?.sportName || 'Sports';
-                  const emoji = getSportEmoji(primarySport);
+                  const standardRate = fac.pricingRules?.find((p) => p.pricingType === 'STANDARD')?.price;
 
                   return (
                     <div
                       key={fac.facilityId}
-                      className="group relative p-5 rounded-3xl bg-card border border-border/80 hover:border-primary/50 transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-xl space-y-4"
+                      className="p-5 rounded-2xl bg-card border border-border/80 hover:border-primary/40 transition-all flex flex-col justify-between gap-4 shadow-xs"
                     >
                       <div className="space-y-3.5">
-                        {/* Top Row: Type & Environment + Edit Button */}
+                        {/* Top Row */}
                         <div className="flex items-start justify-between gap-2">
-                          <div className="space-y-1">
+                          <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-base">{emoji}</span>
-                              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                              <span
+                                className="text-[10.5px] font-bold uppercase px-2 py-0.5 rounded-full text-primary border border-primary/20"
+                                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                              >
                                 {fac.facilityType}
                               </span>
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase flex items-center gap-1">
-                                {fac.indoorOutdoor === 'INDOOR' ? <Sun className="w-3 h-3 text-amber-400" /> : <Umbrella className="w-3 h-3 text-blue-400" />}
-                                {fac.indoorOutdoor}
+                              <span className="text-[11px] font-semibold text-text-muted inline-flex items-center gap-1">
+                                {fac.indoorOutdoor === 'INDOOR' ? (
+                                  <Sun className="w-3 h-3 text-primary" />
+                                ) : (
+                                  <Umbrella className="w-3 h-3 text-primary" />
+                                )}
+                                <span className="capitalize">{(fac.indoorOutdoor || 'Indoor').toLowerCase()}</span>
                               </span>
                             </div>
-
-                            <h3 className="text-lg font-black text-foreground group-hover:text-primary transition-colors line-clamp-1 pt-0.5">
-                              {fac.name}
-                            </h3>
+                            <h3 className="text-base font-extrabold text-foreground truncate pt-0.5">{fac.name}</h3>
                           </div>
 
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 shrink-0">
                             <button
+                              type="button"
                               onClick={() => setInspectedFacility(fac)}
-                              className="p-2 rounded-xl hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
+                              className="p-2 rounded-lg border border-border/70 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground transition-all cursor-pointer"
                               title="Inspect Details"
                             >
-                              <Eye className="w-4 h-4" />
+                              <Eye className="w-3.5 h-3.5" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => openEditModal(fac)}
-                              className="p-2 rounded-xl hover:bg-white/5 text-muted-foreground hover:text-primary transition-all"
+                              className="p-2 rounded-lg border border-border/70 bg-surface hover:border-primary/40 text-text-muted hover:text-primary transition-all cursor-pointer"
                               title="Edit Facility"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
 
-                        {/* Surface & Spec Pill */}
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-1 rounded-lg bg-background/80 border border-border/60 text-xs font-semibold text-foreground/80 flex items-center gap-1.5">
+                        {/* Surface & Status */}
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="px-2.5 py-0.5 rounded-full bg-surface border border-border/70 text-[11px] font-semibold text-foreground inline-flex items-center gap-1.5">
                             <Shield className="w-3 h-3 text-primary" />
-                            {getSurfaceLabel(fac.surfaceType)}
+                            <span>{getSurfaceLabel(fac.surfaceType)}</span>
                           </span>
-                          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-black flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                            Online Bookable
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[11px] font-bold inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            <span>Online Bookable</span>
                           </span>
                         </div>
 
-                        {/* Description */}
                         {fac.description && (
-                          <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-                            {fac.description}
-                          </p>
+                          <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">{fac.description}</p>
                         )}
 
-                        {/* Supported Sports Badges */}
-                        <div className="space-y-1.5">
-                          <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-                            Supported Sports
-                          </div>
+                        {/* Supported Sports */}
+                        {fac.sports && fac.sports.length > 0 && (
                           <div className="flex flex-wrap gap-1.5">
-                            {fac.sports?.map((s) => (
+                            {fac.sports.map((s) => (
                               <span
                                 key={s.id}
-                                className="px-2 py-0.5 rounded-md bg-white/5 border border-white/5 text-[10px] font-bold text-foreground/80 flex items-center gap-1"
+                                className="px-2.5 py-0.5 rounded-full bg-surface border border-border/70 text-[11px] font-semibold text-text-muted"
                               >
-                                <span>{getSportEmoji(s.sportName)}</span>
-                                <span>{s.sportName}</span>
+                                {s.sportName}
                               </span>
                             ))}
                           </div>
-                        </div>
+                        )}
                       </div>
 
-                      {/* Timing & Pricing Bento Box */}
+                      {/* Timing & Pricing Footer */}
                       <div className="space-y-3 pt-3 border-t border-border/60">
-                        <div className="grid grid-cols-2 gap-2 p-2.5 rounded-2xl bg-background/60 border border-border/60">
+                        <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface/60 border border-border/70">
                           <div>
-                            <div className="text-[10px] uppercase font-bold text-muted-foreground flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-primary" /> Slot Duration
+                            <div className="text-[10.5px] font-semibold text-text-muted flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-primary" />
+                              <span>Slot Duration</span>
                             </div>
-                            <div className="text-xs font-black text-foreground mt-0.5 font-mono">
-                              {fac.slotDurationMinutes} minutes
+                            <div className="text-xs font-extrabold text-foreground mt-0.5 tabular-nums">
+                              {fac.slotDurationMinutes} mins
                             </div>
                           </div>
 
                           <div className="text-right">
-                            <div className="text-[10px] uppercase font-bold text-muted-foreground">
-                              Standard Rate
-                            </div>
-                            <div className="text-xs font-black text-emerald-400 mt-0.5 font-mono">
+                            <div className="text-[10.5px] font-semibold text-text-muted">Standard Rate</div>
+                            <div className="text-xs font-extrabold text-primary mt-0.5 tabular-nums">
                               {standardRate ? `₹${standardRate} / slot` : 'Custom Rates'}
                             </div>
                           </div>
                         </div>
 
-                        {/* Quick Link Shortcuts */}
-                        <div className="flex items-center justify-between text-xs pt-1">
+                        <div className="flex items-center justify-between text-xs pt-0.5">
                           <Link
                             href={`/org/${orgId}/venue/calendar`}
-                            className="text-[11px] font-bold text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
+                            className="font-semibold text-text-muted hover:text-primary transition-colors inline-flex items-center gap-1"
                           >
-                            <CalendarDays className="w-3.5 h-3.5" /> View in Calendar
+                            <CalendarDays className="w-3.5 h-3.5" />
+                            <span>View Calendar</span>
                           </Link>
 
                           <Link
                             href={`/org/${orgId}/venue/pricing`}
-                            className="text-[11px] font-bold text-muted-foreground hover:text-amber-400 transition-colors flex items-center gap-1"
+                            className="font-bold text-primary hover:underline inline-flex items-center gap-1"
                           >
-                            <IndianRupee className="w-3.5 h-3.5" /> Configure Pricing
+                            <IndianRupee className="w-3.5 h-3.5" />
+                            <span>Configure Pricing</span>
                           </Link>
                         </div>
                       </div>
@@ -1124,122 +1124,86 @@ export default function VenueFacilitiesPage() {
                 })}
               </div>
             ) : (
-              /* ================= LEDGER TABLE VIEW ================= */
-              <div className="rounded-3xl bg-card border border-border/80 overflow-hidden shadow-sm">
+              <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
+                  <table className="w-full text-left border-collapse text-xs">
                     <thead>
-                      <tr className="border-b border-border/80 bg-background/50 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                        <th className="p-4">Facility Unit</th>
-                        <th className="p-4">Type & Environment</th>
-                        <th className="p-4">Surface Specification</th>
-                        <th className="p-4">Supported Sports</th>
-                        <th className="p-4 text-center">Slot Duration</th>
-                        <th className="p-4 text-right">Standard Rate</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4 text-right">Actions</th>
+                      <tr className="border-b border-border/80 bg-surface text-text-muted font-bold">
+                        <th className="px-4 py-3">Facility</th>
+                        <th className="px-4 py-3">Type</th>
+                        <th className="px-4 py-3">Surface</th>
+                        <th className="px-4 py-3">Sports</th>
+                        <th className="px-4 py-3">Duration</th>
+                        <th className="px-4 py-3 text-right">Rate</th>
+                        <th className="px-4 py-3">Status</th>
+                        <th className="px-4 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/50 text-xs">
+                    <tbody className="divide-y divide-border/60">
                       {filteredFacilities.map((fac) => {
-                        const standardRate = fac.pricingRules?.find(p => p.pricingType === 'STANDARD')?.price;
-                        const primarySport = fac.sports?.[0]?.sportName || 'Sports';
-                        const emoji = getSportEmoji(primarySport);
+                        const standardRate = fac.pricingRules?.find((p) => p.pricingType === 'STANDARD')?.price;
 
                         return (
-                          <tr key={fac.facilityId} className="hover:bg-white/[0.02] transition-colors group">
-                            {/* Unit Name */}
-                            <td className="p-4">
-                              <div className="flex items-center gap-3">
-                                <span className="text-xl">{emoji}</span>
-                                <div>
-                                  <div className="font-black text-foreground group-hover:text-primary transition-colors text-sm">
-                                    {fac.name}
-                                  </div>
-                                  <div className="text-[10px] font-mono text-muted-foreground">
-                                    ID: #{fac.facilityId}
-                                  </div>
-                                </div>
+                          <tr key={fac.facilityId} className="hover:bg-surface/40 transition-colors">
+                            <td className="px-4 py-3.5">
+                              <div className="font-bold text-foreground">{fac.name}</div>
+                              <div className="text-[11px] text-text-muted font-mono">#{fac.facilityId}</div>
+                            </td>
+                            <td className="px-4 py-3.5">
+                              <div className="font-semibold text-foreground">{fac.facilityType}</div>
+                              <div className="text-[11px] text-text-muted capitalize">
+                                {(fac.indoorOutdoor || 'Indoor').toLowerCase()}
                               </div>
                             </td>
-
-                            {/* Type & Environment */}
-                            <td className="p-4">
-                              <div className="space-y-1">
-                                <span className="inline-block px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-primary/10 text-primary border border-primary/20">
-                                  {fac.facilityType}
-                                </span>
-                                <div className="text-[11px] font-medium text-muted-foreground flex items-center gap-1">
-                                  {fac.indoorOutdoor === 'INDOOR' ? <Sun className="w-3 h-3 text-amber-400" /> : <Umbrella className="w-3 h-3 text-blue-400" />}
-                                  <span>{fac.indoorOutdoor}</span>
-                                </div>
-                              </div>
+                            <td className="px-4 py-3.5 font-medium text-foreground">
+                              {getSurfaceLabel(fac.surfaceType)}
                             </td>
-
-                            {/* Surface */}
-                            <td className="p-4 font-bold text-foreground/80">
-                              <div className="flex items-center gap-1.5">
-                                <Shield className="w-3.5 h-3.5 text-primary/70" />
-                                <span>{getSurfaceLabel(fac.surfaceType)}</span>
-                              </div>
-                            </td>
-
-                            {/* Sports */}
-                            <td className="p-4">
+                            <td className="px-4 py-3.5">
                               <div className="flex flex-wrap gap-1 max-w-xs">
                                 {fac.sports?.map((s) => (
                                   <span
                                     key={s.id}
-                                    className="px-1.5 py-0.2 rounded bg-white/5 border border-white/5 text-[10px] font-semibold text-foreground/80"
+                                    className="px-2 py-0.5 rounded-full bg-surface border border-border/70 text-[10.5px] font-semibold text-text-muted"
                                   >
                                     {s.sportName}
                                   </span>
                                 ))}
                               </div>
                             </td>
-
-                            {/* Slot Duration */}
-                            <td className="p-4 text-center font-mono font-bold text-foreground">
-                              {fac.slotDurationMinutes} min
+                            <td className="px-4 py-3.5 font-mono font-bold text-foreground whitespace-nowrap">
+                              {fac.slotDurationMinutes}m
                             </td>
-
-                            {/* Rate */}
-                            <td className="p-4 text-right">
-                              <div className="font-black font-mono text-emerald-400 text-sm">
-                                {standardRate ? `₹${standardRate}` : 'Custom'}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground">per session</div>
+                            <td className="px-4 py-3.5 text-right font-extrabold tabular-nums text-foreground whitespace-nowrap">
+                              {standardRate ? `₹${standardRate}` : 'Custom'}
                             </td>
-
-                            {/* Status */}
-                            <td className="p-4">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 inline-flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                Active
+                            <td className="px-4 py-3.5">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 inline-flex items-center gap-1.5">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                <span>Active</span>
                               </span>
                             </td>
-
-                            {/* Actions */}
-                            <td className="p-4 text-right">
+                            <td className="px-4 py-3.5 text-right">
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
+                                  type="button"
                                   onClick={() => setInspectedFacility(fac)}
                                   title="Inspect Facility"
-                                  className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-foreground/80 hover:text-foreground"
+                                  className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground cursor-pointer"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                 </button>
                                 <button
+                                  type="button"
                                   onClick={() => openEditModal(fac)}
                                   title="Edit Facility"
-                                  className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-primary"
+                                  className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-primary cursor-pointer"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
                                 </button>
                                 <Link
                                   href={`/org/${orgId}/venue/calendar`}
-                                  title="Open Calendar Matrix"
-                                  className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-muted-foreground hover:text-foreground"
+                                  title="Open Calendar"
+                                  className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground"
                                 >
                                   <CalendarDays className="w-3.5 h-3.5" />
                                 </Link>

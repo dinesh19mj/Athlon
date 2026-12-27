@@ -633,420 +633,344 @@ export default function NotificationsPage() {
 
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
-             - CLEAN TELEMETRY HUD + 3-COLUMN DISPATCH GRID (NO STICKY NAVBAR)
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block min-h-screen pb-24 bg-background">
-        {/* Ambient Desktop Hero Banner & Telemetry HUD */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Subtle Ambient Glows */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden md:block min-h-screen pb-20 bg-background text-foreground">
+        {/* 1. Desktop Compact Editorial Header + Search Console (Unified with Venues, Academies & Tournaments) */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+          </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-            {/* Header + Telemetry Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              {/* Left Title Area */}
-              <div className="space-y-2 max-w-xl">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href="/home"
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all shadow-xs active:scale-95 shrink-0 hover:bg-white/5 cursor-pointer text-foreground/80 hover:text-foreground mr-1"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                    title="Return to Athlete Workspace"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </Link>
-
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Athlete Dispatch &amp; Alert Center
-                  </div>
-
-                  <button
-                    onClick={handleManualRefresh}
-                    disabled={refreshing}
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all active:scale-95 cursor-pointer hover:bg-white/5"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                    title="Sync real-time dispatches"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
-                      style={{ color: 'var(--athlon-primary)' }}
-                    />
-                  </button>
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Bell className="w-3.5 h-3.5" />
+                  <span>Alerts &amp; Dispatches</span>
                 </div>
-
-                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight uppercase">
-                  Notifications &amp; Field Alerts
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Alerts &amp; <span className="text-primary">Notifications</span>
                 </h1>
-                <p className="text-sm text-foreground/60 leading-relaxed font-medium">
-                  Real-time match schedule adjustments, official umpiring calls, registration approvals, and tournament bulletins.
+                <p className="text-sm text-text-muted leading-relaxed">
+                  Match call-ups, registration approvals, official umpiring duties, and tournament bulletins.
                 </p>
               </div>
 
-              {/* Right: 4 Telemetry HUD Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                {/* Total Alerts */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-foreground/50">Total</span>
-                    <Bell className="w-4 h-4 text-primary" />
+              {/* 2 Compact Highlight Pills (Matching Venues, Academies & Tournaments) */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <CalendarClock className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Match Call-Ups</div>
+                    <div className="text-[10.5px] text-text-muted">Live court alerts</div>
                   </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{notifications.length}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Active dispatches</span>
                 </div>
-
-                {/* Priority / Action Required */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: urgentCount > 0 ? 'rgba(245, 158, 11, 0.4)' : 'var(--athlon-border)',
-                  }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Urgent</span>
-                    <AlertTriangle className="w-4 h-4 text-amber-400" />
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Shield className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Entry Status</div>
+                    <div className="text-[10.5px] text-text-muted">Approvals &amp; bulletins</div>
                   </div>
-                  <div className="text-2xl font-black font-mono text-amber-400">{urgentCount}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Action needed</span>
-                </div>
-
-                {/* Match Updates */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-sky-400">Matches</span>
-                    <CalendarClock className="w-4 h-4 text-sky-400" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{matchUpdateCount}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Court schedules</span>
-                </div>
-
-                {/* Registrations & Bulletins */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Entries</span>
-                    <Shield className="w-4 h-4 text-emerald-400" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{regCount + sysCount}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Passes &amp; bulletins</span>
                 </div>
               </div>
             </div>
 
-            {/* Interactive Controls Bar: Category Filter Tabs, Search & Mark All Read */}
-            <div className="pt-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-              {/* Category Filter Capsules */}
-              <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
-                {categories.map((cat) => {
-                  const count =
-                    cat === 'All'
-                      ? notifications.length
-                      : notifications.filter((n) => n.category === cat).length;
-                  const active = selectedFilter === cat;
-
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => setSelectedFilter(cat)}
-                      className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 border ${
-                        active
-                          ? 'bg-primary text-black border-primary shadow-sm shadow-primary/20 scale-[1.02]'
-                          : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
-                      }`}
-                      style={{
-                        backgroundColor: active ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                        borderColor: active ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                      }}
-                    >
-                      <span>{cat}</span>
-                      <span
-                        className="text-[10px] font-mono px-1.5 py-0.2 rounded-md font-bold"
-                        style={{
-                          backgroundColor: active ? 'rgba(0,0,0,0.2)' : 'var(--athlon-surface)',
-                          color: active ? '#000' : 'var(--athlon-text-muted)',
-                        }}
-                      >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Right Controls: Search & Mark All As Read */}
-              <div className="flex items-center gap-3 shrink-0">
-                {/* Search Bar */}
-                <div
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl border w-64 lg:w-72 shadow-xs transition-colors focus-within:border-primary/50"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
-                  <Search className="w-3.5 h-3.5 text-foreground/40 shrink-0" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search dispatches, courts..."
-                    className="bg-transparent text-xs text-foreground placeholder:text-foreground/40 focus:outline-none w-full"
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery('')}
-                      className="text-foreground/40 hover:text-foreground p-0.5 cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Mark All As Read Button */}
-                {unreadCount > 0 && (
+            {/* Unified Search Console */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search alerts, courts, tournaments, or bulletins..."
+                  className="w-full h-11 pl-10 pr-9 rounded-xl bg-transparent text-sm text-foreground placeholder:text-text-muted focus:outline-none"
+                />
+                {searchQuery && (
                   <button
-                    onClick={markAllAsRead}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer shadow-xs"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground transition-colors cursor-pointer"
                   >
-                    <CheckCheck className="w-4 h-4 text-primary" />
-                    <span>Mark All Read</span>
+                    <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={refreshing}
+                className="h-11 px-4 rounded-xl border border-border/80 bg-surface text-xs font-bold text-foreground/80 hover:border-primary/40 hover:text-foreground inline-flex items-center gap-2 transition-all shrink-0 cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-primary ${refreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+
+              {unreadCount > 0 && (
+                <button
+                  type="button"
+                  onClick={markAllAsRead}
+                  className="h-11 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-2 hover:brightness-110 transition-all shrink-0 cursor-pointer shadow-xs"
+                >
+                  <CheckCheck className="w-4 h-4" />
+                  <span>Mark all read</span>
+                </button>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Desktop Main Content Grid */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-8">
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div
-                  key={i}
-                  className="p-5 rounded-2xl border animate-pulse space-y-3"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
-                  <div className="flex justify-between">
-                    <div className="h-4 w-24 bg-foreground/10 rounded" />
-                    <div className="h-4 w-16 bg-foreground/10 rounded" />
-                  </div>
-                  <div className="h-5 w-3/4 bg-foreground/10 rounded" />
-                  <div className="h-10 bg-foreground/10 rounded-xl" />
-                </div>
-              ))}
-            </div>
-          ) : filteredNotifications.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredNotifications.map((notif) => {
-                const meta = getCategoryMeta(notif.category, notif.urgent);
-                const read = isRead(notif.id);
-                const IconComp = meta.icon;
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-6">
+          {/* 2. Clean Category Filter Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {categories.map((cat) => {
+                const count =
+                  cat === 'All'
+                    ? notifications.length
+                    : notifications.filter((n) => n.category === cat).length;
+                const active = selectedFilter === cat;
 
                 return (
-                  <div
-                    key={notif.id}
-                    className={`rounded-2xl border relative overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-all duration-200 group ${
-                      !read ? 'border-primary/40' : 'opacity-90 hover:opacity-100'
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedFilter(cat)}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 border shrink-0 ${
+                      active
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                     }`}
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: !read ? undefined : 'var(--athlon-border)',
-                    }}
                   >
-                    {/* Top Status Gradient Line */}
-                    <div className={`h-1 w-full ${meta.accentLine} absolute top-0 left-0 right-0`} />
-
-                    {/* Card Body */}
-                    <div className="p-5 space-y-3.5">
-                      {/* Top Meta Line: Category Badge + Relative Time */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${meta.badgeBg}`}
-                          >
-                            {notif.category}
-                          </span>
-
-                          {notif.urgent && !read && (
-                            <span className="px-2 py-0.5 rounded-full text-[9.5px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1 animate-pulse">
-                              <Flame className="w-2.5 h-2.5" />
-                              <span>Action</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1.5 text-xs text-foreground/50 font-mono">
-                          <Clock className="w-3 h-3 text-foreground/40" />
-                          <span>{notif.time}</span>
-                        </div>
-                      </div>
-
-                      {/* Title & Icon Header */}
-                      <div className="flex items-start gap-3 pt-1">
-                        <div
-                          className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border ${meta.bgColor} ${meta.borderColor}`}
-                        >
-                          <IconComp className={`w-5 h-5 ${meta.color}`} />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-sm font-black text-foreground tracking-tight leading-snug line-clamp-2">
-                            {notif.title}
-                          </h3>
-
-                          {/* Tournament or Court Pill */}
-                          {(notif.tournamentName || notif.court) && (
-                            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
-                              {notif.tournamentName && (
-                                <span className="inline-flex items-center gap-1 text-[10px] text-foreground/60 font-semibold truncate max-w-[200px]">
-                                  <Tag className="w-2.5 h-2.5 text-primary" />
-                                  <span className="truncate">{notif.tournamentName}</span>
-                                </span>
-                              )}
-                              {notif.court && (
-                                <span className="inline-flex items-center gap-1 text-[10px] text-foreground/60 font-semibold">
-                                  <MapPin className="w-2.5 h-2.5 text-emerald-500" />
-                                  <span>{notif.court}</span>
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Dispatch Message Text */}
-                      <p className="text-xs text-foreground/75 leading-relaxed font-medium">
-                        {notif.message}
-                      </p>
-                    </div>
-
-                    {/* Card Footer Action Bar */}
-                    <div
-                      className="px-5 py-3 border-t flex items-center justify-between text-xs font-bold"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
+                    <span>{cat}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums leading-none ${
+                        active
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-surface text-text-muted'
+                      }`}
                     >
-                      {notif.actionUrl ? (
-                        <Link
-                          href={notif.actionUrl}
-                          className="flex items-center gap-1.5 text-primary hover:underline transition-colors group-hover:translate-x-0.5 duration-150"
-                        >
-                          <span>{notif.actionLabel || 'View Details'}</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </Link>
-                      ) : (
-                        <span className="text-[11px] text-foreground/40 font-mono">System Notice</span>
-                      )}
-
-                      {!read ? (
-                        <button
-                          onClick={() => markAsRead(notif.id)}
-                          className="text-foreground/50 hover:text-foreground flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer"
-                          title="Mark as read"
-                        >
-                          <Check className="w-3.5 h-3.5 text-primary" />
-                          <span>Dismiss</span>
-                        </button>
-                      ) : (
-                        <span className="text-[10px] font-mono text-foreground/40 flex items-center gap-1">
-                          <Check className="w-3 h-3 text-foreground/30" />
-                          <span>Read</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                      {count}
+                    </span>
+                  </button>
                 );
               })}
             </div>
-          ) : (
-            /* Empty State */
-            <div
-              className="p-12 rounded-3xl border text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs space-y-4"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div
-                className="w-16 h-16 rounded-2xl flex items-center justify-center border"
-                style={{
-                  backgroundColor: 'var(--athlon-primary-soft)',
-                  borderColor: 'var(--athlon-border)',
-                  color: 'var(--athlon-primary)',
-                }}
-              >
-                <Bell className="w-8 h-8" />
-              </div>
 
-              <div className="space-y-1">
-                <h3 className="text-base font-black uppercase tracking-tight text-foreground">
-                  {searchQuery ? 'No Matching Dispatches' : "You're All Caught Up!"}
-                </h3>
-                <p className="text-xs text-foreground/60 max-w-xs leading-relaxed font-medium">
-                  {searchQuery
-                    ? `No notifications found matching "${searchQuery}". Try adjusting your keywords or clearing the filter.`
-                    : 'Zero active notifications right now. Match call-ups, schedule adjustments, and organizer bulletins will appear here automatically.'}
-                </p>
-              </div>
-
-              {searchQuery ? (
-                <button
-                  onClick={() => setSearchQuery('')}
-                  className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-primary text-black transition-all active:scale-95 cursor-pointer shadow-sm"
-                >
-                  Clear Search Filter
-                </button>
+            <div className="text-xs font-medium text-text-muted">
+              {unreadCount > 0 ? (
+                <span>
+                  <strong className="text-foreground font-bold tabular-nums">{unreadCount}</strong> unread
+                </span>
               ) : (
-                <div className="flex items-center gap-3 pt-2">
-                  <Link
-                    href="/tournaments"
-                    className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-primary text-black transition-all active:scale-95 flex items-center gap-1.5 shadow-sm"
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>Explore Tournaments</span>
-                  </Link>
-                  <Link
-                    href="/home/matches"
-                    className="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider border text-foreground/80 hover:text-foreground hover:bg-white/5 transition-all active:scale-95"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    View My Matches
-                  </Link>
-                </div>
+                <span>All caught up</span>
               )}
             </div>
-          )}
-        </main>
+          </div>
+
+          {/* 3. Main Notifications Feed */}
+          <main>
+            {loading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <div
+                    key={i}
+                    className="p-5 rounded-2xl border border-border/70 bg-card animate-pulse space-y-3"
+                  >
+                    <div className="flex justify-between">
+                      <div className="h-4 w-24 bg-surface rounded-full" />
+                      <div className="h-4 w-16 bg-surface rounded-full" />
+                    </div>
+                    <div className="h-5 w-3/4 bg-surface rounded-lg" />
+                    <div className="h-12 bg-surface rounded-xl" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredNotifications.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {filteredNotifications.map((notif) => {
+                  const meta = getCategoryMeta(notif.category, notif.urgent);
+                  const read = isRead(notif.id);
+                  const IconComp = meta.icon;
+
+                  return (
+                    <div
+                      key={notif.id}
+                      className={`rounded-2xl border bg-card flex flex-col justify-between shadow-xs hover:shadow-sm transition-all duration-200 group overflow-hidden ${
+                        !read
+                          ? notif.urgent
+                            ? 'border-error/35 hover:border-error/55'
+                            : 'border-primary/35 hover:border-primary/55'
+                          : 'border-border/75 opacity-85 hover:opacity-100 hover:border-border'
+                      }`}
+                    >
+                      {/* Card Body */}
+                      <div className="p-5 space-y-3.5">
+                        {/* Top Meta Line */}
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            {!read && (
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                  notif.urgent ? 'bg-error' : 'bg-primary'
+                                }`}
+                              />
+                            )}
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface border border-border/70 text-text-muted">
+                              {notif.category}
+                            </span>
+
+                            {notif.urgent && !read && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-error/10 text-error border border-error/25 inline-flex items-center gap-1">
+                                <Flame className="w-2.5 h-2.5" />
+                                <span>Action</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1 text-xs text-text-muted shrink-0">
+                            <Clock className="w-3 h-3" />
+                            <span>{notif.time}</span>
+                          </div>
+                        </div>
+
+                        {/* Title & Icon Header */}
+                        <div className="flex items-start gap-3">
+                          <div
+                            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                              notif.urgent ? 'bg-error/10 text-error' : 'text-primary'
+                            }`}
+                            style={notif.urgent ? undefined : { backgroundColor: 'var(--athlon-primary-soft)' }}
+                          >
+                            <IconComp className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="text-sm font-bold text-foreground leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                              {notif.title}
+                            </h3>
+
+                            {(notif.tournamentName || notif.court) && (
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                {notif.tournamentName && (
+                                  <span className="inline-flex items-center gap-1 text-[11px] text-text-muted font-medium truncate max-w-[190px]">
+                                    <Tag className="w-3 h-3 text-primary shrink-0" />
+                                    <span className="truncate">{notif.tournamentName}</span>
+                                  </span>
+                                )}
+                                {notif.court && (
+                                  <span className="inline-flex items-center gap-1 text-[11px] text-text-muted font-medium">
+                                    <MapPin className="w-3 h-3 text-primary shrink-0" />
+                                    <span>{notif.court}</span>
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Dispatch Message Text */}
+                        <p className="text-xs text-text-muted leading-relaxed">
+                          {notif.message}
+                        </p>
+                      </div>
+
+                      {/* Card Footer Action Bar */}
+                      <div className="px-5 py-3 border-t border-border/60 bg-surface/50 flex items-center justify-between text-xs font-semibold">
+                        {notif.actionUrl ? (
+                          <Link
+                            href={notif.actionUrl}
+                            className="inline-flex items-center gap-1 text-primary hover:underline transition-colors"
+                          >
+                            <span>{notif.actionLabel || 'View Details'}</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </Link>
+                        ) : (
+                          <span className="text-[11px] text-text-muted">System Notice</span>
+                        )}
+
+                        {!read ? (
+                          <button
+                            type="button"
+                            onClick={() => markAsRead(notif.id)}
+                            className="text-text-muted hover:text-foreground inline-flex items-center gap-1 text-[11px] font-semibold transition-colors cursor-pointer"
+                            title="Mark as read"
+                          >
+                            <Check className="w-3.5 h-3.5 text-primary" />
+                            <span>Mark read</span>
+                          </button>
+                        ) : (
+                          <span className="text-[11px] text-text-muted/70 inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" />
+                            <span>Read</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              /* Empty State */
+              <div className="p-14 rounded-3xl border border-border/80 bg-card text-center flex flex-col items-center justify-center max-w-lg mx-auto shadow-xs space-y-4">
+                <div
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center text-primary"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Bell className="w-7 h-7" />
+                </div>
+
+                <div className="space-y-1.5">
+                  <h3 className="text-lg font-bold text-foreground">
+                    {searchQuery ? 'No Matching Alerts' : "You're All Caught Up"}
+                  </h3>
+                  <p className="text-sm text-text-muted max-w-sm leading-relaxed">
+                    {searchQuery
+                      ? `No notifications found matching "${searchQuery}". Try adjusting your keywords or clearing the filter.`
+                      : 'Match call-ups, schedule adjustments, and organizer bulletins will appear here automatically.'}
+                  </p>
+                </div>
+
+                {searchQuery ? (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground transition-all hover:opacity-95 cursor-pointer shadow-xs"
+                  >
+                    Clear Search
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-3 pt-1">
+                    <Link
+                      href="/home/tournaments"
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground transition-all hover:opacity-95 inline-flex items-center gap-1.5 shadow-xs"
+                    >
+                      <Compass className="w-3.5 h-3.5" />
+                      <span>Explore Tournaments</span>
+                    </Link>
+                    <Link
+                      href="/home/matches"
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold border border-border/80 bg-surface text-foreground hover:border-primary/40 transition-all"
+                    >
+                      View My Matches
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
       </div>
 
       <style

@@ -369,7 +369,11 @@ export default function VenueSubscriptionPage() {
   }
 
   return (
-    <div className="min-h-screen space-y-8 p-4 md:p-8 max-w-7xl mx-auto pb-24 text-foreground">
+    <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto pb-24 text-foreground">
+      {/* ══════════════════════════════════════════════════════════════════════
+          1. MOBILE VIEW ONLY (< md) - 100% UNTOUCHED
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="block md:hidden space-y-8">
       {/* ── Top Header Strip ───────────────────────────────────────────────── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
         <div>
@@ -745,6 +749,335 @@ export default function VenueSubscriptionPage() {
             </div>
           );
         })}
+      </div>
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          2. DESKTOP VIEW ONLY (>= md) - CLEAN SUBSCRIPTION & QUOTA VIEW
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="hidden md:block space-y-6">
+        {/* 1. Clean Top Header Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+                Subscription &amp; Plans
+              </h1>
+              {entitlements && (
+                <span
+                  className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold text-primary border border-primary/20"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                  <span>{entitlements.planName}</span>
+                  <span className="opacity-70">· {entitlements.billingCycle}</span>
+                </span>
+              )}
+            </div>
+            <p className="text-xs font-medium text-text-muted">
+              Manage your facility quotas, commission rate, and venue capabilities
+            </p>
+          </div>
+
+          {/* Monthly / Annual Billing Toggle */}
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-card border border-border/80 shadow-xs shrink-0">
+            <button
+              type="button"
+              onClick={() => setBillingCycle('monthly')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                billingCycle === 'monthly'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('yearly')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                billingCycle === 'yearly'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              <span>Annual</span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold leading-none ${
+                  billingCycle === 'yearly' ? '' : 'bg-surface text-primary'
+                }`}
+                style={
+                  billingCycle === 'yearly'
+                    ? { backgroundColor: 'rgba(0, 0, 0, 0.22)', color: '#FFFFFF' }
+                    : undefined
+                }
+              >
+                Save 20%
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Pending Approval Notice */}
+        {entitlements?.pendingRequestStatus === 'PENDING' && (
+          <div className="p-4 rounded-2xl bg-warning/10 border border-warning/30 flex items-start gap-3">
+            <Clock className="w-5 h-5 text-warning shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm text-foreground">Upgrade Request Pending Approval</span>
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-warning/15 text-warning border border-warning/25">
+                  Pending
+                </span>
+              </div>
+              <p className="text-xs text-text-muted leading-relaxed">
+                Requested upgrade to <strong className="text-foreground">{entitlements.pendingPlanName || 'a new plan'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current plan remains active until approved.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* 2. Sculpted 4-Card Quota & Capacity Strip */}
+        {entitlements && (
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-text-muted">Facilities / Courts</span>
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Building2 className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                  {entitlements.usage?.FACILITIES_USED ?? 0}
+                </span>
+                <span className="text-xs text-text-muted tabular-nums">
+                  / {entitlements.limits?.MAX_FACILITIES ?? 1} max
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      ((entitlements.usage?.FACILITIES_USED ?? 0) /
+                        Math.max(entitlements.limits?.MAX_FACILITIES ?? 1, 1)) *
+                        100
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-text-muted">Staff Accounts</span>
+                <div
+                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
+                  <Users className="w-4 h-4" />
+                </div>
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                  {entitlements.usage?.STAFF_USED ?? 0}
+                </span>
+                <span className="text-xs text-text-muted tabular-nums">
+                  / {entitlements.limits?.MAX_STAFF ?? 1} max
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{
+                    width: `${Math.min(
+                      100,
+                      ((entitlements.usage?.STAFF_USED ?? 0) /
+                        Math.max(entitlements.limits?.MAX_STAFF ?? 1, 1)) *
+                        100
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[11px] font-semibold text-text-muted">Venues / Branches</div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                    {entitlements.usage?.VENUES_USED ?? 1}
+                  </span>
+                  <span className="text-xs text-text-muted tabular-nums">
+                    / {entitlements.limits?.MAX_VENUES ?? 1}
+                  </span>
+                </div>
+                <div className="text-[11px] text-text-muted truncate">Multi-branch on Business</div>
+              </div>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <MapPin className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[11px] font-semibold text-text-muted">App Commission</div>
+                <div className="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  {entitlements.marketplaceCommissionRate ?? 5.0}%
+                </div>
+                <div className="text-[11px] text-text-muted truncate">0% on direct walk-ins</div>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Percent className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 3. Plans Comparison Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          {plans.map((pkg) => {
+            const isCurrent = entitlements?.planCode === pkg.planCode;
+            const isPopular = pkg.planCode === 'VENUE_PRO';
+            const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
+
+            return (
+              <div
+                key={pkg.planCode}
+                className={`rounded-2xl border p-5 flex flex-col justify-between gap-5 transition-all shadow-xs bg-card ${
+                  isCurrent
+                    ? 'border-primary ring-1 ring-primary/30'
+                    : isPopular
+                    ? 'border-border/90 hover:border-primary/40'
+                    : 'border-border/80 hover:border-primary/35'
+                }`}
+              >
+                <div className="space-y-4">
+                  {/* Title + Badge */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-extrabold text-foreground truncate">{pkg.name}</h3>
+                      {isCurrent ? (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-[10px] font-bold shrink-0">
+                          Active
+                        </span>
+                      ) : isPopular ? (
+                        <span
+                          className="px-2 py-0.5 rounded-full text-primary border border-primary/20 text-[10px] font-bold shrink-0"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        >
+                          Popular
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-xs text-text-muted min-h-[36px] leading-relaxed">{pkg.description}</p>
+                  </div>
+
+                  {/* Price */}
+                  <div className="py-3 border-y border-border/60">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                        ₹{price?.toLocaleString('en-IN') ?? 0}
+                      </span>
+                      <span className="text-xs text-text-muted font-medium">
+                        / {billingCycle === 'monthly' ? 'mo' : 'yr'}
+                      </span>
+                    </div>
+                    {billingCycle === 'yearly' && price > 0 ? (
+                      <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5 tabular-nums">
+                        ₹{Math.round(price / 12).toLocaleString('en-IN')}/mo billed annually
+                      </div>
+                    ) : (
+                      <div className="text-[11px] text-text-muted mt-0.5">
+                        {price === 0 ? 'Free forever' : 'Billed monthly'}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Quotas Inset */}
+                  <div className="grid grid-cols-3 gap-1.5 p-2.5 rounded-xl bg-surface/60 border border-border/70 text-center">
+                    <div>
+                      <div className="text-[10px] text-text-muted font-semibold">Courts</div>
+                      <div className="text-sm font-extrabold tabular-nums text-foreground">
+                        {pkg.limits?.MAX_FACILITIES ?? 1}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-text-muted font-semibold">Staff</div>
+                      <div className="text-sm font-extrabold tabular-nums text-foreground">
+                        {pkg.limits?.MAX_STAFF ?? 1}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-text-muted font-semibold">Fee</div>
+                      <div className="text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                        {pkg.marketplaceCommissionRate ?? 5}%
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Feature Checklist */}
+                  <ul className="space-y-2 text-xs">
+                    {[
+                      { label: 'Real-time Visual Calendar', active: true },
+                      { label: 'Dynamic Peak / Off-Peak Pricing', active: pkg.features?.VENUE_DYNAMIC_PRICING },
+                      { label: 'Recurring Series & Conflict Check', active: pkg.features?.VENUE_RECURRING_BOOKINGS },
+                      { label: 'Player CRM & Visit Roster', active: pkg.features?.VENUE_ADVANCED_CRM },
+                      { label: 'Memberships & Hour Passes', active: pkg.features?.VENUE_MEMBERSHIPS },
+                      { label: 'POS & Equipment Rentals', active: pkg.features?.VENUE_POS },
+                      { label: 'Coupons & Loyalty', active: pkg.features?.VENUE_COUPONS },
+                      { label: 'Multi-Branch Management', active: pkg.features?.VENUE_MULTI_BRANCH },
+                    ].map((feat, i) => (
+                      <li
+                        key={i}
+                        className={`flex items-center gap-2 ${
+                          feat.active ? 'text-foreground font-medium' : 'text-text-muted/45 line-through'
+                        }`}
+                      >
+                        <Check
+                          className={`w-3.5 h-3.5 shrink-0 ${
+                            feat.active ? 'text-primary' : 'text-text-muted/35'
+                          }`}
+                        />
+                        <span className="truncate">{feat.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Action Button */}
+                <div>
+                  {isCurrent ? (
+                    <div className="w-full py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold text-xs text-center inline-flex items-center justify-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Current Plan</span>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPlanForUpgrade(pkg)}
+                      className={`w-full py-2.5 rounded-xl font-bold text-xs transition-all inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                        isPopular
+                          ? 'bg-primary text-primary-foreground hover:opacity-95 shadow-xs'
+                          : 'bg-surface border border-border/80 text-foreground hover:border-primary/40'
+                      }`}
+                    >
+                      <span>{pkg.monthlyPrice === 0 ? 'Switch to Free' : `Select ${pkg.name.replace('Venue ', '')}`}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* ── Upgrade Checkout Dialog ────────────────────────────────────────── */}

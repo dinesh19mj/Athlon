@@ -193,7 +193,9 @@ export default function CommunitySubscriptionHubPage() {
   const isProActive = activePlanCode === 'COMMUNITY_PRO';
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20">
+    <>
+    {/* ── MOBILE VIEW (UNTOUCHED) ── */}
+    <div className="block md:hidden min-h-screen bg-background text-foreground pb-20">
       {/* ── TOP NAV HEADER ─────────────────────────────────────────────────── */}
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -734,5 +736,437 @@ export default function CommunitySubscriptionHubPage() {
         </div>
       </div>
     </div>
+
+    {/* ── DESKTOP VIEW ── */}
+    <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+      {/* Alerts */}
+      {successMessage && (
+        <div className="px-4 py-3 rounded-xl bg-primary/10 border border-primary/25 text-primary flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{successMessage}</span>
+          </div>
+          <button onClick={() => setSuccessMessage(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="px-4 py-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 flex items-center justify-between text-xs font-semibold">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+          <button onClick={() => setErrorMessage(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      )}
+
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="px-4 py-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+          <Clock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-foreground">Upgrade Request Pending Admin Approval</span>
+              <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                Pending
+              </span>
+            </div>
+            <p className="text-xs text-text-muted">
+              Requested <strong className="text-foreground">{entitlements.pendingPlanName || 'Community Pro'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current plan remains active until approved.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Workspace Header & 3 Capacity KPI Pods */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Community Pass &amp; Plans
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                  isProActive
+                    ? 'bg-primary/12 text-primary'
+                    : 'bg-surface text-foreground border border-border/80'
+                }`}
+              >
+                {isProActive ? <Crown className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5 text-primary" />}
+                <span>{isProActive ? 'Community Pro Active' : 'Forever Free Tier'}</span>
+              </span>
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              {currentOrganization?.name || 'Community'} — Member roster capacity, pickup sessions, shared expense kitty, and live leaderboards.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-border/80">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('MONTHLY')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  billingCycle === 'MONTHLY'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('YEARLY')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                  billingCycle === 'YEARLY'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                <span>Annual</span>
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                    billingCycle === 'YEARLY'
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-primary/12 text-primary'
+                  }`}
+                >
+                  Save 17%
+                </span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadData()}
+              disabled={isLoading}
+              title="Refresh plan status"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border/80 text-xs font-semibold text-text-muted hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+          {/* Active Members Roster */}
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-text-muted">Active Members Roster</span>
+              <span className="text-xs font-semibold text-primary tabular-nums">{memberUsagePercent}% used</span>
+            </div>
+            <div className="flex items-baseline gap-1.5 tabular-nums">
+              <span className="text-2xl font-bold text-foreground">{currentMembers}</span>
+              <span className="text-xs text-text-muted">/ {maxMembers} members</span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+              <div
+                className="h-full bg-primary rounded-full transition-all duration-500"
+                style={{ width: `${Math.max(2, memberUsagePercent)}%` }}
+              />
+            </div>
+            <p className="text-[11px] text-text-muted">
+              {Math.max(0, maxMembers - currentMembers)} member slots remaining
+            </p>
+          </div>
+
+          {/* Coordinators & Admins */}
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Coordinators &amp; Admins</p>
+              <div className="flex items-baseline gap-1.5 tabular-nums mt-1">
+                <span className="text-2xl font-bold text-foreground">{currentCoordinators}</span>
+                <span className="text-xs text-text-muted">/ {maxCoordinators} logins</span>
+              </div>
+              <p className="text-[11px] text-text-muted mt-1.5">
+                {isProActive ? 'Pro includes 5 coordinator seats' : 'Free includes 2 coordinator seats'}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-surface border border-border/70 text-primary flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4" />
+            </div>
+          </div>
+
+          {/* Treasury & Leaderboards */}
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Treasury &amp; Leaderboards</p>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-xl font-bold text-foreground">
+                  {isProActive ? 'Unlocked' : 'Pro Features'}
+                </span>
+                <span
+                  className={`text-[10px] font-semibold uppercase px-2 py-0.5 rounded-md ${
+                    isProActive
+                      ? 'bg-primary/12 text-primary'
+                      : 'bg-surface border border-border/80 text-text-muted'
+                  }`}
+                >
+                  {isProActive ? 'Active' : 'Locked'}
+                </span>
+              </div>
+              <p className="text-[11px] text-text-muted mt-1.5">
+                {isProActive
+                  ? 'Expense kitty, match scoring & rankings enabled'
+                  : 'Upgrade to Pro (₹199/mo) for kitty & rankings'}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-surface border border-border/70 text-amber-500 flex items-center justify-center shrink-0">
+              <Trophy className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Plan Cards Comparison (Free vs Pro) */}
+      <div className="grid grid-cols-2 gap-6">
+        {/* Community Free */}
+        <div
+          className={`bg-card rounded-2xl p-6 shadow-xs flex flex-col justify-between border transition-colors ${
+            activePlanCode === 'COMMUNITY_FREE'
+              ? 'border-primary/40 ring-1 ring-primary/15'
+              : 'border-border/80 hover:border-border'
+          }`}
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface border border-border/80 text-text-muted">
+                  Forever Free
+                </span>
+                <h2 className="text-xl font-bold text-foreground mt-2.5">Community Free</h2>
+                <p className="text-xs text-text-muted mt-0.5">Social groups &amp; apartment societies</p>
+              </div>
+              {activePlanCode === 'COMMUNITY_FREE' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary shrink-0">
+                  <Check className="w-3.5 h-3.5" />
+                  Current Plan
+                </span>
+              )}
+            </div>
+
+            <div className="my-5 py-4 border-y border-border/70">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold text-foreground tabular-nums">₹0</span>
+                <span className="text-xs text-text-muted">/ forever free</span>
+              </div>
+              <p className="text-xs text-text-muted mt-1">
+                No credit card required · No expiry date
+              </p>
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-2.5">
+                  Included Entitlements
+                </p>
+                <ul className="space-y-2 text-xs text-foreground">
+                  {[
+                    'Up to 50 active members in community roster',
+                    '2 community coordinators & event leads',
+                    'Unlimited pickup sessions & game scheduling',
+                    'Real-time RSVP & interactive check-in tracking',
+                    'Community feed, pinned notices & photo gallery',
+                    'Interactive member polls & vote counters',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5">
+                      <Check className="w-4 h-4 text-primary shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="pt-2 border-t border-border/60">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-text-muted mb-2">
+                  Not Included in Free
+                </p>
+                <ul className="space-y-1.5 text-xs text-text-muted">
+                  {[
+                    'Shared expense kitty & treasury splitter',
+                    'Friendly match scoring & live leaderboard',
+                    'Automated WhatsApp event reminder broadcasts',
+                  ].map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 opacity-75">
+                      <Lock className="w-3.5 h-3.5 shrink-0" />
+                      <span className="line-through">{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleSubscribe('COMMUNITY_FREE')}
+            disabled={activePlanCode === 'COMMUNITY_FREE' || actionLoading !== null}
+            className={`w-full py-2.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2 ${
+              activePlanCode === 'COMMUNITY_FREE'
+                ? 'bg-surface border border-border/80 text-text-muted cursor-default'
+                : 'bg-surface hover:bg-surface-hover border border-border text-foreground cursor-pointer'
+            }`}
+          >
+            {actionLoading === 'COMMUNITY_FREE' ? (
+              <span className="w-4 h-4 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+            ) : activePlanCode === 'COMMUNITY_FREE' ? (
+              <span>Active Plan</span>
+            ) : (
+              <span>Switch to Free</span>
+            )}
+          </button>
+        </div>
+
+        {/* Community Pro */}
+        <div
+          className={`bg-card rounded-2xl p-6 shadow-xs flex flex-col justify-between border transition-colors ${
+            activePlanCode === 'COMMUNITY_PRO'
+              ? 'border-primary/60 ring-1 ring-primary/25'
+              : 'border-primary/40 hover:border-primary/60'
+          }`}
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary text-primary-foreground">
+                  <Crown className="w-3 h-3" />
+                  Most Popular
+                </span>
+                <h2 className="text-xl font-bold text-foreground mt-2.5">Community Pro</h2>
+                <p className="text-xs text-text-muted mt-0.5">Active sports clubs &amp; growing societies</p>
+              </div>
+              {activePlanCode === 'COMMUNITY_PRO' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary shrink-0">
+                  <Check className="w-3.5 h-3.5" />
+                  Current Plan
+                </span>
+              )}
+            </div>
+
+            <div className="my-5 py-4 border-y border-border/70">
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-3xl font-bold text-foreground tabular-nums">
+                  ₹{billingCycle === 'YEARLY' ? '1,990' : '199'}
+                </span>
+                <span className="text-xs text-text-muted">
+                  {billingCycle === 'YEARLY' ? '/ year' : '/ month'}
+                </span>
+              </div>
+              <p className={`text-xs mt-1 ${billingCycle === 'YEARLY' ? 'text-primary font-semibold' : 'text-text-muted'}`}>
+                {billingCycle === 'YEARLY'
+                  ? 'Save ₹398 / year (~17% off regular monthly pricing)'
+                  : 'Billed monthly · Flexible cancellation anytime'}
+              </p>
+            </div>
+
+            <div className="space-y-2.5 mb-6">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+                Everything in Free, plus:
+              </p>
+              <ul className="space-y-2 text-xs text-foreground">
+                {[
+                  'Up to 250 active members in community roster',
+                  '5 community coordinators & event leads',
+                  'Shared kitty & treasury splitter for court fees & shuttles',
+                  'Friendly match scoring & live season leaderboard',
+                  'Automated WhatsApp event reminder broadcasts',
+                  'Member attendance history & activity analytics',
+                  'CSV / Excel member & treasury roster export',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-2.5">
+                    <Check className="w-4 h-4 text-primary shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleSubscribe('COMMUNITY_PRO')}
+            disabled={actionLoading !== null}
+            className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          >
+            {actionLoading === 'COMMUNITY_PRO' ? (
+              <span className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+            ) : activePlanCode === 'COMMUNITY_PRO' ? (
+              <span>Renew / Extend Community Pro</span>
+            ) : (
+              <>
+                <span>
+                  Upgrade to Community Pro · ₹{billingCycle === 'YEARLY' ? '1,990/yr' : '199/mo'}
+                </span>
+                <ChevronRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* FAQs */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-primary" />
+            <h3 className="text-base font-bold text-foreground">Frequently Asked Questions</h3>
+          </div>
+          <span className="text-xs text-text-muted">Plans, capacity &amp; shared treasury</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            {
+              question: 'Is Community Free really ₹0 forever?',
+              answer:
+                'Yes, Community Free is 100% free forever for up to 50 active members. Host unlimited pickup sessions, track RSVPs, post announcements, run polls, and share photos with no expiry date.',
+            },
+            {
+              question: 'When should we upgrade to Community Pro?',
+              answer:
+                'Upgrade when your group grows beyond 50 members (up to 250), or when you want shared kitty expense tracking, friendly match scoreboards, live leaderboards, and WhatsApp event reminders.',
+            },
+            {
+              question: 'How is the member capacity limit counted?',
+              answer:
+                'Only active members currently on your community roster count toward your limit. Inactive or removed members do not consume slots.',
+            },
+            {
+              question: 'How does the Shared Kitty & Expense Splitter work?',
+              answer:
+                'Coordinators log court charges, shuttlecocks, or refreshments into the community treasury. Athlon calculates per-member splits and tracks settlement status transparently.',
+            },
+            {
+              question: 'Can multiple coordinators manage sessions and posts?',
+              answer:
+                'Yes — Community Free includes 2 coordinator logins, while Community Pro supports up to 5 coordinators with session scheduling and attendance moderation permissions.',
+            },
+          ].map((faq, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div
+                key={faq.question}
+                onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                className="border border-border/70 rounded-xl p-4 bg-surface/50 hover:bg-surface/80 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center justify-between gap-3 text-xs font-semibold text-foreground">
+                  <span>{faq.question}</span>
+                  <span className="text-text-muted shrink-0">{isOpen ? '−' : '+'}</span>
+                </div>
+                {isOpen && (
+                  <p className="text-xs text-text-muted mt-2 leading-relaxed">{faq.answer}</p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+    </>
   );
 }

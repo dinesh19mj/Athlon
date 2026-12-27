@@ -501,140 +501,128 @@ export default function VenueBlocksPage() {
       {/* 2. DESKTOP VIEW (hidden md:block) - ATHLETIC CAPACITY COMMAND CENTER      */}
       {/* ========================================================================= */}
       <div className="hidden md:block space-y-5">
-
-        {/* Desktop Header */}
-        <div className="flex items-center justify-between gap-4 pb-1">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
-              <span>Venue Operations</span>
-              <span>/</span>
-              <span className="text-foreground">Court Blocks</span>
+        {/* 1. Clean Top Header Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground truncate">
+                Blocks &amp; Maintenance
+              </h1>
+              {venue?.name && (
+                <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-card border border-border/80 text-text-muted font-semibold">
+                  {venue.name}
+                </span>
+              )}
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground">
-              Court Blocks & Holds
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Manage facility maintenance windows, private events, and admin capacity holds.
+            <p className="text-xs font-medium text-text-muted">
+              Manage maintenance windows, private events, and court capacity holds
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
-              onClick={handleRefresh}
-              disabled={refreshing}
-              title="Refresh Blocks"
-              className="p-2.5 rounded-xl bg-card border border-border/80 hover:bg-white/5 active:scale-95 text-muted-foreground hover:text-foreground transition-all shadow-sm"
-            >
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-            </button>
-
-            <button
+              type="button"
               onClick={() => setIsMaintModalOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-background border border-border hover:bg-white/5 font-bold text-xs text-foreground transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-card border border-border/80 hover:border-primary/40 font-bold text-xs text-foreground transition-all cursor-pointer"
             >
-              <Wrench className="w-4 h-4 text-amber-400" /> Maintenance
+              <Wrench className="w-3.5 h-3.5 text-warning" />
+              <span>Maintenance</span>
             </button>
 
             <button
+              type="button"
               onClick={() => setIsBlockModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-bold text-xs hover:brightness-110 active:scale-95 transition-all shadow-md shadow-primary/20"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              New Block
+              <Plus className="w-4 h-4" />
+              <span>New Block</span>
             </button>
           </div>
         </div>
 
-        {/* 4 Clean Stat Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-rose-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Active Holds</span>
-              <Lock className="w-4 h-4 text-rose-400" />
+        {/* 2. Sculpted 4-Card Summary Strip */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[11px] font-semibold text-text-muted">Active Holds</div>
+              <div className="text-2xl font-extrabold tabular-nums text-foreground">{metrics.total}</div>
+              <div className="text-[11px] font-medium text-error truncate">{metrics.todayCount} active today</div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-foreground">{metrics.total}</span>
-              <span className="text-xs text-muted-foreground font-medium">holds</span>
-            </div>
-            <div className="mt-2 text-[11px] text-rose-400 font-semibold">
-              {metrics.todayCount} active today
+            <div className="w-10 h-10 rounded-xl bg-error/10 text-error flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-amber-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Blocked Hours</span>
-              <Clock className="w-4 h-4 text-amber-400" />
+          <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[11px] font-semibold text-text-muted">Blocked Hours</div>
+              <div className="text-2xl font-extrabold tabular-nums text-foreground">{metrics.totalBlockedHours}h</div>
+              <div className="text-[11px] text-text-muted truncate">
+                {metrics.affectedCourtsCount} {metrics.affectedCourtsCount === 1 ? 'court' : 'courts'} impacted
+              </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-amber-400">{metrics.totalBlockedHours}</span>
-              <span className="text-xs text-muted-foreground font-medium">hours</span>
-            </div>
-            <div className="mt-2 text-[11px] text-muted-foreground font-medium">
-              {metrics.affectedCourtsCount} courts impacted
-            </div>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-purple-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Categories</span>
-              <Sparkles className="w-4 h-4 text-purple-400" />
-            </div>
-            <div className="flex flex-wrap gap-1.5 items-center mt-1">
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                Admin: {metrics.ownerCount}
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                Events: {metrics.eventCount}
-              </span>
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Maint: {metrics.maintCount}
-              </span>
+            <div className="w-10 h-10 rounded-xl bg-warning/12 text-warning flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4" />
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-card border border-border/70 hover:border-emerald-500/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground mb-2">
-              <span className="text-xs font-semibold">Collision Guard</span>
-              <Shield className="w-4 h-4 text-emerald-400" />
+          <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+            <div className="space-y-1 min-w-0">
+              <div className="text-[11px] font-semibold text-text-muted">Categories</div>
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-foreground tabular-nums">
+                <span>Admin {metrics.ownerCount}</span>
+                <span className="text-text-muted">·</span>
+                <span>Events {metrics.eventCount}</span>
+                <span className="text-text-muted">·</span>
+                <span>Maint {metrics.maintCount}</span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-emerald-400">100%</span>
-              <span className="text-xs text-muted-foreground font-medium">conflict-free</span>
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-primary shrink-0"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Sparkles className="w-4 h-4" />
             </div>
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Real-time overlap blocking</span>
+          </div>
+
+          <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <div className="text-[11px] font-semibold text-text-muted">Collision Guard</div>
+              <div className="text-2xl font-extrabold text-foreground">Active</div>
+              <div className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 truncate">
+                Overlap protection on
+              </div>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <Shield className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        {/* Filter Toolbar */}
-        <div className="p-3 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row items-center justify-between gap-3 shadow-sm">
-          {/* Left: Search Bar & Filters */}
-          <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-            {/* Search Input */}
-            <div className="relative min-w-[200px] max-w-sm flex-1">
-              <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* 3. Unified Filter Command Bar */}
+        <div className="p-3.5 rounded-2xl bg-card border border-border/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2.5 flex-1">
+            <div className="relative min-w-[200px] max-w-xs flex-1">
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search reason, court..."
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-medium text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary transition-colors"
+                className="w-full pl-9 pr-7 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground placeholder:text-text-muted/70 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground text-xs font-bold cursor-pointer"
                 >
                   ✕
                 </button>
               )}
             </div>
 
-            {/* Type Filter Pills */}
-            <div className="flex items-center gap-1 p-1 bg-background border border-border/80 rounded-xl">
+            <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
               {[
                 { key: 'ALL', label: 'All' },
                 { key: 'OWNER_BLOCK', label: 'Admin' },
@@ -644,11 +632,12 @@ export default function VenueBlocksPage() {
               ].map((tab) => (
                 <button
                   key={tab.key}
+                  type="button"
                   onClick={() => setDesktopTypeFilter(tab.key)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                     desktopTypeFilter === tab.key
-                      ? 'bg-primary text-black shadow-sm font-black'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/5'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
                   }`}
                 >
                   {tab.label}
@@ -656,12 +645,11 @@ export default function VenueBlocksPage() {
               ))}
             </div>
 
-            {/* Facility Select */}
             {facilities.length > 0 && (
               <select
                 value={desktopFacilityFilter}
                 onChange={(e) => setDesktopFacilityFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
               >
                 <option value="ALL">All Courts</option>
                 {facilities.map((fac) => (
@@ -672,11 +660,10 @@ export default function VenueBlocksPage() {
               </select>
             )}
 
-            {/* Date Window Select */}
             <select
               value={desktopDateFilter}
               onChange={(e) => setDesktopDateFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl bg-background border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
+              className="px-3 py-1.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary cursor-pointer"
             >
               <option value="ALL">All Dates</option>
               <option value="TODAY">Today</option>
@@ -685,172 +672,164 @@ export default function VenueBlocksPage() {
             </select>
           </div>
 
-
-          {/* Right: Results count and View Mode Switcher */}
-          <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
-            <span className="text-xs font-mono text-muted-foreground">
-              Showing <strong className="text-foreground">{filteredBlocks.length}</strong> of {blocks.length}
+          <div className="flex items-center gap-3 shrink-0 justify-between lg:justify-end">
+            <span className="text-xs text-text-muted font-medium tabular-nums">
+              <strong className="text-foreground font-bold">{filteredBlocks.length}</strong> of {blocks.length}
             </span>
 
-            <div className="flex items-center p-1 bg-background border border-border/80 rounded-xl">
+            <div className="flex items-center gap-1 p-1 bg-surface border border-border/70 rounded-xl">
               <button
+                type="button"
                 onClick={() => setDesktopViewMode('cards')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   desktopViewMode === 'cards'
-                    ? 'bg-white/10 text-foreground font-black'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-card text-foreground shadow-xs border border-border/70'
+                    : 'text-text-muted hover:text-foreground border border-transparent'
                 }`}
-                title="Cards Grid"
               >
-                <Shield className="w-3.5 h-3.5" /> Grid
+                <Shield className="w-3.5 h-3.5" />
+                <span>Grid</span>
               </button>
               <button
+                type="button"
                 onClick={() => setDesktopViewMode('table')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                   desktopViewMode === 'table'
-                    ? 'bg-white/10 text-foreground font-black'
-                    : 'text-muted-foreground hover:text-foreground'
+                    ? 'bg-card text-foreground shadow-xs border border-border/70'
+                    : 'text-text-muted hover:text-foreground border border-transparent'
                 }`}
-                title="Ledger Table"
               >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Ledger
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Table</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Content Display: Cards vs Table */}
+        {/* 4. Content Display: Cards vs Table */}
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 animate-pulse">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="h-56 rounded-3xl bg-card border border-border" />
+              <div key={i} className="h-52 rounded-2xl bg-card border border-border/70" />
             ))}
           </div>
         ) : filteredBlocks.length === 0 ? (
-          <div className="p-16 text-center rounded-3xl bg-card border border-border/80 space-y-4 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto border border-primary/20">
-              <Shield className="w-8 h-8" />
+          <div className="p-14 text-center rounded-3xl bg-card border border-border/80 space-y-3 max-w-lg mx-auto">
+            <div
+              className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center mx-auto"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Shield className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-black text-foreground">No Active Capacity Holds Found</h3>
-              <p className="text-xs text-muted-foreground max-w-md mx-auto">
+              <h3 className="text-base font-bold text-foreground">No Active Holds Found</h3>
+              <p className="text-sm text-text-muted max-w-sm mx-auto leading-relaxed">
                 {searchQuery || desktopTypeFilter !== 'ALL' || desktopFacilityFilter !== 'ALL' || desktopDateFilter !== 'ALL'
-                  ? 'No blocks match the active filter criteria. Clear search or reset filters.'
-                  : 'All court inventory is open for booking. Schedule maintenance or an admin hold when needed.'}
+                  ? 'No blocks match your active filter criteria.'
+                  : 'All courts are open for booking. Schedule maintenance or an admin hold whenever needed.'}
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setIsBlockModalOpen(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 shadow-lg shadow-primary/20"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 shadow-xs cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[2.5]" /> Create Admin Block
+              <Plus className="w-4 h-4" />
+              <span>Create Admin Block</span>
             </button>
           </div>
         ) : desktopViewMode === 'cards' ? (
-          /* ================= CARDS GRID VIEW ================= */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {filteredBlocks.map((b) => {
               const meta = getBlockTypeMeta(b.blockType);
               const IconComp = meta.icon;
               const durationHours = getBlockDurationHours(b);
               const isToday = b.blockDate === new Date().toISOString().split('T')[0];
+              const format12h = (t?: string) => {
+                if (!t) return '';
+                const [hStr, mStr] = t.split(':');
+                const h = parseInt(hStr, 10);
+                if (isNaN(h)) return t.slice(0, 5);
+                return `${h % 12 || 12}:${(mStr || '00').slice(0, 2)} ${h >= 12 ? 'PM' : 'AM'}`;
+              };
 
               return (
                 <div
                   key={b.blockUuid}
-                  className="group relative p-6 rounded-3xl bg-card border border-border/80 hover:border-red-500/50 transition-all duration-300 flex flex-col justify-between shadow-sm hover:shadow-xl space-y-4"
+                  className="p-5 rounded-2xl bg-card border border-border/80 hover:border-error/40 transition-all flex flex-col justify-between gap-4 shadow-xs"
                 >
                   <div className="space-y-3.5">
-                    {/* Top Row: Type Pill + Facility + Release Button */}
                     <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
+                      <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${meta.badge}`}>
+                          <span
+                            className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase text-error bg-error/10 border border-error/25"
+                          >
                             <IconComp className="w-3 h-3" />
-                            {meta.label}
+                            <span>{meta.label}</span>
                           </span>
                           {isToday && (
-                            <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-black flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
-                              TODAY
+                            <span className="px-2 py-0.5 rounded-full bg-warning/12 text-warning border border-warning/25 text-[10px] font-bold">
+                              Today
                             </span>
                           )}
                         </div>
-
-                        <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors line-clamp-1 pt-0.5">
-                          {b.reason}
-                        </h3>
+                        <h3 className="text-sm font-extrabold text-foreground truncate pt-0.5">{b.reason}</h3>
                       </div>
 
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => setInspectedBlock(b)}
-                          className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground transition-all"
-                          title="Inspect Block"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDeleteBlock(b.blockUuid)}
-                          className="p-1.5 rounded-lg hover:bg-red-500/10 text-muted-foreground hover:text-red-400 transition-all"
-                          title="Release Block"
-                        >
-                          <Unlock className="w-4 h-4" />
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setInspectedBlock(b)}
+                        className="p-2 rounded-lg border border-border/70 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                        title="Inspect Block"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                      </button>
                     </div>
 
-                    {/* Facility Court Badge */}
-                    <div className="flex items-center gap-2 text-xs font-bold text-foreground/80">
-                      <Building2 className="w-4 h-4 text-primary" />
-                      <span>{b.facilityName || 'Court Unit'}</span>
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-text-muted">
+                      <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                      <span className="truncate">{b.facilityName || 'Court Unit'}</span>
                     </div>
 
-                    {/* Schedule Bento Box */}
-                    <div className="p-3.5 rounded-2xl bg-background/60 border border-border/60 space-y-2 text-xs">
+                    <div className="p-3 rounded-xl bg-surface/60 border border-border/70 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="text-muted-foreground flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-primary" /> Scheduled Date
+                        <span className="text-text-muted inline-flex items-center gap-1.5 font-medium">
+                          <Calendar className="w-3.5 h-3.5 text-primary" />
+                          <span>Date</span>
+                        </span>
+                        <span className="font-mono font-bold text-foreground">{b.blockDate}</span>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-border/60">
+                        <span className="text-text-muted inline-flex items-center gap-1.5 font-medium">
+                          <Clock className="w-3.5 h-3.5 text-primary" />
+                          <span>Time</span>
                         </span>
                         <span className="font-mono font-bold text-foreground">
-                          {b.blockDate}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-1 border-t border-border/50">
-                        <span className="text-muted-foreground flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-primary" /> Time Window
-                        </span>
-                        <div className="text-right">
-                          <span className="font-mono font-black text-foreground">
-                            {b.startTime?.slice(0, 5)} - {b.endTime?.slice(0, 5)}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground ml-1 font-mono">
+                          {format12h(b.startTime)} – {format12h(b.endTime)}
+                          <span className="text-[10.5px] text-text-muted font-sans font-medium ml-1">
                             ({durationHours}h)
                           </span>
-                        </div>
+                        </span>
                       </div>
                     </div>
 
-                    {/* Notes if present */}
                     {b.notes && (
-                      <p className="text-xs text-muted-foreground line-clamp-2 italic">
-                        "{b.notes}"
-                      </p>
+                      <p className="text-xs text-text-muted line-clamp-2 italic">&ldquo;{b.notes}&rdquo;</p>
                     )}
                   </div>
 
-                  {/* Card Actions Footer */}
-                  <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                    <span className="text-[11px] text-muted-foreground font-mono">
-                      Ref: #{b.blockUuid.slice(0, 8)}
-                    </span>
+                  <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2 text-xs">
+                    <span className="text-[11px] text-text-muted font-mono">#{b.blockUuid.slice(0, 8)}</span>
 
                     <button
+                      type="button"
                       onClick={() => handleDeleteBlock(b.blockUuid)}
-                      className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-[11px] font-bold transition-all flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-xl bg-error/10 hover:bg-error/15 text-error border border-error/25 text-xs font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Unlock className="w-3 h-3" /> Release Hold
+                      <Unlock className="w-3.5 h-3.5" />
+                      <span>Release Hold</span>
                     </button>
                   </div>
                 </div>
@@ -858,94 +837,74 @@ export default function VenueBlocksPage() {
             })}
           </div>
         ) : (
-          /* ================= LEDGER TABLE VIEW ================= */
-          <div className="rounded-3xl bg-card border border-border/80 overflow-hidden shadow-sm">
+          <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-border/80 bg-background/50 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-                    <th className="p-4">Hold Reason & Ref</th>
-                    <th className="p-4">Category</th>
-                    <th className="p-4">Facility Court</th>
-                    <th className="p-4">Scheduled Date</th>
-                    <th className="p-4">Time Window</th>
-                    <th className="p-4 text-center">Duration</th>
-                    <th className="p-4 text-right">Actions</th>
+                  <tr className="border-b border-border/80 bg-surface text-text-muted font-bold">
+                    <th className="px-4 py-3">Reason</th>
+                    <th className="px-4 py-3">Category</th>
+                    <th className="px-4 py-3">Court</th>
+                    <th className="px-4 py-3">Date</th>
+                    <th className="px-4 py-3">Time</th>
+                    <th className="px-4 py-3">Duration</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/50 text-xs">
+                <tbody className="divide-y divide-border/60">
                   {filteredBlocks.map((b) => {
                     const meta = getBlockTypeMeta(b.blockType);
-                    const IconComp = meta.icon;
                     const durationHours = getBlockDurationHours(b);
                     const isToday = b.blockDate === new Date().toISOString().split('T')[0];
+                    const format12h = (t?: string) => {
+                      if (!t) return '';
+                      const [hStr, mStr] = t.split(':');
+                      const h = parseInt(hStr, 10);
+                      if (isNaN(h)) return t.slice(0, 5);
+                      return `${h % 12 || 12}:${(mStr || '00').slice(0, 2)} ${h >= 12 ? 'PM' : 'AM'}`;
+                    };
 
                     return (
-                      <tr key={b.blockUuid} className="hover:bg-white/[0.02] transition-colors group">
-                        {/* Reason */}
-                        <td className="p-4">
-                          <div className="font-black text-foreground group-hover:text-primary transition-colors text-sm">
-                            {b.reason}
-                          </div>
-                          <div className="text-[10px] font-mono text-muted-foreground">
-                            #{b.blockUuid.slice(0, 8)}
-                          </div>
+                      <tr key={b.blockUuid} className="hover:bg-surface/40 transition-colors">
+                        <td className="px-4 py-3.5">
+                          <div className="font-bold text-foreground">{b.reason}</div>
+                          <div className="text-[11px] font-mono text-text-muted">#{b.blockUuid.slice(0, 8)}</div>
                         </td>
-
-                        {/* Category */}
-                        <td className="p-4">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${meta.badge}`}>
-                            <IconComp className="w-3 h-3" />
+                        <td className="px-4 py-3.5">
+                          <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase bg-error/10 text-error border border-error/25">
                             {meta.label}
                           </span>
                         </td>
-
-                        {/* Facility Court */}
-                        <td className="p-4 font-bold text-foreground/80">
-                          <div className="flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-primary/70" />
-                            <span>{b.facilityName || 'Court Unit'}</span>
-                          </div>
+                        <td className="px-4 py-3.5 font-semibold text-foreground">{b.facilityName || 'Court Unit'}</td>
+                        <td className="px-4 py-3.5 font-mono font-medium text-foreground whitespace-nowrap">
+                          <span>{b.blockDate}</span>
+                          {isToday && (
+                            <span className="ml-1.5 px-1.5 py-0.5 rounded bg-warning/15 text-warning text-[10px] font-sans font-bold">
+                              Today
+                            </span>
+                          )}
                         </td>
-
-                        {/* Date */}
-                        <td className="p-4 font-mono font-medium">
-                          <div className="flex items-center gap-1.5">
-                            <span>{b.blockDate}</span>
-                            {isToday && (
-                              <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                                TODAY
-                              </span>
-                            )}
-                          </div>
+                        <td className="px-4 py-3.5 font-mono font-bold text-foreground whitespace-nowrap">
+                          {format12h(b.startTime)} – {format12h(b.endTime)}
                         </td>
-
-                        {/* Time Window */}
-                        <td className="p-4 font-mono font-bold text-foreground">
-                          {b.startTime?.slice(0, 5)} - {b.endTime?.slice(0, 5)}
-                        </td>
-
-                        {/* Duration */}
-                        <td className="p-4 text-center font-mono text-muted-foreground">
-                          {durationHours} hrs
-                        </td>
-
-                        {/* Actions */}
-                        <td className="p-4 text-right">
+                        <td className="px-4 py-3.5 font-mono text-text-muted whitespace-nowrap">{durationHours}h</td>
+                        <td className="px-4 py-3.5 text-right">
                           <div className="flex items-center justify-end gap-1.5">
                             <button
+                              type="button"
                               onClick={() => setInspectedBlock(b)}
-                              className="p-1.5 rounded-lg border border-border/80 hover:bg-white/5 text-muted-foreground hover:text-foreground"
+                              className="p-1.5 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-text-muted hover:text-foreground cursor-pointer"
                               title="Inspect Details"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleDeleteBlock(b.blockUuid)}
-                              className="px-2.5 py-1 rounded-lg border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold text-xs transition-all flex items-center gap-1"
-                              title="Release Block"
+                              className="px-2.5 py-1.5 rounded-lg border border-error/25 bg-error/10 hover:bg-error/15 text-error font-bold text-xs transition-all inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <Unlock className="w-3 h-3" /> Release
+                              <Unlock className="w-3 h-3" />
+                              <span>Release</span>
                             </button>
                           </div>
                         </td>

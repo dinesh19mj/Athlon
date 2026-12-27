@@ -181,306 +181,296 @@ export default function ReferralsAndRewardsPage() {
     <div className="min-h-screen bg-background text-foreground pb-24 selection:bg-primary selection:text-black">
 
       {/* ========================================================================= */}
-      {/* 📱 MOBILE VIEW (< 640px) - STYLISH, APP-NATIVE REWARDS EXPERIENCE         */}
+      {/* 📱 MOBILE VIEW (< 640px) - COMPACT, THEME-DRIVEN REWARDS EXPERIENCE       */}
       {/* ========================================================================= */}
       <div className="block sm:hidden">
         {/* ── Mobile Top Sticky Bar ────────────────────────────────────────── */}
-        <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border/40 px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-40 bg-background/85 backdrop-blur-xl border-b border-border/60 px-3.5 py-2.5 flex items-center justify-between">
           <button
+            type="button"
             onClick={() => router.back()}
-            className="w-9 h-9 rounded-full bg-surface border border-foreground/10 flex items-center justify-center text-foreground/80 active:scale-95 transition-transform"
+            className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-foreground/80 active:scale-95 transition-transform cursor-pointer"
+            aria-label="Go back"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-1.5 font-black text-sm tracking-tight">
+          <div className="flex items-center gap-1.5 font-black text-sm tracking-tight text-foreground">
             <Gift className="w-4 h-4 text-primary" />
             <span>Athlon Rewards</span>
           </div>
 
-          <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary font-black text-xs shadow-xs">
-            <Coins className="w-3.5 h-3.5 animate-pulse" />
+          <div
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full border font-black font-mono text-xs text-primary"
+            style={{
+              backgroundColor: 'var(--athlon-primary-soft)',
+              borderColor: 'var(--athlon-primary)',
+            }}
+          >
+            <Coins className="w-3.5 h-3.5" />
             <span>{wallet?.balance ?? 0}</span>
           </div>
         </header>
 
         {/* ── Mobile Content Wrapper ──────────────────────────────────────── */}
-        <div className="px-4 py-4 space-y-5">
-
-          {/* ── 1. Athletic Digital Rewards Pass Card (Theme Responsive) ──── */}
-          <div
-            className="relative overflow-hidden rounded-3xl p-5 bg-card border shadow-sm space-y-4"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
-            {/* Subtle Brand Accent Glow */}
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-primary/5 rounded-full blur-xl pointer-events-none" />
-
-            {/* Card Top Row */}
-            <div className="relative z-10 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary font-black text-xs shadow-xs">
-                  ⚡
+        <div className="px-3.5 py-3 space-y-3">
+          {/* ── 1. Compact Wallet & Free Pass Card ────────────────────────── */}
+          <div className="relative overflow-hidden rounded-2xl p-3.5 bg-card border border-border/80 shadow-xs space-y-3">
+            {/* Balance + Status Row */}
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <div className="text-[9.5px] font-black uppercase tracking-wider text-text-muted">
+                  Available Credits
                 </div>
-                <div>
-                  <div className="text-[10px] font-black uppercase tracking-widest text-foreground/50">ATHLON USER</div>
-                  <div className="text-xs font-black text-foreground">Rewards</div>
+                <div className="flex items-baseline gap-1.5 mt-0.5">
+                  <span className="text-3xl font-black tracking-tight text-foreground font-mono leading-none tabular-nums">
+                    {wallet?.balance ?? 0}
+                  </span>
+                  <span className="text-xs font-black text-primary uppercase tracking-wider">
+                    PTS
+                  </span>
                 </div>
               </div>
-              <div className="px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 flex items-center gap-1.5 text-primary text-[10px] font-black tracking-wider uppercase">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                <span>Active</span>
-              </div>
+
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wider text-primary"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'var(--athlon-primary)',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                Active
+              </span>
             </div>
 
-            {/* Main Balance Display */}
-            <div className="relative z-10 pt-1">
-              <div className="text-[10px] font-black uppercase tracking-widest text-foreground/50">AVAILABLE CREDITS</div>
-              <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-4xl font-black tracking-tight text-foreground font-mono">
-                  {wallet?.balance ?? 0}
-                </span>
-                <span className="text-sm font-black text-primary uppercase tracking-wider">PTS</span>
-              </div>
-            </div>
-
-            {/* Organizer Goal Progress Bar */}
-            <div className="relative z-10 p-3 rounded-2xl bg-surface border border-foreground/10 space-y-2">
+            {/* Inline Organizer Free Pass Progress */}
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-foreground/80 font-bold flex items-center gap-1.5">
-                  <Trophy className="w-3.5 h-3.5 text-primary" />
+                <span className="text-foreground font-bold flex items-center gap-1.5">
+                  <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span>Organizer Free Pass</span>
                 </span>
-                <span className="font-mono font-black text-foreground">
-                  {wallet?.balance ?? 0}/{organizerSubCost} pts
+                <span className="font-mono font-black text-foreground tabular-nums">
+                  {wallet?.balance ?? 0}/{organizerSubCost}
+                  <span className="text-text-muted font-semibold ml-1">({progressPercent}%)</span>
                 </span>
               </div>
-              <div className="w-full h-2 rounded-full bg-foreground/10 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-surface border border-border/50 overflow-hidden">
                 <div
-                  className="h-full bg-primary rounded-full transition-all duration-700 shadow-xs"
+                  className="h-full bg-primary rounded-full transition-all duration-500"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
-              <div className="text-[9.5px] text-foreground/50 font-medium flex justify-between">
-                <span>{progressPercent}% unlocked</span>
-                <span>{Math.max(0, organizerSubCost - (wallet?.balance ?? 0))} pts left for free tier</span>
-              </div>
             </div>
 
-            {/* Quick Metrics Bar */}
-            <div className="relative z-10 grid grid-cols-3 gap-2 pt-2 border-t border-foreground/10">
-              <div className="text-center">
-                <span className="text-[9px] font-bold text-foreground/50 uppercase block">Total Earned</span>
-                <span className="text-xs font-black text-emerald-500">+{wallet?.totalEarned ?? 0}</span>
+            {/* Compact 3-Column Metrics Strip */}
+            <div className="grid grid-cols-3 divide-x divide-border/70 pt-2.5 border-t border-border/60 text-center">
+              <div>
+                <span className="text-[9px] font-bold text-text-muted uppercase block leading-none">
+                  Earned
+                </span>
+                <span className="text-xs font-black font-mono text-primary mt-1 block tabular-nums">
+                  +{wallet?.totalEarned ?? 0}
+                </span>
               </div>
-              <div className="text-center border-x border-foreground/10">
-                <span className="text-[9px] font-bold text-foreground/50 uppercase block">Redeemed</span>
-                <span className="text-xs font-black text-foreground/70">-{wallet?.totalSpent ?? 0}</span>
+              <div>
+                <span className="text-[9px] font-bold text-text-muted uppercase block leading-none">
+                  Redeemed
+                </span>
+                <span className="text-xs font-black font-mono text-foreground mt-1 block tabular-nums">
+                  -{wallet?.totalSpent ?? 0}
+                </span>
               </div>
-              <div className="text-center">
-                <span className="text-[9px] font-bold text-foreground/50 uppercase block">Invited</span>
-                <span className="text-xs font-black text-primary">{wallet?.totalReferralsCount ?? 0} Friends</span>
+              <div>
+                <span className="text-[9px] font-bold text-text-muted uppercase block leading-none">
+                  Invited
+                </span>
+                <span className="text-xs font-black font-mono text-foreground mt-1 block tabular-nums">
+                  {wallet?.totalReferralsCount ?? 0}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* ── 2. High-Converting Mobile Referral Voucher Card ────────────── */}
-          <div className="rounded-3xl p-4.5 bg-card border border-foreground/10 shadow-sm space-y-3.5">
-            <div className="flex items-start justify-between">
-              <div className="space-y-0.5">
-                <div className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider text-primary">
-                  <Sparkles className="w-3 h-3" />
-                  <span>Invite &amp; Earn Together</span>
-                </div>
-                <h2 className="text-base font-black text-foreground">Your Referral Code</h2>
+          {/* ── 2. Compact Referral Voucher Card ──────────────────────────── */}
+          <div className="rounded-2xl p-3.5 bg-card border border-border/80 shadow-xs space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-xs font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>Your Referral Code</span>
+                </h2>
               </div>
-              <div className="text-right">
-                <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-                  +{referrerBonus} Pts Each
-                </span>
-              </div>
+              <span
+                className="text-[10px] font-black px-2 py-0.5 rounded-full border text-primary shrink-0"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'var(--athlon-primary)',
+                }}
+              >
+                +{referrerBonus} Pts Each
+              </span>
             </div>
 
-            {/* Referral Code Ticket Box */}
-            <div className="relative p-3.5 rounded-2xl bg-surface border-2 border-dashed border-primary/30 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <span className="text-[9px] font-black uppercase tracking-wider text-foreground/40 block">Tap to copy code</span>
-                <span className="text-lg font-black text-foreground font-mono tracking-widest block truncate">
-                  {wallet?.referralCode || 'LOADING...'}
-                </span>
-              </div>
-
+            {/* Dashed Code Strip */}
+            <div className="px-3 py-2 rounded-xl bg-surface border border-dashed border-primary/45 flex items-center justify-between gap-2">
+              <span className="text-base font-black text-foreground font-mono tracking-widest truncate">
+                {wallet?.referralCode || 'LOADING...'}
+              </span>
               <button
+                type="button"
                 onClick={handleCopyCode}
-                className={`px-3.5 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all active:scale-95 ${copiedCode
-                  ? 'bg-emerald-500 text-black shadow-md'
-                  : 'bg-primary text-black hover:opacity-90'
-                  }`}
+                className="h-8 px-3 rounded-lg bg-primary text-primary-foreground text-[10.5px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all shrink-0 cursor-pointer"
               >
                 {copiedCode ? (
                   <>
                     <Check className="w-3.5 h-3.5" />
-                    <span>COPIED</span>
+                    <span>Copied</span>
                   </>
                 ) : (
                   <>
                     <Copy className="w-3.5 h-3.5" />
-                    <span>COPY</span>
+                    <span>Copy</span>
                   </>
                 )}
               </button>
             </div>
 
-            {/* One-Tap Share Grid */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
+            {/* One-Tap Share Buttons */}
+            <div className="grid grid-cols-2 gap-2">
               <button
+                type="button"
                 onClick={handleWhatsAppShare}
-                className="w-full py-2.5 px-3 rounded-2xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/30 text-[#25D366] font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-xs"
+                className="h-9 rounded-xl bg-surface hover:border-primary/50 border border-border/80 text-foreground font-bold text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
               >
-                <MessageCircle className="w-4 h-4 fill-current" />
+                <MessageCircle className="w-3.5 h-3.5 text-primary" />
                 <span>WhatsApp</span>
               </button>
 
               <button
+                type="button"
                 onClick={handleShare}
-                className="w-full py-2.5 px-3 rounded-2xl bg-primary text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-xs"
+                className="h-9 rounded-xl bg-primary text-primary-foreground font-black text-[11px] uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                style={{ boxShadow: '0 4px 12px var(--athlon-primary-glow)' }}
               >
-                <Share2 className="w-4 h-4" />
+                <Share2 className="w-3.5 h-3.5" />
                 <span>Share Link</span>
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-[10px] text-foreground/50 pt-1 px-1">
-              <span>🎁 Friend gets <strong>+{refereeBonus} pts</strong> signup bonus</span>
-              <button onClick={handleCopyLink} className="text-primary font-bold hover:underline">
+            <div className="flex items-center justify-between text-[10px] text-text-muted pt-0.5">
+              <span>
+                Friend gets <strong className="text-foreground">+{refereeBonus} pts</strong> on signup
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="text-primary font-bold hover:underline cursor-pointer"
+              >
                 {copiedLink ? 'Link Copied!' : 'Copy Link'}
               </button>
             </div>
           </div>
 
-          {/* ── 3. Mobile Segmented Tab Bar ───────────────────────────────── */}
-          <div className="grid grid-cols-4 p-1 bg-surface border border-foreground/10 rounded-2xl gap-1">
-            <button
-              onClick={() => setActiveTab('rules')}
-              className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex flex-col items-center gap-1 ${activeTab === 'rules'
-                ? 'bg-primary text-black shadow-xs font-black'
-                : 'text-foreground/60 hover:text-foreground'
-                }`}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Earn</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('referrals')}
-              className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex flex-col items-center gap-1 relative ${activeTab === 'referrals'
-                ? 'bg-primary text-black shadow-xs font-black'
-                : 'text-foreground/60 hover:text-foreground'
-                }`}
-            >
-              <Users className="w-3.5 h-3.5" />
-              <span>Invites</span>
-              {referrals.length > 0 && (
-                <span className="absolute top-1 right-2 w-2 h-2 rounded-full bg-emerald-400" />
-              )}
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex flex-col items-center gap-1 ${activeTab === 'history'
-                ? 'bg-primary text-black shadow-xs font-black'
-                : 'text-foreground/60 hover:text-foreground'
-                }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Ledger</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('apply')}
-              className={`py-2 px-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all flex flex-col items-center gap-1 ${activeTab === 'apply'
-                ? 'bg-primary text-black shadow-xs font-black'
-                : 'text-foreground/60 hover:text-foreground'
-                }`}
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Redeem</span>
-            </button>
+          {/* ── 3. Compact Segmented Tab Bar ──────────────────────────────── */}
+          <div className="grid grid-cols-4 p-1 bg-card border border-border/80 rounded-xl gap-1 shadow-xs">
+            {(
+              [
+                { id: 'rules', label: 'Earn', icon: Sparkles },
+                { id: 'referrals', label: 'Invites', icon: Users, badge: referrals.length > 0 },
+                { id: 'history', label: 'Ledger', icon: Clock },
+                { id: 'apply', label: 'Redeem', icon: Send },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative py-2 px-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-3 h-3 shrink-0" />
+                  <span>{tab.label}</span>
+                  {'badge' in tab && tab.badge && !isSelected && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* ── 4. Mobile Tab Content Panels ───────────────────────────────── */}
+          {/* ── 4. Mobile Tab Content Panels ──────────────────────────────── */}
 
           {/* TAB 1: HOW TO EARN */}
           {activeTab === 'rules' && (
-            <div className="space-y-3">
-              {/* Earning Card: Referrals */}
-              <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <Gift className="w-4 h-4" />
+            <div className="rounded-2xl bg-card border border-border/80 divide-y divide-border/60 shadow-xs overflow-hidden">
+              {[
+                {
+                  icon: Gift,
+                  title: 'Invite Athletes',
+                  desc: `Earn ${referrerBonus} pts when a friend signs up with your code.`,
+                  pts: `+${referrerBonus}`,
+                },
+                {
+                  icon: Trophy,
+                  title: 'Host Tournaments',
+                  desc: `Awarded ${organizerBonus} pts for concluding verified events.`,
+                  pts: `+${organizerBonus}`,
+                },
+                {
+                  icon: Award,
+                  title: 'Play & Compete',
+                  desc: `Earn ${playerBonus} pts for entering tournament draws.`,
+                  pts: `+${playerBonus}`,
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="p-3 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div
+                        className="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 text-primary"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-black text-foreground leading-tight">
+                          {item.title}
+                        </h4>
+                        <p className="text-[10.5px] text-text-muted mt-0.5 leading-snug">
+                          {item.desc}
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h4 className="text-xs font-black text-foreground">Invite Athletes</h4>
-                      <span className="text-[10px] text-foreground/50">Upon friend's signup</span>
-                    </div>
+                    <span
+                      className="text-[10.5px] font-black font-mono px-2 py-0.5 rounded-full border text-primary shrink-0"
+                      style={{
+                        backgroundColor: 'var(--athlon-primary-soft)',
+                        borderColor: 'var(--athlon-primary)',
+                      }}
+                    >
+                      {item.pts} Pts
+                    </span>
                   </div>
-                  <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    +{referrerBonus} Pts
-                  </span>
-                </div>
-                <p className="text-[11px] text-foreground/60 leading-relaxed">
-                  Earn {referrerBonus} credits directly into your wallet whenever someone registers using your code.
-                </p>
-              </div>
+                );
+              })}
 
-              {/* Earning Card: Tournament Conduction */}
-              <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                      <Trophy className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black text-foreground">Host Tournaments</h4>
-                      <span className="text-[10px] text-foreground/50">For verified organizers</span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    +{organizerBonus} Pts
-                  </span>
-                </div>
-                <p className="text-[11px] text-foreground/60 leading-relaxed">
-                  Get awarded {organizerBonus} credits for organizing, managing, and concluding tournaments.
-                </p>
-              </div>
-
-              {/* Earning Card: Tournament Participation */}
-              <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                      <Award className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-xs font-black text-foreground">Play &amp; Compete</h4>
-                      <span className="text-[10px] text-foreground/50">Match participation</span>
-                    </div>
-                  </div>
-                  <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    +{playerBonus} Pts
-                  </span>
-                </div>
-                <p className="text-[11px] text-foreground/60 leading-relaxed">
-                  Earn {playerBonus} credits for entering and competing in tournament draws.
-                </p>
-              </div>
-
-              {/* Mobile Subscription Perk Banner */}
-              <div className="p-4 rounded-2xl bg-gradient-to-r from-primary/10 via-surface to-card border border-primary/20 space-y-1.5">
-                <div className="flex items-center gap-1.5 text-primary text-xs font-black uppercase tracking-wider">
-                  <Zap className="w-3.5 h-3.5" />
-                  <span>Free Tournament Organizer Pass</span>
-                </div>
-                <p className="text-[11px] text-foreground/70 leading-relaxed">
-                  Reach <strong>{organizerSubCost} credits</strong> to activate the Tournament Organizer subscription and host tournaments without platform fees!
+              <div className="p-3 bg-surface/60 flex items-start gap-2">
+                <Zap className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
+                <p className="text-[11px] text-text-secondary leading-snug">
+                  Reach <strong className="text-foreground">{organizerSubCost} credits</strong> to unlock the{' '}
+                  <strong className="text-primary">Free Organizer Pass</strong> with zero platform fees.
                 </p>
               </div>
             </div>
@@ -488,47 +478,52 @@ export default function ReferralsAndRewardsPage() {
 
           {/* TAB 2: MY REFERRALS */}
           {activeTab === 'referrals' && (
-            <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-3">
-              <div className="flex items-center justify-between border-b border-foreground/5 pb-2">
-                <h3 className="text-xs font-black text-foreground uppercase tracking-wider">
+            <div className="rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-border/60 flex items-center justify-between">
+                <h3 className="text-[11px] font-black text-foreground uppercase tracking-wider">
                   Invited Friends ({referrals.length})
                 </h3>
-                <span className="text-[10px] font-bold text-foreground/50">Live status</span>
+                <span className="text-[10px] font-semibold text-text-muted">Live</span>
               </div>
 
               {referrals.length === 0 ? (
-                <div className="py-8 text-center space-y-2.5">
-                  <Users className="w-8 h-8 text-foreground/25 mx-auto" />
+                <div className="py-8 px-4 text-center space-y-2">
+                  <Users className="w-7 h-7 text-text-muted opacity-40 mx-auto" />
                   <div className="text-xs font-black text-foreground">No Invites Yet</div>
-                  <p className="text-[11px] text-foreground/50 max-w-xs mx-auto">
-                    Share your code with other sports enthusiasts and start stacking credits!
+                  <p className="text-[11px] text-text-muted max-w-xs mx-auto">
+                    Share your code with friends to start earning credits.
                   </p>
-                  <button
-                    onClick={handleShare}
-                    className="px-4 py-2 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 active:scale-95"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Share Invite</span>
-                  </button>
                 </div>
               ) : (
-                <div className="divide-y divide-foreground/5">
+                <div className="divide-y divide-border/60">
                   {referrals.map((ref) => (
-                    <div key={ref.referralUuid} className="py-2.5 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center text-primary font-black text-xs shrink-0">
-                          {ref.refereeName.charAt(0)}
+                    <div key={ref.referralUuid} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div
+                          className="w-8 h-8 rounded-xl border flex items-center justify-center text-primary font-black text-xs shrink-0"
+                          style={{
+                            backgroundColor: 'var(--athlon-primary-soft)',
+                            borderColor: 'var(--athlon-primary)',
+                          }}
+                        >
+                          {ref.refereeName?.charAt(0)?.toUpperCase() || 'U'}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-foreground truncate">{ref.refereeName}</div>
-                          <div className="text-[9.5px] text-foreground/50 truncate">
+                          <div className="text-xs font-bold text-foreground truncate">
+                            {ref.refereeName || 'Athlete'}
+                          </div>
+                          <div className="text-[10px] text-text-muted">
                             {new Date(ref.completedAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-black text-emerald-400">+{ref.creditsAwarded} Pts</span>
-                        <div className="text-[9px] font-bold text-foreground/40 uppercase">{ref.status}</div>
+                        <span className="text-xs font-black font-mono text-primary">
+                          +{ref.creditsAwarded} Pts
+                        </span>
+                        <div className="text-[9px] font-bold text-text-muted uppercase">
+                          {ref.status}
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -539,45 +534,60 @@ export default function ReferralsAndRewardsPage() {
 
           {/* TAB 3: LEDGER */}
           {activeTab === 'history' && (
-            <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-3">
-              <div className="flex items-center justify-between border-b border-foreground/5 pb-2">
-                <h3 className="text-xs font-black text-foreground uppercase tracking-wider">
+            <div className="rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden">
+              <div className="px-3.5 py-2.5 border-b border-border/60 flex items-center justify-between">
+                <h3 className="text-[11px] font-black text-foreground uppercase tracking-wider">
                   Transaction Ledger
                 </h3>
-                <span className="text-[10px] font-bold text-foreground/50">Audit log</span>
+                <span className="text-[10px] font-semibold text-text-muted">
+                  {transactions.length} entries
+                </span>
               </div>
 
               {transactions.length === 0 ? (
-                <div className="py-8 text-center space-y-2">
-                  <Clock className="w-8 h-8 text-foreground/25 mx-auto" />
-                  <div className="text-xs font-black text-foreground">No History</div>
-                  <p className="text-[11px] text-foreground/50">Transactions will be recorded here.</p>
+                <div className="py-8 px-4 text-center space-y-2">
+                  <Clock className="w-7 h-7 text-text-muted opacity-40 mx-auto" />
+                  <div className="text-xs font-black text-foreground">No Transactions Yet</div>
+                  <p className="text-[11px] text-text-muted">Your credit history will appear here.</p>
                 </div>
               ) : (
-                <div className="divide-y divide-foreground/5">
+                <div className="divide-y divide-border/60">
                   {transactions.map((tx) => {
                     const isCredit = tx.transactionType === 'CREDIT';
                     return (
-                      <div key={tx.transactionUuid} className="py-2.5 flex items-center justify-between gap-2">
+                      <div key={tx.transactionUuid} className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isCredit ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
-                              }`}
+                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isCredit ? 'bg-primary/12 text-primary' : 'bg-error/12 text-error'
+                            }`}
                           >
-                            {isCredit ? <ArrowDownLeft className="w-3.5 h-3.5" /> : <ArrowUpRight className="w-3.5 h-3.5" />}
+                            {isCredit ? (
+                              <ArrowDownLeft className="w-3.5 h-3.5" />
+                            ) : (
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            )}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-foreground truncate">{tx.description}</div>
-                            <div className="text-[9px] text-foreground/50">
+                            <div className="text-xs font-bold text-foreground truncate">
+                              {tx.description}
+                            </div>
+                            <div className="text-[10px] text-text-muted">
                               {new Date(tx.createdAt).toLocaleDateString()} · Bal: {tx.balanceAfter} pts
                             </div>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <span className={`text-xs font-black ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          <span
+                            className={`text-xs font-black font-mono ${
+                              isCredit ? 'text-primary' : 'text-error'
+                            }`}
+                          >
                             {isCredit ? `+${tx.amount}` : `-${tx.amount}`} pts
                           </span>
-                          <div className="text-[8.5px] font-bold text-foreground/40 uppercase">{tx.sourceType}</div>
+                          <div className="text-[9px] font-bold text-text-muted uppercase">
+                            {tx.sourceType}
+                          </div>
                         </div>
                       </div>
                     );
@@ -589,401 +599,376 @@ export default function ReferralsAndRewardsPage() {
 
           {/* TAB 4: REDEEM / APPLY CODE */}
           {activeTab === 'apply' && (
-            <div className="p-4 rounded-2xl bg-card border border-foreground/10 space-y-3.5">
-              <div className="space-y-0.5">
-                <h3 className="text-sm font-black text-foreground">Redeem Invite Code</h3>
-                <p className="text-[11px] text-foreground/60">
-                  Got a code from a friend? Enter it here to claim your <strong className="text-emerald-400 font-bold">+{refereeBonus} credits</strong> bonus.
+            <div className="p-3.5 rounded-2xl bg-card border border-border/80 shadow-xs space-y-3">
+              <div>
+                <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
+                  Redeem Invite Code
+                </h3>
+                <p className="text-[11px] text-text-muted mt-0.5">
+                  Enter a friend&apos;s code to claim <strong className="text-primary">+{refereeBonus} credits</strong>.
                 </p>
               </div>
 
               {applySuccess && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-primary/12 border border-primary/30 text-primary text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{applySuccess}</span>
                 </div>
               )}
 
               {applyError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold flex items-center gap-2">
+                <div className="p-2.5 rounded-xl bg-error/12 border border-error/30 text-error text-xs font-bold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{applyError}</span>
                 </div>
               )}
 
-              <form onSubmit={handleApplyReferral} className="space-y-3">
-                <div>
-                  <input
-                    type="text"
-                    placeholder="ENTER REFERRAL CODE"
-                    value={applyCode}
-                    onChange={(e) => setApplyCode(e.target.value.toUpperCase())}
-                    className="w-full px-3.5 py-3 rounded-xl border text-sm font-mono font-black tracking-widest uppercase focus:outline-none focus:border-primary transition-all bg-surface placeholder:text-foreground/30 text-center"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  />
-                </div>
+              <form onSubmit={handleApplyReferral} className="space-y-2.5">
+                <input
+                  type="text"
+                  placeholder="ENTER REFERRAL CODE"
+                  value={applyCode}
+                  onChange={(e) => setApplyCode(e.target.value.toUpperCase())}
+                  className="w-full h-11 px-3.5 rounded-xl border border-border bg-surface text-sm font-mono font-black tracking-widest uppercase text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-all text-center"
+                />
 
                 <button
                   type="submit"
                   disabled={isApplying || !applyCode.trim()}
-                  className="w-full py-3 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition-all flex items-center justify-center gap-2 active:scale-95"
+                  className="w-full h-10 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:brightness-110 disabled:opacity-45 transition-all flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                 >
-                  {isApplying ? (
-                    <span>Applying Code...</span>
-                  ) : (
-                    <>
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Claim +{refereeBonus} Welcome Bonus</span>
-                    </>
-                  )}
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{isApplying ? 'Applying…' : `Claim +${refereeBonus} Welcome Bonus`}</span>
                 </button>
               </form>
             </div>
           )}
-
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 💻 DESKTOP VIEW (sm: >= 640px) - COMPLETELY UNTOUCHED AND PRESERVED       */}
+      {/* 💻 DESKTOP VIEW (sm: >= 640px) - UNIFIED EDITORIAL REWARDS STUDIO         */}
       {/* ========================================================================= */}
       <div className="hidden sm:block">
-        {/* ── TOP HEADER BAR ── */}
-        <header className="border-b bg-card/85 backdrop-blur-md sticky top-0 z-30 shadow-xs" style={{ borderColor: 'var(--athlon-border)' }}>
-          <div className="max-w-5xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between gap-3">
-            <button
-              onClick={() => router.back()}
-              className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-foreground/75 hover:text-foreground hover:bg-foreground/5 transition-all py-2 px-3 rounded-xl border border-foreground/10"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
-            </button>
-
-            {/* Balance Pill */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-foreground/60">Current Balance:</span>
-              <div className="px-3 py-1.5 rounded-xl bg-primary/15 border border-primary/30 flex items-center gap-1.5 text-primary font-black text-xs shadow-xs">
-                <Coins className="w-3.5 h-3.5 animate-pulse" />
-                <span>{wallet?.balance ?? 0} Credits</span>
-              </div>
-            </div>
+        {/* ── 1. Full-Width Editorial Header ── */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
           </div>
-        </header>
 
-        {/* ── HERO BANNER ─────────────────────────────────────────────────── */}
-        <section className="border-b bg-card" style={{ borderColor: 'var(--athlon-border)' }}>
-          <div className="max-w-5xl mx-auto px-6 lg:px-8 py-10">
-            <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-primary/10 text-primary border border-primary/20">
-                <Gift className="w-3.5 h-3.5" />
-                <span>Athlon Rewards &amp; Credits</span>
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Gift className="w-3.5 h-3.5" />
+                  <span>Athlon Rewards &amp; Credits</span>
+                </div>
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Referrals &amp; <span className="text-primary">Rewards</span>
+                </h1>
+                <p className="text-sm text-text-muted leading-relaxed">
+                  Earn credits by inviting friends and conducting tournaments. Redeem credits to activate the Tournament Organizer subscription and host free tournaments.
+                </p>
               </div>
-              <h1 className="text-4xl font-black tracking-tight text-foreground">
-                Referrals &amp; Rewards
-              </h1>
-              <p className="text-sm text-foreground/65 leading-relaxed font-normal">
-                Earn credits by inviting friends and conducting tournaments. Redeem credits to activate the Tournament Organizer subscription to host free tournaments.
-              </p>
+
+              {/* 2 Compact Highlight Pills */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Coins className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight tabular-nums">
+                      {wallet?.balance ?? 0} Credits
+                    </div>
+                    <div className="text-[10.5px] text-text-muted">Available balance</div>
+                  </div>
+                </div>
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Users className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight tabular-nums">
+                      {wallet?.totalReferralsCount ?? 0} Athletes
+                    </div>
+                    <div className="text-[10.5px] text-text-muted">Successfully invited</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── MAIN CONTENT ─────────────────────────────────────────────────── */}
-        <main className="max-w-5xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-
-          {/* ── WALLET & STATS GRID ────────── */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
-            {/* Main Balance Card */}
-            <div
-              className="p-6 rounded-3xl border bg-card relative overflow-hidden shadow-sm md:col-span-2 flex flex-col justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              {/* Top Row */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-black uppercase tracking-widest text-foreground/50">
-                    Available Balance
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/20 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    <span>Active Wallet</span>
-                  </span>
+        {/* ── 2. Main Content ── */}
+        <main className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-6">
+          {/* Top 2-Column Bento: Referral Sharing + Wallet & Organizer Pass */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            {/* Left: Exclusive Referral Code Card */}
+            <div className="lg:col-span-7 p-6 rounded-2xl border border-border/80 bg-card shadow-xs flex flex-col justify-between space-y-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                    <h2 className="text-base font-black text-foreground">Your Exclusive Referral Code</h2>
+                  </div>
+                  <p className="text-xs text-text-muted leading-relaxed">
+                    Share with fellow players — you earn{' '}
+                    <strong className="text-primary font-bold">+{referrerBonus} credits</strong> per signup and they
+                    receive <strong className="text-foreground font-bold">+{refereeBonus} credits</strong>.
+                  </p>
                 </div>
 
-                <div className="flex items-baseline gap-2 pt-1">
-                  <span className="text-5xl font-black text-foreground tracking-tight">
-                    {wallet?.balance ?? 0}
-                  </span>
-                  <span className="text-lg font-bold text-foreground/50">Credits</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleWhatsAppShare}
+                    className="h-9 px-3 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 text-primary" />
+                    <span>WhatsApp</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="h-9 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-110 transition-all cursor-pointer shadow-xs"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share</span>
+                  </button>
                 </div>
               </div>
 
-              {/* 3 Metric Chips */}
-              <div className="grid grid-cols-3 gap-3 pt-6 border-t border-foreground/5 mt-6">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/40 block">Earned</span>
-                  <span className="text-sm font-black text-emerald-400">+{wallet?.totalEarned ?? 0}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* Referral Code */}
+                <div className="px-4 py-3 rounded-xl bg-surface border border-dashed border-primary/40 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
+                      Referral Code
+                    </span>
+                    <span className="text-base font-black text-foreground font-mono tracking-wider truncate block mt-0.5">
+                      {wallet?.referralCode || 'LOADING...'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCode}
+                    className="h-8 px-3 rounded-lg bg-card border border-border/80 hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
+                  >
+                    {copiedCode ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-primary">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-text-muted" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/40 block">Redeemed</span>
-                  <span className="text-sm font-black text-foreground/70">-{wallet?.totalSpent ?? 0}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/40 block">Invited</span>
-                  <span className="text-sm font-black text-primary">{wallet?.totalReferralsCount ?? 0} Athletes</span>
+
+                {/* Invite Link */}
+                <div className="px-4 py-3 rounded-xl bg-surface border border-border/80 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted block">
+                      Invite Link
+                    </span>
+                    <span className="text-xs font-semibold text-foreground/80 truncate block mt-1" suppressHydrationWarning>
+                      {getReferralUrl() || 'Generating link...'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className="h-8 px-3 rounded-lg bg-card border border-border/80 hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-1.5 shrink-0 transition-all cursor-pointer"
+                  >
+                    {copiedLink ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-primary" />
+                        <span className="text-primary">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5 text-text-muted" />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             </div>
 
-            {/* Free Tournament Perk Card */}
-            <div
-              className="p-6 rounded-3xl border bg-surface flex flex-col justify-between shadow-sm"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                  <Trophy className="w-5 h-5" />
+            {/* Right: Wallet Summary & Organizer Pass Progress */}
+            <div className="lg:col-span-5 p-6 rounded-2xl border border-border/80 bg-card shadow-xs flex flex-col justify-between space-y-5">
+              <div className="grid grid-cols-3 divide-x divide-border/70 rounded-xl bg-surface border border-border/70 py-3 text-center">
+                <div className="px-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted block">
+                    Balance
+                  </span>
+                  <span className="text-lg font-black font-mono text-foreground tabular-nums mt-0.5 block">
+                    {wallet?.balance ?? 0}
+                  </span>
                 </div>
-                <h3 className="text-base font-black text-foreground">Organizer Subscription</h3>
-                <p className="text-xs text-foreground/60 leading-relaxed font-medium">
-                  Redeem <strong>{organizerSubCost} credits</strong> to activate the Tournament Organizer package and host free tournaments with 0 platform charges.
-                </p>
+                <div className="px-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted block">
+                    Earned
+                  </span>
+                  <span className="text-lg font-black font-mono text-primary tabular-nums mt-0.5 block">
+                    +{wallet?.totalEarned ?? 0}
+                  </span>
+                </div>
+                <div className="px-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted block">
+                    Redeemed
+                  </span>
+                  <span className="text-lg font-black font-mono text-foreground/75 tabular-nums mt-0.5 block">
+                    -{wallet?.totalSpent ?? 0}
+                  </span>
+                </div>
               </div>
 
-              <div className="pt-4 border-t border-foreground/5 mt-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-foreground/50 font-bold">Progress:</span>
-                  <span className="font-black text-foreground">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-primary shrink-0" />
+                    <span className="text-xs font-black text-foreground">Organizer Subscription Pass</span>
+                  </div>
+                  <span className="text-xs font-mono font-bold text-foreground tabular-nums">
                     {wallet?.balance ?? 0} / {organizerSubCost} pts
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-foreground/10 overflow-hidden mt-2">
+                <div className="w-full h-2 rounded-full bg-surface border border-border/60 overflow-hidden">
                   <div
                     className="h-full bg-primary rounded-full transition-all duration-500"
-                    style={{
-                      width: `${progressPercent}%`,
-                    }}
+                    style={{ width: `${progressPercent}%` }}
                   />
                 </div>
-              </div>
-            </div>
-          </div>
-
-          {/* ── REFERRAL SHARING CARD ─────────────────────────────────────── */}
-          <div
-            className="p-7 rounded-3xl border bg-card shadow-sm space-y-4"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
-            {/* Header row */}
-            <div className="flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-primary" />
-                  <h3 className="text-lg font-black text-foreground">Your Exclusive Referral Code</h3>
-                </div>
-                <p className="text-xs text-foreground/65">
-                  Share with fellow players. You earn <strong className="text-primary font-black">+{referrerBonus} credits</strong> for each friend, and they get <strong className="text-emerald-400 font-black">+{refereeBonus} credits</strong>!
+                <p className="text-[11.5px] text-text-muted leading-relaxed">
+                  Redeem <strong className="text-foreground">{organizerSubCost} credits</strong> to unlock the
+                  Tournament Organizer plan and host free tournaments with 0 platform charges.
                 </p>
               </div>
-
-              {/* Desktop Share Button */}
-              <button
-                onClick={handleShare}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:opacity-90 transition-all shrink-0"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span>Share Invite</span>
-              </button>
-            </div>
-
-            {/* Referral Code & Share Link Grid */}
-            <div className="grid grid-cols-2 gap-3 pt-1">
-
-              {/* Referral Code Box */}
-              <div className="p-3.5 rounded-2xl bg-surface border border-foreground/10 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/40 block">Referral Code</span>
-                  <span className="text-base font-black text-foreground font-mono tracking-wider truncate block">
-                    {wallet?.referralCode || 'LOADING...'}
-                  </span>
-                </div>
-                <button
-                  onClick={handleCopyCode}
-                  className="px-3 py-2 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-xs font-bold text-foreground transition-all flex items-center gap-1.5 shrink-0"
-                >
-                  {copiedCode ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-primary text-xs font-bold">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              {/* Share Link Box */}
-              <div className="p-3.5 rounded-2xl bg-surface border border-foreground/10 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/40 block">Invite Link</span>
-                  <span className="text-xs font-bold text-foreground/70 truncate block" suppressHydrationWarning>
-                    {getReferralUrl()}
-                  </span>
-                </div>
-                <button
-                  onClick={handleCopyLink}
-                  className="px-3 py-2 rounded-xl bg-foreground/5 hover:bg-foreground/10 text-xs font-bold text-foreground transition-all flex items-center gap-1.5 shrink-0"
-                >
-                  {copiedLink ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-primary" />
-                      <span className="text-primary text-xs font-bold">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
             </div>
           </div>
 
-          {/* ── TAB NAVIGATION ─────────── */}
-          <div className="flex items-center gap-2 p-1 bg-surface border border-foreground/10 rounded-2xl">
-            <button
-              onClick={() => setActiveTab('rules')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'rules'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
-                }`}
-            >
-              <Sparkles className="w-3 h-3 shrink-0" />
-              <span>How to Earn</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('referrals')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'referrals'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
-                }`}
-            >
-              <Users className="w-3 h-3 shrink-0" />
-              <span>My Referrals</span>
-              <span className="px-1.5 py-0.2 rounded-md bg-black/20 text-[10px]">
-                {referrals.length}
-              </span>
-            </button>
-            <button
-              onClick={() => setActiveTab('history')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'history'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
-                }`}
-            >
-              <Clock className="w-3 h-3 shrink-0" />
-              <span>History</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('apply')}
-              className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'apply'
-                ? 'bg-primary text-primary-foreground shadow-xs'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
-                }`}
-            >
-              <Send className="w-3 h-3 shrink-0" />
-              <span>Apply Code</span>
-            </button>
+          {/* ── 3. Clean Unboxed Section Tabs ── */}
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {(
+              [
+                { id: 'rules', label: 'How to Earn', icon: Sparkles },
+                { id: 'referrals', label: 'My Referrals', icon: Users, count: referrals.length },
+                { id: 'history', label: 'Credit Ledger', icon: Clock, count: transactions.length },
+                { id: 'apply', label: 'Apply Code', icon: Send },
+              ] as const
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border shrink-0 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                  {'count' in tab && (
+                    <span
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                        isSelected
+                          ? 'bg-primary-foreground/20 text-primary-foreground'
+                          : 'bg-surface text-text-muted'
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* ── TAB 1: HOW TO EARN & DYNAMIC RULES ─────────────────────────── */}
+          {/* ── TAB 1: HOW TO EARN & DYNAMIC RULES ── */}
           {activeTab === 'rules' && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-
-                {/* Earning Card 1: Referrals */}
-                <div
-                  className="p-5 rounded-3xl border bg-card space-y-3 shadow-xs"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                      <Gift className="w-4 h-4" />
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {[
+                  {
+                    icon: Gift,
+                    title: 'Invite New Athletes',
+                    bonus: `+${referrerBonus} Credits`,
+                    desc: `Earn ${referrerBonus} credit points whenever a friend registers an account on Athlon using your referral code.`,
+                  },
+                  {
+                    icon: Trophy,
+                    title: 'Conduct Tournaments',
+                    bonus: `+${organizerBonus} Credits`,
+                    desc: `Organizers earn ${organizerBonus} credit points upon successfully organizing and completing each sports tournament.`,
+                  },
+                  {
+                    icon: Award,
+                    title: 'Play & Compete',
+                    bonus: `+${playerBonus} Credits`,
+                    desc: `Athletes earn ${playerBonus} credit points for entering, playing, and finishing category fixtures in tournaments.`,
+                  },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.title}
+                      className="p-5 rounded-2xl border border-border/80 bg-card space-y-3 shadow-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className="w-9 h-9 rounded-xl border border-primary/20 flex items-center justify-center text-primary shrink-0"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span
+                          className="text-xs font-bold px-2.5 py-1 rounded-full border border-primary/25 text-primary"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        >
+                          {item.bonus}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-black text-foreground">{item.title}</h3>
+                      <p className="text-xs text-text-muted leading-relaxed">{item.desc}</p>
                     </div>
-                    <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                      +{referrerBonus} Credits
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-black text-foreground">Invite New Athletes</h4>
-                  <p className="text-xs text-foreground/60 leading-relaxed font-normal">
-                    Earn {referrerBonus} credit points whenever a friend registers an account on Athlon using your referral code.
-                  </p>
-                </div>
-
-                {/* Earning Card 2: Tournament Conduction */}
-                <div
-                  className="p-5 rounded-3xl border bg-card space-y-3 shadow-xs"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                      <Trophy className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                      +{organizerBonus} Credits
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-black text-foreground">Conduct Tournaments</h4>
-                  <p className="text-xs text-foreground/60 leading-relaxed font-normal">
-                    Organizers earn {organizerBonus} credit points upon successfully organizing and completing each sports tournament.
-                  </p>
-                </div>
-
-                {/* Earning Card 3: Tournament Participation */}
-                <div
-                  className="p-5 rounded-3xl border bg-card space-y-3 shadow-xs"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                      <Award className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
-                      +{playerBonus} Credits
-                    </span>
-                  </div>
-                  <h4 className="text-sm font-black text-foreground">Play &amp; Compete</h4>
-                  <p className="text-xs text-foreground/60 leading-relaxed font-normal">
-                    Athletes earn {playerBonus} credit points for entering, playing, and finishing category fixtures in sports tournaments.
-                  </p>
-                </div>
+                  );
+                })}
               </div>
 
-              {/* Redemption Info Card */}
-              <div
-                className="p-6 rounded-3xl border bg-surface space-y-3 shadow-xs"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center gap-2 text-primary font-black text-xs uppercase tracking-wider">
+              <div className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-4">
+                <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
                   <Zap className="w-3.5 h-3.5" />
                   <span>How to use your credits</span>
                 </div>
-                <div className="grid grid-cols-2 gap-4 pt-1">
-                  <div className="p-4 rounded-2xl bg-card border border-foreground/5 space-y-2">
-                    <h5 className="text-xs font-black text-foreground">Free Tournament Organizer Subscription</h5>
-                    <p className="text-xs text-foreground/60 leading-relaxed font-medium">
-                      When you accumulate {organizerSubCost} credits, you can activate the Tournament Organizer subscription to host unlimited brackets, live scoring, and public draw sheets at zero cost.
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-xl bg-surface border border-border/70 space-y-1.5">
+                    <h4 className="text-xs font-black text-foreground">Free Tournament Organizer Subscription</h4>
+                    <p className="text-xs text-text-muted leading-relaxed">
+                      When you accumulate {organizerSubCost} credits, you can activate the Tournament Organizer
+                      subscription to host unlimited brackets, live scoring, and public draw sheets at zero cost.
                     </p>
                   </div>
-                  <div className="p-4 rounded-2xl bg-card border border-foreground/5 space-y-2">
-                    <h5 className="text-xs font-black text-foreground">Dynamic Admin Credit Settings</h5>
-                    <p className="text-xs text-foreground/60 leading-relaxed font-medium">
-                      All credit reward amounts and redemption costs are dynamically calibrated from the platform administration console for special events and league seasons.
+                  <div className="p-4 rounded-xl bg-surface border border-border/70 space-y-1.5">
+                    <h4 className="text-xs font-black text-foreground">Dynamic Admin Credit Settings</h4>
+                    <p className="text-xs text-text-muted leading-relaxed">
+                      All credit reward amounts and redemption costs are dynamically calibrated from the platform
+                      administration console for special events and league seasons.
                     </p>
                   </div>
                 </div>
@@ -991,52 +976,54 @@ export default function ReferralsAndRewardsPage() {
             </div>
           )}
 
-          {/* ── TAB 2: MY REFERRALS ────────────────────────────────────────── */}
+          {/* ── TAB 2: MY REFERRALS ── */}
           {activeTab === 'referrals' && (
-            <div
-              className="p-6 rounded-3xl border bg-card space-y-4 shadow-xs"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-foreground/5">
-                <h3 className="text-base font-black text-foreground">Invited Athletes ({referrals.length})</h3>
-                <span className="text-xs font-bold text-foreground/50">Real-time status</span>
+            <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+              <div className="px-6 py-4 border-b border-border/60 flex items-center justify-between">
+                <h3 className="text-sm font-black text-foreground">Invited Athletes ({referrals.length})</h3>
+                <span className="text-xs text-text-muted">Real-time status</span>
               </div>
 
               {referrals.length === 0 ? (
-                <div className="p-10 text-center rounded-2xl border border-dashed border-foreground/10 space-y-3">
-                  <Users className="w-8 h-8 text-foreground/30 mx-auto" />
+                <div className="p-12 text-center space-y-3">
+                  <Users className="w-8 h-8 text-text-muted/40 mx-auto" />
                   <h4 className="text-sm font-black text-foreground">No referrals yet</h4>
-                  <p className="text-xs text-foreground/50 max-w-sm mx-auto">
-                    Share your code <strong>{wallet?.referralCode}</strong> with friends to earn your first +{referrerBonus} credits!
+                  <p className="text-xs text-text-muted max-w-sm mx-auto">
+                    Share your code <strong className="text-foreground">{wallet?.referralCode}</strong> with friends to
+                    earn your first +{referrerBonus} credits.
                   </p>
                   <button
+                    type="button"
                     onClick={handleShare}
-                    className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5"
+                    className="h-9 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs inline-flex items-center gap-1.5 hover:brightness-110 transition-all cursor-pointer"
                   >
                     <Share2 className="w-3.5 h-3.5" />
                     <span>Share Code</span>
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-foreground/5">
+                <div className="divide-y divide-border/60">
                   {referrals.map((ref) => (
-                    <div key={ref.referralUuid} className="py-3 flex items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-black text-xs shrink-0">
+                    <div key={ref.referralUuid} className="px-6 py-3.5 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className="w-9 h-9 rounded-xl border border-primary/20 flex items-center justify-center text-primary font-black text-xs shrink-0"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        >
                           {ref.refereeName.charAt(0)}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-foreground truncate">{ref.refereeName}</div>
-                          <div className="text-[10px] text-foreground/50 font-medium truncate">
-                            Phone: {ref.refereePhone} · Joined {new Date(ref.completedAt).toLocaleDateString()}
+                          <div className="text-sm font-bold text-foreground truncate">{ref.refereeName}</div>
+                          <div className="text-xs text-text-muted truncate">
+                            {ref.refereePhone} · Joined {new Date(ref.completedAt).toLocaleDateString()}
                           </div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="text-xs font-black text-emerald-400 block">
-                          +{ref.creditsAwarded} Pts
+                        <span className="text-xs font-mono font-black text-primary block">
+                          +{ref.creditsAwarded} pts
                         </span>
-                        <div className="text-[9px] font-bold text-foreground/40 uppercase">{ref.status}</div>
+                        <div className="text-[10px] font-semibold text-text-muted uppercase">{ref.status}</div>
                       </div>
                     </div>
                   ))}
@@ -1045,49 +1032,58 @@ export default function ReferralsAndRewardsPage() {
             </div>
           )}
 
-          {/* ── TAB 3: TRANSACTION AUDIT HISTORY ──────────────────────────── */}
+          {/* ── TAB 3: CREDIT LEDGER HISTORY ── */}
           {activeTab === 'history' && (
-            <div
-              className="p-6 rounded-3xl border bg-card space-y-4 shadow-xs"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-foreground/5">
-                <h3 className="text-base font-black text-foreground">Credit Ledger History</h3>
-                <span className="text-xs font-bold text-foreground/50">Immutable Audit</span>
+            <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+              <div className="px-6 py-4 border-b border-border/60 flex items-center justify-between">
+                <h3 className="text-sm font-black text-foreground">Credit Ledger History</h3>
+                <span className="text-xs text-text-muted">Audit trail</span>
               </div>
 
               {transactions.length === 0 ? (
-                <div className="p-10 text-center rounded-2xl border border-dashed border-foreground/10 space-y-2">
-                  <Clock className="w-8 h-8 text-foreground/30 mx-auto" />
+                <div className="p-12 text-center space-y-2">
+                  <Clock className="w-8 h-8 text-text-muted/40 mx-auto" />
                   <h4 className="text-sm font-black text-foreground">No transactions recorded</h4>
-                  <p className="text-xs text-foreground/50">Your credits earned or redeemed will appear here.</p>
+                  <p className="text-xs text-text-muted">Your credits earned or redeemed will appear here.</p>
                 </div>
               ) : (
-                <div className="divide-y divide-foreground/5">
+                <div className="divide-y divide-border/60">
                   {transactions.map((tx) => {
                     const isCredit = tx.transactionType === 'CREDIT';
                     return (
-                      <div key={tx.transactionUuid} className="py-3 flex items-center justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5 min-w-0">
+                      <div key={tx.transactionUuid} className="px-6 py-3.5 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${isCredit ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
-                              }`}
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${
+                              isCredit
+                                ? 'border-primary/25 text-primary'
+                                : 'bg-error/10 border-error/25 text-error'
+                            }`}
+                            style={isCredit ? { backgroundColor: 'var(--athlon-primary-soft)' } : undefined}
                           >
-                            {isCredit ? <ArrowDownLeft className="w-3.5 h-3.5" /> : <ArrowUpRight className="w-3.5 h-3.5" />}
+                            {isCredit ? (
+                              <ArrowDownLeft className="w-4 h-4" />
+                            ) : (
+                              <ArrowUpRight className="w-4 h-4" />
+                            )}
                           </div>
                           <div className="min-w-0">
-                            <div className="text-xs font-bold text-foreground truncate">{tx.description}</div>
-                            <div className="text-[10px] text-foreground/50 font-medium truncate">
+                            <div className="text-sm font-semibold text-foreground truncate">{tx.description}</div>
+                            <div className="text-xs text-text-muted truncate">
                               {new Date(tx.createdAt).toLocaleDateString()} · Balance: {tx.balanceAfter} pts
                             </div>
                           </div>
                         </div>
 
                         <div className="text-right shrink-0">
-                          <span className={`text-xs font-black ${isCredit ? 'text-emerald-400' : 'text-rose-400'}`}>
+                          <span
+                            className={`text-xs font-mono font-black ${
+                              isCredit ? 'text-primary' : 'text-error'
+                            }`}
+                          >
                             {isCredit ? `+${tx.amount}` : `-${tx.amount}`} pts
                           </span>
-                          <div className="text-[9px] font-bold text-foreground/40 uppercase">{tx.sourceType}</div>
+                          <div className="text-[10px] font-semibold text-text-muted uppercase">{tx.sourceType}</div>
                         </div>
                       </div>
                     );
@@ -1097,66 +1093,57 @@ export default function ReferralsAndRewardsPage() {
             </div>
           )}
 
-          {/* ── TAB 4: APPLY REFERRAL CODE ────────────────────────────────── */}
+          {/* ── TAB 4: APPLY REFERRAL CODE ── */}
           {activeTab === 'apply' && (
-            <div
-              className="p-8 rounded-3xl border bg-card space-y-5 max-w-xl mx-auto shadow-xs"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
+            <div className="p-6 rounded-2xl border border-border/80 bg-card shadow-xs space-y-5 max-w-xl">
               <div className="space-y-1">
-                <h3 className="text-lg font-black text-foreground">Have a Friend&apos;s Referral Code?</h3>
-                <p className="text-xs text-foreground/60">
-                  Enter an invitation code to claim your <strong className="text-emerald-400 font-bold">+{refereeBonus} credits</strong> welcome bonus.
+                <h3 className="text-base font-black text-foreground">Have a Friend&apos;s Referral Code?</h3>
+                <p className="text-xs text-text-muted">
+                  Enter an invitation code to claim your{' '}
+                  <strong className="text-primary font-bold">+{refereeBonus} credits</strong> welcome bonus.
                 </p>
               </div>
 
               {applySuccess && (
-                <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center gap-2">
+                <div
+                  className="p-3.5 rounded-xl border border-primary/30 text-primary text-xs font-semibold flex items-center gap-2"
+                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{applySuccess}</span>
                 </div>
               )}
 
               {applyError && (
-                <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold flex items-center gap-2">
+                <div className="p-3.5 rounded-xl bg-error/10 border border-error/25 text-error text-xs font-semibold flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{applyError}</span>
                 </div>
               )}
 
-              <form onSubmit={handleApplyReferral} className="space-y-4">
-                <div>
-                  <label className="text-[10px] font-black uppercase tracking-wider text-foreground/50 block mb-1">
-                    Referral Code
-                  </label>
+              <form onSubmit={handleApplyReferral} className="flex items-end gap-3">
+                <div className="flex-1">
+                  <label className="text-[11px] font-semibold text-text-muted block mb-1.5">Referral Code</label>
                   <input
                     type="text"
                     placeholder="e.g. ATH8K9X2M"
                     value={applyCode}
                     onChange={(e) => setApplyCode(e.target.value.toUpperCase())}
-                    className="w-full px-4 py-3 rounded-2xl border text-sm font-mono font-bold tracking-wider uppercase focus:outline-none focus:border-primary transition-all bg-surface placeholder:text-foreground/30"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-full h-11 px-4 rounded-xl border border-border/80 text-sm font-mono font-bold tracking-wider uppercase focus:outline-none focus:border-primary transition-all bg-surface text-foreground placeholder:text-text-muted/60"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isApplying || !applyCode.trim()}
-                  className="w-full py-3 rounded-2xl bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider hover:opacity-90 disabled:opacity-40 transition-all flex items-center justify-center gap-2"
+                  className="h-11 px-5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 disabled:opacity-45 transition-all inline-flex items-center gap-2 shrink-0 cursor-pointer shadow-xs"
                 >
-                  {isApplying ? (
-                    <span>Applying Code...</span>
-                  ) : (
-                    <>
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Claim +{refereeBonus} Welcome Credits</span>
-                    </>
-                  )}
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{isApplying ? 'Applying...' : `Claim +${refereeBonus} Pts`}</span>
                 </button>
               </form>
             </div>
           )}
-
         </main>
       </div>
     </div>

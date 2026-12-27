@@ -24,6 +24,7 @@ import {
   ArrowRight,
   LayoutGrid,
   List,
+  Columns3,
   GalleryHorizontal,
   Megaphone,
   Plus,
@@ -44,6 +45,7 @@ export default function TournamentsPage() {
   const [activeTab, setActiveTab] = useState('upcoming');
   const [selectedSport, setSelectedSport] = useState('all');
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'carousel'>('grid');
+  const [desktopViewMode, setDesktopViewMode] = useState<'scroll' | 'grid'>('scroll');
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
   const [academyTournaments, setAcademyTournaments] = useState<Tournament[]>([]);
   const [championships, setChampionships] = useState<TeamChampionship[]>([]);
@@ -908,334 +910,457 @@ export default function TournamentsPage() {
 
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
-             - PRO SPORTS CIRCUIT HUD & RESPONSIVE 3-COLUMN GRID
+             - STYLISH ATHLETE TOURNAMENT CIRCUIT COCKPIT
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block min-h-screen pb-24 bg-gradient-to-b from-background via-surface/10 to-background">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-8 space-y-8">
-          {/* Hero Header Card */}
-          <div
-            className="rounded-[32px] border p-8 bg-card relative overflow-hidden shadow-sm"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-[10px] font-black uppercase tracking-wider text-primary">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                  <span>ATHLETE TOURNAMENT CIRCUIT &amp; BRACKETS</span>
+      <div className="hidden md:block min-h-screen pb-20 bg-background">
+        {/* ── 1. Desktop Compact Editorial Header + Search Console (Unified with Venues & Academies) ── */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Athlete Competition Circuit</span>
                 </div>
-                <h1 className="text-3xl font-black tracking-tight text-foreground">
-                  Tournaments &amp; Championships
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Tournaments &amp; <span className="text-primary">Championships</span>
                 </h1>
-                <p className="text-sm text-foreground/60 leading-relaxed">
-                  Compete in sanctioned knockout draws, enter multi-category team franchise championships, and follow real-time match brackets across premier sporting disciplines.
+                <p className="text-sm text-text-muted leading-relaxed">
+                  Enter sanctioned knockout draws, franchise team championships, and regional flyers with live digital brackets.
                 </p>
               </div>
 
-              {/* Desktop Quick Search Input */}
-              <div className="w-full lg:w-80 shrink-0">
-                <div className="relative">
-                  <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search tournaments, sports, cities..."
-                    className="w-full pl-10 pr-9 py-2.5 rounded-2xl border bg-surface/70 text-xs font-medium outline-none focus:border-primary transition-all text-foreground placeholder:text-foreground/40"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+              {/* 2 Compact Highlight Pills (Matching Venues & Academies) */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Zap className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Live Brackets</div>
+                    <div className="text-[10.5px] text-text-muted">Real-time draws</div>
+                  </div>
+                </div>
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Shield className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Direct Entry</div>
+                    <div className="text-[10.5px] text-text-muted">Instant registration</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Telemetry HUD (4 Stat Cards) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div
-              className="rounded-2xl border p-4.5 bg-card/60 backdrop-blur-sm flex items-center justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-foreground/40">
-                  Total Competitions
-                </div>
-                <div className="text-2xl font-black text-foreground">
-                  {totalCount}
-                </div>
-                <div className="text-[11px] font-medium text-foreground/50">
-                  Across all active formats
-                </div>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <Trophy className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div
-              className="rounded-2xl border p-4.5 bg-card/60 backdrop-blur-sm flex items-center justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-foreground/40">
-                  Open Tournaments
-                </div>
-                <div className="text-2xl font-black text-foreground">
-                  {tournaments.length + academyTournaments.length}
-                </div>
-                <div className="text-[11px] font-medium text-foreground/50">
-                  Singles &amp; Doubles Draws
-                </div>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
-                <Zap className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div
-              className="rounded-2xl border p-4.5 bg-card/60 backdrop-blur-sm flex items-center justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-foreground/40">
-                  Team Championships
-                </div>
-                <div className="text-2xl font-black text-foreground">
-                  {championships.length}
-                </div>
-                <div className="text-[11px] font-medium text-foreground/50">
-                  Franchise &amp; Leagues
-                </div>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">
-                <Shield className="w-5 h-5" />
-              </div>
-            </div>
-
-            <div
-              className="rounded-2xl border p-4.5 bg-card/60 backdrop-blur-sm flex items-center justify-between"
-              style={{ borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="text-[10px] font-black uppercase tracking-widest text-foreground/40">
-                  Live &amp; Upcoming
-                </div>
-                <div className="text-2xl font-black text-foreground flex items-center gap-2">
-                  <span>{liveCount}</span>
-                  <span className="text-xs text-foreground/40 font-normal">/</span>
-                  <span className="text-emerald-500">{upcomingCount}</span>
-                </div>
-                <div className="text-[11px] font-medium text-foreground/50">
-                  {liveCount > 0 ? `${liveCount} in action right now` : 'Circuit active'}
-                </div>
-              </div>
-              <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500">
-                <Radio className="w-5 h-5" />
-              </div>
-            </div>
-          </div>
-
-          {/* Controls: Category Segmented Tabs & Sport Filter Chips */}
-          <div
-            className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 p-2 rounded-2xl border bg-card/40 backdrop-blur-sm"
-            style={{ borderColor: 'var(--athlon-border)' }}
-          >
-            {/* Category Segmented Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar p-1">
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab.id;
-                return (
+            {/* Unified Search Console */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tournaments, championships, sports, or cities..."
+                  className="w-full h-11 pl-10 pr-9 rounded-xl bg-transparent text-sm text-foreground placeholder:text-text-muted focus:outline-none"
+                />
+                {searchQuery && (
                   <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shrink-0 ${
-                      isActive
-                        ? 'bg-primary text-black font-black shadow-sm'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-surface'
-                    }`}
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                    aria-label="Clear search"
                   >
-                    <span>{tab.label}</span>
-                    {tab.count !== undefined && (
-                      <span
-                        className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                          isActive
-                            ? 'bg-black/20 text-black font-black'
-                            : 'bg-foreground/10 text-foreground/70'
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
+                    <X className="w-4 h-4" />
                   </button>
-                );
-              })}
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab(activeTab === 'live' ? 'all' : 'live')}
+                className={`h-11 px-4 rounded-xl border text-xs font-bold inline-flex items-center gap-2 transition-all shrink-0 cursor-pointer ${
+                  activeTab === 'live'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-surface border-border/80 text-foreground/80 hover:border-primary/40 hover:text-foreground'
+                }`}
+              >
+                <Radio className={`w-3.5 h-3.5 ${activeTab === 'live' ? '' : 'text-primary'}`} />
+                <span>Live Now</span>
+                {liveCount > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-primary/15 text-primary">
+                    {liveCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-6">
+          {/* ── 2. Spacious Category Tabs, Sport Pills & View Switcher ── */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4">
+              {/* Category Tabs */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {tabs.map((tab) => {
+                  const isActive = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5 shrink-0 border cursor-pointer ${
+                        isActive
+                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                          : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.count !== undefined && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                            isActive
+                              ? 'bg-primary-foreground/20 text-primary-foreground'
+                              : 'bg-surface text-text-muted'
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* View Switcher */}
+              <div className="flex items-center p-0.5 rounded-xl bg-card border border-border/80 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDesktopViewMode('scroll')}
+                  title="Scrolling Cards"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'scroll'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  <Columns3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDesktopViewMode('grid')}
+                  title="Grid View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'grid'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
 
-            {/* Sport Filter Chips */}
-            <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar px-2 py-1">
-              <span className="text-xs font-bold text-foreground/40 mr-1 shrink-0">Sport:</span>
+            {/* Sport Pills */}
+            <div className="flex items-center gap-1.5 flex-wrap">
               {sports.map((sport) => {
                 const isSelected = selectedSport.toLowerCase() === sport.toLowerCase();
                 return (
                   <button
                     key={sport}
+                    type="button"
                     onClick={() => setSelectedSport(sport)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all shrink-0 ${
+                    className={`px-3 py-1 rounded-xl text-xs font-semibold transition-all border shrink-0 cursor-pointer ${
                       isSelected
-                        ? 'bg-foreground text-background font-black shadow-sm'
-                        : 'text-foreground/60 hover:text-foreground hover:bg-surface'
+                        ? 'border-primary/40 text-primary'
+                        : 'bg-card border-border/70 text-text-muted hover:text-foreground hover:border-border'
                     }`}
+                    style={isSelected ? { backgroundColor: 'var(--athlon-primary-soft)' } : undefined}
                   >
-                    {sport}
+                    {sport === 'all' ? 'All Sports' : sport}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Main Competitions Grid Section */}
+          {/* ── 3. Main Competitions Content ── */}
           <main className="space-y-10">
             {loading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="h-72 rounded-[28px] border animate-pulse bg-card/40 p-6 flex flex-col justify-between"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="space-y-3">
-                      <div className="h-5 w-24 bg-foreground/10 rounded-full" />
-                      <div className="h-6 w-3/4 bg-foreground/10 rounded-lg" />
-                      <div className="h-4 w-1/2 bg-foreground/10 rounded-lg" />
-                    </div>
-                    <div className="h-10 w-full bg-foreground/10 rounded-xl" />
-                  </div>
+                    className="h-72 rounded-2xl border border-border/70 animate-pulse bg-card"
+                  />
                 ))}
               </div>
             ) : filteredTournaments.length === 0 && filteredChampionships.length === 0 && desktopAnnouncements.length === 0 ? (
-              <div
-                className="text-center py-20 rounded-[32px] border p-8 space-y-4 max-w-xl mx-auto bg-card"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
+              <div className="text-center py-16 rounded-3xl border border-dashed border-border p-8 space-y-3 max-w-xl mx-auto bg-card shadow-xs">
                 <div
-                  className="w-16 h-16 rounded-2xl bg-foreground/5 border flex items-center justify-center mx-auto text-foreground/40"
-                  style={{ borderColor: 'var(--athlon-border)' }}
+                  className="w-14 h-14 rounded-2xl border flex items-center justify-center mx-auto"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
                 >
-                  <Trophy className="w-8 h-8" />
+                  <Trophy className="w-7 h-7" />
                 </div>
-                <h3 className="text-lg font-black text-foreground">No Events Match Your Criteria</h3>
-                <p className="text-xs text-foreground/50">
-                  Try selecting a different sport filter, clearing your search query, or switching categories.
-                </p>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-foreground">No Events Match Your Filters</h3>
+                  <p className="text-xs text-text-muted">
+                    Try choosing a different sport, clearing your search, or switching categories.
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => {
                     setActiveTab('all');
-                    setSelectedSport('ALL');
+                    setSelectedSport('all');
                     setSearchQuery('');
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider hover:opacity-95 active:scale-95 transition-all"
+                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 transition-all cursor-pointer"
                 >
                   Reset All Filters
                 </button>
               </div>
             ) : (
-              <div className="space-y-12">
+              <div className="space-y-10">
                 {/* 1. Team Championships Group */}
                 {(activeTab === 'all' || activeTab === 'championships' || activeTab === 'live' || activeTab === 'upcoming' || activeTab === 'completed') &&
                   filteredChampionships.length > 0 && (
-                    <section className="space-y-5">
-                      <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--athlon-border)' }}>
+                    <section className="space-y-4">
+                      <div className="flex items-end justify-between gap-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                            <Shield className="w-5 h-5" />
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                            style={{
+                              backgroundColor: 'var(--athlon-primary-soft)',
+                              borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                              color: 'var(--athlon-primary)',
+                            }}
+                          >
+                            <Shield className="w-4.5 h-4.5" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-black text-foreground">
-                              Team Championships ({filteredChampionships.length})
-                            </h2>
-                            <p className="text-xs text-foreground/50">
+                            <div className="flex items-center gap-2">
+                              <h2 className="text-lg font-black text-foreground tracking-tight">Team Championships</h2>
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                                {filteredChampionships.length}
+                              </span>
+                            </div>
+                            <p className="text-xs text-text-muted">
                               Multi-category franchise leagues, live auctions, and player draft events
                             </p>
                           </div>
                         </div>
+
+                        {desktopViewMode === 'scroll' && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(champsScrollRef, 'left')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll championships left"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(champsScrollRef, 'right')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll championships right"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredChampionships.map((c) => (
-                          <div key={c.championshipId || c.championshipUuid} className="h-full">
-                            <PublicTeamChampionshipCard championship={c} />
-                          </div>
-                        ))}
-                      </div>
+                      {desktopViewMode === 'scroll' ? (
+                        <div
+                          ref={champsScrollRef}
+                          className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                        >
+                          {filteredChampionships.map((c) => (
+                            <div key={c.championshipId || c.championshipUuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                              <PublicTeamChampionshipCard championship={c} />
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {filteredChampionships.map((c) => (
+                            <div key={c.championshipId || c.championshipUuid} className="h-full">
+                              <PublicTeamChampionshipCard championship={c} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </section>
                   )}
 
                 {/* 2. Open Tournaments Group */}
                 {(activeTab === 'all' || activeTab === 'tournaments' || activeTab === 'academy' || activeTab === 'live' || activeTab === 'upcoming' || activeTab === 'completed') &&
                   filteredTournaments.length > 0 && (
-                    <section className="space-y-5">
-                      <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--athlon-border)' }}>
+                    <section className="space-y-4">
+                      <div className="flex items-end justify-between gap-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
-                            <Trophy className="w-5 h-5" />
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                            style={{
+                              backgroundColor: 'var(--athlon-primary-soft)',
+                              borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                              color: 'var(--athlon-primary)',
+                            }}
+                          >
+                            <Trophy className="w-4.5 h-4.5" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-black text-foreground">
-                              {activeTab === 'academy' ? 'Academy Competitions' : 'Open Tournaments'} ({filteredTournaments.length})
-                            </h2>
-                            <p className="text-xs text-foreground/50">
+                            <div className="flex items-center gap-2">
+                              <h2 className="text-lg font-black text-foreground tracking-tight">
+                                {activeTab === 'academy' ? 'Academy Competitions' : 'Open Tournaments'}
+                              </h2>
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                                {filteredTournaments.length}
+                              </span>
+                            </div>
+                            <p className="text-xs text-text-muted">
                               Knockout draws &amp; league championships open for athlete registration
                             </p>
                           </div>
                         </div>
+
+                        {desktopViewMode === 'scroll' && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(tournsScrollRef, 'left')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll tournaments left"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(tournsScrollRef, 'right')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll tournaments right"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filteredTournaments.map((t) => (
-                          <div key={t.tournamentId || t.tournamentUuid} className="h-full">
-                            <PublicTournamentCard
-                              tournament={t}
-                              hrefPrefix="/home/tournaments"
-                            />
-                          </div>
-                        ))}
-                      </div>
+                      {desktopViewMode === 'scroll' ? (
+                        <div
+                          ref={tournsScrollRef}
+                          className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                        >
+                          {filteredTournaments.map((t) => (
+                            <div key={t.tournamentId || t.tournamentUuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                              <PublicTournamentCard tournament={t} hrefPrefix="/home/tournaments" />
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {filteredTournaments.map((t) => (
+                            <div key={t.tournamentId || t.tournamentUuid} className="h-full">
+                              <PublicTournamentCard tournament={t} hrefPrefix="/home/tournaments" />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </section>
                   )}
 
                 {/* 3. Community Flyers Group */}
                 {(activeTab === 'all' || activeTab === 'announcements') &&
                   desktopAnnouncements.length > 0 && (
-                    <section className="space-y-5">
-                      <div className="flex items-center justify-between pb-3 border-b" style={{ borderColor: 'var(--athlon-border)' }}>
+                    <section className="space-y-4">
+                      <div className="flex items-end justify-between gap-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-500">
-                            <Megaphone className="w-5 h-5" />
+                          <div
+                            className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                            style={{
+                              backgroundColor: 'var(--athlon-primary-soft)',
+                              borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                              color: 'var(--athlon-primary)',
+                            }}
+                          >
+                            <Megaphone className="w-4.5 h-4.5" />
                           </div>
                           <div>
-                            <h2 className="text-lg font-black text-foreground">
-                              Community Tournament Flyers ({desktopAnnouncements.length})
-                            </h2>
-                            <p className="text-xs text-foreground/50">
-                              Direct entry and contact announcements from registered regional organizers
+                            <div className="flex items-center gap-2">
+                              <h2 className="text-lg font-black text-foreground tracking-tight">
+                                Community Tournament Flyers
+                              </h2>
+                              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                                {desktopAnnouncements.length}
+                              </span>
+                            </div>
+                            <p className="text-xs text-text-muted">
+                              Direct entry and contact announcements from regional organizers
                             </p>
                           </div>
                         </div>
+
+                        {desktopViewMode === 'scroll' && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(announcementsScrollRef, 'left')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll flyers left"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => scrollContainer(announcementsScrollRef, 'right')}
+                              className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                              aria-label="Scroll flyers right"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {desktopAnnouncements.map((a) => (
-                          <div key={a.uuid} className="h-full">
-                            <PublicAnnouncementCard announcement={a} />
-                          </div>
-                        ))}
-                      </div>
+                      {desktopViewMode === 'scroll' ? (
+                        <div
+                          ref={announcementsScrollRef}
+                          className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                        >
+                          {desktopAnnouncements.map((a) => (
+                            <div key={a.uuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                              <PublicAnnouncementCard announcement={a} />
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {desktopAnnouncements.map((a) => (
+                            <div key={a.uuid} className="h-full">
+                              <PublicAnnouncementCard announcement={a} />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </section>
                   )}
               </div>

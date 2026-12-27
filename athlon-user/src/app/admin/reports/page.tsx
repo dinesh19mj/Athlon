@@ -85,11 +85,12 @@ export default function AdminReportsPage() {
     try {
       const res = await AdminService.getUsers({ size: 1000 });
       const users = res?.data?.content || [];
-      const headers = ['User ID', 'UUID', 'Email', 'Active Status', 'Created At'];
+      const headers = ['User ID', 'UUID', 'Phone', 'Email', 'Active Status', 'Created At'];
       const rows = users.map((u) => [
         u.userId,
         u.userUuid,
-        u.email,
+        u.phone || '',
+        u.email || '',
         u.isActive === 1 ? 'ACTIVE' : 'SUSPENDED',
         u.createdAt,
       ]);
@@ -192,7 +193,7 @@ export default function AdminReportsPage() {
       recordsCount: loading ? '...' : `${stats?.totalUsers ?? 0} Records`,
       highlightColor: '#3B82F6',
       badgeBg: 'bg-blue-500/10 text-blue-500 border-blue-500/25',
-      fields: ['User ID', 'UUID', 'Email', 'Active Status', 'Created At'],
+      fields: ['User ID', 'Phone', 'Email', 'Status', 'Created At'],
       onExport: handleExportUsers,
       isExporting: exporting === 'users',
     },
@@ -239,18 +240,17 @@ export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Adapts dynamically to Light/Dark Mode & User's Selected Theme
+          MOBILE VIEW (max-width: md) — CLEAN DATA EXPORTS
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-4 pb-10">
-        {/* Mobile Header Bar */}
-        <div className="flex items-center justify-between px-0.5 pb-1">
+      <div className="block md:hidden space-y-3 pb-10">
+        {/* 1. Compact Header */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border shadow-xs"
+              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
                 color: 'var(--athlon-primary)',
               }}
             >
@@ -258,192 +258,138 @@ export default function AdminReportsPage() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
+                <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
                   Data Exports
                 </h1>
                 <span
-                  className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0"
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
                   style={{
-                    backgroundColor: 'rgba(var(--primary-rgb, 16), 0.1)',
-                    borderColor: 'rgba(var(--primary-rgb, 16), 0.25)',
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
                     color: 'var(--athlon-primary)',
                   }}
                 >
-                  4 Datasets
+                  4 CSV
                 </span>
               </div>
-              <p
-                className="text-[10px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                Platform analytics &amp; CSV intelligence
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
+                Platform analytics &amp; datasets
               </p>
             </div>
           </div>
 
           <button
+            type="button"
             onClick={fetchStats}
             disabled={loading}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[10px] font-bold uppercase tracking-wider transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text)',
-            }}
+            className="w-9 h-9 rounded-xl bg-card border border-border/80 text-primary flex items-center justify-center transition-all active:scale-95 shadow-xs shrink-0 disabled:opacity-50 cursor-pointer"
             title="Refresh Analytics"
-            aria-label="Refresh"
+            aria-label="Refresh Analytics"
           >
-            <RefreshCw
-              className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`}
-              style={{ color: 'var(--athlon-primary)' }}
-            />
-            <span>Sync</span>
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
         </div>
 
-        {/* Live Telemetry Micro-Cards */}
-        <div className="grid grid-cols-4 gap-1.5">
+        {/* 2. Unified 4-Column Telemetry Strip */}
+        <div className="grid grid-cols-4 divide-x divide-border/70 rounded-2xl bg-card border border-border/80 shadow-xs overflow-hidden">
           {[
-            { label: 'Users', val: stats?.totalUsers ?? '-', color: 'text-blue-500' },
-            { label: 'Orgs', val: stats?.totalOrganizations ?? '-', color: 'text-amber-500' },
-            { label: 'Events', val: (stats?.totalTournaments ?? tournamentsCount) || tournamentsCount, color: 'text-purple-500' },
-            { label: 'Plans', val: stats?.activeSubscriptions ?? '-', color: 'text-emerald-500' },
+            { label: 'Users', val: stats?.totalUsers ?? '-' },
+            { label: 'Orgs', val: stats?.totalOrganizations ?? '-' },
+            { label: 'Events', val: (stats?.totalTournaments ?? tournamentsCount) || tournamentsCount },
+            { label: 'Plans', val: stats?.activeSubscriptions ?? '-' },
           ].map((item) => (
-            <div
-              key={item.label}
-              className="p-2 rounded-xl border text-center"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className={`text-sm font-black ${item.color}`}>
-                {loading ? '...' : item.val}
+            <div key={item.label} className="py-2.5 px-1.5 text-center">
+              <div className="text-base font-black font-mono text-primary leading-none tabular-nums">
+                {loading ? '…' : item.val}
               </div>
-              <div
-                className="text-[9px] font-bold uppercase truncate"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
+              <div className="text-[9px] font-bold uppercase tracking-wider text-text-muted mt-1 truncate">
                 {item.label}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Export Cards */}
-        <div className="space-y-3">
-          {exportDatasets.map((ds) => (
-            <div
-              key={ds.id}
-              className="p-4 rounded-2xl border space-y-3 shadow-xs transition-all"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              {/* Card Header: 3D Icon, Title & Stat */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-xs"
+        {/* 3. Clean 2-Tier Export Cards */}
+        <div className="space-y-2.5">
+          {exportDatasets.map((ds) => {
+            const visibleFields = ds.fields.slice(0, 3);
+            const extraFields = Math.max(0, ds.fields.length - visibleFields.length);
+
+            return (
+              <div
+                key={ds.id}
+                className="rounded-2xl bg-card border border-border/80 p-3 shadow-xs transition-all"
+              >
+                {/* Top Tier: 3D Icon, Title + Subtitle, Count Pill */}
+                <div className="flex items-start justify-between gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="w-10 h-10 rounded-xl bg-surface border border-border/80 flex items-center justify-center shrink-0">
+                      <Athlon3DIcon type={ds.icon3d} size={26} active={true} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[13.5px] font-black text-foreground truncate leading-snug">
+                        {ds.title}
+                      </h3>
+                      <p className="text-[11px] text-text-muted truncate mt-0.5">
+                        {ds.subtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className="px-2 py-0.5 rounded-full border text-[9.5px] font-black uppercase tracking-wide shrink-0"
                     style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'var(--athlon-primary)',
+                      color: 'var(--athlon-primary)',
                     }}
                   >
-                    <Athlon3DIcon type={ds.icon3d} size={28} active={true} />
-                  </div>
-                  <div className="min-w-0">
-                    <h3
-                      className="font-black text-xs truncate leading-tight"
-                      style={{ color: 'var(--athlon-text)' }}
-                    >
-                      {ds.title}
-                    </h3>
-                    <p
-                      className="text-[10px] truncate mt-0.5"
-                      style={{ color: 'var(--athlon-text-muted)' }}
-                    >
-                      {ds.subtitle}
-                    </p>
-                  </div>
+                    {ds.recordsCount}
+                  </span>
                 </div>
 
-                <span className={`px-2 py-0.5 rounded-full border text-[9px] font-black uppercase shrink-0 ${ds.badgeBg}`}>
-                  {ds.recordsCount}
-                </span>
-              </div>
+                {/* Bottom Tier: Compact Fields Summary + Export CTA */}
+                <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1 min-w-0 flex-1 overflow-hidden">
+                    {visibleFields.map((f) => (
+                      <span
+                        key={f}
+                        className="px-1.5 py-0.5 rounded-md bg-surface border border-border/70 text-[9.5px] font-medium text-text-muted truncate"
+                      >
+                        {f}
+                      </span>
+                    ))}
+                    {extraFields > 0 && (
+                      <span className="text-[9.5px] font-bold text-text-muted shrink-0">
+                        +{extraFields}
+                      </span>
+                    )}
+                  </div>
 
-              {/* Schema Fields Preview Chips */}
-              <div
-                className="pt-2 border-t flex flex-wrap gap-1"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                {ds.fields.map((f) => (
-                  <span
-                    key={f}
-                    className="px-1.5 py-0.5 rounded-md text-[8.5px] font-medium border"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text-muted)',
-                    }}
+                  <button
+                    type="button"
+                    onClick={ds.onExport}
+                    disabled={ds.isExporting}
+                    className="h-7 px-3 rounded-lg bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all shrink-0 disabled:opacity-50 cursor-pointer"
                   >
-                    {f}
-                  </span>
-                ))}
+                    <ArrowDownToLine
+                      className={`w-3 h-3 ${ds.isExporting ? 'animate-bounce' : ''}`}
+                    />
+                    <span>{ds.isExporting ? 'Saving…' : 'CSV'}</span>
+                  </button>
+                </div>
               </div>
-
-              {/* Action Bar */}
-              <div
-                className="pt-2 border-t flex items-center justify-between"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <span
-                  className="text-[9.5px] font-mono font-bold"
-                  style={{ color: 'var(--athlon-text-muted)' }}
-                >
-                </span>
-
-                <button
-                  onClick={ds.onExport}
-                  disabled={ds.isExporting}
-                  className="px-3.5 py-1.5 rounded-xl text-[10.5px] font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 active:scale-95 shadow-sm disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary)',
-                    color: '#000000',
-                  }}
-                >
-                  <ArrowDownToLine
-                    className={`w-3.5 h-3.5 ${ds.isExporting ? 'animate-bounce' : ''}`}
-                  />
-                  <span>{ds.isExporting ? 'Exporting...' : 'Download CSV'}</span>
-                </button>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Compliance Footer Strip */}
-        <div
-          className="p-3 rounded-2xl border flex items-center justify-between text-[10px]"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            <span className="font-bold" style={{ color: 'var(--athlon-text)' }}>
-              Encrypted Platform Export
-            </span>
+        <div className="px-3 py-2 rounded-xl bg-surface/80 border border-border/80 flex items-center justify-between text-[10px]">
+          <div className="flex items-center gap-1.5 text-foreground font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-primary shrink-0" />
+            <span>Encrypted Platform Export</span>
           </div>
-          <span className="font-mono" style={{ color: 'var(--athlon-text-muted)' }}>
-            Audit Grade
-          </span>
+          <span className="font-mono text-text-muted">Audit Grade</span>
         </div>
       </div>
 

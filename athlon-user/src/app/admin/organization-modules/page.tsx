@@ -356,62 +356,45 @@ export default function AdminOrganizationModulesPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* ─── Toast Message ─────────────────────────────────────────────────── */}
+      {/* ─── Toast Message (Theme-Driven) ─────────────────────────────────── */}
       {toastMessage && (
         <div
-          className={`fixed top-5 right-5 z-50 px-4 py-3 rounded-xl border shadow-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-200 ${
-            toastMessage.type === 'success'
-              ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
-              : 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+          className={`fixed top-4 left-1/2 -translate-x-1/2 md:left-auto md:right-5 md:translate-x-0 z-50 max-w-[92vw] px-3.5 py-2.5 rounded-xl border shadow-xl flex items-center gap-2.5 bg-card animate-in fade-in slide-in-from-top-4 duration-200 ${
+            toastMessage.type === 'success' ? 'border-primary/50' : 'border-error/50'
           }`}
         >
-          {toastMessage.type === 'success' ? <Check className="w-4 h-4 text-emerald-400" /> : <AlertCircle className="w-4 h-4 text-rose-400" />}
-          <span className="text-sm font-semibold">{toastMessage.text}</span>
+          {toastMessage.type === 'success' ? (
+            <Check className="w-4 h-4 text-primary shrink-0" />
+          ) : (
+            <AlertCircle className="w-4 h-4 text-error shrink-0" />
+          )}
+          <span className="text-xs font-semibold text-foreground truncate">{toastMessage.text}</span>
         </div>
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Adapts dynamically to Light/Dark Mode & User's Selected Theme
+          MOBILE VIEW (max-width: md) — COMPACT CONTROL CENTER
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-3.5 pb-16">
-        {/* 1. Mobile Compact Header */}
-        <div className="flex items-center justify-between px-0.5">
+      <div className="block md:hidden space-y-3 pb-16">
+        {/* 1. Compact Header */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <div
-              className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 border shadow-xs"
+              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border"
               style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
                 color: 'var(--athlon-primary)',
               }}
             >
-              <Layers className="w-5 h-5" />
+              <Layers className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
-                  Org Verticals
-                </h1>
-                <span
-                  className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border shrink-0"
-                  style={{
-                    backgroundColor: 'rgba(var(--primary-rgb, 16), 0.1)',
-                    borderColor: 'rgba(var(--primary-rgb, 16), 0.25)',
-                    color: 'var(--athlon-primary)',
-                  }}
-                >
-                  {modules.length}
-                </span>
-              </div>
-              <p
-                className="text-[10px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
-                Dynamic modules &amp; rollout control
+              <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
+                Org Verticals
+              </h1>
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
+                Modules &amp; rollout control
               </p>
             </div>
           </div>
@@ -421,21 +404,17 @@ export default function AdminOrganizationModulesPage() {
               type="button"
               onClick={loadModules}
               disabled={loading}
-              className="w-8 h-8 rounded-xl border flex items-center justify-center transition-all active:scale-95 shadow-xs disabled:opacity-50 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
+              className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-primary active:scale-95 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
               title="Refresh Modules"
               aria-label="Refresh"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} style={{ color: 'var(--athlon-primary)' }} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             </button>
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider shadow-md shadow-primary/20 active:scale-95 transition-all cursor-pointer"
+              className="h-8 flex items-center gap-1 px-3 rounded-xl bg-primary text-primary-foreground font-black text-[11px] uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+              style={{ boxShadow: '0 4px 14px var(--athlon-primary-glow)' }}
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
               <span>New</span>
@@ -443,392 +422,243 @@ export default function AdminOrganizationModulesPage() {
           </div>
         </div>
 
-        {/* 2. Mobile Metric Carousel / Telemetry Pods (Horizontal Snap-Scroll) */}
-        <div className="flex items-stretch gap-2 overflow-x-auto pb-1 pt-0.5 hide-scrollbar snap-x snap-mandatory">
-          {/* Total */}
-          <div
-            className="shrink-0 snap-start w-[105px] p-2.5 rounded-2xl border flex flex-col justify-between shadow-xs"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <span className="text-[9px] font-black uppercase tracking-wider" style={{ color: 'var(--athlon-text-muted)' }}>
-              Total
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-black font-mono leading-none" style={{ color: 'var(--athlon-text)' }}>
-                {stats.total}
-              </span>
-              <Layers className="w-3.5 h-3.5 opacity-40 text-foreground" />
-            </div>
-            <span className="text-[8px] font-bold text-text-muted mt-1">Verticals</span>
-          </div>
-
-          {/* Live Active */}
-          <div className="shrink-0 snap-start w-[105px] p-2.5 rounded-2xl border flex flex-col justify-between shadow-xs bg-emerald-500/5 border-emerald-500/25">
-            <span className="text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Live
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-black font-mono leading-none text-emerald-700 dark:text-emerald-300">
-                {stats.active}
-              </span>
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-            </div>
-            <span className="text-[8px] font-bold text-emerald-600/80 dark:text-emerald-400/80 mt-1">Open Signups</span>
-          </div>
-
-          {/* Beta */}
-          <div className="shrink-0 snap-start w-[105px] p-2.5 rounded-2xl border flex flex-col justify-between shadow-xs bg-blue-500/5 border-blue-500/25">
-            <span className="text-[9px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400">
-              Beta
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-black font-mono leading-none text-blue-700 dark:text-blue-300">
-                {stats.beta}
-              </span>
-              <Clock className="w-3.5 h-3.5 text-blue-500" />
-            </div>
-            <span className="text-[8px] font-bold text-blue-600/80 dark:text-blue-400/80 mt-1">Soft Launch</span>
-          </div>
-
-          {/* Coming Soon */}
-          <div className="shrink-0 snap-start w-[105px] p-2.5 rounded-2xl border flex flex-col justify-between shadow-xs bg-amber-500/5 border-amber-500/25">
-            <span className="text-[9px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-              Soon
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-black font-mono leading-none text-amber-700 dark:text-amber-300">
-                {stats.comingSoon}
-              </span>
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-            </div>
-            <span className="text-[8px] font-bold text-amber-600/80 dark:text-amber-400/80 mt-1">Waitlist Only</span>
-          </div>
-
-          {/* Disabled */}
-          <div className="shrink-0 snap-start w-[105px] p-2.5 rounded-2xl border flex flex-col justify-between shadow-xs bg-slate-500/5 border-slate-500/25">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Off
-            </span>
-            <div className="mt-1 flex items-baseline justify-between">
-              <span className="text-xl font-black font-mono leading-none text-slate-600 dark:text-slate-300">
-                {stats.disabled}
-              </span>
-              <XCircle className="w-3.5 h-3.5 text-slate-400" />
-            </div>
-            <span className="text-[8px] font-bold text-slate-500/80 mt-1">Disabled</span>
-          </div>
-        </div>
-
-        {/* 3. Mobile Search & Quick Filter Bar */}
-        <div
-          className="p-3 rounded-2xl border space-y-2.5 shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Search Box */}
-          <div className="relative w-full">
-            <Search
-              className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2"
-              style={{ color: 'var(--athlon-text-muted)' }}
-            />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search vertical key, name, category..."
-              className="w-full pl-9 pr-8 py-2 rounded-xl text-xs border focus:outline-none transition-colors"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
-            />
-            {search && (
+        {/* 2. Unified Stats + Filter Strip (tap a metric to filter) */}
+        <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-card border border-border/80 shadow-xs">
+          {(
+            [
+              { key: 'ALL', label: 'All', count: stats.total, dot: 'bg-foreground/40' },
+              { key: 'ACTIVE', label: 'Live', count: stats.active, dot: 'bg-primary' },
+              { key: 'BETA', label: 'Beta', count: stats.beta, dot: 'bg-info' },
+              { key: 'COMING_SOON', label: 'Soon', count: stats.comingSoon, dot: 'bg-warning' },
+              { key: 'DISABLED', label: 'Off', count: stats.disabled, dot: 'bg-text-muted' },
+            ] as const
+          ).map((item) => {
+            const isActive = statusFilter === item.key;
+            return (
               <button
+                key={`m-stat-${item.key}`}
                 type="button"
-                onClick={() => setSearch('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md hover:opacity-75 cursor-pointer"
-                style={{ color: 'var(--athlon-text-muted)' }}
+                onClick={() => setStatusFilter(item.key)}
+                className={`py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 cursor-pointer ${
+                  isActive ? 'bg-primary text-primary-foreground shadow-xs' : 'text-foreground'
+                }`}
               >
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
-
-          {/* Status Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
-            {(['ALL', 'ACTIVE', 'BETA', 'COMING_SOON', 'DISABLED'] as const).map((st) => {
-              const isActive = statusFilter === st;
-              const count =
-                st === 'ALL'
-                  ? stats.total
-                  : st === 'ACTIVE'
-                  ? stats.active
-                  : st === 'BETA'
-                  ? stats.beta
-                  : st === 'COMING_SOON'
-                  ? stats.comingSoon
-                  : stats.disabled;
-              return (
-                <button
-                  key={`m-filter-${st}`}
-                  type="button"
-                  onClick={() => setStatusFilter(st)}
-                  className={`shrink-0 px-2.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border flex items-center gap-1 active:scale-95 cursor-pointer ${
-                    isActive
-                      ? 'bg-primary text-black border-primary font-black shadow-sm shadow-primary/20 scale-[1.02]'
-                      : 'bg-surface/80 border-border text-foreground/70 hover:border-primary/30'
+                <span className="text-[15px] font-black font-mono leading-none tabular-nums">
+                  {item.count}
+                </span>
+                <span
+                  className={`flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider leading-none ${
+                    isActive ? 'text-primary-foreground/85' : 'text-text-muted'
                   }`}
                 >
-                  <span>{st === 'ALL' ? 'All' : st === 'COMING_SOON' ? 'Soon' : st}</span>
-                  <span
-                    className={`text-[9px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isActive ? 'bg-black/20 text-black' : 'bg-foreground/10 text-foreground/60'
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {!isActive && <span className={`w-1.5 h-1.5 rounded-full ${item.dot}`} />}
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* 4. Mobile Module Cards List */}
+        {/* 3. Slim Search */}
+        <div className="relative w-full">
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search key, name or category..."
+            className="w-full h-10 pl-9 pr-8 rounded-xl text-xs font-medium bg-card border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary shadow-xs transition-colors"
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-text-muted hover:text-foreground cursor-pointer"
+              aria-label="Clear search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* 4. Compact Module Cards */}
         {loading ? (
-          <div className="p-10 flex flex-col items-center justify-center text-center">
-            <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mb-2" />
-            <span className="text-xs font-bold text-foreground">Syncing Verticals...</span>
+          <div className="py-12 flex flex-col items-center justify-center text-center rounded-2xl bg-card border border-border/80">
+            <RefreshCw className="w-5 h-5 text-primary animate-spin mb-2" />
+            <span className="text-xs font-semibold text-text-muted">Syncing verticals...</span>
           </div>
         ) : filteredModules.length === 0 ? (
-          <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-card/40">
-            <Layers className="w-8 h-8 text-text-muted mx-auto mb-2 opacity-40" />
-            <h3 className="text-xs font-bold text-foreground">No matching verticals found</h3>
-            <p className="text-[11px] text-text-muted mt-0.5">Try clearing the search query or status filter.</p>
+          <div className="py-10 text-center rounded-2xl border border-dashed border-border bg-card/50">
+            <Layers className="w-7 h-7 text-text-muted mx-auto mb-2 opacity-40" />
+            <h3 className="text-xs font-bold text-foreground">No matching verticals</h3>
+            <p className="text-[11px] text-text-muted mt-0.5">Clear the search or filter.</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {filteredModules.map((m) => {
               const IconComp = ICON_MAP[m.iconName || 'Building2'] || Building2;
-              const statusInfo = STATUS_CONFIG[m.status] || STATUS_CONFIG.ACTIVE;
-              const badgeVariantInfo = BADGE_VARIANTS[m.badgeVariant || 'emerald'];
               const isBusy = actionLoadingKey === m.moduleKey;
+              const controlsLocked = isBusy || !m.isEnabled || m.status === 'DISABLED';
+
+              const lifecycleOptions: {
+                value: ModuleStatus;
+                label: string;
+                activeClass: string;
+              }[] = [
+                { value: 'ACTIVE', label: 'Live', activeClass: 'bg-primary text-primary-foreground' },
+                { value: 'BETA', label: 'Beta', activeClass: 'bg-info text-white' },
+                { value: 'COMING_SOON', label: 'Soon', activeClass: 'bg-warning text-black' },
+                { value: 'DISABLED', label: 'Off', activeClass: 'bg-text-muted text-white' },
+              ];
+
+              const flags: {
+                field: 'allowWorkspaceCreation' | 'showInPricing' | 'showInDiscovery';
+                label: string;
+                icon: React.ElementType;
+                value: boolean;
+              }[] = [
+                { field: 'allowWorkspaceCreation', label: 'Create', icon: Building2, value: m.allowWorkspaceCreation },
+                { field: 'showInPricing', label: 'Pricing', icon: Tag, value: m.showInPricing },
+                { field: 'showInDiscovery', label: 'Discover', icon: Globe, value: m.showInDiscovery },
+              ];
 
               return (
                 <div
                   key={`mob-card-${m.moduleKey}`}
-                  className={`relative rounded-[24px] border p-4 space-y-3 transition-all overflow-hidden shadow-xs backdrop-blur-md ${
-                    m.isEnabled
-                      ? 'border-border bg-card'
-                      : 'border-border/60 opacity-70 bg-surface/40'
-                  }`}
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
+                  className={`rounded-2xl border bg-card shadow-xs overflow-hidden transition-all ${
+                    m.isEnabled ? 'border-border/80' : 'border-border/60 opacity-75'
+                  } ${isBusy ? 'animate-pulse' : ''}`}
                 >
-                  {/* Specular glare top sheen */}
-                  <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary/10 via-primary/50 to-primary/10 pointer-events-none" />
-
-                  {/* Header: Icon, Titles, Badges & Master Power Toggle */}
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-3 min-w-0">
+                  {/* Header Row */}
+                  <div className="px-3 pt-3 pb-2.5 flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <div
-                        className="w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 shadow-inner"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-border)',
-                          color: 'var(--athlon-primary)',
-                        }}
+                        className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
+                        style={
+                          m.isEnabled
+                            ? {
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                borderColor: 'var(--athlon-primary)',
+                                color: 'var(--athlon-primary)',
+                              }
+                            : {
+                                backgroundColor: 'var(--athlon-surface)',
+                                borderColor: 'var(--athlon-border)',
+                                color: 'var(--athlon-text-muted)',
+                              }
+                        }
                       >
-                        <IconComp className="w-5 h-5" />
+                        <IconComp className="w-4 h-4" />
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="text-sm font-black text-foreground tracking-tight truncate leading-tight">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h3 className="text-[13px] font-black text-foreground tracking-tight truncate leading-tight">
                             {m.displayName}
                           </h3>
-                          {m.isSystemCore ? (
-                            <span className="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-md bg-purple-500/15 text-purple-600 dark:text-purple-300 border border-purple-500/25 shrink-0 flex items-center gap-0.5">
-                              <Lock className="w-2.5 h-2.5" /> Core
-                            </span>
-                          ) : (
-                            <span className="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-300 border border-blue-500/25 shrink-0">
-                              Custom
-                            </span>
+                          {m.isSystemCore && (
+                            <Lock className="w-3 h-3 text-text-muted shrink-0" aria-label="System Core" />
                           )}
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-[10px] font-bold text-text-muted truncate">
-                            {m.categoryLabel}
-                          </span>
-                          <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-surface border border-border text-text-secondary">
-                            {m.moduleKey}
-                          </span>
                           {m.badgeText && (
-                            <span className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.2 rounded border ${badgeVariantInfo.class}`}>
+                            <span className="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-primary/12 text-primary border border-primary/25 shrink-0 leading-none">
                               {m.badgeText}
                             </span>
                           )}
+                        </div>
+                        <div className="flex items-center gap-1.5 mt-0.5 min-w-0 text-[10px] text-text-muted">
+                          <span className="font-mono font-bold text-text-secondary shrink-0">
+                            {m.moduleKey}
+                          </span>
+                          <span className="opacity-50">·</span>
+                          <span className="truncate font-medium">{m.categoryLabel}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Master Power Toggle */}
-                    <div className="flex flex-col items-end gap-1 shrink-0">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => handleToggleModule(m.moduleKey)}
-                        className={`relative w-11 h-6 rounded-full transition-colors cursor-pointer p-0.5 shrink-0 ${
-                          m.isEnabled ? 'bg-primary' : 'bg-slate-300 dark:bg-slate-700'
-                        }`}
-                        title={m.isEnabled ? 'Disable Module' : 'Enable Module'}
-                      >
-                        <div
-                          className={`w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-200 ${
-                            m.isEnabled ? 'translate-x-5' : 'translate-x-0'
-                          }`}
-                        />
-                      </button>
-                      <span className="text-[8px] font-mono font-bold uppercase text-text-muted">
-                        {m.isEnabled ? 'Enabled' : 'Disabled'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Description (if any) */}
-                  {m.description && (
-                    <p className="text-[11px] text-text-secondary line-clamp-2 leading-relaxed font-medium">
-                      {m.description}
-                    </p>
-                  )}
-
-                  {/* Rollout Lifecycle Status Selector (Compact Select) */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                      <span>Rollout Lifecycle</span>
-                      <span className={`text-[9px] px-2 py-0.2 rounded-full font-extrabold border ${statusInfo.bg} ${statusInfo.text} ${statusInfo.border}`}>
-                        {statusInfo.label}
-                      </span>
-                    </div>
-                    <div className="relative">
-                      <select
-                        value={m.status}
-                        disabled={isBusy || !m.isEnabled}
-                        onChange={(e) => handleStatusChange(m.moduleKey, e.target.value as ModuleStatus)}
-                        className={`w-full appearance-none py-2 pl-3 pr-8 text-xs font-black rounded-xl border focus:outline-none cursor-pointer transition-all ${statusInfo.bg} ${statusInfo.text} ${statusInfo.border}`}
-                      >
-                        <option value="ACTIVE" className="bg-card text-foreground">🟢 Live &amp; Active (Open Creation)</option>
-                        <option value="BETA" className="bg-card text-foreground">🔵 Beta / Soft Launch (Invite Only)</option>
-                        <option value="COMING_SOON" className="bg-card text-foreground">🟡 Coming Soon (Waitlist &amp; Teaser)</option>
-                        <option value="DISABLED" className="bg-card text-foreground">⚪ Disabled / Paused (Offline)</option>
-                      </select>
-                      <ChevronDown className="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                    </div>
-                  </div>
-
-                  {/* Tactile 3-Feature Switch Matrix */}
-                  <div
-                    className="p-2 rounded-2xl border grid grid-cols-3 divide-x text-center shadow-inner"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    {/* 1. Workspaces */}
                     <button
                       type="button"
-                      disabled={isBusy || !m.isEnabled || m.status === 'DISABLED'}
-                      onClick={() => handleToggleFlag(m.moduleKey, 'allowWorkspaceCreation', m.allowWorkspaceCreation)}
-                      className="px-1 flex flex-col items-center gap-1 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
-                      title="Tap to toggle Workspace Creation"
+                      role="switch"
+                      aria-checked={m.isEnabled}
+                      disabled={isBusy}
+                      onClick={() => handleToggleModule(m.moduleKey)}
+                      className={`relative w-10 h-[22px] rounded-full transition-colors cursor-pointer p-0.5 shrink-0 disabled:opacity-60 ${
+                        m.isEnabled ? 'bg-primary' : 'bg-foreground/15'
+                      }`}
+                      title={m.isEnabled ? 'Disable Module' : 'Enable Module'}
                     >
-                      <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider truncate w-full flex items-center justify-center gap-1">
-                        <Building2 className="w-2.5 h-2.5 text-primary" /> Creation
-                      </span>
                       <span
-                        className={`text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md border ${
-                          m.allowWorkspaceCreation
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                        className={`block w-[18px] h-[18px] rounded-full bg-white shadow-md transition-transform duration-200 ${
+                          m.isEnabled ? 'translate-x-[18px]' : 'translate-x-0'
                         }`}
-                      >
-                        {m.allowWorkspaceCreation ? 'Open' : 'Paused'}
-                      </span>
-                    </button>
-
-                    {/* 2. Pricing Visibility */}
-                    <button
-                      type="button"
-                      disabled={isBusy || !m.isEnabled || m.status === 'DISABLED'}
-                      onClick={() => handleToggleFlag(m.moduleKey, 'showInPricing', m.showInPricing)}
-                      className="px-1 flex flex-col items-center gap-1 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
-                      title="Tap to toggle Pricing Visibility"
-                    >
-                      <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider truncate w-full flex items-center justify-center gap-1">
-                        <Tag className="w-2.5 h-2.5 text-primary" /> Pricing
-                      </span>
-                      <span
-                        className={`text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md border ${
-                          m.showInPricing
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30'
-                        }`}
-                      >
-                        {m.showInPricing ? 'Visible' : 'Hidden'}
-                      </span>
-                    </button>
-
-                    {/* 3. Discovery Visibility */}
-                    <button
-                      type="button"
-                      disabled={isBusy || !m.isEnabled || m.status === 'DISABLED'}
-                      onClick={() => handleToggleFlag(m.moduleKey, 'showInDiscovery', m.showInDiscovery)}
-                      className="px-1 flex flex-col items-center gap-1 active:scale-95 transition-transform cursor-pointer disabled:opacity-50"
-                      title="Tap to toggle Discovery Visibility"
-                    >
-                      <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider truncate w-full flex items-center justify-center gap-1">
-                        <Globe className="w-2.5 h-2.5 text-primary" /> Discovery
-                      </span>
-                      <span
-                        className={`text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-md border ${
-                          m.showInDiscovery
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                            : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border-slate-500/30'
-                        }`}
-                      >
-                        {m.showInDiscovery ? 'Live' : 'Hidden'}
-                      </span>
+                      />
                     </button>
                   </div>
 
-                  {/* Maintenance / Waitlist banner warning if active */}
+                  {/* Lifecycle Segmented Selector */}
+                  <div className="px-3 pb-2.5">
+                    <div className="grid grid-cols-4 gap-1 p-0.5 rounded-xl bg-surface border border-border/70">
+                      {lifecycleOptions.map((opt) => {
+                        const isCurrent = m.status === opt.value;
+                        return (
+                          <button
+                            key={`${m.moduleKey}-${opt.value}`}
+                            type="button"
+                            disabled={isBusy || !m.isEnabled || isCurrent}
+                            onClick={() => handleStatusChange(m.moduleKey, opt.value)}
+                            className={`py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all text-center ${
+                              isCurrent
+                                ? `${opt.activeClass} shadow-xs cursor-default`
+                                : 'text-text-muted hover:text-foreground cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Maintenance Notice */}
                   {m.maintenanceMessage && (
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[10.5px] text-amber-700 dark:text-amber-300 flex items-start gap-2">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span className="line-clamp-2 leading-snug">{m.maintenanceMessage}</span>
+                    <div className="mx-3 mb-2.5 px-2.5 py-1.5 rounded-lg bg-warning/10 border border-warning/25 text-[10.5px] text-warning flex items-start gap-1.5">
+                      <AlertTriangle className="w-3 h-3 shrink-0 mt-0.5" />
+                      <span className="line-clamp-1 leading-snug">{m.maintenanceMessage}</span>
                     </div>
                   )}
 
-                  {/* Mobile Actions Bottom Row */}
-                  <div className="pt-0.5 flex items-center gap-2">
+                  {/* Footer: Feature Flag Chips + Actions */}
+                  <div className="px-3 py-2 border-t border-border/60 bg-surface/40 flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                      {flags.map((flag) => {
+                        const FlagIcon = flag.icon;
+                        return (
+                          <button
+                            key={`${m.moduleKey}-${flag.field}`}
+                            type="button"
+                            disabled={controlsLocked}
+                            onClick={() => handleToggleFlag(m.moduleKey, flag.field, flag.value)}
+                            title={`Toggle ${flag.label}`}
+                            className={`flex-1 min-w-0 h-7 px-1.5 rounded-lg border text-[9.5px] font-bold uppercase tracking-wide flex items-center justify-center gap-1 transition-all active:scale-95 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
+                              flag.value
+                                ? 'bg-primary/12 border-primary/35 text-primary'
+                                : 'bg-card border-border/80 text-text-muted line-through decoration-1'
+                            }`}
+                          >
+                            <FlagIcon className="w-3 h-3 shrink-0" />
+                            <span className="truncate">{flag.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(m)}
-                      className="flex-1 py-2 px-3 rounded-xl border hover:border-primary/40 text-foreground text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95 cursor-pointer shadow-xs"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
+                      title="Configure Details"
+                      aria-label="Configure Details"
+                      className="w-7 h-7 rounded-lg bg-card border border-border/80 hover:border-primary/40 text-primary flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer"
                     >
-                      <Sliders className="w-3.5 h-3.5 text-primary" />
-                      <span>Configure Details</span>
+                      <Sliders className="w-3.5 h-3.5" />
                     </button>
 
                     {!m.isSystemCore && (
@@ -837,9 +667,10 @@ export default function AdminOrganizationModulesPage() {
                         disabled={isBusy}
                         onClick={() => handleDeleteModule(m.moduleKey, m.displayName)}
                         title="Delete Custom Module"
-                        className="p-2 rounded-xl border border-rose-500/25 text-rose-500 hover:bg-rose-500/10 transition-all cursor-pointer shrink-0 active:scale-95"
+                        aria-label="Delete Custom Module"
+                        className="w-7 h-7 rounded-lg bg-card border border-error/30 text-error hover:bg-error/10 flex items-center justify-center shrink-0 active:scale-95 transition-all cursor-pointer"
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>

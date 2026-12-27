@@ -390,7 +390,10 @@ export default function CommunityMembersPage() {
         </div>
       )}
 
-      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-3">
+      {/* ══════════════════════════════════════════════════════════════════════
+          1. MOBILE VIEW ONLY (< md) - PRESERVED UNTOUCHED
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="block md:hidden w-full max-w-lg mx-auto px-3.5 sm:px-6 flex flex-col gap-3.5 pt-3">
         {/* ── UNIFIED HERO + 3-COLUMN TELEMETRY CARD ── */}
         <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
           <div className="px-3.5 py-3 flex items-center justify-between gap-2">
@@ -829,6 +832,423 @@ export default function CommunityMembersPage() {
             })}
           </div>
         )}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          2. DESKTOP VIEW ONLY (>= md) - CLEAN WORKSPACE ROSTER DIRECTORY
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="hidden md:block w-full max-w-7xl mx-auto px-6 lg:px-8 pt-4 pb-16 space-y-6">
+        {/* Top Workspace Header */}
+        <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-6">
+            <div className="flex items-center gap-4 min-w-0">
+              <div
+                className="w-12 h-12 rounded-2xl border border-primary/25 flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <Users className="w-6 h-6" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-black tracking-tight text-foreground truncate">
+                    Community Members
+                  </h1>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-primary/25 text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    {sportName}
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted">
+                  {locationLabel} · Manage player roster, captains, permissions, and membership requests.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={() => setShowInviteModal(true)}
+                  className="h-10 px-4 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-bold text-foreground inline-flex items-center gap-2 transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4 text-primary" />
+                  <span>Add Player</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={handleCopyInviteLink}
+                className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-2 hover:brightness-110 transition-all cursor-pointer shadow-xs"
+              >
+                {copiedLink ? <CheckCheck className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+                <span>{copiedLink ? 'Link Copied' : 'Invite Link'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={loadData}
+                disabled={refreshing}
+                title="Refresh Roster"
+                className="w-10 h-10 rounded-xl border border-border/80 bg-surface hover:border-primary/40 flex items-center justify-center text-text-muted hover:text-foreground transition-all cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+            </div>
+          </div>
+
+          {/* 4-Column Divided KPI Strip */}
+          <div className="grid grid-cols-4 divide-x divide-border/70 rounded-xl border border-border/70 bg-surface/60">
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Active Roster</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : activeMembers.length}
+                </div>
+              </div>
+              <Users className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Sessions Joined</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : totalGamesPlayed}
+                </div>
+              </div>
+              <Activity className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Host &amp; Captains</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : adminMembers.length}
+                </div>
+              </div>
+              <Crown className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => requestedMembers.length > 0 && setActiveTab('REQUESTS')}
+              className={`px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                requestedMembers.length > 0 ? 'cursor-pointer hover:bg-card/60' : 'cursor-default'
+              }`}
+            >
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Pending Requests</div>
+                <div
+                  className={`text-2xl font-black tabular-nums mt-0.5 ${
+                    requestedMembers.length > 0 ? 'text-amber-500' : 'text-foreground'
+                  }`}
+                >
+                  {loading ? '—' : requestedMembers.length}
+                </div>
+              </div>
+              <Sparkles
+                className={`w-4 h-4 shrink-0 ${
+                  requestedMembers.length > 0 ? 'text-amber-500' : 'text-text-muted'
+                }`}
+              />
+            </button>
+          </div>
+        </section>
+
+        {/* Pending Membership Requests (Desktop) */}
+        {requestedMembers.length > 0 && (activeTab === 'REQUESTS' || activeTab === 'ALL') && (
+          <section className="rounded-2xl border border-amber-500/35 bg-card overflow-hidden shadow-xs">
+            <div className="px-5 py-3 border-b border-border/70 bg-amber-500/10 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs font-bold text-amber-500">
+                <Sparkles className="w-4 h-4" />
+                <span>Pending Membership Requests ({requestedMembers.length})</span>
+              </div>
+            </div>
+            <div className="divide-y divide-border/60">
+              {requestedMembers.map((req) => {
+                const name = req.fullName || req.userName || 'New Athlete';
+                return (
+                  <div key={req.communityMemberUuid || req.userUuid} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 font-black text-sm flex items-center justify-center shrink-0">
+                        {name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-foreground truncate">{name}</div>
+                        <p className="text-xs text-text-muted truncate">
+                          {req.requestMessage ? `"${req.requestMessage}"` : 'Requested to join via invite link'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleResolveJoin(req.userUuid, 'ACTIVE')}
+                        disabled={isProcessingAction}
+                        className="h-9 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-110 transition-all cursor-pointer"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Approve</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleResolveJoin(req.userUuid, 'REJECTED')}
+                        disabled={isProcessingAction}
+                        className="h-9 px-3 rounded-xl border border-error/30 bg-error/10 text-error text-xs font-bold inline-flex items-center gap-1.5 hover:bg-error/15 transition-all cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Decline</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Filter Tabs, Search & Sort Toolbar */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { id: 'ALL', label: 'All Members', count: members.length },
+              { id: 'ACTIVE', label: 'Active Players', count: activeMembers.length },
+              { id: 'ADMINS', label: 'Host & Captains', count: adminMembers.length },
+              ...(requestedMembers.length > 0
+                ? [{ id: 'REQUESTS', label: 'Join Requests', count: requestedMembers.length }]
+                : []),
+            ].map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer inline-flex items-center gap-2 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                      isSelected
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="relative w-72">
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search name, role, or skill..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-9 pl-9 pr-8 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSortBy(sortBy === 'ACTIVITY' ? 'NAME' : 'ACTIVITY')}
+              className="h-9 px-3 rounded-xl bg-card border border-border/80 hover:border-primary/40 inline-flex items-center gap-1.5 text-xs font-semibold text-foreground cursor-pointer transition-all"
+              title="Toggle Sort"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-primary" />
+              <span>Sort: {sortBy === 'ACTIVITY' ? 'Most Active' : 'Name A–Z'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Structured Roster Table */}
+        <div className="rounded-2xl border border-border/80 bg-card shadow-xs overflow-hidden">
+          {loading ? (
+            <div className="py-16 text-center space-y-3">
+              <div className="w-7 h-7 rounded-full border-2 border-primary border-t-transparent animate-spin mx-auto" />
+              <p className="text-xs font-medium text-text-muted">Loading community roster...</p>
+            </div>
+          ) : filteredMembers.length === 0 ? (
+            <div className="py-16 px-6 text-center space-y-3">
+              <div
+                className="w-12 h-12 rounded-2xl flex items-center justify-center text-primary mx-auto border border-primary/20"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <Users className="w-5 h-5" />
+              </div>
+              <h3 className="text-sm font-black text-foreground">No members found</h3>
+              <p className="text-xs text-text-muted max-w-sm mx-auto">
+                {searchQuery
+                  ? `No members match "${searchQuery}". Try another name or role.`
+                  : 'Share your invite link to grow your community roster.'}
+              </p>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={handleCopyInviteLink}
+                  className="h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 hover:brightness-110 transition-all cursor-pointer"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span>Copy Invite Link</span>
+                </button>
+              )}
+            </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border/70 bg-surface/60 text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                  <th className="py-3 px-5">Member</th>
+                  <th className="py-3 px-4">Role</th>
+                  <th className="py-3 px-4">Skill Level</th>
+                  <th className="py-3 px-4">Activity</th>
+                  <th className="py-3 px-4">Status</th>
+                  {canManage && <th className="py-3 px-5 text-right">Actions</th>}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60 text-sm">
+                {filteredMembers.map((member) => {
+                  const name = member.fullName || member.userName || 'Community Athlete';
+                  const initial = name.charAt(0).toUpperCase();
+                  const isOwner = member.role === 'OWNER';
+                  const roleConfig = ROLE_CONFIGS[member.role] || ROLE_CONFIGS.MEMBER;
+                  const RoleIcon = roleConfig.icon;
+                  const isPending = member.status === 'REQUESTED';
+                  const gamesPlayed = member.sessionsJoined ?? member.sessionsAttended ?? 0;
+
+                  return (
+                    <tr
+                      key={member.communityMemberUuid || member.userUuid || member.memberId}
+                      className="hover:bg-surface/50 transition-colors"
+                    >
+                      <td className="py-3.5 px-5">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="relative shrink-0">
+                            <div
+                              className={`w-10 h-10 rounded-xl text-sm font-black flex items-center justify-center text-primary overflow-hidden bg-surface ${roleConfig.avatarRing}`}
+                            >
+                              {member.userAvatar || member.photoUrl ? (
+                                <img
+                                  src={member.userAvatar || member.photoUrl}
+                                  alt={name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span>{initial}</span>
+                              )}
+                            </div>
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-foreground truncate">{name}</div>
+                            {member.joinedAt && (
+                              <div className="text-[11px] text-text-muted flex items-center gap-1 mt-0.5">
+                                <Calendar className="w-3 h-3 shrink-0" />
+                                <span>Joined {formatJoinedDate(member.joinedAt)}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${roleConfig.badgeClass}`}
+                        >
+                          <RoleIcon className="w-3 h-3" />
+                          <span>{roleConfig.label}</span>
+                        </span>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        {member.skillLevel && member.skillLevel !== 'ALL' ? (
+                          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface border border-border/70 text-foreground">
+                            {member.skillLevel}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-text-muted">All Levels</span>
+                        )}
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3 text-xs">
+                          <span className="font-mono font-bold text-foreground tabular-nums">
+                            {gamesPlayed} {gamesPlayed === 1 ? 'session' : 'sessions'}
+                          </span>
+                          {member.matchesPlayed !== undefined && member.matchesPlayed > 0 && (
+                            <span className="text-text-muted font-mono tabular-nums">
+                              · {member.matchesPlayed} matches
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 border ${
+                            isPending
+                              ? 'bg-amber-500/10 text-amber-500 border-amber-500/25'
+                              : 'bg-primary/10 text-primary border-primary/25'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              isPending ? 'bg-amber-500' : 'bg-primary'
+                            }`}
+                          />
+                          <span>{member.status || 'ACTIVE'}</span>
+                        </span>
+                      </td>
+
+                      {canManage && (
+                        <td className="py-3.5 px-5 text-right">
+                          {!isOwner && !isPending ? (
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setMemberToEditRole(member)}
+                                className="h-8 px-3 rounded-lg border border-border/80 bg-surface hover:border-primary/40 text-xs font-semibold text-foreground transition-all cursor-pointer"
+                              >
+                                Edit Role
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setMemberToDelete(member)}
+                                title="Remove Member"
+                                className="w-8 h-8 rounded-lg border border-error/25 bg-error/10 text-error hover:bg-error/15 flex items-center justify-center transition-all cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-text-muted">—</span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
       </div>
 
       {/* ── ROLE EDIT BOTTOM SHEET / MODAL ── */}

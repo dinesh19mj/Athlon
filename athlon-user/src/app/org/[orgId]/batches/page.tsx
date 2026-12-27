@@ -412,7 +412,9 @@ export default function CoachingBatchesPage() {
     : facilities;
 
   return (
-    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
+    <>
+    {/* ── MOBILE VIEW (< md) — UNTOUCHED ── */}
+    <div className="block md:hidden min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 max-w-5xl mx-auto space-y-4">
 
       {/* ── TOAST NOTIFICATIONS ── */}
       {(successMsg || errorMsg) && (
@@ -820,6 +822,330 @@ export default function CoachingBatchesPage() {
           ariaLabel="New Batch"
         />
       )}
+    </div>
+
+    {/* ── DESKTOP VIEW (md and above) — REDESIGNED ── */}
+    <div className="hidden md:block min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 animate-in fade-in duration-300">
+        {(successMsg || errorMsg) && (
+          <div className="space-y-2">
+            {successMsg && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                {successMsg}
+              </div>
+            )}
+            {errorMsg && (
+              <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-error/10 border border-error/25 text-error text-xs font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {errorMsg}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Streamlined Header & 3 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Coaching &amp; Batches
+                </h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
+                  {totalBatches} {totalBatches === 1 ? 'Batch' : 'Batches'}
+                </span>
+              </div>
+              <p className="text-xs text-text-muted">
+                Organize training schedules, coach assignments, court slots, and student capacity for {orgName}.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href={`/org/${orgId}/facilities`}
+                className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 hover:border-primary/40 text-xs font-semibold text-foreground transition-colors"
+              >
+                <Layers className="w-4 h-4 text-primary" />
+                <span>Courts ({facilities.length})</span>
+              </Link>
+              {canManage && (
+                <button
+                  type="button"
+                  onClick={openCreateModal}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>New Batch</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Active Batches</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{activeBatches}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Sparkles className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Enrolled Trainees</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{totalEnrolled}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Total Seat Capacity</span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums mt-0.5">{totalCapacity}</div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Target className="w-4 h-4" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Unified Filter & Search Bar */}
+        <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar min-w-0 flex-1">
+            <button
+              type="button"
+              onClick={() => setSelectedSport('ALL')}
+              className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                selectedSport === 'ALL'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              All Sports ({totalBatches})
+            </button>
+            {sportOptions.map((sport) => {
+              const count = batches.filter((b) => b.sportType?.toUpperCase() === sport.value).length;
+              const active = selectedSport === sport.value;
+              return (
+                <button
+                  key={sport.value}
+                  type="button"
+                  onClick={() => setSelectedSport(sport.value)}
+                  className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                    active
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  <span>{sport.name}</span>
+                  {count > 0 && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface text-text-muted tabular-nums font-semibold">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              value={selectedLevel}
+              onChange={(e) => setSelectedLevel(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-surface border border-border/80 text-xs font-medium text-foreground focus:outline-none focus:border-primary cursor-pointer"
+            >
+              <option value="ALL">All Levels</option>
+              {LEVEL_OPTIONS.map((lvl) => (
+                <option key={lvl.value} value={lvl.value}>
+                  {lvl.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="relative w-64 lg:w-72">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search batch, coach, court..."
+                className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-surface border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+              />
+              {searchTerm && (
+                <button
+                  type="button"
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop 3-Column Batches Grid */}
+        {loading ? (
+          <div className="py-20 text-center space-y-2 rounded-2xl bg-card border border-border/80">
+            <Loader2 className="w-7 h-7 animate-spin text-primary mx-auto" />
+            <p className="text-xs text-text-muted font-medium">Loading coaching batches...</p>
+          </div>
+        ) : filteredBatches.length === 0 ? (
+          <div className="py-16 px-8 text-center rounded-2xl bg-card border border-border/80 shadow-xs space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+              <Target className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">
+                {searchTerm || selectedSport !== 'ALL' || selectedLevel !== 'ALL'
+                  ? 'No matching batches'
+                  : 'No coaching batches yet'}
+              </h3>
+              <p className="text-xs text-text-muted max-w-sm mx-auto">
+                {searchTerm || selectedSport !== 'ALL' || selectedLevel !== 'ALL'
+                  ? 'Try adjusting your search or clearing sport and level filters.'
+                  : 'Create your first coaching batch to assign coaches, schedules, courts, and trainees.'}
+              </p>
+            </div>
+            {!searchTerm && canManage && (
+              <button
+                type="button"
+                onClick={openCreateModal}
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl shadow-xs hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create First Batch</span>
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5">
+            {filteredBatches.map((batch) => {
+              const enrolled = batch.enrolledCount ?? 0;
+              const capacity = batch.maxCapacity ?? 20;
+              const pct = capacity > 0 ? Math.min(100, Math.round((enrolled / capacity) * 100)) : 0;
+              const days = parseDays(batch.daysOfWeek);
+              const lvlObj = LEVEL_OPTIONS.find((l) => l.value === (batch.level || 'BEGINNER').toUpperCase()) || LEVEL_OPTIONS[0];
+
+              return (
+                <div
+                  key={batch.batchUuid}
+                  className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-base font-bold text-foreground truncate">{batch.batchName}</h3>
+                        {(batch.startTime || batch.endTime) && (
+                          <p className="text-xs text-text-muted flex items-center gap-1.5 mt-0.5">
+                            <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
+                            <span>{formatTime12h(batch.startTime || '')} – {formatTime12h(batch.endTime || '')}</span>
+                          </p>
+                        )}
+                      </div>
+                      <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border shrink-0 ${lvlObj.color}`}>
+                        {batch.level || 'Beginner'}
+                      </span>
+                    </div>
+
+                    {days.length > 0 && (
+                      <div className="flex items-center gap-1">
+                        {DAYS_OF_WEEK.map((d) => (
+                          <span
+                            key={d.key}
+                            className={`w-6 h-6 rounded-md text-[10px] font-semibold flex items-center justify-center ${
+                              days.includes(d.key)
+                                ? 'bg-primary/12 text-primary border border-primary/20'
+                                : 'bg-surface/60 text-text-muted/50'
+                            }`}
+                          >
+                            {d.label}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="p-3 rounded-xl bg-surface/60 border border-border/70 space-y-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="text-text-muted flex items-center gap-1.5 truncate">
+                          <GraduationCap className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span>{batch.coachName || 'Unassigned'}</span>
+                        </span>
+                        {batch.monthlyFee != null && (
+                          <span className="font-bold text-foreground tabular-nums">
+                            ₹{Number(batch.monthlyFee).toLocaleString('en-IN')}/mo
+                          </span>
+                        )}
+                      </div>
+                      {(batch.courtName || batch.centreName) && (
+                        <div className="flex items-center gap-1.5 text-text-muted truncate">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="truncate">{batch.courtName || batch.centreName}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-text-muted font-medium">Roster</span>
+                        <span className="font-semibold text-foreground tabular-nums">
+                          {enrolled} / {capacity} ({pct}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full bg-surface rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            pct >= 90 ? 'bg-error' : pct >= 70 ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-2">
+                    <Link
+                      href={`/org/${orgId}/students?batchUuid=${batch.batchUuid}`}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <span>View Students</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    {canManage && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(batch)}
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium text-foreground/75 hover:text-foreground hover:bg-surface transition-colors inline-flex items-center gap-1 cursor-pointer"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingBatch(batch)}
+                          className="p-1.5 rounded-lg text-text-muted hover:text-error hover:bg-error/10 transition-colors cursor-pointer"
+                          title="Remove Batch"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
 
       {showModal && (
         <div
@@ -1195,6 +1521,6 @@ export default function CoachingBatchesPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

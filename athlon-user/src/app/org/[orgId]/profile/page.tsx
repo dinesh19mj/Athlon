@@ -220,8 +220,8 @@ export default function OrganizationProfilePage() {
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
       }}
     >
-      {/* Ambient background glows */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+      {/* Ambient background glows (mobile only) */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 md:hidden">
         <div
           className="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-[140px] opacity-15"
           style={{ background: 'var(--athlon-primary)' }}
@@ -250,180 +250,96 @@ export default function OrganizationProfilePage() {
           </div>
         )}
 
-        {/* ─── 1. DESKTOP ARENA SHOWCASE HERO CARD (Desktop Only, hidden on mobile) ─── */}
-        <section
-          className="hidden md:block relative w-full rounded-[32px] overflow-hidden border shadow-2xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow:
-              '0 20px 48px -12px var(--athlon-shadow, rgba(0, 0, 0, 0.16)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
-          }}
-        >
-          {/* Top Edge Neon Energy Rail */}
-          <div
-            className="absolute top-0 inset-x-0 h-[2.5px] opacity-90 pointer-events-none z-20"
-            style={{
-              background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-            }}
-          />
-
-          {/* Widescreen Cinematic Cover Canvas */}
-          <div className="relative w-full h-64 lg:h-72 overflow-hidden group">
+        {/* ─── 1. DESKTOP PROFILE HEADER CARD (Desktop Only, hidden on mobile) ─── */}
+        <section className="hidden md:block relative w-full rounded-2xl overflow-hidden bg-card border border-border/80 shadow-xs transition-all">
+          {/* Cover Banner */}
+          <div className="relative w-full h-44 lg:h-52 overflow-hidden group bg-surface">
             <img
               src={bannerError ? 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1600&q=80' : coverUrl}
               alt=""
               onError={() => setBannerError(true)}
-              className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
             />
-            {/* Cinematic Gradient Veil */}
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--athlon-card)] via-black/40 to-black/75" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/20" />
 
-            {/* Top Navigation & Action Deck */}
-            <div className="absolute top-5 inset-x-6 lg:inset-x-8 flex items-center justify-between gap-4 z-20">
-              {/* Left: Back & Breadcrumb */}
-              <div className="flex items-center gap-3">
-                <Link
-                  href={`/org/${orgId}/dashboard`}
-                  className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-white/20 bg-black/60 hover:bg-black/80 text-white text-xs font-bold backdrop-blur-md transition-all active:scale-95 shadow-md"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Dashboard</span>
-                </Link>
+            {/* Subtle Top-Right Cover Actions */}
+            <div className="absolute top-4 right-5 flex items-center gap-2 z-20">
+              <button
+                type="button"
+                onClick={() => setShowPreviewModal(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/20 bg-black/55 hover:bg-black/75 text-white text-xs font-semibold backdrop-blur-md transition-all cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+                <span>Preview</span>
+              </button>
 
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-white/15 bg-black/50 backdrop-blur-md text-[11px] font-bold text-white/90">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-primary font-black uppercase">{type} PROFILE</span>
-                </div>
-              </div>
-
-              {/* Right: Quick Action Controls */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPreviewModal(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/20 bg-black/60 hover:bg-black/80 text-white text-xs font-bold backdrop-blur-md transition-all active:scale-95 shadow-md cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>Marketplace Preview</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => router.push(`/org/${orgId}/settings?tab=profile`)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-black text-xs font-black transition-all active:scale-95 shadow-lg shadow-primary/30 cursor-pointer"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit Profile</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsThemeModalOpen(true)}
-                  className="w-8 h-8 rounded-xl border border-white/20 bg-black/60 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95 shadow-md cursor-pointer"
-                  title="Theme & Accent"
-                >
-                  <Palette className="w-3.5 h-3.5 text-primary" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  className="w-8 h-8 rounded-xl border border-white/20 bg-black/60 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95 shadow-md cursor-pointer"
-                  title="Share Profile"
-                >
-                  <Share2 className="w-3.5 h-3.5 text-primary" />
-                </button>
-
-                <Link
-                  href={`/org/${orgId}/settings`}
-                  className="w-8 h-8 rounded-xl border border-white/20 bg-black/60 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-all active:scale-95 shadow-md"
-                  title="Workspace Settings"
-                >
-                  <Settings className="w-3.5 h-3.5 text-white/80" />
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/20 bg-black/55 hover:bg-black/75 text-white text-xs font-semibold backdrop-blur-md transition-all cursor-pointer"
+                title="Share Profile"
+              >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>Share</span>
+              </button>
             </div>
           </div>
 
-          {/* Identity & Main Info Deck */}
-          <div className="relative px-6 sm:px-8 pb-7 pt-0 z-10">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 -mt-16 lg:-mt-20">
-              {/* Avatar + Main Headline */}
-              <div className="flex items-start lg:items-end gap-5 min-w-0 flex-1">
-                {/* Avatar Emblem Tile */}
-                <div className="relative group/avatar shrink-0 z-20">
-                  <div
-                    className="w-24 h-24 lg:w-32 lg:h-32 rounded-3xl border-4 p-1 overflow-hidden shadow-2xl flex items-center justify-center transition-all duration-300 group-hover/avatar:scale-105"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-card)',
-                      boxShadow:
-                        '0 16px 36px -8px var(--athlon-shadow, rgba(0,0,0,0.25)), 0 0 0 2.5px var(--athlon-primary)',
-                    }}
-                  >
-                    {logoUrl && !logoError ? (
-                      <img
-                        src={logoUrl}
-                        alt=""
-                        onError={() => setLogoError(true)}
-                        className="w-full h-full object-cover rounded-2xl"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-black text-2xl lg:text-3xl rounded-2xl">
-                        {name ? name.substring(0, 2).toUpperCase() : 'AT'}
-                      </div>
-                    )}
-                  </div>
-                  <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-card flex items-center justify-center shadow-xs">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-300 animate-ping" />
-                  </span>
+          {/* Identity & Main Info Row */}
+          <div className="relative px-6 pb-6 pt-0 z-10">
+            <div className="flex items-end justify-between gap-6 -mt-10">
+              {/* Avatar + Headline */}
+              <div className="flex items-end gap-4 min-w-0 flex-1">
+                <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl border-4 border-card bg-card overflow-hidden shadow-md flex items-center justify-center shrink-0">
+                  {logoUrl && !logoError ? (
+                    <img
+                      src={logoUrl}
+                      alt=""
+                      onError={() => setLogoError(true)}
+                      className="w-full h-full object-cover rounded-xl"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-2xl rounded-xl">
+                      {name ? name.substring(0, 2).toUpperCase() : 'AT'}
+                    </div>
+                  )}
                 </div>
 
-                {/* Identity Title & Description */}
-                <div className="min-w-0 flex-1 space-y-1.5 pt-4 lg:pt-0">
+                <div className="min-w-0 flex-1 pb-0.5 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border shadow-xs"
-                      style={{
-                        backgroundColor: 'var(--athlon-primary-soft)',
-                        borderColor: 'var(--athlon-primary)',
-                        color: 'var(--athlon-primary)',
-                      }}
-                    >
+                    <h1 className="text-2xl font-bold text-foreground tracking-tight truncate">
+                      {name}
+                    </h1>
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-surface border border-border/80 text-text-muted">
                       {type}
                     </span>
 
                     {!isClub && (admissionStatus === 'OPEN' ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        {isCourt ? 'Bookings Open' : isCommunity ? 'Open to All Members' : isOrganizer ? 'Tournament Entries Open' : 'Admissions Open'}
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        {isCourt ? 'Bookings Open' : isCommunity ? 'Open to All' : isOrganizer ? 'Entries Open' : 'Admissions Open'}
                       </span>
                     ) : admissionStatus === 'LIMITED' ? (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                         {isCourt ? 'Limited Slots' : isCommunity ? 'Limited Spots' : isOrganizer ? 'Limited Entries' : 'Limited Slots'}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
-                        {isCourt ? 'Bookings Closed' : isCommunity ? 'Invite Only' : isOrganizer ? 'Registration Closed' : 'Waitlist'}
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
+                        <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                        {isCourt ? 'Bookings Closed' : isCommunity ? 'Invite Only' : isOrganizer ? 'Closed' : 'Waitlist'}
                       </span>
                     ))}
 
                     {city && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-foreground/60">
-                        <MapPin className="w-3 h-3 text-primary" />
+                      <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                        <MapPin className="w-3.5 h-3.5 text-primary" />
                         {[city, state, country].filter(Boolean).join(', ')}
                       </span>
                     )}
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight truncate">
-                    {name}
-                  </h1>
-
-                  <p className="text-xs sm:text-sm text-foreground/70 font-medium leading-relaxed max-w-3xl line-clamp-2">
+                  <p className="text-xs text-text-muted leading-relaxed max-w-2xl line-clamp-1">
                     {bio || (isCourt
                       ? 'Set your venue tagline, court surfaces, operating hours, and booking facilities.'
                       : isClub
@@ -440,58 +356,77 @@ export default function OrganizationProfilePage() {
                   </p>
                 </div>
               </div>
+
+              {/* Right Header Actions */}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => router.push(`/org/${orgId}/settings?tab=profile`)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Edit Profile</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsThemeModalOpen(true)}
+                  className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-primary hover:border-primary/40 transition-colors cursor-pointer"
+                  title="Theme & Accent"
+                >
+                  <Palette className="w-4 h-4" />
+                </button>
+
+                <Link
+                  href={`/org/${orgId}/settings`}
+                  className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-primary hover:border-primary/40 transition-colors"
+                  title="Workspace Settings"
+                >
+                  <Settings className="w-4 h-4" />
+                </Link>
+              </div>
             </div>
 
-            {/* Telemetry Strip with 4 Institutional Metrics */}
-            <div
-              className="grid grid-cols-2 lg:grid-cols-4 divide-x rounded-2xl p-3 mt-6 border backdrop-blur-md"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="flex flex-col items-center justify-center text-center px-3 py-1" style={{ borderColor: 'var(--athlon-border)' }}>
-                <span className="text-sm lg:text-base font-black text-primary font-mono leading-none">
+            {/* Clean 4-Column Metadata Strip */}
+            <div className="grid grid-cols-4 divide-x divide-border/60 rounded-xl bg-surface/60 border border-border/70 p-3 mt-5">
+              <div className="flex flex-col items-center justify-center text-center px-3 py-1">
+                <span className="text-sm font-bold text-foreground tabular-nums">
                   {establishedYear || '2020'}
                 </span>
-                <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
-                  <Calendar className="w-3 h-3 text-primary/70" />
+                <span className="text-[10px] font-medium text-text-muted uppercase tracking-wider mt-1">
                   {isCommunity ? 'Active Since' : 'Established'}
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center text-center px-3 py-1" style={{ borderColor: 'var(--athlon-border)' }}>
-                <span className="text-sm lg:text-base font-black text-emerald-400 font-mono leading-none">
+              <div className="flex flex-col items-center justify-center text-center px-3 py-1">
+                <span className="text-sm font-bold text-foreground tabular-nums">
                   {sportsOffered.length} {sportsOffered.length === 1 ? 'Sport' : 'Sports'}
                 </span>
-                <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
-                  <Dumbbell className="w-3 h-3 text-emerald-400/70" />
-                  {isCourt ? 'Sports Available' : isClub ? 'Club Sport' : 'Disciplines Listed'}
+                <span className="text-[10px] font-medium text-text-muted uppercase tracking-wider mt-1">
+                  {isCourt ? 'Sports Available' : isClub ? 'Club Sport' : 'Disciplines'}
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center text-center px-3 py-1" style={{ borderColor: 'var(--athlon-border)' }}>
-                <span className="text-sm lg:text-base font-black text-foreground font-mono leading-none truncate max-w-full">
-                  {registrationNumber || 'ATH-VERIFIED'}
+              <div className="flex flex-col items-center justify-center text-center px-3 py-1">
+                <span className="text-sm font-bold text-foreground font-mono truncate max-w-full">
+                  {registrationNumber || 'Not set'}
                 </span>
-                <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
-                  <FileCheck className="w-3 h-3 text-foreground/70" />
-                  {isCourt ? 'Venue / Reg. ID' : isClub ? 'Club Reg. ID' : isOrganizer ? 'Reg. / Org ID' : 'Affiliation ID'}
+                <span className="text-[10px] font-medium text-text-muted uppercase tracking-wider mt-1">
+                  {isCourt ? 'Venue ID' : isClub ? 'Club ID' : isOrganizer ? 'Reg. ID' : 'Affiliation ID'}
                 </span>
               </div>
 
-              <div className="flex flex-col items-center justify-center text-center px-3 py-1" style={{ borderColor: 'var(--athlon-border)' }}>
+              <div className="flex flex-col items-center justify-center text-center px-3 py-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm lg:text-base font-black text-primary font-mono leading-none">
+                  <span className="text-sm font-bold text-primary tabular-nums">
                     {completenessScore}%
                   </span>
-                  <div className="w-16 h-1.5 rounded-full bg-foreground/10 overflow-hidden">
+                  <div className="w-16 h-1.5 rounded-full bg-border/60 overflow-hidden">
                     <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${completenessScore}%` }} />
                   </div>
                 </div>
-                <span className="text-[9.5px] font-bold text-text-muted uppercase tracking-wider mt-1.5 flex items-center gap-1">
-                  <Flame className="w-3 h-3 text-primary" />
-                  Profile Completeness
+                <span className="text-[10px] font-medium text-text-muted uppercase tracking-wider mt-1">
+                  Completeness
                 </span>
               </div>
             </div>
@@ -805,7 +740,7 @@ export default function OrganizationProfilePage() {
             {/* 1. About Story & Philosophy (Hidden for Community Profiles) */}
             {!isCommunity && (
               <div
-                className="rounded-[22px] md:rounded-[28px] border shadow-xs overflow-hidden"
+                className="rounded-[22px] md:rounded-2xl border shadow-xs overflow-hidden"
                 style={{
                   backgroundColor: 'var(--athlon-card)',
                   borderColor: 'var(--athlon-border)',
@@ -867,9 +802,9 @@ export default function OrganizationProfilePage() {
                   )}
                 </div>
 
-                {/* Unified Metadata Footer Strip */}
+                {/* Unified Metadata Footer Strip (Mobile Only — desktop shows this in the top card) */}
                 <div
-                  className={`grid ${isClub ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} divide-x divide-border/60 border-t border-border/70 bg-surface/55 text-center`}
+                  className={`grid md:hidden ${isClub ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-4'} divide-x divide-border/60 border-t border-border/70 bg-surface/55 text-center`}
                 >
                   <div className="py-2.5 px-2">
                     <div className="text-xs sm:text-sm font-mono font-black text-foreground leading-tight">
@@ -914,7 +849,7 @@ export default function OrganizationProfilePage() {
 
             {/* 2. Sports Disciplines Trained / Organized */}
             <div
-              className="rounded-[22px] md:rounded-[28px] border shadow-xs overflow-hidden"
+              className="rounded-[22px] md:rounded-2xl border shadow-xs overflow-hidden"
               style={{
                 backgroundColor: 'var(--athlon-card)',
                 borderColor: 'var(--athlon-border)',
@@ -1001,7 +936,7 @@ export default function OrganizationProfilePage() {
             </div>
 
             {/* 3. Location & Directions */}
-            <div className="bg-card p-4 sm:p-6 md:p-7 rounded-2xl md:rounded-[28px] border border-border shadow-sm md:shadow-xl space-y-4 overflow-hidden relative backdrop-blur-md">
+            <div className="bg-card p-4 sm:p-6 rounded-2xl border border-border/80 shadow-xs space-y-4 overflow-hidden relative">
               <div className="border-b border-border pb-3">
                 <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-primary shrink-0" />
@@ -1064,7 +999,7 @@ export default function OrganizationProfilePage() {
           {/* Right Column: Contact Channels & Operations Hub */}
           <div className="lg:col-span-4 space-y-4 sm:space-y-6">
             {/* Direct Contact Channels Card */}
-            <div className="bg-card p-4 sm:p-6 md:p-7 rounded-2xl md:rounded-[28px] border border-border shadow-sm md:shadow-xl space-y-4 relative overflow-hidden backdrop-blur-md">
+            <div className="bg-card p-4 sm:p-6 rounded-2xl border border-border/80 shadow-xs space-y-4 relative overflow-hidden">
               <div className="border-b border-border pb-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-primary flex items-center gap-1.5">
                   <Phone className="w-3.5 h-3.5" />
@@ -1169,7 +1104,7 @@ export default function OrganizationProfilePage() {
 
             {/* Operations & Modules Shortcut Hub (Hidden for Community Profiles) */}
             {!isCommunity && (
-              <div className="bg-card p-4 sm:p-6 md:p-7 rounded-2xl md:rounded-[28px] border border-border shadow-sm md:shadow-xl space-y-4 relative overflow-hidden backdrop-blur-md">
+              <div className="bg-card p-4 sm:p-6 rounded-2xl border border-border/80 shadow-xs space-y-4 relative overflow-hidden">
                 <div className="border-b border-border pb-3">
                   <h3 className="text-xs font-extrabold uppercase tracking-wider text-primary flex items-center gap-1.5">
                     <Building2 className="w-3.5 h-3.5" />
@@ -1418,7 +1353,7 @@ export default function OrganizationProfilePage() {
             )}
 
             {/* Session & Account Hub */}
-            <div className="bg-card p-4 sm:p-6 md:p-7 rounded-2xl md:rounded-[28px] border border-border shadow-sm md:shadow-xl space-y-3 relative overflow-hidden backdrop-blur-md">
+            <div className="bg-card p-4 sm:p-6 rounded-2xl border border-border/80 shadow-xs space-y-3 relative overflow-hidden">
               <div className="border-b border-border pb-3">
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-foreground/70 flex items-center gap-1.5">
                   <LogOut className="w-3.5 h-3.5 text-rose-500" />
@@ -1443,13 +1378,13 @@ export default function OrganizationProfilePage() {
           </div>
         </div>
 
-        {/* ── Floating Action Button (FAB) for Edit Profile ── */}
-        <div className="fixed bottom-22 right-4 md:bottom-8 md:right-8 z-40">
+        {/* ── Floating Action Button (FAB) for Edit Profile (Mobile Only) ── */}
+        <div className="fixed bottom-22 right-4 z-40 md:hidden">
           <Athlon3DFAB
             icon={<Edit3 className="w-6 h-6 text-black stroke-[2.5]" />}
             label="Edit Profile"
             onClick={() => router.push(`/org/${orgId}/settings?tab=profile`)}
-            className="fixed bottom-22 right-4 md:bottom-8 md:right-8 z-40"
+            className="fixed bottom-22 right-4 z-40 md:hidden"
           />
         </div>
       </div>

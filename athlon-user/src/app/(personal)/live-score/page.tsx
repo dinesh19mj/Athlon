@@ -26,6 +26,8 @@ import {
   Layers,
   RefreshCw,
   Gavel,
+  LayoutGrid,
+  Columns3,
 } from 'lucide-react';
 import Link from 'next/link';
 import { ScoreService, LiveScore, isTournamentScore } from '@/lib/api/scores';
@@ -38,6 +40,7 @@ import { SportCardSkeletonBackground } from '@/components/common/SportCardSkelet
 export default function LiveScorePage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const [activeTab, setActiveTab] = useState<'live' | 'finished'>('live');
+  const [desktopViewMode, setDesktopViewMode] = useState<'scroll' | 'grid'>('scroll');
   const [liveScores, setLiveScores] = useState<LiveScore[]>([]);
   const [allScores, setAllScores] = useState<LiveScore[]>([]);
   const [liveAuctions, setLiveAuctions] = useState<TeamChampionship[]>([]);
@@ -596,637 +599,643 @@ export default function LiveScorePage() {
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block">
-        {/* Desktop Top Navbar (Full Width) */}
-        <header
-          className="sticky top-0 z-50 w-full border-b backdrop-blur-xl bg-background/85 transition-all duration-300"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="hidden md:block bg-background">
+        {/* Desktop Top Navbar (Unified across all desktop pages) */}
+        <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl transition-all">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-[76px] flex items-center justify-between gap-6">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <AthlonLogo height={44} />
+            <Link href="/" className="flex items-center shrink-0">
+              <AthlonLogo height={96} className="-my-2" />
             </Link>
 
-            {/* Center Navigation Links */}
-            <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">
+            {/* Center Navigation Capsule */}
+            <nav className="flex items-center gap-1 p-1 rounded-2xl bg-card/80 border border-border/80 shadow-xs">
               <Link
                 href="/"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Home className="w-4 h-4 text-primary" />
+                <Home className="w-3.5 h-3.5 text-primary" />
                 <span>Home</span>
               </Link>
 
               <Link
                 href="/venues"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Building2 className="w-4 h-4 text-emerald-400" />
+                <Building2 className="w-3.5 h-3.5 text-primary" />
                 <span>Venues &amp; Turfs</span>
               </Link>
 
               <Link
                 href="/academies"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <GraduationCap className="w-4 h-4 text-emerald-400" />
+                <GraduationCap className="w-3.5 h-3.5 text-primary" />
                 <span>Academies</span>
               </Link>
 
               <Link
                 href="/tournaments"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Trophy className="w-4 h-4 text-primary" />
+                <Trophy className="w-3.5 h-3.5 text-primary" />
                 <span>Tournaments</span>
               </Link>
 
               <Link
                 href="/live-score"
-                className="px-4 py-2 rounded-xl text-sm font-black bg-primary text-black transition-all flex items-center gap-2 shadow-sm"
+                className="px-4 py-2 rounded-xl text-[13px] font-bold bg-primary text-primary-foreground transition-all flex items-center gap-2 shadow-xs"
               >
-                <Radio className="w-4 h-4 text-black animate-pulse" />
+                <Radio className="w-3.5 h-3.5 animate-pulse" />
                 <span>Live Arena</span>
                 {parsedLiveMatches.length > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-red-600 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-error animate-pulse" />
                 )}
               </Link>
             </nav>
 
             {/* Right Action CTAs */}
             <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                onClick={fetchScores}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border text-foreground/70 hover:text-foreground hover:bg-white/5 transition-all whitespace-nowrap shrink-0"
-                style={{ borderColor: 'var(--athlon-border)' }}
-                title="Refresh scores"
+              <Link
+                href={isAuthenticated ? '/home' : '/login'}
+                className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-[13px] font-bold inline-flex items-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
               >
-                <RefreshCw className="w-3.5 h-3.5 text-primary" />
-                <span>Sync</span>
-              </button>
-
-              {isAuthenticated ? (
-                <Link
-                  href="/home"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Go to App</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              )}
+                <span>{isAuthenticated ? 'Go to App' : 'Get Started'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
             </div>
           </div>
         </header>
 
-        {/* Full-Width Live Match Arena Hero Banner */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Radar & Lighting Effect */}
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-0 right-1/4 w-[500px] h-[300px] bg-red-500/10 rounded-full blur-[100px]" />
-            <div className="absolute bottom-0 left-1/4 w-[450px] h-[250px] bg-primary/10 rounded-full blur-[90px]" />
+        {/* Desktop Compact Editorial Header + Search Bar */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
-              className="absolute inset-0 opacity-[0.02]"
-              style={{
-                backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-                backgroundSize: '40px 40px',
-              }}
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-14 space-y-8">
-            <div className="flex items-center justify-between gap-8">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-red-500/10 border border-red-500/25 text-red-400">
-                  <Radio className="w-4 h-4 text-red-500 animate-pulse" />
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-error/10 border border-error/25 text-error text-[11px] font-bold">
+                  <span className="w-2 h-2 rounded-full bg-error animate-pulse" />
                   <span>Real-Time Courtside Radar</span>
                 </div>
-
-                <h1 className="text-3xl lg:text-5xl font-black text-foreground tracking-tight leading-tight uppercase">
-                  Live Match Arena &{' '}
-                  <span className="bg-gradient-to-r from-red-500 via-amber-400 to-primary bg-clip-text text-transparent">
-                    Scoresheets
-                  </span>
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Live Match Arena &amp; <span className="text-primary">Scoresheets</span>
                 </h1>
-
-                <p className="text-sm lg:text-base text-foreground/75 leading-relaxed">
-                  Track live point-by-point scoring, set rallies, umpire calls, and courtside video streams across all active tournament matches in real-time.
+                <p className="text-sm lg:text-[15px] text-text-muted leading-relaxed">
+                  Track point-by-point scoring, set rallies, umpire calls, and courtside streams across all active tournament matches in real time.
                 </p>
               </div>
 
-              {/* 4 Metric Highlight Cards */}
-              <div className="grid grid-cols-2 gap-3 shrink-0">
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
-                    <Radio className="w-5 h-5 animate-pulse" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Live In-Play</span>
-                    <div className="text-lg font-black text-red-400 font-mono">{parsedLiveMatches.length}</div>
+              {/* Right Quick Trust Cards */}
+              <div className="hidden lg:flex items-center gap-2.5 shrink-0 pb-1">
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Zap className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">5s Live Sync</div>
+                    <div className="text-[10.5px] text-text-muted">Auto-updating scores</div>
                   </div>
                 </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                    <CheckCircle2 className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Finished</span>
-                    <div className="text-lg font-black text-emerald-400 font-mono">{parsedFinishedMatches.length}</div>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <Zap className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Sync Pulse</span>
-                    <div className="text-xs font-black text-foreground font-mono">5s Live Polling</div>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <Tv className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Stream Mode</span>
-                    <div className="text-xs font-black text-blue-400 font-mono">HD Low Latency</div>
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Tv className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">HD Streams</div>
+                    <div className="text-[10.5px] text-text-muted">Courtside broadcasts</div>
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Unified Search Bar */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-sm flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search player, team, tournament, or court..."
+                  className="w-full h-11 bg-surface border border-border/70 rounded-xl pl-10 pr-9 text-[13px] text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 font-medium transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-card border border-border/80 text-text-muted hover:text-foreground flex items-center justify-center cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={fetchScores}
+                className="h-11 px-4 rounded-xl bg-surface border border-border/70 hover:border-primary/40 text-foreground text-[13px] font-bold inline-flex items-center gap-2 transition-all cursor-pointer shrink-0"
+              >
+                <RefreshCw className="w-3.5 h-3.5 text-primary" />
+                <span>Refresh</span>
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Desktop Filter & Search Dock */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-8">
-          <div
-            className="p-4 rounded-[28px] border shadow-sm space-y-3.5"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between gap-4">
-              {/* Row 1: Segmented Live vs Finished Switcher */}
-              <div
-                className="p-1 rounded-2xl border flex items-center gap-1.5"
-                style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+        {/* Sticky Tab & View Ribbon */}
+        <div className="border-b border-border/70 bg-background/90 backdrop-blur-xl sticky top-[76px] z-40">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            {/* Left: Live vs Completed Tabs */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveTab('live')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border inline-flex items-center gap-2 ${
+                  activeTab === 'live'
+                    ? 'bg-error text-white border-error shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                }`}
               >
-                <button
-                  onClick={() => setActiveTab('live')}
-                  className={`flex items-center gap-2 py-2 px-5 rounded-xl text-xs font-black transition-all ${activeTab === 'live'
-                    ? 'bg-red-500 text-white shadow-lg shadow-red-500/25 scale-[1.01]'
-                    : 'text-foreground/70 hover:text-foreground hover:bg-white/[0.04]'
-                    }`}
+                <Radio className={`w-3.5 h-3.5 ${parsedLiveMatches.length > 0 ? 'animate-pulse' : ''}`} />
+                <span>Live Matches</span>
+                <span
+                  className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md leading-none ${
+                    activeTab === 'live' ? '' : 'bg-surface text-text-muted'
+                  }`}
+                  style={
+                    activeTab === 'live'
+                      ? { backgroundColor: 'rgba(0, 0, 0, 0.22)', color: '#FFFFFF' }
+                      : undefined
+                  }
                 >
-                  <Radio className={`w-3.5 h-3.5 ${parsedLiveMatches.length > 0 ? 'animate-pulse' : ''}`} />
-                  <span>Live Matches In-Play</span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-black shrink-0 ${activeTab === 'live' ? 'bg-black/20 text-white' : 'bg-white/10 text-foreground/50'
-                      }`}
-                  >
-                    {parsedLiveMatches.length}
-                  </span>
-                </button>
+                  {parsedLiveMatches.length}
+                </span>
+              </button>
 
-                <button
-                  onClick={() => setActiveTab('finished')}
-                  className={`flex items-center gap-2 py-2 px-5 rounded-xl text-xs font-black transition-all ${activeTab === 'finished'
-                    ? 'bg-primary text-black shadow-md shadow-primary/20 scale-[1.01]'
-                    : 'text-foreground/70 hover:text-foreground hover:bg-white/[0.04]'
-                    }`}
+              <button
+                type="button"
+                onClick={() => setActiveTab('finished')}
+                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border inline-flex items-center gap-2 ${
+                  activeTab === 'finished'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                }`}
+              >
+                <Trophy className="w-3.5 h-3.5" />
+                <span>Completed Results</span>
+                <span
+                  className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                    activeTab === 'finished' ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-surface text-text-muted'
+                  }`}
                 >
-                  <Trophy className="w-3.5 h-3.5" />
-                  <span>Completed Results</span>
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-black shrink-0 ${activeTab === 'finished' ? 'bg-black/20 text-black' : 'bg-white/10 text-foreground/50'
-                      }`}
-                  >
-                    {parsedFinishedMatches.length}
-                  </span>
-                </button>
-              </div>
+                  {parsedFinishedMatches.length}
+                </span>
+              </button>
+            </div>
 
-              {/* Right Side: Search Bar + Horizontal Scroll Arrows */}
-              <div className="flex items-center gap-3 shrink-0">
-                {/* Interactive Search Bar */}
-                <div className="relative w-72 shrink-0">
-                  <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search player, tournament, court..."
-                    className="w-full pl-10 pr-9 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:border-red-500 transition-all placeholder:text-foreground/30"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text)',
-                    }}
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-0.5"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Left/Right Scroll Arrows */}
+            {/* Right: Scrolling/Grid Switcher + Scroll Arrows */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              {desktopViewMode === 'scroll' && activeTab === 'live' && displayedLiveMatches.length > 0 && (
                 <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => scrollTrack(activeTab === 'live' ? liveTrackRef : finishedTrackRef, 'left')}
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                    title="Scroll Left"
+                    type="button"
+                    onClick={() => scrollTrack(liveTrackRef, 'left')}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll live matches left"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => scrollTrack(activeTab === 'live' ? liveTrackRef : finishedTrackRef, 'right')}
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                    title="Scroll Right"
+                    type="button"
+                    onClick={() => scrollTrack(liveTrackRef, 'right')}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll live matches right"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
+              )}
+
+              <div className="flex items-center p-0.5 rounded-xl bg-card border border-border/80">
+                <button
+                  type="button"
+                  onClick={() => setDesktopViewMode('scroll')}
+                  title="Scrolling Cards"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'scroll'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  <Columns3 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDesktopViewMode('grid')}
+                  title="Grid View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'grid'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Desktop Content Grid */}
+        {/* Desktop Main Content */}
+        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-10">
+          {/* Live Auctions Banner Rail (if any active) */}
+          {activeTab === 'live' && liveAuctions.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-error/10 border border-error/25 flex items-center justify-center text-error shrink-0">
+                  <Gavel className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h2 className="text-lg font-black text-foreground tracking-tight">Live Player Auctions</h2>
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-error/10 border border-error/25 text-error text-[10.5px] font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                      {liveAuctions.length} Live
+                    </span>
+                  </div>
+                  <p className="text-xs text-text-muted">Active franchise bidding floors</p>
+                </div>
+              </div>
+
+              <div className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x hide-scrollbar">
+                {liveAuctions.map((champ) => (
+                  <Link
+                    key={champ.championshipUuid}
+                    href={`/home/team-championship/${champ.championshipUuid}/auction`}
+                    className="snap-start shrink-0 w-[360px] rounded-2xl border border-error/35 bg-card p-5 shadow-xs hover:border-error/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-0.5 rounded-full bg-error/10 text-error border border-error/25 text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                        Live Auction
+                      </span>
+                      <span className="text-xs font-semibold text-text-muted">{champ.sport || 'Championship'}</span>
+                    </div>
+                    <h3 className="text-base font-black text-foreground line-clamp-1">{champ.name}</h3>
+                    <span className="text-xs font-bold text-error inline-flex items-center gap-1">
+                      <span>Enter Bidding Floor</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {loading ? (
-            <div className="py-28 text-center text-foreground/50 text-xs font-bold uppercase tracking-widest flex flex-col items-center justify-center gap-3">
-              <div className="w-9 h-9 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin" />
-              <span>Connecting to courtside scoreboards...</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div key={n} className="h-[280px] rounded-2xl bg-card border border-border/70 animate-pulse" />
+              ))}
             </div>
           ) : activeTab === 'live' ? (
             displayedLiveMatches.length === 0 ? (
-              <div
-                className="py-24 px-8 rounded-[36px] border border-dashed flex flex-col items-center justify-center text-center"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <Radio className="w-12 h-12 text-foreground/30 mb-4" />
-                <h3 className="text-xl font-black text-foreground mb-2">No Active Live Matches</h3>
-                <p className="text-xs text-foreground/60 max-w-md mb-6 leading-relaxed">
-                  {searchQuery
-                    ? `No live matches matched "${searchQuery}". Try clearing your search.`
-                    : 'Real-time scores will stream here immediately once an umpire starts a match.'}
-                </p>
+              <div className="py-16 px-8 rounded-3xl border border-dashed border-border bg-card flex flex-col items-center justify-center text-center max-w-xl mx-auto shadow-xs space-y-3">
+                <div className="w-14 h-14 rounded-2xl bg-surface border border-border/80 flex items-center justify-center text-text-muted">
+                  <Radio className="w-6 h-6" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="text-lg font-black text-foreground">No Active Live Matches</h3>
+                  <p className="text-sm text-text-muted max-w-md leading-relaxed">
+                    {searchQuery
+                      ? `No live matches matched "${searchQuery}". Try clearing your search.`
+                      : 'Real-time scores will stream here immediately once an umpire starts a match.'}
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setActiveTab('finished')}
-                  className="px-5 py-2.5 rounded-2xl bg-primary text-black font-black text-xs shadow-md"
+                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 transition-all cursor-pointer"
                 >
                   View Completed Matches
                 </button>
               </div>
             ) : (
-              <div className="relative">
-                <div
-                  ref={liveTrackRef}
-                  className="flex items-stretch gap-6 overflow-x-auto pb-6 pt-2 snap-x snap-mandatory hide-scrollbar -mx-6 px-6 lg:-mx-8 lg:px-8"
-                >
-                  {displayedLiveMatches.map((match, idx) => (
-                    <div
-                      key={match.id || match.matchUuid || idx}
-                      className="w-[360px] lg:w-[400px] shrink-0 snap-start group rounded-[28px] border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl relative"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      {/* Glowing Red Active Bar */}
-                      <div className="h-[3px] w-full bg-gradient-to-r from-red-500 via-amber-400 to-red-500 animate-pulse" />
-
-                      <div className="p-6 space-y-5">
-                        {/* Top Header Strip */}
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
-                            <span className="px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-black uppercase tracking-wider border border-red-500/25">
-                              LIVE • {match.status}
-                            </span>
-                          </div>
-                          <span className="px-2.5 py-0.5 rounded-lg bg-surface border border-foreground/10 text-[10px] font-bold text-foreground/70">
-                            {match.court}
-                          </span>
-                        </div>
-
-                        {/* Tournament & Category Tag */}
-                        <div className="text-center">
-                          <span className="px-3 py-1 bg-surface/80 rounded-full text-[10px] font-bold text-foreground/60 uppercase tracking-wider border border-foreground/5 inline-block truncate max-w-full">
-                            {match.tournament} • {match.category}
-                          </span>
-                        </div>
-
-                        {/* Head-to-Head Scoreboard Pod */}
-                        <div
-                          className="p-5 rounded-2xl border flex items-center justify-between gap-4"
-                          style={{
-                            backgroundColor: 'var(--athlon-surface)',
-                            borderColor: 'var(--athlon-border)',
-                          }}
-                        >
-                          {/* Player 1 */}
-                          <div className="flex flex-col items-center gap-2 flex-1 min-w-0 text-center">
-                            <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center font-black text-primary text-base shadow-sm">
-                              {match.player1.avatar}
-                            </div>
-                            <span className="text-xs font-black text-foreground line-clamp-1 leading-snug">
-                              {match.player1.name}
-                            </span>
-                            <span className="text-3xl font-black text-primary font-mono tabular-nums leading-none">
-                              {match.player1.currentScore}
-                            </span>
-                          </div>
-
-                          {/* Sets Meter */}
-                          <div className="flex flex-col items-center justify-center gap-1.5 px-3">
-                            <span className="text-[9px] font-extrabold uppercase tracking-widest text-foreground/40">
-                              Sets Won
-                            </span>
-                            <div className="px-3 py-1 rounded-xl bg-background border border-foreground/10 font-mono font-black text-xs text-foreground shadow-inner">
-                              {match.player1.gamesWon} - {match.player2.gamesWon}
-                            </div>
-                            <span className="text-[9px] font-black text-red-400 uppercase tracking-widest animate-pulse">
-                              IN PLAY
-                            </span>
-                          </div>
-
-                          {/* Player 2 */}
-                          <div className="flex flex-col items-center gap-2 flex-1 min-w-0 text-center">
-                            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center font-black text-foreground text-base shadow-sm">
-                              {match.player2.avatar}
-                            </div>
-                            <span className="text-xs font-black text-foreground line-clamp-1 leading-snug">
-                              {match.player2.name}
-                            </span>
-                            <span className="text-3xl font-black text-foreground font-mono tabular-nums leading-none">
-                              {match.player2.currentScore}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Bottom Action CTA */}
-                      <div
-                        className="p-4 border-t"
-                        style={{
-                          backgroundColor: 'rgba(0, 0, 0, 0.25)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
-                      >
-                        <Link
-                          href={`/live-score/${match.matchUuid}`}
-                          className="w-full py-3 bg-red-500 text-white rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-red-500/25 hover:scale-[1.02] active:scale-95 transition-all"
-                        >
-                          <Tv className="w-4 h-4" />
-                          <span>Watch Live Stream & Scoring</span>
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )
-          ) : (
-            /* Finished Results Section - Grouped by Tournament on Desktop */
-            displayedFinishedMatches.length === 0 ? (
               <div
-                className="py-24 px-8 rounded-[36px] border border-dashed flex flex-col items-center justify-center text-center"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                ref={liveTrackRef}
+                className={
+                  desktopViewMode === 'scroll'
+                    ? 'flex items-stretch gap-5 overflow-x-auto pb-3 snap-x scroll-px-6 hide-scrollbar'
+                    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                }
               >
-                <Trophy className="w-12 h-12 text-foreground/30 mb-4" />
-                <h3 className="text-xl font-black text-foreground mb-2">No Finished Matches Yet</h3>
-                <p className="text-xs text-foreground/60 max-w-md mb-6 leading-relaxed">
-                  {searchQuery
-                    ? `No finished matches matched "${searchQuery}". Try clearing your search.`
-                    : 'Completed match summaries, final scores, and podium recaps will appear here.'}
-                </p>
-                <button
-                  onClick={() => setActiveTab('live')}
-                  className="px-5 py-2.5 rounded-2xl bg-primary text-black font-black text-xs shadow-md"
-                >
-                  Check Live Matches
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-10">
-                {Object.entries(finishedMatchesByTournament).map(([tournamentName, matches], tIdx) => (
-                  <div key={tIdx} className="space-y-4">
-                    {/* Tournament Header Strip */}
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary font-black shadow-sm">
-                          <Trophy className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <h3 className="text-base font-black text-foreground uppercase tracking-tight">
-                            {tournamentName}
-                          </h3>
-                          <span className="text-xs font-bold text-foreground/50">
-                            {matches.length} {matches.length === 1 ? 'match' : 'matches'} completed
-                          </span>
-                        </div>
+                {displayedLiveMatches.map((match, idx) => (
+                  <div
+                    key={match.id || match.matchUuid || idx}
+                    className={`${
+                      desktopViewMode === 'scroll' ? 'w-[370px] lg:w-[390px] shrink-0 snap-start' : 'w-full'
+                    } group rounded-2xl border border-error/35 bg-card overflow-hidden flex flex-col justify-between shadow-xs hover:border-error/60 hover:-translate-y-0.5 transition-all`}
+                  >
+                    <div className="p-5 space-y-4">
+                      {/* Top Header Strip */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-error/10 text-error text-[10px] font-black uppercase tracking-wider border border-error/25 inline-flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                          Live · {match.status}
+                        </span>
+                        <span className="px-2.5 py-0.5 rounded-lg bg-surface border border-border/80 text-[10.5px] font-bold text-text-muted truncate max-w-[140px]">
+                          {match.court}
+                        </span>
                       </div>
 
-                      <span className="text-xs font-bold text-foreground/40 uppercase tracking-widest flex items-center gap-1">
-                        Horizontal Scroll <ArrowRight className="w-3 h-3" />
-                      </span>
-                    </div>
+                      {/* Tournament & Category */}
+                      <div className="space-y-0.5">
+                        <h3 className="text-sm font-black text-foreground truncate">{match.tournament}</h3>
+                        <p className="text-[11px] font-semibold text-text-muted truncate">{match.category}</p>
+                      </div>
 
-                    {/* Horizontal Scrolling Track */}
-                    <div className="flex items-stretch gap-6 overflow-x-auto pb-6 pt-1 snap-x snap-mandatory hide-scrollbar -mx-6 px-6 lg:-mx-8 lg:px-8">
-                      {matches.map((match, idx) => (
-                        <Link
-                          key={match.id || match.matchUuid || idx}
-                          href={`/live-score/${match.matchUuid}`}
-                          className="w-[360px] lg:w-[380px] shrink-0 snap-start group rounded-[28px] border overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl relative"
-                          style={{
-                            backgroundColor: 'var(--athlon-card)',
-                            borderColor: 'var(--athlon-border)',
-                          }}
-                        >
-                          <SportCardSkeletonBackground sport={match.sport || match.category || 'Badminton'} />
-                          <div className="h-[3px] w-full bg-primary relative z-10" />
-
-                          <div className="p-5 space-y-4 relative z-10">
-                            {/* Header */}
-                            <div className="flex items-center justify-between">
-                              <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
-                                <CheckCircle2 className="w-3.5 h-3.5" /> Final Result
-                              </span>
-                              <span className="text-[10px] uppercase font-bold text-foreground/45">
-                                {match.category}
-                              </span>
-                            </div>
-
-                            <div className="text-xs font-bold text-foreground/60 truncate">
-                              {match.court}
-                            </div>
-
-                            {/* Score Rows */}
-                            <div
-                              className="p-4 rounded-2xl border space-y-3"
-                              style={{
-                                backgroundColor: 'var(--athlon-surface)',
-                                borderColor: 'var(--athlon-border)',
-                              }}
-                            >
-                              {/* Team A */}
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center font-bold text-xs text-primary shrink-0">
-                                    {match.player1.avatar}
-                                  </div>
-                                  <span
-                                    className={`text-xs font-black truncate max-w-[180px] ${match.player1.isWinner ? 'text-foreground font-black' : 'text-foreground/70'
-                                      }`}
-                                  >
-                                    {match.player1.name}
-                                  </span>
-                                  {match.player1.isWinner && (
-                                    <Trophy className="w-4 h-4 text-primary shrink-0" />
-                                  )}
-                                </div>
-
-                                <span
-                                  className={`text-base font-black font-mono tabular-nums ${match.player1.isWinner ? 'text-primary' : 'text-foreground/60'
-                                    }`}
-                                >
-                                  {match.player1.gamesWon}
-                                </span>
-                              </div>
-
-                              {/* Team B */}
-                              <div
-                                className="flex items-center justify-between border-t pt-3"
-                                style={{ borderColor: 'var(--athlon-border-subtle)' }}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center font-bold text-xs text-foreground/70 shrink-0">
-                                    {match.player2.avatar}
-                                  </div>
-                                  <span
-                                    className={`text-xs font-black truncate max-w-[180px] ${match.player2.isWinner ? 'text-foreground font-black' : 'text-foreground/70'
-                                      }`}
-                                  >
-                                    {match.player2.name}
-                                  </span>
-                                  {match.player2.isWinner && (
-                                    <Trophy className="w-4 h-4 text-primary shrink-0" />
-                                  )}
-                                </div>
-
-                                <span
-                                  className={`text-base font-black font-mono tabular-nums ${match.player2.isWinner ? 'text-primary' : 'text-foreground/60'
-                                    }`}
-                                >
-                                  {match.player2.gamesWon}
-                                </span>
-                              </div>
-                            </div>
-
-                            {/* Set Breakdown Chips */}
-                            {match.gamesList.length > 0 && (
-                              <div className="flex items-center gap-2 flex-wrap text-[10px] text-foreground/60">
-                                <span className="font-extrabold uppercase tracking-wider text-foreground/40">Sets:</span>
-                                {match.gamesList.map((g: any, gIdx: number) => (
-                                  <span
-                                    key={gIdx}
-                                    className="px-2 py-0.5 rounded-lg bg-surface border border-foreground/10 font-mono font-bold"
-                                  >
-                                    {g.scoreA ?? 0} - {g.scoreB ?? 0}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
+                      {/* Head-to-Head Scoreboard Pod */}
+                      <div className="p-4 rounded-xl bg-surface border border-border/70 flex items-center justify-between gap-3">
+                        {/* Player 1 */}
+                        <div className="flex flex-col items-center gap-1.5 flex-1 min-w-0 text-center">
                           <div
-                            className="p-3.5 px-6 border-t flex items-center justify-between text-xs"
+                            className="w-10 h-10 rounded-xl flex items-center justify-center font-black text-sm border"
                             style={{
-                              backgroundColor: 'rgba(0, 0, 0, 0.25)',
-                              borderColor: 'var(--athlon-border)',
+                              backgroundColor: 'var(--athlon-primary-soft)',
+                              borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                              color: 'var(--athlon-primary)',
                             }}
                           >
-                            <span className="text-[11px] font-bold text-foreground/50">Match Summary</span>
-                            <span className="text-primary font-black flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                              <span>View Scorecard</span>
-                              <ChevronRight className="w-4 h-4" />
-                            </span>
+                            {match.player1.avatar}
                           </div>
-                        </Link>
-                      ))}
+                          <span className="text-xs font-bold text-foreground line-clamp-1">
+                            {match.player1.name}
+                          </span>
+                          <span className="text-2xl font-black text-primary tabular-nums leading-none">
+                            {match.player1.currentScore}
+                          </span>
+                        </div>
+
+                        {/* Sets Meter */}
+                        <div className="flex flex-col items-center justify-center gap-1 px-2 shrink-0">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-text-muted">Sets</span>
+                          <div className="px-2.5 py-1 rounded-lg bg-card border border-border/80 font-mono font-black text-xs text-foreground">
+                            {match.player1.gamesWon} - {match.player2.gamesWon}
+                          </div>
+                        </div>
+
+                        {/* Player 2 */}
+                        <div className="flex flex-col items-center gap-1.5 flex-1 min-w-0 text-center">
+                          <div className="w-10 h-10 rounded-xl bg-card border border-border/80 flex items-center justify-center font-black text-foreground text-sm">
+                            {match.player2.avatar}
+                          </div>
+                          <span className="text-xs font-bold text-foreground line-clamp-1">
+                            {match.player2.name}
+                          </span>
+                          <span className="text-2xl font-black text-foreground tabular-nums leading-none">
+                            {match.player2.currentScore}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Bottom Action CTA */}
+                    <div className="p-3.5 border-t border-border/60 bg-surface/50">
+                      <Link
+                        href={`/live-score/${match.matchUuid}`}
+                        className="w-full h-10 bg-primary text-primary-foreground rounded-xl font-black text-xs flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all"
+                      >
+                        <Tv className="w-3.5 h-3.5" />
+                        <span>Watch Live Stream &amp; Scoring</span>
+                      </Link>
                     </div>
                   </div>
                 ))}
               </div>
             )
+          ) : displayedFinishedMatches.length === 0 ? (
+            <div className="py-16 px-8 rounded-3xl border border-dashed border-border bg-card flex flex-col items-center justify-center text-center max-w-xl mx-auto shadow-xs space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-surface border border-border/80 flex items-center justify-center text-text-muted">
+                <Trophy className="w-6 h-6" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-foreground">No Finished Matches Yet</h3>
+                <p className="text-sm text-text-muted max-w-md leading-relaxed">
+                  {searchQuery
+                    ? `No finished matches matched "${searchQuery}". Try clearing your search.`
+                    : 'Completed match summaries and verified scorecards will appear here.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('live')}
+                className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 transition-all cursor-pointer"
+              >
+                Check Live Matches
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-10">
+              {Object.entries(finishedMatchesByTournament).map(([tournamentName, matches], tIdx) => (
+                <section key={tIdx} className="space-y-4">
+                  {/* Tournament Group Header */}
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <Trophy className="w-4.5 h-4.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="text-base font-black text-foreground tracking-tight">
+                            {tournamentName}
+                          </h3>
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                            {matches.length}
+                          </span>
+                        </div>
+                        <p className="text-xs text-text-muted">
+                          {matches.length} {matches.length === 1 ? 'match' : 'matches'} completed
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Scrolling Rail (default) OR Grid View */}
+                  <div
+                    className={
+                      desktopViewMode === 'scroll'
+                        ? 'flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar'
+                        : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
+                    }
+                  >
+                    {matches.map((match, idx) => (
+                      <Link
+                        key={match.id || match.matchUuid || idx}
+                        href={`/live-score/${match.matchUuid}`}
+                        className={`${
+                          desktopViewMode === 'scroll' ? 'w-[360px] lg:w-[380px] shrink-0 snap-start' : 'w-full'
+                        } group rounded-2xl border border-border/80 bg-card overflow-hidden flex flex-col justify-between shadow-xs hover:border-primary/50 hover:-translate-y-0.5 transition-all relative`}
+                      >
+                        <SportCardSkeletonBackground sport={match.sport || match.category || 'Badminton'} />
+
+                        <div className="p-5 space-y-3.5 relative z-10">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider inline-flex items-center gap-1"
+                              style={{
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                color: 'var(--athlon-primary)',
+                              }}
+                            >
+                              <CheckCircle2 className="w-3 h-3" />
+                              Final
+                            </span>
+                            <span className="text-[11px] font-semibold text-text-muted truncate max-w-[170px]">
+                              {match.category}{match.court ? ` · ${match.court}` : ''}
+                            </span>
+                          </div>
+
+                          {/* Score Rows */}
+                          <div className="p-3.5 rounded-xl bg-surface border border-border/70 space-y-2.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div
+                                  className="w-7 h-7 rounded-lg flex items-center justify-center font-black text-xs shrink-0"
+                                  style={{
+                                    backgroundColor: 'var(--athlon-primary-soft)',
+                                    color: 'var(--athlon-primary)',
+                                  }}
+                                >
+                                  {match.player1.avatar}
+                                </div>
+                                <span
+                                  className={`text-xs truncate ${
+                                    match.player1.isWinner ? 'font-black text-foreground' : 'font-medium text-text-muted'
+                                  }`}
+                                >
+                                  {match.player1.name}
+                                </span>
+                                {match.player1.isWinner && <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />}
+                              </div>
+                              <span
+                                className={`text-sm font-black tabular-nums ${
+                                  match.player1.isWinner ? 'text-primary' : 'text-text-muted'
+                                }`}
+                              >
+                                {match.player1.gamesWon}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                              <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <div className="w-7 h-7 rounded-lg bg-card border border-border/80 flex items-center justify-center font-bold text-xs text-text-muted shrink-0">
+                                  {match.player2.avatar}
+                                </div>
+                                <span
+                                  className={`text-xs truncate ${
+                                    match.player2.isWinner ? 'font-black text-foreground' : 'font-medium text-text-muted'
+                                  }`}
+                                >
+                                  {match.player2.name}
+                                </span>
+                                {match.player2.isWinner && <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />}
+                              </div>
+                              <span
+                                className={`text-sm font-black tabular-nums ${
+                                  match.player2.isWinner ? 'text-primary' : 'text-text-muted'
+                                }`}
+                              >
+                                {match.player2.gamesWon}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Set Breakdown Chips */}
+                          {match.gamesList.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-wrap text-[10.5px] text-text-muted">
+                              <span className="font-bold uppercase tracking-wider text-[10px]">Sets:</span>
+                              {match.gamesList.map((g: any, gIdx: number) => (
+                                <span
+                                  key={gIdx}
+                                  className="px-2 py-0.5 rounded-md bg-surface border border-border/70 font-mono font-bold text-foreground/85"
+                                >
+                                  {g.scoreA ?? 0}-{g.scoreB ?? 0}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="px-5 py-2.5 border-t border-border/60 bg-surface/50 flex items-center justify-between text-xs relative z-10">
+                          <span className="text-[11px] font-medium text-text-muted">Match Summary</span>
+                          <span className="text-primary font-bold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                            <span>View Scorecard</span>
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
           )}
         </main>
 
-        {/* Desktop Branded Footer */}
-        <footer
-          className="mt-20 border-t pt-12 pb-10 text-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-500 font-black">
-                  <Radio className="w-4 h-4" />
-                </div>
-                <span className="font-black text-foreground text-sm tracking-wide">ATHLON LIVE ARENA</span>
+        {/* Desktop Editorial Footer (Unified across all desktop pages) */}
+        <footer className="mt-16 border-t border-border/70 bg-card/60">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12 space-y-10">
+            <div className="grid grid-cols-12 gap-8">
+              <div className="col-span-4 space-y-3">
+                <Link href="/" className="inline-flex items-center">
+                  <AthlonLogo height={60} />
+                </Link>
+                <p className="text-xs text-text-muted leading-relaxed max-w-xs">
+                  Book courts &amp; turfs, join verified academies, shop pro gear, and compete in live-scored tournaments.
+                </p>
               </div>
 
-              <div className="flex items-center gap-8 text-foreground/60 font-medium">
-                <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-                <Link href="/tournaments" className="hover:text-primary transition-colors">Tournaments</Link>
-                <Link href="/academies" className="hover:text-primary transition-colors">Academies</Link>
-                <Link href="/live-score" className="hover:text-red-400 transition-colors">Live Scoring</Link>
-                <Link href="/login" className="hover:text-primary transition-colors">Organizer Hub</Link>
+              <div className="col-span-3 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Discover</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/venues" className="hover:text-primary transition-colors">Venues &amp; Turfs</Link></li>
+                  <li><Link href="/academies" className="hover:text-primary transition-colors">Academies</Link></li>
+                  <li><Link href="/coaches" className="hover:text-primary transition-colors">Coaches</Link></li>
+                  <li><Link href="/market" className="hover:text-primary transition-colors">Athlon Store</Link></li>
+                </ul>
+              </div>
+
+              <div className="col-span-3 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Compete</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/tournaments" className="hover:text-primary transition-colors">Tournaments</Link></li>
+                  <li><Link href="/live-score" className="hover:text-primary transition-colors">Live Arena</Link></li>
+                  <li><Link href="/tournaments/announce" className="hover:text-primary transition-colors">Host Tournament</Link></li>
+                </ul>
+              </div>
+
+              <div className="col-span-2 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Platform</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/login" className="hover:text-primary transition-colors">Organizer Hub</Link></li>
+                  <li><Link href="/terms" className="hover:text-primary transition-colors">Terms</Link></li>
+                  <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link></li>
+                </ul>
               </div>
             </div>
 
-            <div className="border-t pt-6 flex items-center justify-between text-foreground/40 text-[11px]" style={{ borderColor: 'var(--athlon-border)' }}>
+            <div className="border-t border-border/70 pt-6 flex items-center justify-between text-[11px] text-text-muted">
               <p>© 2026 Athlon Sports Platform. All rights reserved.</p>
               <p>Real-time tournament radar and scoring engine.</p>
             </div>

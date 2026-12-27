@@ -130,24 +130,16 @@ export function MarketCategoryPills({
       >
         {renderTile(cat, isSelected)}
 
-        <div className="flex items-center justify-center gap-1">
-          {isSelected && (
-            <span
-              className="w-1.5 h-1.5 rounded-full shrink-0"
-              style={{ backgroundColor: 'var(--athlon-primary, #F97316)' }}
-            />
-          )}
-          <span
-            className={`text-[11px] sm:text-[12px] font-bold tracking-tight transition-colors text-center leading-tight ${
-              isSelected
-                ? 'font-extrabold'
-                : 'text-foreground/85 group-hover:text-foreground'
-            }`}
-            style={{ color: isSelected ? 'var(--athlon-primary)' : undefined }}
-          >
-            {cat.name}
-          </span>
-        </div>
+        <span
+          className={`text-[11px] sm:text-[12px] font-bold tracking-tight transition-colors text-center leading-tight ${
+            isSelected
+              ? 'font-extrabold'
+              : 'text-foreground/85 group-hover:text-foreground'
+          }`}
+          style={{ color: isSelected ? 'var(--athlon-primary)' : undefined }}
+        >
+          {cat.name}
+        </span>
       </button>
     );
   };

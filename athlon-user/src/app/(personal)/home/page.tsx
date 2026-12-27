@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 import {
   Trophy,
   Activity,
@@ -30,6 +31,7 @@ import {
   BookOpen,
   LayoutDashboard,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   Shield,
   AlertCircle,
@@ -72,6 +74,7 @@ import { getThemeVideo } from '@/config/theme';
 
 import HomeRoleHeader from '@/components/home/HomeRoleHeader';
 import HomeIntroHero from '@/components/home/HomeIntroHero';
+import { Hero3DSportsShowcase } from '@/components/common/Hero3DSportsShowcase';
 import { AppModeSwitcher } from '@/components/navigation/AppModeSwitcher';
 import HomeSearchFilterBar from '@/components/home/HomeSearchFilterBar';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
@@ -3009,311 +3012,160 @@ export default function PersonalHomePage() {
              - ULTRA STYLISH HORIZONTAL SCROLLING RAILS WITH SMOOTH NAV CONTROLS
          ══════════════════════════════════════════════════════════════════════ */}
       <div className="hidden md:block min-h-screen bg-background pb-20 w-full max-w-full overflow-x-hidden">
-        {/* Desktop Ambient Hero Banner - Redesigned (No Video, No Sticky Navbar) */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Subtle Background Glows */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-            {/* Top Row: App Mode Switcher (ATHLON ↔ MARKET) */}
-            <div className="flex items-center justify-between">
-              <div className="w-80">
-                <AppModeSwitcher showNotifications={false} />
-              </div>
-            </div>
-            {/* 1. ATHLETE PERFORMANCE PASSPORT & TELEMETRY HUD */}
-            <div
-              className="rounded-[24px] border shadow-xl relative overflow-hidden backdrop-blur-xl transition-all"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-                boxShadow: '0 12px 36px -8px var(--athlon-shadow, rgba(0, 0, 0, 0.12))',
+        {/* ── 1. Consumer Sports Home Hero + Interactive 3D Sports Showcase ── */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          {/* Subtle Ambient Theme Lighting */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <motion.div
+              animate={{
+                x: [0, 32, -16, 0],
+                y: [0, -20, 14, 0],
+                scale: [1, 1.1, 0.96, 1],
               }}
-            >
-              {/* Subtle Ambient Background Mesh & Lighting */}
-              <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-                <div className="absolute -top-16 -left-16 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
-                <div className="absolute -bottom-16 right-1/4 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl" />
-                <div
-                  className="absolute inset-0 opacity-[0.03]"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-                    backgroundSize: '24px 24px',
-                  }}
-                />
-              </div>
+              transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -top-28 right-[18%] w-[520px] h-[360px] rounded-full blur-[130px] opacity-35"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+            <motion.div
+              animate={{
+                x: [0, -24, 18, 0],
+                y: [0, 18, -14, 0],
+                scale: [1, 0.92, 1.06, 1],
+              }}
+              transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+              className="absolute -bottom-32 left-[8%] w-[400px] h-[280px] rounded-full blur-[120px] opacity-25"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+          </div>
 
-              {/* Top Accent Energy Rail */}
-              <div className="absolute top-0 inset-x-0 h-[2.5px] bg-gradient-to-r from-primary via-emerald-400 to-amber-400 z-10" />
-
-              <div className="relative z-10 p-6 lg:p-7">
-                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-                  {/* Left: Athlete Identity & Credentials */}
-                  <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-                    {/* Athlete Avatar with Hex/Ring Styling */}
-                    <div className="relative shrink-0">
-                      <div
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl p-1 border-2 overflow-hidden flex items-center justify-center shadow-lg transition-transform group-hover:scale-105"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-primary)',
-                          boxShadow: '0 0 20px var(--athlon-primary-soft)',
-                        }}
-                      >
-                        <img
-                          src={personalProfile?.avatar || '/placeholder.png'}
-                          alt={displayName}
-                          className="w-full h-full object-cover rounded-xl"
-                        />
-                      </div>
-                      <div
-                        className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 shadow-sm animate-pulse"
-                        style={{ borderColor: 'var(--athlon-card)' }}
-                        title="Active & Ready"
-                      />
-                    </div>
-
-                    {/* Athlete Details */}
-                    <div className="space-y-1.5 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        {/* Status Badge */}
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                          <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                          Athlete Pass
-                        </span>
-
-                        {/* Athlon ID Chip */}
-                        <div
-                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg border text-[11px] font-mono font-bold shadow-2xs"
-                          style={{
-                            backgroundColor: 'var(--athlon-surface)',
-                            borderColor: 'var(--athlon-border)',
-                            color: 'var(--athlon-text-primary)',
-                          }}
-                        >
-                          <ShieldCheck className="w-3 h-3 text-primary" />
-                          <span>{athlonId}</span>
-                        </div>
-                      </div>
-
-                      {/* Display Name */}
-                      <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight uppercase line-clamp-1">
-                        {displayName}
-                      </h1>
-
-                      {/* Sub-text */}
-                      <p className="text-xs text-foreground/60 flex items-center gap-2 font-medium">
-                        <span>Personal Athlete Workspace</span>
-                        <span>•</span>
-                        <span className="text-emerald-400 font-bold flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                          Active &amp; Ready
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Right: 4 High-Precision Telemetry HUD Cards */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 xl:gap-3.5 shrink-0">
-                    {/* Matches */}
-                    <div
-                      className="p-3.5 px-4 rounded-2xl border transition-all hover:scale-[1.02] shadow-xs flex flex-col justify-between min-w-[125px] xl:min-w-[135px]"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-foreground/50">
-                          Matches
-                        </span>
-                        <div className="w-7 h-7 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                          <Activity className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-1">
-                        <span className="text-2xl font-black text-foreground font-mono leading-none">
-                          {effectivePlayerStats?.totalMatches ?? 0}
-                        </span>
-                        <span className="text-[9px] font-bold text-foreground/40 uppercase">Played</span>
-                      </div>
-                    </div>
-
-                    {/* Wins */}
-                    <div
-                      className="p-3.5 px-4 rounded-2xl border transition-all hover:scale-[1.02] shadow-xs flex flex-col justify-between min-w-[125px] xl:min-w-[135px]"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-amber-500/80">
-                          Wins
-                        </span>
-                        <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
-                          <Trophy className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-1">
-                        <span className="text-2xl font-black text-amber-400 font-mono leading-none">
-                          {effectivePlayerStats?.matchesWon ?? 0}
-                        </span>
-                        <span className="text-[9px] font-bold text-amber-500/50 uppercase">Won</span>
-                      </div>
-                    </div>
-
-                    {/* Win Rate */}
-                    <div
-                      className="p-3.5 px-4 rounded-2xl border transition-all hover:scale-[1.02] shadow-xs flex flex-col justify-between min-w-[125px] xl:min-w-[135px]"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-emerald-500/80">
-                          Win Rate
-                        </span>
-                        <div className="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
-                          <TrendingUp className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-1">
-                        <span className="text-2xl font-black text-emerald-400 font-mono leading-none">
-                          {effectivePlayerStats?.winRate ? `${Math.round(effectivePlayerStats.winRate)}%` : '0%'}
-                        </span>
-                        <span className="text-[9px] font-bold text-emerald-500/50 uppercase">Ratio</span>
-                      </div>
-                    </div>
-
-                    {/* Upcoming / Events */}
-                    <div
-                      className="p-3.5 px-4 rounded-2xl border transition-all hover:scale-[1.02] shadow-xs flex flex-col justify-between min-w-[125px] xl:min-w-[135px]"
-                      style={{
-                        backgroundColor: 'var(--athlon-surface)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-blue-500/80">
-                          Upcoming
-                        </span>
-                        <div className="w-7 h-7 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 shrink-0">
-                          <CalendarDays className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                      <div className="flex items-baseline justify-between gap-1">
-                        <span className="text-2xl font-black text-foreground font-mono leading-none">
-                          {playerUpcomingMatchesCount}
-                        </span>
-                        <span className="text-[9px] font-bold text-blue-500/50 uppercase">Fixtures</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Optional Workspaces Switcher Row (only if organizations exist) */}
-                {organizations && organizations.length > 0 && (
-                  <div
-                    className="pt-4 mt-5 border-t flex items-center gap-2 flex-wrap"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-14 grid grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* ─── LEFT 7 COLS: PERSONALIZED CONSUMER SPORTS HERO ─── */}
+            <div className="col-span-7 space-y-6">
+              {/* Editorial Consumer Sports Headline */}
+              <div className="space-y-3.5">
+                <h1 className="text-4xl lg:text-5xl xl:text-[54px] font-black leading-[1.06] tracking-tight uppercase text-foreground">
+                  <motion.span
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    className="block"
                   >
-                    <span className="text-[11px] font-bold text-foreground/50 uppercase tracking-wider mr-1">
-                      Workspaces:
-                    </span>
-                    <button
-                      onClick={() => selectRole('PLAYER')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${activeRole === 'PLAYER'
-                        ? 'bg-primary text-black border-primary shadow-xs'
-                        : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                        }`}
-                    >
-                      <User className="w-3.5 h-3.5" />
-                      <span>Personal (Athlete)</span>
-                    </button>
-                    {organizations.map((org) => (
-                      <button
-                        key={org.id}
-                        onClick={() => selectRole(org.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all border flex items-center gap-1.5 cursor-pointer ${activeRole === org.id
-                          ? 'bg-primary text-black border-primary shadow-xs'
-                          : 'bg-surface hover:bg-surface/80 text-foreground/70 border-foreground/10'
-                          }`}
-                      >
-                        {orgIcon(org.type, 'w-3.5 h-3.5')}
-                        <span className="truncate max-w-[140px]">{org.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
+                    Play Today.
+                  </motion.span>
+                  <motion.span
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative inline-block text-primary"
+                  >
+                    Own The Arena.
+                    <motion.span
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.7, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                      className="block h-[3px] w-full mt-1.5 rounded-full origin-left opacity-70"
+                      style={{
+                        background: 'linear-gradient(90deg, var(--athlon-primary), transparent)',
+                      }}
+                    />
+                  </motion.span>
+                </h1>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-[15px] lg:text-base text-text-muted leading-relaxed max-w-xl"
+                >
+                  Book hourly courts and floodlit turfs, train with verified academies, or enter live tournaments near you.
+                </motion.p>
               </div>
+
+              {/* Primary CTAs */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center gap-3.5 pt-0.5"
+              >
+                <Link
+                  href="/venues"
+                  className="group relative overflow-hidden h-12 px-6 rounded-2xl bg-primary text-primary-foreground text-sm font-black inline-flex items-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all"
+                  style={{ boxShadow: '0 8px 28px var(--athlon-primary-glow)' }}
+                >
+                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
+                  <Building2 className="w-4 h-4 relative z-10" />
+                  <span className="relative z-10">Book a Court</span>
+                  <ArrowRight className="w-4 h-4 relative z-10 transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
+
+                <Link
+                  href="/home/tournaments"
+                  className="group h-12 px-6 rounded-2xl bg-card/90 backdrop-blur-sm border border-border/80 hover:border-primary/50 text-foreground text-sm font-bold inline-flex items-center gap-2 active:scale-[0.98] transition-all shadow-xs hover:bg-card"
+                >
+                  <Trophy className="w-4 h-4 text-primary transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
+                  <span>Browse Tournaments</span>
+                </Link>
+              </motion.div>
+
+              {/* Slim Consumer Quick-Access Pills (Replaces Dashboard Bento Cards) */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.38, ease: [0.22, 1, 0.36, 1] }}
+                className="flex items-center flex-wrap gap-2 pt-3 border-t border-border/70 max-w-xl"
+              >
+                {quickActions.map((action) => {
+                  const ActionIcon = action.icon;
+                  return (
+                    <Link
+                      key={action.id}
+                      href={action.id}
+                      className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card/80 border border-border/75 hover:border-primary/45 text-xs font-semibold text-foreground/85 hover:text-primary transition-all shadow-2xs"
+                    >
+                      <ActionIcon className="w-3.5 h-3.5 text-primary" />
+                      <span>{action.label}</span>
+                      <ArrowUpRight className="w-3 h-3 text-text-muted group-hover:text-primary transition-colors" />
+                    </Link>
+                  );
+                })}
+              </motion.div>
             </div>
 
-            {/* 2. Quick Action Command Dock (4 Equal Columns) */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.id}
-                  href={action.id}
-                  className="p-4 rounded-2xl border flex items-center gap-4 transition-all group shadow-sm hover:scale-[1.02] hover:border-primary/40 active:scale-98"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
-                  <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform shrink-0 shadow-inner border"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    <Athlon3DIcon type={action.icon3d} size={32} active={true} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-sm font-black text-foreground group-hover:text-primary transition-colors">
-                      {action.label}
-                    </div>
-                    <div className="text-[11px] text-foreground/50 truncate">
-                      {action.desc}
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-foreground/30 ml-auto group-hover:translate-x-1 group-hover:text-primary transition-all shrink-0" />
-                </Link>
-              ))}
+            {/* ─── RIGHT 5 COLS: MODE SWITCHER + 3D SPORTS MODEL SHOWCASE ─── */}
+            <div className="col-span-5 space-y-3.5 relative">
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.12 }}
+                className="w-full"
+              >
+                <AppModeSwitcher showNotifications={false} />
+              </motion.div>
+
+              <Hero3DSportsShowcase />
             </div>
           </div>
         </section>
 
-        {/* Desktop Workspace Content with Full-Width Horizontal Scrolling Tracks */}
-        <main className="max-w-7xl mx-auto px-8 py-8 space-y-10">
-          {/* 🔍 DESKTOP DISCOVERY SEARCH & FILTRATION (SPORTS & LOCATION) */}
-          <div
-            className="p-6 rounded-[28px] border shadow-lg space-y-4"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-              <div>
-                <h2 className="text-base font-black text-foreground">Explore Sports Ecosystem</h2>
-                <p className="text-xs text-foreground/50">Search tournaments, turfs, academies, and live scores by sport and city</p>
+        {/* ── 2. Desktop Main Content ── */}
+        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-10">
+          {/* Slim Integrated Search & Filter Bar */}
+          <div className="p-4 rounded-2xl bg-card border border-border/80 shadow-xs space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Search className="w-4 h-4 text-primary" />
+                <h2 className="text-xs font-black uppercase tracking-wider text-text-muted">
+                  Explore Sports Ecosystem
+                </h2>
               </div>
               {isFilteringActive && (
                 <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="text-xs font-bold text-red-400 hover:underline cursor-pointer"
+                  className="text-xs font-bold text-primary hover:underline cursor-pointer"
                 >
-                  Clear All Filters
+                  Clear Filters
                 </button>
               )}
             </div>
@@ -3333,55 +3185,60 @@ export default function PersonalHomePage() {
 
           {/* Desktop Empty Results Card */}
           {isFilteringActive && totalFilteredMatches === 0 && (
-            <div
-              className="p-12 rounded-[28px] border border-dashed text-center space-y-4 shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <Search className="w-10 h-10 text-foreground/30 mx-auto" />
+            <div className="p-12 rounded-3xl border border-dashed border-border bg-card text-center space-y-3 shadow-xs">
+              <div className="w-12 h-12 rounded-2xl bg-surface border border-border/80 flex items-center justify-center text-text-muted mx-auto">
+                <Search className="w-5 h-5" />
+              </div>
               <div className="space-y-1">
-                <h3 className="text-base font-black text-foreground">No matching events, venues, or academies found</h3>
-                <p className="text-xs text-foreground/50 max-w-md mx-auto">
-                  We couldn't find any results matching your search criteria. Try choosing a different sport or clearing your filters.
+                <h3 className="text-base font-black text-foreground">No matching events, venues, or academies</h3>
+                <p className="text-xs text-text-muted max-w-md mx-auto">
+                  Try selecting a different sport or clearing your active filters.
                 </p>
               </div>
               <button
+                type="button"
                 onClick={handleResetFilters}
-                className="px-5 py-2.5 rounded-xl text-xs font-black bg-primary text-black hover:scale-105 active:scale-95 transition-all shadow-md cursor-pointer"
+                className="h-9 px-4 rounded-xl text-xs font-black bg-primary text-primary-foreground hover:brightness-110 transition-all cursor-pointer"
               >
                 Reset All Filters
               </button>
             </div>
           )}
 
-          {/* ── SECTION 0: 🔴 LIVE PLAYER AUCTIONS (HORIZONTAL SCROLL) ── */}
+          {/* ── LIVE PLAYER AUCTIONS ── */}
           {filteredLiveAuctionChampionships.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-red-500 animate-ping" />
-                  <h2 className="text-base font-black text-foreground uppercase tracking-wider">
-                    Live Player Auction Arenas ({filteredLiveAuctionChampionships.length})
-                  </h2>
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-error/10 border border-error/25 flex items-center justify-center text-error shrink-0">
+                    <Gavel className="w-4.5 h-4.5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Live Player Auctions</h2>
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-error/10 border border-error/25 text-error text-[10.5px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                        {filteredLiveAuctionChampionships.length} Live
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Real-time franchise bidding floors and draft arenas</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-red-500 uppercase tracking-wider mr-2">
-                    🔴 Broadcasting Live
-                  </span>
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => scrollContainer(auctionsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll auctions left"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => scrollContainer(auctionsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll auctions right"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -3390,25 +3247,17 @@ export default function PersonalHomePage() {
 
               <div
                 ref={auctionsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredLiveAuctionChampionships.map((champ) => (
-                  <div key={champ.championshipUuid} className="snap-start shrink-0 w-[380px]">
-                    <div
-                      className="block h-full rounded-[24px] border p-5 relative overflow-hidden transition-all hover:border-red-500/60 hover:shadow-xl group space-y-4 flex flex-col justify-between"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'rgba(239, 68, 68, 0.4)',
-                      }}
-                    >
-                      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 via-rose-500 to-primary animate-pulse" />
-
-                      <div className="flex items-center justify-between text-xs pb-3 border-b" style={{ borderColor: 'var(--athlon-border)' }}>
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/25 flex items-center gap-1.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
+                  <div key={champ.championshipUuid} className="snap-start shrink-0 w-[370px]">
+                    <div className="h-full rounded-2xl border border-error/35 bg-card p-5 shadow-xs hover:border-error/60 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4">
+                      <div className="flex items-center justify-between text-xs pb-3 border-b border-border/60">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-error/10 text-error border border-error/25 inline-flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
                           Live Floor
                         </span>
-                        <span className="text-[11px] font-bold text-foreground/50 truncate max-w-[180px]">
+                        <span className="text-xs font-semibold text-text-muted truncate max-w-[170px]">
                           {champ.sport || 'Championship'}
                         </span>
                       </div>
@@ -3417,26 +3266,25 @@ export default function PersonalHomePage() {
                         <h3 className="text-base font-black text-foreground tracking-tight line-clamp-1">
                           {champ.name}
                         </h3>
-                        <p className="text-xs text-foreground/60 line-clamp-1">
-                          {champ.location || champ.venue || 'Arena'} • Live Franchise Bidding &amp; Player Draft
+                        <p className="text-xs text-text-muted line-clamp-1">
+                          {champ.location || champ.venue || 'Arena'} · Live Franchise Bidding
                         </p>
                       </div>
 
-                      <div
-                        className="p-3.5 rounded-2xl border flex items-center justify-between text-xs bg-surface/50"
-                        style={{ borderColor: 'var(--athlon-border)' }}
-                      >
-                        <span className="text-foreground/60 font-semibold">Franchises Competing:</span>
-                        <span className="font-mono font-black text-primary">{champ.registeredTeamsCount || champ.maxTeams || 0} Teams</span>
+                      <div className="p-3 rounded-xl bg-surface border border-border/70 flex items-center justify-between text-xs">
+                        <span className="text-text-muted font-semibold">Franchises Competing</span>
+                        <span className="font-black tabular-nums text-primary">
+                          {champ.registeredTeamsCount || champ.maxTeams || 0} Teams
+                        </span>
                       </div>
 
                       <Link
                         href={`/home/team-championship/${champ.championshipUuid}/auction`}
-                        className="w-full py-3 bg-gradient-to-r from-red-500 via-rose-500 to-primary text-white font-black text-xs rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-red-500/25 hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                        className="w-full h-10 bg-error text-white font-black text-xs rounded-xl inline-flex items-center justify-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all"
                       >
-                        <Gavel className="w-4 h-4" />
-                        <span>ENTER AUCTION ARENA</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <Gavel className="w-3.5 h-3.5" />
+                        <span>Enter Auction Arena</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
                   </div>
@@ -3445,41 +3293,55 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 1: 🔴 LIVE MATCH BROADCASTS (HORIZONTAL SCROLL) ── */}
+          {/* ── LIVE MATCH BROADCASTS ── */}
           {filteredLiveScores.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-3 h-3 rounded-full bg-red-500 animate-pulse" />
-                  <h2 className="text-base font-black text-foreground uppercase tracking-wider">
-                    Live Broadcast Center ({filteredLiveScores.length})
-                  </h2>
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-error/10 border border-error/25 flex items-center justify-center text-error shrink-0">
+                    <Radio className="w-4.5 h-4.5 animate-pulse" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Live Broadcast Center</h2>
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-error/10 border border-error/25 text-error text-[10.5px] font-bold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                        {filteredLiveScores.length} Live
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Live digital scoreboards and active court streams</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/home/live-score" className="text-xs font-bold text-red-500 hover:underline uppercase tracking-wider mr-2">
-                    Live Scoreboard →
+                <div className="flex items-center gap-3">
+                  <Link href="/home/live-score" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>Live Scoreboard</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(liveScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(liveScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(liveScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll live matches left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(liveScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll live matches right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={liveScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredLiveScores.map((score) => {
                   const meta = score.scoreMeta || {};
@@ -3496,56 +3358,63 @@ export default function PersonalHomePage() {
                   const isServing = cur.currentServer;
 
                   return (
-                    <div key={score.scoreId} className="snap-start shrink-0 w-[380px]">
+                    <div key={score.scoreId} className="snap-start shrink-0 w-[370px]">
                       <Link
                         href={`/live-score/${score.matchUuid}`}
-                        className="block h-full rounded-[24px] border p-5 bg-card relative overflow-hidden transition-all hover:border-red-500/60 hover:shadow-xl group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="block h-full rounded-2xl border border-error/35 bg-card p-5 shadow-xs relative overflow-hidden transition-all hover:border-error/60 hover:-translate-y-0.5 group"
                       >
                         <SportCardSkeletonBackground sport={config.sport || config.category || (score as any).sport || 'Badminton'} />
-                        <div className="absolute top-0 left-0 right-0 h-1 bg-red-500 animate-pulse z-10" />
-                        <div className="flex items-center justify-between text-xs pb-3 border-b relative z-10" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/25 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
-                            Live Game {gi + 1}
+                        <div className="flex items-center justify-between text-xs pb-3 border-b border-border/60 relative z-10">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-error/10 text-error border border-error/25 inline-flex items-center gap-1.5">
+                            <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                            Live · Game {gi + 1}
                           </span>
-                          <span className="text-[11px] font-bold text-foreground/50 truncate max-w-[180px]">
+                          <span className="text-xs font-semibold text-text-muted truncate max-w-[160px]">
                             {config.courtName || 'Court Arena'}
                           </span>
                         </div>
 
-                        <div className="p-4 my-3 rounded-2xl border space-y-3 bg-surface/50 relative z-10" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${isServing === 'A' ? 'bg-emerald-500 text-black' : 'bg-foreground/10 text-foreground/60'}`}>
+                        <div className="p-3.5 my-3 rounded-xl bg-surface border border-border/70 space-y-2.5 relative z-10">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
+                                  isServing === 'A'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-card border border-border/80 text-text-muted'
+                                }`}
+                              >
                                 A
                               </span>
-                              <span className="text-sm font-black text-foreground truncate">{teamAName}</span>
+                              <span className="text-xs font-bold text-foreground truncate">{teamAName}</span>
                             </div>
-                            <span className={`text-2xl font-mono font-black ${Number(scoreA) > Number(scoreB) ? 'text-emerald-400' : 'text-foreground'}`}>
+                            <span className={`text-xl font-black tabular-nums ${Number(scoreA) > Number(scoreB) ? 'text-primary' : 'text-foreground'}`}>
                               {scoreA}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between border-t pt-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center ${isServing === 'B' ? 'bg-amber-500 text-black' : 'bg-foreground/10 text-foreground/60'}`}>
+                          <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0 ${
+                                  isServing === 'B'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-card border border-border/80 text-text-muted'
+                                }`}
+                              >
                                 B
                               </span>
-                              <span className="text-sm font-black text-foreground truncate">{teamBName}</span>
+                              <span className="text-xs font-bold text-foreground truncate">{teamBName}</span>
                             </div>
-                            <span className={`text-2xl font-mono font-black ${Number(scoreB) > Number(scoreA) ? 'text-amber-400' : 'text-foreground'}`}>
+                            <span className={`text-xl font-black tabular-nums ${Number(scoreB) > Number(scoreA) ? 'text-primary' : 'text-foreground'}`}>
                               {scoreB}
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-xs pt-2 text-foreground/50">
+                        <div className="flex items-center justify-between text-xs pt-1 text-text-muted relative z-10">
                           <span className="truncate max-w-[200px]">{config.tournamentName || 'Tournament Match'}</span>
-                          <span className="text-red-400 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                          <span className="text-primary font-bold inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                             Enter Arena <ChevronRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
@@ -3557,29 +3426,39 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 2: ⚠️ ACTION REQUIRED: PENDING LINEUPS (HORIZONTAL SCROLL) ── */}
+          {/* ── ACTION REQUIRED: PENDING LINEUPS ── */}
           {pendingLineups.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5 text-orange-500">
-                  <AlertCircle className="w-5 h-5" />
-                  <h2 className="text-base font-black uppercase tracking-wider">
-                    Action Required: Captain Lineups ({pendingLineups.length})
-                  </h2>
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-warning/10 border border-warning/25 flex items-center justify-center text-warning shrink-0">
+                    <AlertCircle className="w-4.5 h-4.5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Pending Captain Lineups</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-warning/10 border border-warning/25 text-warning tabular-nums">
+                        {pendingLineups.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Submit your order of play before match start</p>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => scrollContainer(lineupsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll lineups left"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => scrollContainer(lineupsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll lineups right"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -3588,33 +3467,34 @@ export default function PersonalHomePage() {
 
               <div
                 ref={lineupsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {pendingLineups.map((match) => (
                   <div key={match.id} className="snap-start shrink-0 w-[360px]">
-                    <div className="p-5 rounded-[24px] border space-y-3.5 bg-orange-500/5 border-orange-500/25 h-full flex flex-col justify-between shadow-lg">
+                    <div className="p-5 rounded-2xl border border-warning/35 bg-card space-y-3.5 h-full flex flex-col justify-between shadow-xs">
                       <div className="flex items-center justify-between">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-warning/15 text-warning border border-warning/25">
                           Pending Lineup
                         </span>
-                        <span className="text-xs text-foreground/50 font-bold">Team Tie Event</span>
+                        <span className="text-xs text-text-muted font-semibold">Team Tie</span>
                       </div>
 
                       <div>
                         <h3 className="text-sm font-black text-foreground">
                           {match.teamAName && match.teamBName ? `${match.teamAName} vs ${match.teamBName}` : `Team Event #${match.id}`}
                         </h3>
-                        <div className="text-xs text-foreground/60 flex items-center gap-2 mt-1">
+                        <div className="text-xs text-text-muted flex items-center gap-1.5 mt-1">
                           <Calendar className="w-3.5 h-3.5 text-primary" />
                           <span>{match.scheduledTime ? new Date(match.scheduledTime).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'Time TBA'}</span>
                         </div>
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => router.push(`/home/team-events/${match.uuid}/lineup`)}
-                        className="w-full py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-orange-500/25"
+                        className="w-full h-10 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs flex items-center justify-center gap-2 hover:brightness-110 transition-all cursor-pointer"
                       >
-                        <ClipboardList className="w-4 h-4" />
+                        <ClipboardList className="w-3.5 h-3.5" />
                         <span>Submit Order of Play</span>
                       </button>
                     </div>
@@ -3624,44 +3504,61 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 3: 🛡️ FEATURED TEAM CHAMPIONSHIPS (HORIZONTAL SCROLL) ── */}
+          {/* ── FEATURED TEAM CHAMPIONSHIPS ── */}
           {filteredChampionships.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Shield className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Shield className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Featured Team Championships ({filteredChampionships.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Multi-category franchise leagues, live auctions, and team draft competitions</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Team Championships</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredChampionships.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Franchise leagues, live auctions, and team draft competitions</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/tournaments" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    View All ({filteredChampionships.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/tournaments" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>View All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(champsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(champsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(champsScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll championships left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(champsScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll championships right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={champsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredChampionships.map((c) => (
                   <div key={c.championshipId || c.championshipUuid} className="snap-start shrink-0 w-[360px]">
@@ -3672,44 +3569,61 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 4: 🏆 OPEN TOURNAMENTS (HORIZONTAL SCROLL) ── */}
+          {/* ── OPEN TOURNAMENTS ── */}
           {filteredTournaments.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Trophy className="w-5 h-5 text-amber-400" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Trophy className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Open Tournaments ({filteredTournaments.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Knockout, round-robin &amp; league championships open for registration</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Open Tournaments</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredTournaments.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Knockout, round-robin &amp; league draws open for registration</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/home/tournaments" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    View All ({filteredTournaments.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/home/tournaments" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>View All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(tournsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(tournsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(tournsScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll tournaments left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(tournsScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll tournaments right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={tournsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredTournaments.map((t) => (
                   <div key={t.tournamentId || t.tournamentUuid} className="snap-start shrink-0 w-[360px]">
@@ -3720,44 +3634,61 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 4.1: 📢 TOURNAMENT ANNOUNCEMENTS & FLYERS (HORIZONTAL SCROLL) ── */}
+          {/* ── TOURNAMENT ANNOUNCEMENTS & FLYERS ── */}
           {filteredAnnouncements.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Megaphone className="w-5 h-5 text-amber-500" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Megaphone className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Tournament Announcements &amp; Flyers ({filteredAnnouncements.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Direct organizer announcements, community flyers &amp; open registrations</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Tournament Flyers &amp; Announcements</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredAnnouncements.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Organizer announcements, community flyers &amp; open entries</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/tournaments" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    View All ({filteredAnnouncements.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/tournaments" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>View All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(announcementsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(announcementsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(announcementsScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll announcements left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(announcementsScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll announcements right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={announcementsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredAnnouncements.map((a) => (
                   <div key={a.uuid || a.id} className="snap-start shrink-0 w-[360px]">
@@ -3768,34 +3699,46 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION: 🏸 WEEKLY "LET'S PLAY" COMMUNITY SESSIONS (HORIZONTAL SCROLL) ── */}
+          {/* ── WEEKLY COMMUNITY SESSIONS ── */}
           {filteredSessions.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Users className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Users className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Weekly &quot;Let&apos;s Play&quot; Community Sessions ({filteredSessions.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">
-                      Casual games, open rosters &amp; weekly club runs. Joining automatically makes you part of the community!
-                    </p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Community Play Sessions</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredSessions.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Casual games, open rosters &amp; weekly club runs</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => scrollContainer(sessionsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll sessions left"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => scrollContainer(sessionsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll sessions right"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -3804,7 +3747,7 @@ export default function PersonalHomePage() {
 
               <div
                 ref={sessionsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredSessions.map((session) => (
                   <div key={session.sessionUuid} className="snap-start shrink-0 w-[350px]">
@@ -3813,7 +3756,7 @@ export default function PersonalHomePage() {
                       isLoggedIn={true}
                       onRsvp={handleSessionRsvp}
                       communityName={session.communityName || myCommunities.find((c) => c.communityUuid === session.communityUuid)?.name}
-                      className="w-full h-full shadow-md"
+                      className="w-full h-full shadow-xs"
                     />
                   </div>
                 ))}
@@ -3821,202 +3764,261 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-
-
-          {/* ── SECTION 4.4: 🏟️ FEATURED SPORTS VENUES & TURFS (HORIZONTAL SCROLL) ── */}
+          {/* ── FEATURED SPORTS VENUES & TURFS ── */}
           {filteredVenues.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Building2 className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Building2 className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Featured Sports Venues &amp; Turfs ({filteredVenues.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Instant hourly court bookings, floodlit turfs, and multi-sport arenas</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Venues &amp; Turfs</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredVenues.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Instant hourly court bookings, floodlit turfs &amp; arenas</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/home/venues" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    Explore All Venues ({filteredVenues.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/home/venues" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>Explore All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(venuesScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(venuesScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(venuesScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll venues left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(venuesScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll venues right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={venuesScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredVenues.map((venue: any) => (
                   <div key={venue.venueUuid || venue.venueId || venue.id} className="snap-start shrink-0 w-[360px]">
-                    <VenueMarketplaceCard venue={venue} className="h-full" />
+                    <VenueMarketplaceCard venue={venue} className="h-full shadow-xs" />
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* ── SECTION 4.5: 🎓 FEATURED SPORTS ACADEMIES & TRAINING CENTERS ── */}
+          {/* ── FEATURED SPORTS ACADEMIES ── */}
           {filteredAcademies.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <GraduationCap className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <GraduationCap className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Featured Sports Academies & Training Centers ({filteredAcademies.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Certified coaching batches, multi-court venues, and professional training</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Academies &amp; Training Centers</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredAcademies.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Certified coaching batches and structured training programs</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/academies" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    Explore All Academies ({filteredAcademies.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/academies" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>Explore All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(academiesScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(academiesScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(academiesScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll academies left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(academiesScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll academies right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={academiesScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredAcademies.map((acad: any) => (
                   <div key={acad.uuid || acad.id} className="snap-start shrink-0 w-[360px]">
-                    <AcademyMarketplaceCard academy={acad} className="h-full" />
+                    <AcademyMarketplaceCard academy={acad} className="h-full shadow-xs" />
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* ── SECTION 4.6: 🏅 PROFESSIONAL COACHES & MENTORS (HORIZONTAL SCROLL) ── */}
+          {/* ── PROFESSIONAL COACHES & MENTORS ── */}
           {filteredCoaches.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Award className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Award className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Professional Coaches &amp; Mentors ({filteredCoaches.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Personal training, specialized drills, and private sparring sessions</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Coaches &amp; Mentors</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredCoaches.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Personal training, drills, and private sparring sessions</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/coaches" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    Explore All Coaches ({filteredCoaches.length}) →
+                <div className="flex items-center gap-3">
+                  <Link href="/coaches" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>Explore All</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(coachesScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(coachesScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(coachesScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll coaches left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(coachesScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll coaches right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={coachesScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredCoaches.map((coach: any) => (
                   <div key={coach.uuid || coach.id} className="snap-start shrink-0 w-[360px]">
-                    <CoachMarketplaceCard coach={coach} className="h-full" />
+                    <CoachMarketplaceCard coach={coach} className="h-full shadow-xs" />
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* ── SECTION 5: 📅 MATCHES & UMPIRING (HORIZONTAL SCROLL) ── */}
+          {/* ── MATCHES & UMPIRING ── */}
           {(userMatches.length > 0 || umpireMatches.length > 0) && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Activity className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <Activity className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">Matches &amp; Umpiring</h2>
-                    <p className="text-xs text-foreground/50">Your active matches, tie fixtures, and umpire assignments</p>
+                    <h2 className="text-lg font-black text-foreground tracking-tight">Matches &amp; Umpiring</h2>
+                    <p className="text-xs text-text-muted">Your active matches, tie fixtures, and umpire assignments</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/home/matches" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    Full Calendar →
+                <div className="flex items-center gap-3">
+                  <Link href="/home/matches" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>Full Calendar</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(schedScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(schedScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(schedScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll matches left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(schedScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll matches right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={schedScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {/* Umpire Matches */}
                 {umpireMatches.map((match) => (
                   <div key={match.id || match.uuid} className="snap-start shrink-0 w-[360px]">
-                    <div
-                      className="p-5 rounded-[24px] border space-y-3.5 bg-card relative overflow-hidden h-full flex flex-col justify-between shadow-lg"
-                      style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <div className="h-1 w-full bg-gradient-to-r from-red-500 to-amber-500 absolute top-0 left-0 right-0" />
-                      <div className="flex items-center justify-between text-xs pt-1">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-red-500/15 text-red-400 border border-red-500/25">
+                    <div className="p-5 rounded-2xl border border-error/35 bg-card space-y-3.5 h-full flex flex-col justify-between shadow-xs">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-error/10 text-error border border-error/25">
                           Umpiring Assignment
                         </span>
-                        <span className="font-mono text-[11px] text-foreground/60">{match.courtName || 'Court TBD'}</span>
+                        <span className="font-mono text-[11px] text-text-muted">{match.courtName || 'Court TBD'}</span>
                       </div>
 
                       <div className="text-sm font-black text-foreground">
@@ -4024,13 +4026,14 @@ export default function PersonalHomePage() {
                       </div>
 
                       <button
+                        type="button"
                         onClick={() => {
                           const sport = match.sportType || 'Badminton';
                           const teamAStr = match.teamAName ? encodeURIComponent(match.teamAName.replace(/\s*(?:\/|&|\+|,|\band\b)\s*/g, ',')) : '';
                           const teamBStr = match.teamBName ? encodeURIComponent(match.teamBName.replace(/\s*(?:\/|&|\+|,|\band\b)\s*/g, ',')) : '';
                           router.push(`/match-setup?matchId=${match.uuid}&sport=${sport}&teamA=${teamAStr}&teamB=${teamBStr}&fromUmpire=true`);
                         }}
-                        className="w-full py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-red-500/25 cursor-pointer"
+                        className="w-full h-10 rounded-xl bg-error text-white font-black text-xs flex items-center justify-center gap-1.5 hover:brightness-110 transition-all cursor-pointer"
                       >
                         <Activity className="w-3.5 h-3.5 animate-pulse" />
                         <span>Start / Resume Digital Score</span>
@@ -4042,25 +4045,28 @@ export default function PersonalHomePage() {
                 {/* Player Matches */}
                 {userMatches.map((match) => (
                   <div key={match.id} className="snap-start shrink-0 w-[360px]">
-                    <div
-                      className="p-5 rounded-[24px] border space-y-3.5 bg-card relative overflow-hidden h-full flex flex-col justify-between shadow-lg"
-                      style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                    >
-                      <div className="flex items-center justify-between text-xs pt-1">
+                    <div className="p-5 rounded-2xl border border-border/80 bg-card space-y-3.5 h-full flex flex-col justify-between shadow-xs">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-primary truncate max-w-[200px]">{match.tournament}</span>
-                        <span className="font-mono text-[11px] text-foreground/60">{match.court}</span>
+                        <span className="font-mono text-[11px] text-text-muted">{match.court}</span>
                       </div>
 
                       <div className="text-sm font-black text-foreground">
                         {match.teamAName} vs {match.teamBName}
                       </div>
 
-                      <div className="flex items-center justify-between text-xs text-foreground/60 pt-2 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
+                      <div className="flex items-center justify-between text-xs text-text-muted pt-2 border-t border-border/60">
                         <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-amber-400" />
+                          <Clock className="w-3.5 h-3.5 text-primary" />
                           <span>{match.date}</span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold text-[10px]">
+                        <span
+                          className="px-2 py-0.5 rounded-md font-bold text-[10px]"
+                          style={{
+                            backgroundColor: 'var(--athlon-primary-soft)',
+                            color: 'var(--athlon-primary)',
+                          }}
+                        >
                           {match.status}
                         </span>
                       </div>
@@ -4071,44 +4077,61 @@ export default function PersonalHomePage() {
             </section>
           )}
 
-          {/* ── SECTION 6: ✅ RECENT RESULTS (HORIZONTAL SCROLL) ── */}
+          {/* ── RECENT RESULTS ── */}
           {filteredFinishedScores.length > 0 && (
             <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-primary" />
+              <div className="flex items-end justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                    style={{
+                      backgroundColor: 'var(--athlon-primary-soft)',
+                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                      color: 'var(--athlon-primary)',
+                    }}
+                  >
+                    <CheckCircle2 className="w-4.5 h-4.5" />
+                  </div>
                   <div>
-                    <h2 className="text-base font-black text-foreground">
-                      Recent Match Results ({filteredFinishedScores.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">Official scorecards and completed fixture results</p>
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-lg font-black text-foreground tracking-tight">Recent Match Results</h2>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                        {filteredFinishedScores.length}
+                      </span>
+                    </div>
+                    <p className="text-xs text-text-muted">Official scorecards and completed fixture results</p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Link href="/home/live-score" className="text-xs font-bold text-primary hover:underline uppercase tracking-wider mr-2">
-                    All Results →
+                <div className="flex items-center gap-3">
+                  <Link href="/home/live-score" className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1">
+                    <span>All Results</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
-                  <button
-                    onClick={() => scrollContainer(resultsScrollRef, 'left')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollContainer(resultsScrollRef, 'right')}
-                    className="w-8 h-8 rounded-xl border flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(resultsScrollRef, 'left')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll results left"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollContainer(resultsScrollRef, 'right')}
+                      className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                      aria-label="Scroll results right"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
 
               <div
                 ref={resultsScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 pt-1 snap-x scroll-px-8 hide-scrollbar -mx-8 px-8"
+                className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
               >
                 {filteredFinishedScores.map((score) => {
                   const meta = score.scoreMeta || {};
@@ -4125,80 +4148,43 @@ export default function PersonalHomePage() {
                     <div key={score.scoreId} className="snap-start shrink-0 w-[360px]">
                       <Link
                         href={`/live-score/${score.matchUuid}`}
-                        className="block h-full p-5 rounded-[24px] border bg-card space-y-3.5 hover:border-primary/50 transition-all shadow-lg group relative overflow-hidden"
-                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                        className="block h-full p-5 rounded-2xl border border-border/80 bg-card space-y-3.5 hover:border-primary/50 hover:-translate-y-0.5 transition-all shadow-xs group relative overflow-hidden"
                       >
                         <SportCardSkeletonBackground sport={config.sport || config.category || (score as any).sport || 'Badminton'} />
                         <div className="flex items-center justify-between text-xs relative z-10">
-                          <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[10px] font-black uppercase">
+                          <span
+                            className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase"
+                            style={{
+                              backgroundColor: 'var(--athlon-primary-soft)',
+                              color: 'var(--athlon-primary)',
+                            }}
+                          >
                             Finished
                           </span>
-                          <span className="text-[11px] text-foreground/50 truncate max-w-[180px]">{config.tournamentName || 'Tournament'}</span>
+                          <span className="text-[11px] text-text-muted truncate max-w-[180px]">{config.tournamentName || 'Tournament'}</span>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border space-y-2 bg-surface/50 relative z-10" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-black text-foreground truncate">{teamAName}</span>
-                            <span className="font-mono font-black text-sm text-primary">{setsWonA}</span>
+                        <div className="p-3.5 rounded-xl bg-surface border border-border/70 space-y-2 relative z-10">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-foreground truncate">{teamAName}</span>
+                            <span className="font-black tabular-nums text-sm text-primary">{setsWonA}</span>
                           </div>
-                          <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: 'var(--athlon-border)' }}>
-                            <span className="text-xs font-black text-foreground truncate">{teamBName}</span>
-                            <span className="font-mono font-black text-sm text-primary">{setsWonB}</span>
+                          <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
+                            <span className="text-xs font-bold text-foreground truncate">{teamBName}</span>
+                            <span className="font-black tabular-nums text-sm text-primary">{setsWonB}</span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between text-[11px] text-foreground/50 pt-1 relative z-10">
-                          <span>Scorecard View</span>
-                          <span className="text-primary font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                            Details <ChevronRight className="w-3 h-3" />
+                        <div className="flex items-center justify-between text-xs text-text-muted pt-1 relative z-10">
+                          <span>Scorecard</span>
+                          <span className="text-primary font-bold inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                            View <ChevronRight className="w-3.5 h-3.5" />
                           </span>
                         </div>
                       </Link>
                     </div>
                   );
                 })}
-              </div>
-            </section>
-          )}
-
-          {/* ── MANAGED WORKSPACES ── */}
-          {organizations.length > 0 && (
-            <section
-              className="p-6 rounded-[28px] border space-y-4 shadow-lg"
-              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                <div className="flex items-center gap-2">
-                  <Building className="w-5 h-5 text-primary" />
-                  <h2 className="text-base font-black text-foreground">Managed Clubs, Academies &amp; Workspaces</h2>
-                </div>
-                <Link href="/home/subscription" className="text-xs font-bold text-primary hover:underline">
-                  + Add Workspace
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
-                {organizations.map((org) => (
-                  <button
-                    key={org.id}
-                    onClick={() => selectRole(org.id)}
-                    className="p-4 rounded-2xl border flex items-center justify-between text-left hover:border-primary/50 transition-all bg-surface/40 group"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
-                        {orgIcon(org.type, 'w-4 h-4')}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-black text-foreground truncate">{org.name}</div>
-                        <div className="text-[10px] text-foreground/50 uppercase font-bold">
-                          {org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' ? 'Venue Manager' : org.type === 'COACH' ? 'Freelance Coach' : org.type}
-                        </div>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-foreground/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                  </button>
-                ))}
               </div>
             </section>
           )}

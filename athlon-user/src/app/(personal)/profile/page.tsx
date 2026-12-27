@@ -22,6 +22,7 @@ import {
   Key,
   Trash,
   FileText,
+  Shield,
   ShieldCheck,
   Plus,
   Building2,
@@ -1156,922 +1157,467 @@ export default function ProfilePage() {
 
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
-             - ATHLETE PASSPORT & PERFORMANCE TELEMETRY DASHBOARD
+             - CLEAN SETTINGS STUDIO (LINEAR / APPLE STYLE)
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block min-h-screen pb-24 bg-background">
-        {/* Ambient Hero Banner & Athlete Telemetry Passport */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Subtle Ambient Glows */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="hidden md:block min-h-screen pb-24 bg-background text-foreground">
+        <div className="max-w-6xl mx-auto px-6 lg:px-10 pt-8">
+          {/* 1. Minimal Top Identity Header */}
+          <header className="pb-6 border-b border-border/70 flex items-center justify-between gap-6">
+            <div className="flex items-center gap-4 min-w-0">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Change profile photo"
+                className="relative w-14 h-14 rounded-2xl overflow-hidden bg-card border border-border/80 flex items-center justify-center shrink-0 group cursor-pointer shadow-xs"
+              >
+                {isUploadingPhoto && (
+                  <div className="absolute inset-0 bg-black/55 z-20 flex items-center justify-center">
+                    <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-black/45 z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Edit3 className="w-4 h-4 text-white" />
+                </div>
+                {profile?.photo ? (
+                  <img
+                    src={UserService.getPhotoUrl(profile.photo)}
+                    alt="User Avatar"
+                    className="w-full h-full object-cover"
+                  />
+                ) : personalProfile?.avatar ? (
+                  <img src={personalProfile.avatar} alt="User Avatar" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-xl font-black text-primary">
+                    {profile?.firstName ? (
+                      profile.firstName.charAt(0).toUpperCase()
+                    ) : userEmail ? (
+                      userEmail.charAt(0).toUpperCase()
+                    ) : (
+                      <UserIcon className="w-5 h-5 text-primary" />
+                    )}
+                  </span>
+                )}
+              </button>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-            {/* Top Navigation & Actions Bar (Clean Back Button to /home) */}
-            <div className="flex items-center justify-between gap-4 flex-wrap">
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/home"
-                  className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all shadow-xs active:scale-95 shrink-0 hover:bg-white/5 cursor-pointer text-foreground/80 hover:text-foreground mr-1"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                  title="Return to Athlete Workspace"
+              <div className="min-w-0">
+                <h1 className="text-2xl font-bold tracking-tight text-foreground truncate">
+                  {profile
+                    ? `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Athlete'
+                    : personalProfile?.name || (userEmail ? userEmail.split('@')[0] : 'Athlete')}
+                </h1>
+                <p className="text-xs text-text-muted mt-0.5 truncate">
+                  {[profile?.email || userEmail, profile?.phone || userPhone].filter(Boolean).join(' · ') ||
+                    'Manage your athlete profile, workspaces, and preferences'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsThemeModalOpen(true)}
+                className="h-9 px-3.5 rounded-xl border border-border/80 bg-card hover:border-primary/40 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <Palette className="w-3.5 h-3.5 text-primary" />
+                <span>Appearance</span>
+              </button>
+              <button
+                type="button"
+                onClick={openEditProfile}
+                className="h-9 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 hover:brightness-110 transition-all cursor-pointer shadow-xs"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span>Edit Profile</span>
+              </button>
+            </div>
+          </header>
+
+          {/* 2. Two-Column Settings Studio */}
+          <div className="grid grid-cols-12 gap-10 pt-8 items-start">
+            {/* ── LEFT VERTICAL NAVIGATION ── */}
+            <aside className="col-span-3 sticky top-24 space-y-6">
+              <nav className="space-y-1">
+                <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">
+                  Account
+                </div>
+                {[
+                  { id: 'all', label: 'Overview', icon: UserIcon },
+                  { id: 'identity', label: 'Personal Info', icon: Shield },
+                  { id: 'matches', label: 'Match History', icon: Trophy, count: totalMatchesCount },
+                  { id: 'orgs', label: 'Workspaces', icon: Building2, count: organizations.length },
+                ].map((item) => {
+                  const IconComp = item.icon;
+                  const active = activeDesktopTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveDesktopTab(item.id as any)}
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium transition-all cursor-pointer ${
+                        active
+                          ? 'bg-card text-foreground font-semibold ring-1 ring-border/80 shadow-xs'
+                          : 'text-text-muted hover:text-foreground hover:bg-card/50'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-2.5 min-w-0">
+                        <IconComp className={`w-4 h-4 shrink-0 ${active ? 'text-primary' : 'text-text-muted'}`} />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.count !== undefined && (
+                        <span className="text-[11px] font-mono text-text-muted tabular-nums">{item.count}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <nav className="space-y-1 pt-4 border-t border-border/60">
+                <div className="px-3 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-text-muted">
+                  Preferences
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsThemeModalOpen(true)}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-text-muted hover:text-foreground hover:bg-card/50 transition-all cursor-pointer"
                 >
-                  <ArrowLeft className="w-4 h-4" />
+                  <span className="inline-flex items-center gap-2.5">
+                    <Palette className="w-4 h-4 text-text-muted" />
+                    <span>Theme &amp; Mode</span>
+                  </span>
+                </button>
+
+                <Link
+                  href="/referrals"
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-text-muted hover:text-foreground hover:bg-card/50 transition-all"
+                >
+                  <span className="inline-flex items-center gap-2.5">
+                    <Gift className="w-4 h-4 text-text-muted" />
+                    <span>Referrals</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-primary font-semibold tabular-nums">
+                    {userCredits !== null ? userCredits : 0}
+                  </span>
                 </Link>
 
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                  Athlete Identity &amp; Credential Passport
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2.5">
                 {isUserSuperAdmin && (
                   <Link
                     href="/admin"
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-black text-xs font-black uppercase tracking-wider shadow-sm hover:opacity-90 active:scale-95 transition-all"
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-primary hover:bg-card/50 transition-all"
                   >
-                    <ShieldCheck className="w-4 h-4 text-black" />
-                    <span>Admin Console</span>
+                    <span className="inline-flex items-center gap-2.5">
+                      <ShieldCheck className="w-4 h-4 text-primary" />
+                      <span>Admin Console</span>
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 )}
+              </nav>
 
+              <div className="pt-4 border-t border-border/60">
                 <button
-                  onClick={openEditProfile}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <Edit3 className="w-3.5 h-3.5 text-primary" />
-                  <span>Edit Profile</span>
-                </button>
-
-                <button
-                  onClick={() => setIsThemeModalOpen(true)}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all cursor-pointer shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <Palette className="w-3.5 h-3.5 text-primary" />
-                  <span>Theme &amp; Style</span>
-                </button>
-
-                <button
+                  type="button"
                   onClick={handleLogout}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 text-xs font-black uppercase tracking-wider active:scale-95 transition-all cursor-pointer"
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-error/85 hover:text-error hover:bg-error/10 transition-all cursor-pointer"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-4 h-4" />
                   <span>Sign Out</span>
                 </button>
               </div>
-            </div>
+            </aside>
 
-            {/* Athlete Passport ID Card */}
-            <div
-              className="p-6 rounded-3xl border relative overflow-hidden shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                {/* Left: Avatar & Personal Dossier */}
-                <div className="flex items-center gap-5 flex-wrap sm:flex-nowrap">
-                  {/* Interactive Avatar with Glowing Border */}
-                  <div
-                    className="relative w-24 h-24 rounded-3xl p-1 cursor-pointer group shadow-xl transition-transform hover:scale-105 shrink-0"
-                    style={{
-                      background: 'linear-gradient(135deg, var(--athlon-primary), #10B981, #06B6D4)',
-                    }}
-                    onClick={() => fileInputRef.current?.click()}
-                    title="Click to update athlete avatar photo"
-                  >
-                    <div
-                      className="w-full h-full rounded-[20px] overflow-hidden relative flex items-center justify-center border-2 border-background"
-                      style={{ backgroundColor: 'var(--athlon-surface)' }}
-                    >
-                      {isUploadingPhoto && (
-                        <div className="absolute inset-0 bg-black/60 z-20 flex items-center justify-center">
-                          <span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                        </div>
-                      )}
-                      <div className="absolute inset-0 bg-black/50 z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Edit3 className="w-5 h-5 text-white" />
+            {/* ── RIGHT MAIN CONTENT PANEL ── */}
+            <main className="col-span-9 space-y-8 min-w-0">
+              {/* Overview Summary Strip */}
+              {activeDesktopTab === 'all' && (
+                <section className="space-y-4">
+                  <div className="rounded-2xl border border-border/80 bg-card grid grid-cols-4 divide-x divide-border/70">
+                    <div className="px-5 py-4">
+                      <div className="text-[11px] font-medium text-text-muted">Matches Played</div>
+                      <div className="text-xl font-bold tabular-nums text-foreground mt-1">{totalMatchesCount}</div>
+                    </div>
+                    <div className="px-5 py-4">
+                      <div className="text-[11px] font-medium text-text-muted">Win Rate</div>
+                      <div className="text-xl font-bold tabular-nums text-foreground mt-1">{overallWinRate}%</div>
+                    </div>
+                    <div className="px-5 py-4">
+                      <div className="text-[11px] font-medium text-text-muted">Workspaces</div>
+                      <div className="text-xl font-bold tabular-nums text-foreground mt-1">{organizations.length}</div>
+                    </div>
+                    <div className="px-5 py-4">
+                      <div className="text-[11px] font-medium text-text-muted">Reward Credits</div>
+                      <div className="text-xl font-bold tabular-nums text-foreground mt-1">
+                        {userCredits !== null ? userCredits : 0}
                       </div>
-                      {profile?.photo ? (
-                        <img
-                          src={UserService.getPhotoUrl(profile.photo)}
-                          alt="User Avatar"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : personalProfile?.avatar ? (
-                        <img src={personalProfile.avatar} alt="User Avatar" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-2xl font-black text-primary">
-                          {profile?.firstName ? (
-                            profile.firstName.charAt(0).toUpperCase()
-                          ) : userEmail ? (
-                            userEmail.charAt(0).toUpperCase()
+                    </div>
+                  </div>
+
+                  {completionPercent < 100 && (
+                    <div className="rounded-2xl border border-border/80 bg-card px-5 py-3.5 flex items-center justify-between gap-6">
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
+                        <span className="text-xs font-semibold text-foreground shrink-0">
+                          Profile completion · <span className="text-primary font-mono">{completionPercent}%</span>
+                        </span>
+                        <div className="h-1.5 flex-1 max-w-xs rounded-full bg-surface overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all duration-500"
+                            style={{ width: `${completionPercent}%` }}
+                          />
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openEditProfile}
+                        className="text-xs font-semibold text-primary hover:underline shrink-0 cursor-pointer"
+                      >
+                        Complete {missingFields.length} fields →
+                      </button>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {/* Personal Info Settings Table */}
+              {(activeDesktopTab === 'all' || activeDesktopTab === 'identity') && (
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-sm font-bold text-foreground">Personal Information</h2>
+                      <p className="text-xs text-text-muted mt-0.5">
+                        Your public athlete identity, contact details, and tournament eligibility info.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openEditProfile}
+                      className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                    >
+                      Edit details
+                    </button>
+                  </div>
+
+                  <div className="rounded-2xl border border-border/80 bg-card divide-y divide-border/60">
+                    {[
+                      {
+                        label: 'Full Name',
+                        value:
+                          profile?.firstName || profile?.lastName
+                            ? `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim()
+                            : null,
+                      },
+                      {
+                        label: 'Email Address',
+                        value: profile?.email || userEmail || null,
+                      },
+                      {
+                        label: 'Mobile Phone',
+                        value: profile?.phone || userPhone || null,
+                      },
+                      {
+                        label: 'Location',
+                        value: [profile?.city, profile?.district, profile?.state].filter(Boolean).join(', ') || null,
+                      },
+                      {
+                        label: 'Date of Birth',
+                        value: profile?.dob
+                          ? `${formatDob(profile.dob)}${
+                              getAge(profile.dob) !== null ? ` (${getAge(profile.dob)} yrs)` : ''
+                            }`
+                          : null,
+                      },
+                      {
+                        label: 'Gender',
+                        value: profile?.gender ? formatGender(profile.gender) : null,
+                      },
+                    ].map((row) => (
+                      <div key={row.label} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                        <span className="text-xs font-medium text-text-muted w-40 shrink-0">{row.label}</span>
+                        <div className="flex-1 text-right">
+                          {row.value ? (
+                            <span className="text-sm font-medium text-foreground">{row.value}</span>
                           ) : (
-                            <UserIcon className="w-8 h-8 text-primary" />
-                          )}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Name, Chips & Badges */}
-                  <div className="space-y-2 min-w-0">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h1 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight uppercase">
-                        {profile
-                          ? `${profile.firstName || ''} ${profile.lastName || ''}`.trim() || 'Athlete'
-                          : personalProfile?.name || (userEmail ? userEmail.split('@')[0] : 'Athlete')}
-                      </h1>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30 flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3 text-primary" />
-                        <span>Pro Verified</span>
-                      </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-surface border border-foreground/10 text-foreground/60">
-                        ATH-{(profile?.uuid || userUuid || 'ATHLON').slice(0, 6).toUpperCase()}
-                      </span>
-                    </div>
-
-                    {/* Metadata & Demographic Pill Badges */}
-                    <div className="flex items-center gap-3 text-xs text-foreground/65 font-medium flex-wrap">
-                      {(profile?.phone || userPhone) && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <Phone className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>{profile?.phone || userPhone}</span>
-                        </span>
-                      )}
-                      {(profile?.email || userEmail) && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <Mail className="w-3.5 h-3.5 text-primary" />
-                          <span>{profile?.email || userEmail}</span>
-                        </span>
-                      )}
-                      {(profile?.city || profile?.district || profile?.state) && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <MapPin className="w-3.5 h-3.5 text-sky-400" />
-                          <span>{[profile.city, profile.district, profile.state].filter(Boolean).join(', ')}</span>
-                        </span>
-                      )}
-                      {profile?.dob && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                          <span>
-                            {formatDob(profile.dob)}
-                            {getAge(profile.dob) !== null && ` (${getAge(profile.dob)} yrs)`}
-                          </span>
-                        </span>
-                      )}
-                      {profile?.gender && (
-                        <span className="flex items-center gap-1.5 shrink-0">
-                          <UserIcon className="w-3.5 h-3.5 text-purple-400" />
-                          <span>{formatGender(profile.gender)}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: Circular Profile Completion Telemetry Gauge */}
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-4 shrink-0 max-w-sm"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
-                  <div className="relative w-14 h-14 shrink-0">
-                    <svg viewBox="0 0 36 36" className="w-14 h-14 -rotate-90">
-                      <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3" className="stroke-foreground/10" />
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="15.5"
-                        fill="none"
-                        strokeWidth="3"
-                        strokeLinecap="round"
-                        stroke="var(--athlon-primary)"
-                        strokeDasharray={`${(completionPercent / 100) * 97.4} 97.4`}
-                        style={{ transition: 'stroke-dasharray 0.6s ease' }}
-                      />
-                    </svg>
-                    <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-foreground font-mono">
-                      {completionPercent}%
-                    </span>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-foreground/70">
-                        Profile Health
-                      </span>
-                      {completionPercent < 100 && (
-                        <button
-                          onClick={openEditProfile}
-                          className="text-[9.5px] font-black uppercase tracking-wider text-primary hover:underline cursor-pointer"
-                        >
-                          Complete
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-foreground/60 leading-tight">
-                      {completionPercent === 100
-                        ? '100% verified athlete profile ready for tournament draws.'
-                        : `${missingFields.length} field${missingFields.length > 1 ? 's' : ''} left for optimal seeding.`}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 5 Telemetry HUD Metric Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              {/* Matches */}
-              <div
-                className="p-4 rounded-2xl border flex flex-col justify-between shadow-xs"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/50">Matches</span>
-                  <Trophy className="w-4 h-4 text-amber-400" />
-                </div>
-                <div className="text-2xl font-black font-mono text-foreground">{totalMatchesCount}</div>
-                <span className="text-[10px] text-foreground/50 font-medium">Bouts recorded</span>
-              </div>
-
-              {/* Win Rate */}
-              <div
-                className="p-4 rounded-2xl border flex flex-col justify-between shadow-xs"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Win Rate</span>
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                </div>
-                <div className="text-2xl font-black font-mono text-emerald-400">{overallWinRate}%</div>
-                <span className="text-[10px] text-foreground/50 font-medium">{winsCount} won matches</span>
-              </div>
-
-              {/* Sports Disciplines */}
-              <div
-                className="p-4 rounded-2xl border flex flex-col justify-between shadow-xs"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary">Disciplines</span>
-                  <Target className="w-4 h-4 text-primary" />
-                </div>
-                <div className="text-2xl font-black font-mono text-foreground">{sportsProfiles.length}</div>
-                <span className="text-[10px] text-foreground/50 font-medium">Active passports</span>
-              </div>
-
-              {/* Club Affiliations */}
-              <div
-                className="p-4 rounded-2xl border flex flex-col justify-between shadow-xs"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-sky-400">Affiliations</span>
-                  <Building2 className="w-4 h-4 text-sky-400" />
-                </div>
-                <div className="text-2xl font-black font-mono text-foreground">{organizations.length}</div>
-                <span className="text-[10px] text-foreground/50 font-medium">Clubs &amp; academies</span>
-              </div>
-
-              {/* Wallet Credits */}
-              <div
-                className="p-4 rounded-2xl border flex flex-col justify-between shadow-xs"
-                style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-yellow-400">Credits</span>
-                  <Wallet className="w-4 h-4 text-yellow-400" />
-                </div>
-                <div className="text-2xl font-black font-mono text-yellow-400">{userCredits !== null ? userCredits : 0}</div>
-                <span className="text-[10px] text-foreground/50 font-medium">Athlon tokens</span>
-              </div>
-            </div>
-
-            {/* Desktop Segmented Tab Filters */}
-            <div className="pt-2 flex items-center gap-2 overflow-x-auto hide-scrollbar">
-              {[
-                { id: 'all', label: 'All Overview' },
-                { id: 'sports', label: 'Sports Passports', count: sportsProfiles.length },
-                { id: 'matches', label: 'Match History', count: totalMatchesCount },
-                { id: 'orgs', label: 'Club Affiliations', count: organizations.length },
-                { id: 'identity', label: 'Athlete Dossier' },
-              ].map((tab) => {
-                const active = activeDesktopTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveDesktopTab(tab.id as any)}
-                    className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 border ${
-                      active
-                        ? 'bg-primary text-black border-primary shadow-sm shadow-primary/20 scale-[1.02]'
-                        : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
-                    }`}
-                    style={{
-                      backgroundColor: active ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                      borderColor: active ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                    }}
-                  >
-                    <span>{tab.label}</span>
-                    {tab.count !== undefined && (
-                      <span
-                        className="text-[10px] font-mono px-1.5 py-0.2 rounded-md font-bold"
-                        style={{
-                          backgroundColor: active ? 'rgba(0,0,0,0.2)' : 'var(--athlon-surface)',
-                          color: active ? '#000' : 'var(--athlon-text-muted)',
-                        }}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Desktop Main Content Dashboard */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-10">
-          {/* Super Admin Console Quick Launcher (if super admin and tab is 'all') */}
-          {isUserSuperAdmin && activeDesktopTab === 'all' && (
-            <Link
-              href="/admin"
-              className="relative w-full rounded-3xl p-6 overflow-hidden border shadow-sm group active:scale-[0.99] hover:border-primary/40 transition-all duration-300 block"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="relative z-10 flex items-center justify-between gap-6 flex-wrap">
-                <div className="flex items-center gap-5">
-                  <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
-                    style={{
-                      backgroundColor: 'var(--athlon-primary-soft)',
-                      borderColor: 'var(--athlon-primary)',
-                      color: 'var(--athlon-primary)',
-                    }}
-                  >
-                    <ShieldCheck className="w-6 h-6" />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-primary/10 border border-primary/25 text-primary">
-                        Platform Governance
-                      </span>
-                      <span className="text-[10px] font-bold text-foreground/50 tracking-wider uppercase">
-                        Super Admin Access
-                      </span>
-                    </div>
-                    <h2 className="text-base font-black uppercase tracking-wider text-foreground">
-                      Super Admin Platform Console
-                    </h2>
-                    <p className="text-xs text-foreground/60 mt-0.5">
-                      Platform user directory, organization approvals, subscription tiers, and system logs.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider group-hover:scale-105 transition-transform">
-                  <span>Launch Admin Console</span>
-                  <ChevronRight className="w-4 h-4" />
-                </div>
-              </div>
-            </Link>
-          )}
-
-          {/* 1. Athletic Disciplines & Passports Section */}
-          {(activeDesktopTab === 'all' || activeDesktopTab === 'sports') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Target className="w-5 h-5 text-primary" />
-                  <div>
-                    <h2 className="text-lg font-black text-foreground uppercase tracking-tight">
-                      Athletic Disciplines ({sportsProfiles.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">
-                      Your verified sports passports, official skill ratings, and career win rates
-                    </p>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => setIsAddingSport(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Sport Discipline</span>
-                </button>
-              </div>
-
-              {/* 3-Column Sports Disciplines Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {sportsProfiles.map((sport) => {
-                  const style = getSportStyle(sport.sportName);
-                  const isSelected = selectedSportId === sport.uuid;
-                  const IconComp = style.icon;
-
-                  return (
-                    <div
-                      key={sport.uuid}
-                      onClick={() => setSelectedSportId(sport.uuid)}
-                      className={`p-6 rounded-3xl border relative overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-all cursor-pointer group ${
-                        isSelected ? 'ring-2 ring-primary/30 border-primary' : 'hover:border-primary/40'
-                      }`}
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: isSelected ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                      }}
-                    >
-                      {/* Top Gradient Accent Line */}
-                      <div className={`h-1 w-full bg-gradient-to-r ${style.line} absolute top-0 left-0 right-0`} />
-
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-9 h-9 rounded-xl bg-surface border border-foreground/10 flex items-center justify-center">
-                              <IconComp className={`w-4 h-4 ${style.color}`} />
-                            </div>
-                            <span className="text-sm font-black uppercase tracking-wider text-foreground">
-                              {sport.sportName}
-                            </span>
-                          </div>
-
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${style.badge}`}>
-                            {sport.category || 'Athlete'}
-                          </span>
-                        </div>
-
-                        {/* 3 Metric Tiles */}
-                        <div className="grid grid-cols-3 gap-2">
-                          <div
-                            className="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 mb-0.5">Rank</span>
-                            <span className="text-sm font-black font-mono text-foreground">
-                              {sport.currentRanking ? `#${sport.currentRanking}` : '-'}
-                            </span>
-                          </div>
-
-                          <div
-                            className="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 mb-0.5">Matches</span>
-                            <span className="text-sm font-black font-mono text-foreground">
-                              {sport.totalMatches ?? 0}
-                            </span>
-                          </div>
-
-                          <div
-                            className="p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 mb-0.5">Win Rate</span>
-                            <span className="text-sm font-black font-mono text-primary">
-                              {sport.winRate ? `${Math.round(sport.winRate)}%` : '0%'}
-                            </span>
-                          </div>
-                        </div>
-
-                        {sport.careerHighlights && (
-                          <p className="text-xs text-foreground/70 italic line-clamp-2 border-l-2 border-primary/40 pl-2 py-0.5 font-medium">
-                            &ldquo;{sport.careerHighlights}&rdquo;
-                          </p>
-                        )}
-                      </div>
-
-                      <div
-                        className="flex items-center justify-between pt-3 mt-3 border-t text-[11px] font-bold text-foreground/50"
-                        style={{ borderColor: 'var(--athlon-border)' }}
-                      >
-                        <span>Active Skill Passport</span>
-                        <span className="text-primary font-mono">Verified ✓</span>
-                      </div>
-                    </div>
-                  );
-                })}
-
-                {/* Add Discipline Slot Card */}
-                <div
-                  onClick={() => setIsAddingSport(true)}
-                  className="p-6 rounded-3xl border border-dashed flex flex-col items-center justify-center text-center space-y-3 cursor-pointer hover:border-primary/50 transition-colors shadow-xs group min-h-[190px]"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div
-                    className="w-12 h-12 rounded-2xl flex items-center justify-center border group-hover:scale-105 transition-transform"
-                    style={{
-                      backgroundColor: 'var(--athlon-primary-soft)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-primary)',
-                    }}
-                  >
-                    <Plus className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-black text-foreground uppercase tracking-tight">
-                      Add Sport Discipline
-                    </h3>
-                    <p className="text-xs text-foreground/50 max-w-[200px] mt-0.5">
-                      Register badminton, cricket, football, or tennis passport
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </section>
-          )}
-
-          {/* 2. Competitive Match History Section */}
-          {(activeDesktopTab === 'all' || activeDesktopTab === 'matches') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Trophy className="w-5 h-5 text-amber-400" />
-                  <div>
-                    <h2 className="text-lg font-black text-foreground uppercase tracking-tight">
-                      Recent Match History ({totalMatchesCount})
-                    </h2>
-                    <p className="text-xs text-foreground/50">
-                      Past tournament fixtures, official scorecards, and head-to-head outcomes
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  href="/home/matches"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span>Open Match Center</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-primary" />
-                </Link>
-              </div>
-
-              {/* 3-Column Match Cards Grid */}
-              {userMatches.length === 0 ? (
-                <div
-                  className="p-10 rounded-3xl border text-center flex flex-col items-center justify-center space-y-3 shadow-xs max-w-lg mx-auto"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <Trophy className="w-10 h-10 text-foreground/30" />
-                  <h3 className="text-base font-black text-foreground uppercase tracking-tight">
-                    No Matches Recorded Yet
-                  </h3>
-                  <p className="text-xs text-foreground/50 max-w-xs leading-relaxed font-medium">
-                    Register for tournaments or book matches to start building your competitive record.
-                  </p>
-                  <Link
-                    href="/tournaments"
-                    className="px-4 py-2 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-sm"
-                  >
-                    Explore Tournaments
-                  </Link>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {userMatches.map((m) => {
-                    const isCompleted = m.status === 'COMPLETED';
-                    const isWin =
-                      isCompleted &&
-                      m.winnerRegistrationId &&
-                      ((m.teamARegistrationId && m.winnerRegistrationId === m.teamARegistrationId) ||
-                        (m.teamBRegistrationId && m.winnerRegistrationId === m.teamBRegistrationId));
-                    const opponentName = m.teamBName || m.teamAName || 'Opponent TBD';
-                    const matchStatusText = isCompleted ? (isWin ? 'WIN' : 'LOSS') : m.status || 'SCHEDULED';
-                    const scoreDisplay = m.setScores
-                      ? typeof m.setScores === 'string'
-                        ? m.setScores
-                        : Array.isArray(m.setScores)
-                        ? m.setScores.join(', ')
-                        : JSON.stringify(m.setScores)
-                      : m.status || 'Upcoming';
-
-                    return (
-                      <div
-                        key={m.id || m.uuid}
-                        className="p-5 rounded-3xl border relative overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
-                      >
-                        {/* Status Accent Line */}
-                        <div
-                          className={`h-1 w-full absolute top-0 left-0 right-0 ${
-                            isCompleted ? (isWin ? 'bg-emerald-500' : 'bg-red-500') : 'bg-primary'
-                          }`}
-                        />
-
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
-                                isCompleted
-                                  ? isWin
-                                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
-                                    : 'bg-red-500/15 text-red-400 border-red-500/25'
-                                  : 'bg-primary/15 text-primary border-primary/25'
-                              }`}
+                            <button
+                              type="button"
+                              onClick={openEditProfile}
+                              className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                             >
-                              {matchStatusText}
-                            </span>
-                            <span className="text-xs text-foreground/50 font-mono">
-                              {m.matchDate || 'Upcoming'}
-                            </span>
-                          </div>
-
-                          <div>
-                            <span className="text-[10px] uppercase font-bold text-foreground/40 block">
-                              Tournament
-                            </span>
-                            <h3 className="text-sm font-black text-foreground truncate">
-                              {m.tournamentName || 'Tournament Match'}
-                            </h3>
-                          </div>
-
-                          <div
-                            className="p-3 rounded-2xl border flex items-center justify-between"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                            }}
-                          >
-                            <div className="min-w-0 pr-2">
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">
-                                Opponent Team
-                              </span>
-                              <span className="text-xs font-black text-foreground truncate block">
-                                {opponentName}
-                              </span>
-                            </div>
-                            <div className="text-right shrink-0">
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">
-                                Score / Status
-                              </span>
-                              <span className="text-xs font-black font-mono text-primary truncate block">
-                                {scoreDisplay}
-                              </span>
-                            </div>
-                          </div>
+                              + Add
+                            </button>
+                          )}
                         </div>
-
-                        <Link
-                          href="/home/matches"
-                          className="flex items-center justify-between pt-3 mt-3 border-t text-xs font-bold text-primary hover:underline"
-                          style={{ borderColor: 'var(--athlon-border)' }}
-                        >
-                          <span>Review Scorecard</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </Link>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* 3. Club & Academy Affiliations Section */}
-          {(activeDesktopTab === 'all' || activeDesktopTab === 'orgs') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <Building2 className="w-5 h-5 text-emerald-400" />
-                  <div>
-                    <h2 className="text-lg font-black text-foreground uppercase tracking-tight">
-                      Club &amp; Academy Affiliations ({organizations.length})
-                    </h2>
-                    <p className="text-xs text-foreground/50">
-                      Organizations, training academies, and coaching teams you belong to
-                    </p>
+                    ))}
                   </div>
-                </div>
+                </section>
+              )}
 
-                <Link
-                  href="/academies"
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span>Explore Academies</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-                </Link>
-              </div>
+              {/* Connected Workspaces List */}
+              {(activeDesktopTab === 'all' || activeDesktopTab === 'orgs') && (
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-sm font-bold text-foreground">Workspaces</h2>
+                      <p className="text-xs text-text-muted mt-0.5">
+                        Venues, academies, and clubs connected to your account.
+                      </p>
+                    </div>
+                    <Link href="/academies" className="text-xs font-semibold text-primary hover:underline">
+                      Explore academies →
+                    </Link>
+                  </div>
 
-              {/* 3-Column Organizations Grid */}
-              {organizations.length === 0 ? (
-                <div
-                  className="p-10 rounded-3xl border text-center flex flex-col items-center justify-center space-y-3 shadow-xs max-w-lg mx-auto"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <Building2 className="w-10 h-10 text-foreground/30" />
-                  <h3 className="text-base font-black text-foreground uppercase tracking-tight">
-                    No Club Affiliations
-                  </h3>
-                  <p className="text-xs text-foreground/50 max-w-xs leading-relaxed font-medium">
-                    Join an academy or organization to access group training, court bookings, and club fixtures.
-                  </p>
-                  <Link
-                    href="/academies"
-                    className="px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-sm"
-                  >
-                    Browse Academies
-                  </Link>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {organizations.map((org, index) => {
-                    const orgKey = (org as any).uuid || org.orgId || (org as any).id || index;
-                    const orgHref = `/org/${(org as any).uuid || org.orgId || (org as any).id}/dashboard`;
-
-                    return (
-                      <div
-                        key={orgKey}
-                        className="p-5 rounded-3xl border relative overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md hover:border-emerald-500/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                  {organizations.length === 0 ? (
+                    <div className="rounded-2xl border border-border/80 bg-card px-5 py-5 flex items-center justify-between gap-4">
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-semibold text-foreground">No workspaces connected</div>
+                        <p className="text-xs text-text-muted">
+                          Join an academy or subscribe to a workspace plan to manage venues, clubs, or coaching.
+                        </p>
+                      </div>
+                      <Link
+                        href="/academies"
+                        className="h-9 px-3.5 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 shrink-0 transition-all"
                       >
-                        <div className="h-1 w-full bg-emerald-500 absolute top-0 left-0 right-0" />
+                        <span>Browse</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-primary" />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-border/80 bg-card divide-y divide-border/60">
+                      {organizations.map((org, index) => {
+                        const orgKey = (org as any).uuid || org.orgId || (org as any).id || index;
+                        const orgHref = `/org/${(org as any).uuid || org.orgId || (org as any).id}/dashboard`;
+                        const orgRoleLabel =
+                          org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER'
+                            ? 'Venue Manager'
+                            : org.type === 'COACH'
+                            ? 'Freelance Coach'
+                            : org.type || 'Academy / Club';
 
-                        <div className="space-y-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 font-black text-lg shrink-0">
-                              {org.name ? org.name.charAt(0).toUpperCase() : 'O'}
+                        return (
+                          <Link
+                            key={orgKey}
+                            href={orgHref}
+                            className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-surface/60 transition-colors group"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <div
+                                className="w-9 h-9 rounded-xl border border-primary/20 flex items-center justify-center text-primary font-bold text-sm shrink-0"
+                                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                              >
+                                {org.name ? org.name.charAt(0).toUpperCase() : 'O'}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                                  {org.name}
+                                </div>
+                                <div className="text-xs text-text-muted truncate">{orgRoleLabel}</div>
+                              </div>
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 className="text-sm font-black text-foreground truncate">{org.name}</h3>
-                              <span className="text-[10px] uppercase font-bold text-foreground/50 block">
-                                {org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER'
-                                  ? 'Venue Manager'
-                                  : org.type === 'COACH'
-                                  ? 'Freelance Coach'
-                                  : org.type || 'Academy / Club'}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <Link
-                          href={orgHref}
-                          className="w-full mt-4 py-2.5 rounded-xl bg-surface border border-emerald-500/30 text-emerald-400 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-emerald-500/10 transition-all"
-                        >
-                          <span>Open Workspace</span>
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    );
-                  })}
-                </div>
+                            <span className="text-xs font-semibold text-text-muted group-hover:text-primary inline-flex items-center gap-1 shrink-0 transition-colors">
+                              <span>Open</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </span>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
               )}
-            </section>
-          )}
 
-          {/* 4. Athlete Personal Credentials Dossier Section */}
-          {(activeDesktopTab === 'all' || activeDesktopTab === 'identity') && (
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-primary" />
-                  <div>
-                    <h2 className="text-lg font-black text-foreground uppercase tracking-tight">
-                      Athlete Identity &amp; Account Dossier
-                    </h2>
-                    <p className="text-xs text-foreground/50">
-                      Official contact channels, demographic verification, and account security
-                    </p>
+              {/* Match History List */}
+              {(activeDesktopTab === 'all' || activeDesktopTab === 'matches') && (
+                <section className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-sm font-bold text-foreground">Match History</h2>
+                      <p className="text-xs text-text-muted mt-0.5">
+                        Recent tournament fixtures and verified scorecards.
+                      </p>
+                    </div>
+                    <Link href="/home/matches" className="text-xs font-semibold text-primary hover:underline">
+                      Open Match Center →
+                    </Link>
                   </div>
-                </div>
 
-                <button
-                  onClick={openEditProfile}
-                  className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>Update Athlete Details</span>
-                </button>
-              </div>
+                  {userMatches.length === 0 ? (
+                    <div className="rounded-2xl border border-border/80 bg-card px-5 py-5 flex items-center justify-between gap-4">
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-semibold text-foreground">No matches recorded yet</div>
+                        <p className="text-xs text-text-muted">
+                          Register for a tournament or play a scored match to start tracking your record.
+                        </p>
+                      </div>
+                      <Link
+                        href="/home/tournaments"
+                        className="h-9 px-3.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold inline-flex items-center gap-1.5 hover:brightness-110 shrink-0 transition-all"
+                      >
+                        <span>Explore Tournaments</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-border/80 bg-card divide-y divide-border/60">
+                      {userMatches.map((m) => {
+                        const isCompleted = m.status === 'COMPLETED';
+                        const isWin =
+                          isCompleted &&
+                          m.winnerRegistrationId &&
+                          ((m.teamARegistrationId && m.winnerRegistrationId === m.teamARegistrationId) ||
+                            (m.teamBRegistrationId && m.winnerRegistrationId === m.teamBRegistrationId));
+                        const opponentName = m.teamBName || m.teamAName || 'Opponent TBD';
+                        const matchStatusText = isCompleted ? (isWin ? 'Win' : 'Loss') : m.status || 'Scheduled';
+                        const scoreDisplay = m.setScores
+                          ? typeof m.setScores === 'string'
+                            ? m.setScores
+                            : Array.isArray(m.setScores)
+                            ? m.setScores.join(', ')
+                            : JSON.stringify(m.setScores)
+                          : m.status || 'Upcoming';
 
-              {/* Dossier Grid */}
-              <div
-                className="p-6 rounded-3xl border shadow-xs grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-                style={{
-                  backgroundColor: 'var(--athlon-card)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                {/* Legal Name */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Full Legal Name
-                  </span>
-                  <div className="text-sm font-black text-foreground">
-                    {profile?.firstName || profile?.lastName
-                      ? `${profile?.firstName || ''} ${profile?.lastName || ''}`.trim()
-                      : 'Not Configured'}
-                  </div>
-                  <span className="text-[10px] text-primary font-mono block">Verified Profile</span>
-                </div>
+                        return (
+                          <Link
+                            key={m.id || m.uuid}
+                            href="/home/matches"
+                            className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-surface/60 transition-colors group"
+                          >
+                            <div className="flex items-center gap-3.5 min-w-0">
+                              <span
+                                className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold border shrink-0 ${
+                                  isCompleted
+                                    ? isWin
+                                      ? 'bg-primary/10 text-primary border-primary/25'
+                                      : 'bg-error/10 text-error border-error/25'
+                                    : 'bg-surface text-text-muted border-border/70'
+                                }`}
+                              >
+                                {matchStatusText}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                                  {m.tournamentName || 'Tournament Match'}
+                                </div>
+                                <div className="text-xs text-text-muted truncate">
+                                  vs {opponentName} · {m.matchDate || 'Upcoming'}
+                                </div>
+                              </div>
+                            </div>
 
-                {/* Email Address */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Notification Email (Optional)
-                  </span>
-                  <div className="text-sm font-black text-foreground truncate">
-                    {profile?.email || userEmail || 'Not Added'}
-                  </div>
-                  <span className="text-[10px] text-emerald-400 font-mono block">
-                    {profile?.email || userEmail ? 'Email Notifications Enabled' : 'Add in Edit Profile for email alerts'}
-                  </span>
-                </div>
-
-                {/* Contact Phone */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Mobile Phone
-                  </span>
-                  <div className="text-sm font-black text-foreground">
-                    {profile?.phone || 'Not Provided'}
-                  </div>
-                  <span className="text-[10px] text-foreground/50 font-mono block">SMS &amp; Match Day Dispatches</span>
-                </div>
-
-                {/* Geography / State & City */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    State &amp; City
-                  </span>
-                  <div className="text-sm font-black text-foreground truncate">
-                    {[profile?.city, profile?.state].filter(Boolean).join(', ') || 'Not Configured'}
-                  </div>
-                  <span className="text-[10px] text-sky-400 font-mono block">Regional Tournament Circuit</span>
-                </div>
-
-                {/* Date of Birth */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Date of Birth
-                  </span>
-                  <div className="text-sm font-black text-foreground">
-                    {profile?.dob ? formatDob(profile.dob) : 'Not Provided'}
-                  </div>
-                  <span className="text-[10px] text-amber-400 font-mono block">
-                    {profile?.dob && getAge(profile.dob) !== null ? `Age: ${getAge(profile.dob)} years` : 'Age Category Unverified'}
-                  </span>
-                </div>
-
-                {/* Gender */}
-                <div
-                  className="p-4 rounded-2xl border space-y-1"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground/45 block">
-                    Gender Identity
-                  </span>
-                  <div className="text-sm font-black text-foreground">
-                    {profile?.gender ? formatGender(profile.gender) : 'Not Specified'}
-                  </div>
-                  <span className="text-[10px] text-purple-400 font-mono block">Division Brackets Eligibility</span>
-                </div>
-              </div>
-            </section>
-          )}
-        </main>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className="text-xs font-mono font-bold text-primary">{scoreDisplay}</span>
+                              <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary transition-colors" />
+                            </div>
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+              )}
+            </main>
+          </div>
+        </div>
       </div>
 
       {/* Edit Profile Modal Dialog */}

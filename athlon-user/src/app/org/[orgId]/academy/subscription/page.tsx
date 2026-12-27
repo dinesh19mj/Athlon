@@ -177,7 +177,9 @@ export default function AcademySubscriptionHubPage() {
     : 0;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 text-foreground">
+    <>
+    {/* ── MOBILE VIEW (< md) — UNTOUCHED ── */}
+    <div className="block md:hidden max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8 text-foreground">
       {/* ── Top Header Strip ───────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
         <div className="flex items-center gap-3">
@@ -774,6 +776,357 @@ export default function AcademySubscriptionHubPage() {
         </div>
       </section>
     </div>
+
+    {/* ── DESKTOP VIEW (md and above) — REDESIGNED ── */}
+    <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 text-foreground animate-in fade-in duration-300">
+      {/* Streamlined Header & 3 Resource Quota Pods */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-start justify-between gap-6">
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Subscription &amp; Quotas
+              </h1>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                {entitlements?.activePlanName || 'Starter Academy'}
+              </span>
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
+                {entitlements?.daysRemaining !== undefined ? `${entitlements.daysRemaining} days left` : 'Active'}
+              </span>
+            </div>
+            <p className="text-xs text-text-muted leading-relaxed">
+              Manage trainee capacity, coach staff logins, campus branches, and academy billing cycle.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div className="inline-flex items-center p-1 bg-surface border border-border/80 rounded-xl">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('MONTHLY')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  billingCycle === 'MONTHLY'
+                    ? 'bg-primary text-primary-foreground shadow-2xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('YEARLY')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer ${
+                  billingCycle === 'YEARLY'
+                    ? 'bg-primary text-primary-foreground shadow-2xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                <span>Yearly</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
+                  -20%
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 3 Resource Quota Pods */}
+        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/70">
+          {/* Students */}
+          <div className="p-4 rounded-xl bg-surface/60 border border-border/70 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Active Trainees</span>
+                <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                  <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentStudents ?? 0}</span>
+                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxStudents ?? 15}</span>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <GraduationCap className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-border/60 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${studentPct > 90 ? 'bg-error' : studentPct > 75 ? 'bg-amber-500' : 'bg-primary'}`}
+                style={{ width: `${studentPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-text-muted">
+              <span>{entitlements?.studentsRemaining ?? 0} seats left</span>
+              <button
+                type="button"
+                onClick={() => handleBuyAddon('STUDENT_PACK')}
+                disabled={actionLoading === 'addon-STUDENT_PACK'}
+                className="text-primary font-semibold hover:underline cursor-pointer"
+              >
+                +50 Pack (₹499)
+              </button>
+            </div>
+          </div>
+
+          {/* Coaches */}
+          <div className="p-4 rounded-xl bg-surface/60 border border-border/70 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Coach Staff Logins</span>
+                <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                  <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentCoaches ?? 0}</span>
+                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxCoaches ?? 1}</span>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-border/60 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${coachPct >= 100 ? 'bg-error' : 'bg-indigo-500'}`}
+                style={{ width: `${coachPct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-text-muted">
+              <span>{entitlements?.coachesRemaining ?? 0} seats left</span>
+              <button
+                type="button"
+                onClick={() => handleBuyAddon('COACH')}
+                disabled={actionLoading === 'addon-COACH'}
+                className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline cursor-pointer"
+              >
+                +1 Coach (₹299)
+              </button>
+            </div>
+          </div>
+
+          {/* Campuses */}
+          <div className="p-4 rounded-xl bg-surface/60 border border-border/70 space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-[11px] font-semibold text-text-muted block">Campuses &amp; Centres</span>
+                <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
+                  <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentCentres ?? 0}</span>
+                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxCentres ?? 1}</span>
+                </div>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Building2 className="w-4 h-4" />
+              </div>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-border/60 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${centrePct >= 100 ? 'bg-error' : 'bg-emerald-500'}`}
+                style={{ width: `${centrePct}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] text-text-muted">
+              <span>{entitlements?.centresRemaining ?? 0} slots left</span>
+              <button
+                type="button"
+                onClick={() => handleBuyAddon('CAMPUS')}
+                disabled={actionLoading === 'addon-CAMPUS'}
+                className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline cursor-pointer"
+              >
+                +1 Campus (₹799)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Alerts */}
+      {successMessage && (
+        <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+      {errorMessage && (
+        <div className="p-4 rounded-2xl bg-error/10 border border-error/25 text-error text-xs font-semibold flex items-center gap-2.5">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+          <Clock className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-xs text-foreground">Upgrade Request Pending Approval</span>
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                Pending
+              </span>
+            </div>
+            <p className="text-xs text-text-muted">
+              Requested <strong className="text-foreground">{entitlements.pendingPlanName || 'New Tier'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current tier stays active until approved.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* 4-Column Plan Comparison Matrix */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-bold text-foreground">Academy Plans</h2>
+          <p className="text-xs text-text-muted">Upgrade to expand trainee capacity, multi-campus branches, and coach payroll.</p>
+        </div>
+
+        <div className="grid grid-cols-4 gap-4">
+          {[
+            {
+              code: 'ACADEMY_STARTER',
+              tag: '60 Students',
+              name: 'Starter Academy',
+              price: billingCycle === 'YEARLY' ? '₹9,999' : '₹999',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Up to 60 active trainees', '3 coach staff logins', 'Online student admissions', 'WhatsApp fee reminders'],
+              cta: 'Select Starter',
+            },
+            {
+              code: 'ACADEMY_PRO',
+              tag: '250 Students · 3 Campuses',
+              name: 'Professional Hub',
+              price: billingCycle === 'YEARLY' ? '₹24,999' : '₹2,499',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              popular: true,
+              features: ['Up to 250 trainees across 3 centres', '10 coach staff accounts', 'Coach payroll & shifts', 'Automated fee links', 'Skill benchmarks & reviews'],
+              cta: 'Upgrade to Pro',
+            },
+            {
+              code: 'ACADEMY_BUSINESS',
+              tag: '750 Students · 10 Campuses',
+              name: 'Elite Academy',
+              price: billingCycle === 'YEARLY' ? '₹49,999' : '₹4,999',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Up to 750 trainees across 10 centres', '30 staff coach accounts', 'Geo-fenced coach attendance', 'Centralized treasury & P&L'],
+              cta: 'Select Elite',
+            },
+          ].map((tier) => {
+            const isCurrent = entitlements?.activePlanCode === tier.code;
+            return (
+              <div
+                key={tier.code}
+                className={`rounded-2xl p-5 bg-card border flex flex-col justify-between space-y-4 shadow-xs ${
+                  tier.popular ? 'border-primary/45 ring-1 ring-primary/20' : 'border-border/80'
+                }`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-text-muted">
+                      {tier.tag}
+                    </span>
+                    {tier.popular && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/12 text-primary border border-primary/20">
+                        Popular
+                      </span>
+                    )}
+                    {isCurrent && !tier.popular && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        Current
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-foreground">{tier.name}</h3>
+                    <div className="flex items-baseline gap-1 mt-1 tabular-nums">
+                      <span className="text-2xl font-extrabold text-foreground">{tier.price}</span>
+                      <span className="text-xs text-text-muted">{tier.period}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-2 pt-3 border-t border-border/60 text-xs text-foreground/80">
+                    {tier.features.map((f) => (
+                      <div key={f} className="flex items-start gap-2">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{f}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleSubscribe(tier.code)}
+                  disabled={actionLoading === `plan-${tier.code}` || isCurrent}
+                  className={`w-full py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+                    tier.popular
+                      ? 'bg-primary text-primary-foreground shadow-xs hover:opacity-90'
+                      : 'bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary'
+                  }`}
+                >
+                  {isCurrent ? 'Current Plan' : actionLoading === `plan-${tier.code}` ? 'Processing...' : tier.cta}
+                </button>
+              </div>
+            );
+          })}
+
+          {/* Enterprise */}
+          <div className="rounded-2xl p-5 bg-card border border-border/80 flex flex-col justify-between space-y-4 shadow-xs">
+            <div className="space-y-3">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+                Franchise Chain
+              </span>
+              <div>
+                <h3 className="text-base font-bold text-foreground">Franchise Enterprise</h3>
+                <div className="text-2xl font-extrabold text-foreground mt-1">Custom SLA</div>
+              </div>
+              <div className="space-y-2 pt-3 border-t border-border/60 text-xs text-foreground/80">
+                {[
+                  'Unlimited students, coaches & campuses',
+                  'White-label student app',
+                  'Multi-state franchise royalty sync',
+                  'Dedicated account manager',
+                ].map((f) => (
+                  <div key={f} className="flex items-start gap-2">
+                    <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+                    <span>{f}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <a
+              href="mailto:enterprise@athlonsports.in?subject=Athlon%20Academy%20Enterprise%20Inquiry"
+              className="w-full py-2.5 rounded-xl bg-surface border border-border/80 hover:border-purple-500/40 text-foreground hover:text-purple-600 dark:hover:text-purple-400 text-xs font-semibold text-center transition block"
+            >
+              Contact Enterprise
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Capacity Boosters */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-bold text-foreground">Capacity Booster Add-ons</h2>
+          <p className="text-xs text-text-muted">Add resource packs individually without changing your plan tier.</p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            { type: 'STUDENT_PACK' as const, title: '+50 Student Capacity', price: '₹499/mo', desc: 'Expands active student roster quota by 50 trainees for 30 days.', cta: 'Add +50 Trainees' },
+            { type: 'CAMPUS' as const, title: '+1 Campus Centre', price: '₹799/mo', desc: 'Adds an additional training campus branch under your academy.', cta: 'Add +1 Campus' },
+            { type: 'COACH' as const, title: '+1 Coach Account', price: '₹299/mo', desc: 'Adds one coach login with mobile attendance and shift access.', cta: 'Add +1 Coach' },
+          ].map((b) => (
+            <div key={b.type} className="rounded-2xl bg-card border border-border/80 p-5 flex flex-col justify-between gap-4 shadow-xs">
+              <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-sm font-bold text-foreground">{b.title}</h4>
+                  <span className="text-sm font-extrabold text-foreground tabular-nums">{b.price}</span>
+                </div>
+                <p className="text-xs text-text-muted leading-relaxed">{b.desc}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleBuyAddon(b.type)}
+                disabled={actionLoading === `addon-${b.type}`}
+                className="w-full py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 hover:text-primary text-foreground text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{actionLoading === `addon-${b.type}` ? 'Activating...' : b.cta}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+    </>
   );
 }
 

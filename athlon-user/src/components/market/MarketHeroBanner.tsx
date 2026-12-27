@@ -2,55 +2,54 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Sparkles } from 'lucide-react';
-import { useAthlonTheme } from '@/hooks/use-athlon-theme';
+import { ShoppingBag, Store, Tag } from 'lucide-react';
 
 interface BannerSlide {
   id: string;
-  tag: string;
+  badge: string;
   title: string;
   subtitle: string;
   ctaText: string;
   ctaLink: string;
   image: string;
+  icon: React.ComponentType<{ className?: string }>;
 }
 
 const SLIDES: BannerSlide[] = [
   {
     id: 'slide-1',
-    tag: 'PREMIUM GEAR',
-    title: 'PLAY BETTER FOR LESS',
-    subtitle: 'Used, New & More from ATHLON Community',
+    badge: 'Featured',
+    title: 'Play Better For Less',
+    subtitle: 'Pre-owned & new gear from Athlon',
     ctaText: 'Shop Now',
     ctaLink: '/market/search?condition=USED',
-    image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=800&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?q=80&w=1000&auto=format&fit=crop',
+    icon: ShoppingBag,
   },
   {
     id: 'slide-2',
-    tag: 'AUTHENTIC DEALERS',
-    title: 'OFFICIAL SPORTS SHOPS',
-    subtitle: 'Verified local retail stores with genuine warranties',
-    ctaText: 'Explore Shops',
+    badge: 'Pro Shops',
+    title: 'Official Sports Shops',
+    subtitle: 'Verified local stores & warranties',
+    ctaText: 'Explore',
     ctaLink: '/market/categories',
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=800&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1000&auto=format&fit=crop',
+    icon: Store,
   },
   {
     id: 'slide-3',
-    tag: 'ATHLON SELL',
-    title: 'SELL YOUR USED GEAR',
-    subtitle: 'Free commission selling for active tournament players',
-    ctaText: 'Start Selling',
+    badge: 'Zero Fee',
+    title: 'Sell Your Used Gear',
+    subtitle: 'Free listing for active players',
+    ctaText: 'Sell Gear',
     ctaLink: '/market/sell',
-    image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=800&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=1000&auto=format&fit=crop',
+    icon: Tag,
   },
 ];
 
 export function MarketHeroBanner() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const { theme, mode } = useAthlonTheme();
-  const isDark = mode === 'dark';
-  const primary = theme?.colors?.primary || '#54AC68';
-  const primaryLight = theme?.colors?.primaryLight || primary;
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -60,157 +59,62 @@ export function MarketHeroBanner() {
   }, []);
 
   const slide = SLIDES[activeIdx];
+  const SlideIcon = slide.icon;
 
   return (
-    <div className="w-full h-full relative select-none">
-      <div
-        className={`
-          relative w-full h-full rounded-[24px] overflow-hidden border p-5 sm:p-6 lg:p-7 shadow-xl transition-all duration-300 flex flex-col justify-between
-          ${
-            isDark
-              ? 'bg-[#0A120E] border-white/[0.12]'
-              : 'bg-white border-slate-200/90'
-          }
-        `}
-        style={{
-          background: isDark
-            ? `linear-gradient(135deg, ${primary}25 0%, #07100B 65%, #030705 100%)`
-            : `linear-gradient(135deg, #FFFFFF 0%, ${primary}0A 50%, var(--athlon-card) 100%)`,
-          boxShadow: isDark
-            ? `0 14px 36px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px ${primary}20, inset 0 1px 1px rgba(255, 255, 255, 0.15)`
-            : `0 10px 30px -6px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04), inset 0 1px 1px rgba(255, 255, 255, 0.9)`,
-        }}
-      >
-        {/* Neon Light Energy Rail */}
-        <div
-          className="absolute top-0 inset-x-0 h-[2px] pointer-events-none"
-          style={{
-            background: `linear-gradient(90deg, transparent 0%, ${primary} 50%, transparent 100%)`,
-          }}
-        />
-
-        {/* Ambient Halo Glow */}
-        <div
-          className="absolute -top-12 -right-12 w-48 h-48 rounded-full blur-3xl pointer-events-none opacity-30 dark:opacity-50"
-          style={{ backgroundColor: primary }}
-        />
-
-        <div className="relative z-10 flex items-center justify-between gap-4">
-          {/* Text Content */}
-          <div className="flex-1 max-w-xs sm:max-w-md space-y-2">
-            {/* Tag Badge */}
-            <div
-              className={`
-                inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider backdrop-blur-md transition-colors
-                ${
-                  isDark
-                    ? 'bg-black/50 border border-white/15'
-                    : 'bg-slate-100/90 border border-slate-200 shadow-xs'
-                }
-              `}
-              style={{
-                color: isDark ? primaryLight : primary,
-                borderColor: `${primary}35`,
-              }}
-            >
-              <Sparkles className="w-2.5 h-2.5" style={{ color: primary }} />
-              <span>{slide.tag}</span>
-            </div>
-
-            {/* Headline */}
-            <h2
-              className={`text-lg sm:text-2xl font-black tracking-tight leading-tight transition-colors ${
-                isDark ? 'text-white' : 'text-slate-900'
-              }`}
-            >
-              {slide.title}
-            </h2>
-
-            {/* Subtitle */}
-            <p
-              className={`text-[11px] sm:text-xs line-clamp-2 leading-relaxed transition-colors ${
-                isDark ? 'text-slate-300' : 'text-slate-600'
-              }`}
-            >
-              {slide.subtitle}
-            </p>
-
-            {/* CTA Button */}
-            <div className="pt-1">
-              <Link
-                href={slide.ctaLink}
-                className={`
-                  inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black transition-all hover:scale-105 active:scale-95 shadow-md
-                  ${
-                    isDark
-                      ? 'text-white bg-white/10 hover:bg-white/20 border border-white/20'
-                      : 'text-white hover:brightness-105'
-                  }
-                `}
-                style={
-                  !isDark
-                    ? {
-                        backgroundColor: primary,
-                        boxShadow: `0 4px 14px -2px ${primary}50`,
-                      }
-                    : undefined
-                }
-              >
-                <span>{slide.ctaText}</span>
-                <ChevronRight
-                  className="w-3.5 h-3.5"
-                  style={{ color: isDark ? primaryLight : '#FFFFFF' }}
-                />
-              </Link>
-            </div>
-          </div>
-
-          {/* Banner Graphic / Gear Image */}
-          <div
-            className={`
-              w-24 h-24 sm:w-36 sm:h-36 rounded-2xl overflow-hidden shrink-0 border shadow-2xl relative
-              ${isDark ? 'border-white/15 bg-black/40' : 'border-slate-200 bg-slate-100'}
-            `}
-          >
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
-            />
-            <div
-              className={`
-                absolute inset-0 pointer-events-none
-                ${isDark ? 'bg-gradient-to-t from-black/60 via-transparent to-transparent' : 'bg-gradient-to-t from-black/20 via-transparent to-transparent'}
-              `}
-            />
-          </div>
-        </div>
-
-        {/* Carousel Pagination Dots */}
-        <div
-          className={`
-            flex items-center justify-center gap-1.5 mt-4 pt-2 border-t transition-colors
-            ${isDark ? 'border-white/10' : 'border-slate-200/80'}
-          `}
+    <div className="w-full select-none">
+      <div className="w-full rounded-[20px] overflow-hidden border border-border/80 bg-card shadow-md transition-all">
+        {/* Top Media Frame (16:9 style clean full-bleed photo) */}
+        <Link
+          href={slide.ctaLink}
+          className="relative block w-full aspect-[16/9] max-h-[210px] overflow-hidden bg-surface group"
         >
-          {SLIDES.map((s, idx) => (
-            <button
-              key={s.id}
-              onClick={() => setActiveIdx(idx)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                activeIdx === idx
-                  ? 'w-5'
-                  : isDark
-                    ? 'w-1.5 bg-white/20 hover:bg-white/40'
-                    : 'w-1.5 bg-slate-300 hover:bg-slate-400'
-              }`}
+          <img
+            key={slide.id}
+            src={slide.image}
+            alt={slide.title}
+            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03] animate-in fade-in duration-300"
+          />
+        </Link>
+
+        {/* Bottom Info & Action Strip (JioHotstar Spotlight Card Style) */}
+        <div className="px-3.5 py-2.5 sm:px-4 sm:py-3 flex items-center justify-between gap-2.5 bg-card border-t border-border/60">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            {/* Rounded Square Brand / Category Icon Tile */}
+            <div
+              className="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 text-primary shadow-xs"
               style={{
-                backgroundColor: activeIdx === idx ? primary : undefined,
-                boxShadow: activeIdx === idx ? `0 0 6px ${primary}` : undefined,
+                backgroundColor: 'var(--athlon-primary-soft)',
+                borderColor: 'var(--athlon-primary)',
               }}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
+            >
+              <SlideIcon className="w-4.5 h-4.5" />
+            </div>
+
+            {/* Badge (Line 1) + Title (Line 2) */}
+            <div className="min-w-0 flex-1 space-y-1">
+              <span
+                className="inline-block px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider leading-none"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  color: 'var(--athlon-primary)',
+                }}
+              >
+                {slide.badge}
+              </span>
+              <h2 className="text-[13px] sm:text-sm font-black text-foreground truncate leading-tight">
+                {slide.title}
+              </h2>
+            </div>
+          </div>
+
+          {/* Right CTA Pill */}
+          <Link
+            href={slide.ctaLink}
+            className="shrink-0 h-8 sm:h-9 px-3.5 rounded-xl bg-surface hover:bg-primary hover:text-primary-foreground border border-border/80 hover:border-primary text-foreground text-[11px] font-bold tracking-tight flex items-center justify-center active:scale-95 transition-all"
+          >
+            {slide.ctaText}
+          </Link>
         </div>
       </div>
     </div>

@@ -47,7 +47,7 @@ export default function MarketLayout({
         <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link href="/market" className="flex items-center gap-3 group shrink-0">
-            <AthlonLogo height={44} />
+            <AthlonLogo height={96} className="-my-2" />
             <span
               className="text-[10px] font-mono font-bold tracking-widest uppercase px-2 py-0.5 rounded-full border"
               style={{
@@ -82,7 +82,7 @@ export default function MarketLayout({
                 className="w-4 h-4"
                 style={pathname === '/market' ? { color: 'var(--athlon-primary-foreground)' } : { color: 'var(--athlon-primary)' }}
               />
-              <span>Market</span>
+              <span>Store</span>
             </Link>
 
             <Link
@@ -174,7 +174,7 @@ export default function MarketLayout({
                 className="w-4 h-4"
                 style={pathname.startsWith('/market/my') ? { color: 'var(--athlon-primary-foreground)' } : { color: 'rgb(56, 189, 248)' }}
               />
-              <span>My Market</span>
+              <span>My Store</span>
             </Link>
           </nav>
 

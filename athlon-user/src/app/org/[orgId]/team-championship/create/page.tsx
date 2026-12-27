@@ -645,30 +645,27 @@ export default function CreateTeamChampionshipPage() {
       </header>
 
       {/* Stepper Progress Bar */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6 space-y-4">
         {isOrganizerWorkspace && organizerWallet && (
-          <div
-            className="rounded-2xl border p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-            style={{ backgroundColor: "var(--athlon-card)", borderColor: "var(--athlon-border)" }}
-          >
+          <div className="rounded-2xl bg-card border border-border/80 shadow-xs p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
                 <Crown className="w-5 h-5" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-black text-foreground">{organizerWallet.activeTierName}</span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-primary/15 text-primary border border-primary/25">
+                  <span className="text-xs font-bold text-foreground">{organizerWallet.activeTierName}</span>
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-primary/10 text-primary border border-primary/20">
                     {organizerWallet.tournamentCreditsAvailable} Tournament Cr
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-400 border border-amber-500/25">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                     {organizerWallet.auctionCreditsAvailable} Auction Pass
                   </span>
                 </div>
-                <p className="text-[11px] text-foreground/60 mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   {!hasTeamChampionshipFeature
                     ? "Team Championships & Franchise Leagues require Tournament Pro or Business Pack."
-                    : "Team Championship enabled • Live Auction requires 1 Auction Pass credit."}
+                    : "Team Championship enabled · Live Auction requires 1 Auction Pass credit."}
                 </p>
               </div>
             </div>
@@ -676,7 +673,7 @@ export default function CreateTeamChampionshipPage() {
               <button
                 type="button"
                 onClick={() => openFeaturePaywall(orgUuid, "TEAM_CHAMPIONSHIP", "Team Championships & Franchise Leagues")}
-                className="px-4 py-2 rounded-xl bg-primary text-black text-xs font-black shrink-0"
+                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shrink-0 hover:opacity-90 transition-opacity cursor-pointer"
               >
                 Unlock Pro Pack
               </button>
@@ -684,43 +681,42 @@ export default function CreateTeamChampionshipPage() {
               <button
                 type="button"
                 onClick={() => openCreditPaywall(orgUuid, "AUCTION_ACTIVATION_CREDIT")}
-                className="px-4 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-black shrink-0 hover:bg-amber-500/25 transition-all"
+                className="px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-600 dark:text-amber-400 text-xs font-semibold shrink-0 hover:bg-amber-500/20 transition-all cursor-pointer"
               >
-                + Get Auction Pass
+                Get Auction Pass
               </button>
             ) : null}
           </div>
         )}
-        <div className="flex items-center overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 hide-scrollbar gap-2">
+        <div className="flex items-center overflow-x-auto pb-2 md:pb-1.5 -mx-4 px-4 sm:mx-0 md:p-1.5 md:rounded-2xl md:bg-card md:border md:border-border/80 md:shadow-xs hide-scrollbar gap-1.5">
           {WIZARD_STEPS.map((step) => {
-            const Icon = step.icon;
             const isCompleted = currentStep > step.id;
             const isCurrent = currentStep === step.id;
             return (
               <button
                 key={step.id}
+                type="button"
                 onClick={() => setCurrentStep(step.id)}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-black transition-all shrink-0 border ${isCurrent
-                  ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 scale-105"
-                  : isCompleted
-                    ? "bg-primary/10 text-primary border-primary/25"
-                    : "bg-surface text-foreground/50 border-foreground/10 hover:border-foreground/20"
-                  }`}
-                style={{
-                  backgroundColor: isCurrent ? undefined : isCompleted ? undefined : "var(--athlon-card)",
-                }}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs transition-all shrink-0 cursor-pointer ${
+                  isCurrent
+                    ? "bg-primary text-primary-foreground md:bg-primary/12 md:text-primary font-semibold"
+                    : isCompleted
+                      ? "bg-primary/10 text-primary md:bg-transparent md:text-foreground font-medium hover:bg-surface"
+                      : "bg-card md:bg-transparent text-text-muted hover:text-foreground hover:bg-surface font-medium"
+                }`}
               >
                 <div
-                  className={`w-5 h-5 rounded-lg flex items-center justify-center text-[10px] ${isCurrent
-                    ? "bg-black/20 text-white"
-                    : isCompleted
+                  className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                    isCurrent
                       ? "bg-primary text-primary-foreground"
-                      : "bg-foreground/10 text-foreground/60"
-                    }`}
+                      : isCompleted
+                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        : "bg-surface text-text-muted"
+                  }`}
                 >
                   {isCompleted ? <Check className="w-3 h-3 stroke-[3]" /> : step.id}
                 </div>
-                <span className="hidden md:inline">{step.title}</span>
+                <span className="hidden md:inline whitespace-nowrap">{step.title}</span>
               </button>
             );
           })}
@@ -728,11 +724,8 @@ export default function CreateTeamChampionshipPage() {
       </div>
 
       {/* Main Form Body */}
-      <main className="max-w-4xl mx-auto px-3 sm:px-6 mt-4 sm:mt-6">
-        <div
-          className="rounded-2xl sm:rounded-3xl border p-4 sm:p-8 shadow-xl transition-all"
-          style={{ backgroundColor: "var(--athlon-card)", borderColor: "var(--athlon-border)" }}
-        >
+      <main className="max-w-5xl mx-auto px-3 sm:px-6 mt-4 sm:mt-5">
+        <div className="rounded-2xl bg-card border border-border/80 p-4 sm:p-6 md:p-8 shadow-xs transition-all">
           {/* STEP 1: Basic Info */}
           {currentStep === 1 && (
             <div className="space-y-6">
@@ -2641,14 +2634,12 @@ export default function CreateTeamChampionshipPage() {
           })()}
 
           {/* Navigation Controls */}
-          <div
-            className="flex items-center justify-between pt-6 border-t mt-8"
-            style={{ borderColor: "var(--athlon-border-subtle)" }}
-          >
+          <div className="flex items-center justify-between pt-6 border-t border-border/70 mt-8">
             {currentStep > 1 ? (
               <button
+                type="button"
                 onClick={() => setCurrentStep((prev) => prev - 1)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-foreground/10 text-xs font-bold hover:bg-foreground/5 transition-all"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground hover:border-primary/40 transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" /> Previous
               </button>
@@ -2658,18 +2649,20 @@ export default function CreateTeamChampionshipPage() {
 
             {currentStep < 10 ? (
               <button
+                type="button"
                 onClick={() => setCurrentStep((prev) => prev + 1)}
-                className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground text-xs font-black rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20"
+                className="flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer"
               >
                 Next Step <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
               <button
+                type="button"
                 disabled={isSubmitting}
                 onClick={handlePublish}
-                className="flex items-center gap-2 px-8 py-3 bg-primary text-primary-foreground text-sm font-black rounded-xl hover:scale-105 active:scale-95 transition-all shadow-xl shadow-primary/30"
+                className="flex items-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground text-xs font-semibold rounded-xl hover:opacity-90 active:scale-95 transition-all shadow-xs cursor-pointer disabled:opacity-60"
               >
-                {isSubmitting ? "Publishing..." : "🚀 Publish"}
+                {isSubmitting ? "Publishing..." : "Publish Championship"}
               </button>
             )}
           </div>

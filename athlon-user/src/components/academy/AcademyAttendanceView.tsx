@@ -365,7 +365,9 @@ export default function AcademyAttendanceView({ orgUuid, orgName }: Props) {
   }, [currentAttendees, attendanceMap]);
 
   return (
-    <div className="min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
+    <>
+    {/* ── MOBILE VIEW (UNTOUCHED) ── */}
+    <div className="block md:hidden min-h-screen bg-background px-4 pt-3 pb-28 sm:p-6 md:p-8 max-w-5xl mx-auto space-y-4">
 
       {/* ── TOAST NOTIFICATIONS ── */}
       {(toastSuccess || toastError) && (
@@ -791,5 +793,439 @@ export default function AcademyAttendanceView({ orgUuid, orgName }: Props) {
         )}
       </div>
     </div>
+
+    {/* ── DESKTOP VIEW ── */}
+    <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+      {(toastSuccess || toastError) && (
+        <div className="space-y-2">
+          {toastSuccess && (
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-semibold">
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>{toastSuccess}</span>
+            </div>
+          )}
+          {toastError && (
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-rose-500/12 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{toastError}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Header + Date Navigator + 4 KPI Pods */}
+      <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Attendance
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                {channelMetrics.rate}% Present
+              </span>
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              {orgName} — Manage daily roll call for students, coaches, and operational staff.
+            </p>
+          </div>
+
+          {/* Integrated Date Navigator */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrevDay}
+              className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+              title="Previous Day"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <label className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 transition-colors cursor-pointer">
+              <CalendarIcon className="w-4 h-4 text-primary shrink-0" />
+              <span className="text-xs font-semibold text-foreground whitespace-nowrap">
+                {formattedDateDisplay}
+              </span>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                title="Choose date"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={handleNextDay}
+              className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+              title="Next Day"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {selectedDate !== getLocalDateString() && (
+              <button
+                type="button"
+                onClick={handleTodayJump}
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-primary/12 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+              >
+                Today
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 4 KPI Pods */}
+        <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border/70">
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Expected</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                {channelMetrics.total}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Present</p>
+              <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+                {channelMetrics.present}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Absent</p>
+              <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">
+                {channelMetrics.absent}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <XCircle className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Late</p>
+              <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
+                {channelMetrics.late}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Unified Channel Tabs, Batch Filter, Bulk Actions & Search Bar */}
+      <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => { setActiveTab('STUDENTS'); setSelectedBatchUuid('ALL'); }}
+              className={`px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                activeTab === 'STUDENTS'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Students ({students.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('COACHES')}
+              className={`px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                activeTab === 'COACHES'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              <UserCheck className="w-3.5 h-3.5" />
+              <span>Coaches ({coaches.length})</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('STAFF')}
+              className={`px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                activeTab === 'STAFF'
+                  ? 'bg-primary/12 text-primary font-semibold'
+                  : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Staff ({staffList.length})</span>
+            </button>
+          </div>
+
+          {activeTab === 'STUDENTS' && batches.length > 0 && (
+            <>
+              <div className="h-5 w-px bg-border/70 mx-1" />
+              <select
+                value={selectedBatchUuid}
+                onChange={(e) => setSelectedBatchUuid(e.target.value)}
+                className="px-3 py-1.5 rounded-xl bg-surface/60 border border-border/70 text-xs font-medium text-foreground focus:outline-none focus:border-primary/60 cursor-pointer max-w-[200px]"
+              >
+                <option value="ALL">All Batches</option>
+                {batches.map((b) => (
+                  <option key={b.batchUuid} value={b.batchUuid}>
+                    {b.batchName} ({b.sportType || 'All'})
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {canTakeAttendance && currentAttendees.length > 0 && (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={bulkSaving}
+                onClick={() => handleBulkMarkAll('PRESENT')}
+                className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Check className="w-3.5 h-3.5" />
+                All Present
+              </button>
+              <button
+                type="button"
+                disabled={bulkSaving}
+                onClick={() => handleBulkMarkAll('ABSENT')}
+                className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors disabled:opacity-50 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <X className="w-3.5 h-3.5" />
+                All Absent
+              </button>
+            </div>
+          )}
+
+          <div className="relative w-60 lg:w-64 shrink-0">
+            <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder={`Search ${activeTab.toLowerCase()}...`}
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Attendance Table */}
+      {loading ? (
+        <div className="bg-card border border-border/80 rounded-2xl py-20 flex flex-col items-center justify-center gap-3">
+          <Loader2 className="w-6 h-6 text-primary animate-spin" />
+          <p className="text-sm text-text-muted font-medium">Fetching attendance records...</p>
+        </div>
+      ) : currentAttendees.length === 0 ? (
+        <div className="bg-card border border-border/80 rounded-2xl py-16 px-6 text-center flex flex-col items-center justify-center gap-3">
+          <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+            <UserCheck className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-base font-semibold text-foreground">
+              No {activeTab.toLowerCase()} found
+            </h3>
+            <p className="text-sm text-text-muted mt-1 max-w-sm mx-auto">
+              {searchTerm
+                ? 'Try clearing your search term or batch filter.'
+                : activeTab === 'STUDENTS'
+                ? 'Register students in the Students directory to enable daily roll call.'
+                : `Add ${activeTab.toLowerCase()} in the directory to track daily check-ins.`}
+            </p>
+          </div>
+        </div>
+      ) : (
+        <div className="bg-card border border-border/80 rounded-2xl shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-border/70 bg-surface/50">
+                  <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Attendee</th>
+                  <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">
+                    {activeTab === 'STUDENTS' ? 'Batch & Level' : 'Role & Assignment'}
+                  </th>
+                  <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">
+                    Attendance Status
+                  </th>
+                  <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-right">
+                    Check-in &amp; Contact
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {currentAttendees.map((attendee) => {
+                  const record = attendanceMap[attendee.uuid];
+                  const currentStatus: AttendanceStatus | null = record?.status || null;
+                  const isUpdating = updatingId === attendee.uuid;
+                  const cleanPhone = (attendee.phone || '').replace(/[^0-9]/g, '');
+
+                  return (
+                    <tr key={attendee.uuid} className="hover:bg-surface/40 transition-colors">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
+                              currentStatus === 'PRESENT'
+                                ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                                : currentStatus === 'ABSENT'
+                                ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                                : currentStatus === 'LATE'
+                                ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                                : currentStatus === 'EXCUSED'
+                                ? 'bg-cyan-500/12 text-cyan-600 dark:text-cyan-400'
+                                : 'bg-primary/10 text-primary'
+                            }`}
+                          >
+                            {attendee.name ? attendee.name.slice(0, 2).toUpperCase() : 'AT'}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-foreground truncate">
+                              {attendee.name}
+                            </div>
+                            {attendee.phone && (
+                              <div className="text-xs text-text-muted font-mono mt-0.5 flex items-center gap-1">
+                                <Phone className="w-3 h-3" />
+                                <span>{attendee.phone}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-medium text-foreground">
+                            {attendee.subtext}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-surface border border-border/70 text-[11px] font-medium text-text-muted">
+                            {attendee.tag}
+                          </span>
+                        </div>
+                      </td>
+
+                      <td className="px-5 py-3.5">
+                        {canTakeAttendance ? (
+                          <div className="flex items-center justify-center gap-1.5">
+                            {(
+                              [
+                                {
+                                  key: 'PRESENT' as AttendanceStatus,
+                                  label: 'Present',
+                                  activeCls: 'bg-emerald-600 text-white shadow-xs',
+                                  idleCls: 'bg-surface text-text-muted hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-600/10',
+                                },
+                                {
+                                  key: 'ABSENT' as AttendanceStatus,
+                                  label: 'Absent',
+                                  activeCls: 'bg-rose-600 text-white shadow-xs',
+                                  idleCls: 'bg-surface text-text-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10',
+                                },
+                                {
+                                  key: 'LATE' as AttendanceStatus,
+                                  label: 'Late',
+                                  activeCls: 'bg-amber-500 text-white shadow-xs',
+                                  idleCls: 'bg-surface text-text-muted hover:text-amber-600 dark:hover:text-amber-400 hover:bg-amber-500/10',
+                                },
+                                {
+                                  key: 'EXCUSED' as AttendanceStatus,
+                                  label: 'Excused',
+                                  activeCls: 'bg-cyan-600 text-white shadow-xs',
+                                  idleCls: 'bg-surface text-text-muted hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-cyan-500/10',
+                                },
+                              ]
+                            ).map((opt) => (
+                              <button
+                                key={opt.key}
+                                type="button"
+                                disabled={isUpdating}
+                                onClick={() => handleMarkStatus(attendee, opt.key)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                                  currentStatus === opt.key ? opt.activeCls : opt.idleCls
+                                }`}
+                              >
+                                {opt.label}
+                              </button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="flex justify-center">
+                            <span
+                              className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                                currentStatus === 'PRESENT'
+                                  ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                                  : currentStatus === 'ABSENT'
+                                  ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                                  : currentStatus === 'LATE'
+                                  ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+                                  : currentStatus === 'EXCUSED'
+                                  ? 'bg-cyan-500/12 text-cyan-600 dark:text-cyan-400'
+                                  : 'bg-surface text-text-muted'
+                              }`}
+                            >
+                              {currentStatus || 'Unmarked'}
+                            </span>
+                          </div>
+                        )}
+                      </td>
+
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-2.5">
+                          <span className="text-xs font-mono text-text-muted">
+                            {record?.checkInTime ? record.checkInTime.slice(0, 5) : '—'}
+                          </span>
+                          {cleanPhone && (
+                            <a
+                              href={`https://wa.me/${cleanPhone.startsWith('91') ? cleanPhone : '91' + cleanPhone}?text=${encodeURIComponent(
+                                `Hello from ${orgName}, regarding attendance for ${attendee.name} on ${formattedDateDisplay}: Status is ${
+                                  currentStatus || 'Pending'
+                                }.`
+                              )}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 inline-flex items-center justify-center transition-colors"
+                              title="Send WhatsApp Message"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" />
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+    </>
   );
 }

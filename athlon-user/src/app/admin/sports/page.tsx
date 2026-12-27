@@ -758,22 +758,24 @@ export default function AdminSportsPage() {
       {/* Toast Notification Banner */}
       {statusMessage && (
         <div
-          className={`mb-4 p-3 rounded-2xl border flex items-center justify-between shadow-lg transition-all animate-in fade-in slide-in-from-top-2 ${statusMessage.type === 'success'
-              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400'
-              : 'bg-red-500/15 border-red-500/30 text-red-400'
-            }`}
+          className={`mb-4 px-3.5 py-2.5 rounded-xl border bg-card flex items-center justify-between shadow-lg transition-all animate-in fade-in slide-in-from-top-2 ${
+            statusMessage.type === 'success' ? 'border-primary/45' : 'border-error/45'
+          }`}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             {statusMessage.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-error" />
             )}
-            <span className="text-xs font-bold leading-tight">{statusMessage.text}</span>
+            <span className="text-xs font-bold text-foreground leading-tight truncate">
+              {statusMessage.text}
+            </span>
           </div>
           <button
+            type="button"
             onClick={() => setStatusMessage(null)}
-            className="p-1 rounded-lg hover:bg-black/20 text-current opacity-70 hover:opacity-100"
+            className="p-1 rounded-lg text-text-muted hover:text-foreground shrink-0 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -781,215 +783,170 @@ export default function AdminSportsPage() {
       )}
 
       {/* ─────────────────────────────────────────────────────────────
-          MOBILE VIEW (max-width: md) — WORKSPACE DESIGN LANGUAGE
-          Compact, stylish, touch-first with high visual appeal
+          MOBILE VIEW (max-width: md) — CLEAN SPORTS CATALOG
           ───────────────────────────────────────────────────────────── */}
-      <div className="block md:hidden space-y-4 pb-24">
-        {/* 1. Mobile Compact Header Bar */}
-        <div className="flex items-center justify-between px-0.5 pb-1">
+      <div className="block md:hidden space-y-3 pb-12">
+        {/* 1. Compact Header with Inline + New CTA (no obstructing FAB) */}
+        <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2 min-w-0">
             <Link
               href="/admin"
-              className="w-8 h-8 rounded-xl border flex items-center justify-center transition-all active:scale-95 shadow-xs shrink-0"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
+              className="w-8 h-8 rounded-xl bg-card border border-border/80 text-foreground flex items-center justify-center transition-all active:scale-95 shadow-xs shrink-0"
               title="Back to Admin"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                <h1
-                  className="text-base font-black uppercase tracking-tight truncate leading-none"
-                  style={{ color: 'var(--athlon-text)' }}
-                >
+                <h1 className="text-[15px] font-black uppercase tracking-tight text-foreground truncate leading-none">
                   Sports Catalog
                 </h1>
                 <span
-                  className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-md border shrink-0"
+                  className="text-[10px] font-black font-mono px-1.5 py-0.5 rounded-md border shrink-0 leading-none"
                   style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'var(--athlon-primary)',
                     color: 'var(--athlon-primary)',
                   }}
                 >
                   {sports.length}
                 </span>
               </div>
-              <p
-                className="text-[9.5px] truncate mt-0.5"
-                style={{ color: 'var(--athlon-text-muted)' }}
-              >
+              <p className="text-[10.5px] text-text-muted truncate mt-0.5">
+                Formats, presets &amp; availability
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
+              type="button"
               onClick={fetchSports}
               disabled={loading}
-              className="w-8 h-8 rounded-xl border flex items-center justify-center transition-all active:scale-95 shadow-xs disabled:opacity-50"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
+              className="w-8 h-8 rounded-xl bg-card border border-border/80 text-primary flex items-center justify-center transition-all active:scale-95 shadow-xs disabled:opacity-50 cursor-pointer"
               title="Sync Catalog"
+              aria-label="Sync Catalog"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-primary' : 'text-muted-foreground'}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={handleOpenCreateModal}
+              className="h-8 px-3 rounded-xl bg-primary text-primary-foreground text-[11px] font-black uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
+              style={{ boxShadow: '0 4px 14px var(--athlon-primary-glow)' }}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <span>New</span>
             </button>
           </div>
         </div>
 
-        {/* 2. Micro-KPI Strip (Single Row 4-stat bar) */}
-        <div
-          className="grid grid-cols-4 gap-1.5 p-2 rounded-2xl border shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex flex-col items-center justify-center text-center py-0.5">
-            <span className="text-[9px] font-bold uppercase tracking-wider" style={{ color: 'var(--athlon-text-muted)' }}>
-              Total
-            </span>
-            <span className="text-base font-black font-mono leading-tight mt-0.5" style={{ color: 'var(--athlon-text)' }}>
-              {sports.length}
-            </span>
-          </div>
+        {/* 2. Unified Interactive Stats + Filter Strip */}
+        <div className="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-card border border-border/80 shadow-xs">
+          {(
+            [
+              { id: 'ALL', label: 'All', count: sports.length },
+              { id: 'ACTIVE', label: 'Live', count: activeCount },
+              { id: 'INACTIVE', label: 'Off', count: inactiveCount },
+              { id: 'INDIVIDUAL', label: 'Solo', count: sports.length - teamCount },
+              { id: 'TEAM', label: 'Team', count: teamCount },
+            ] as const
+          ).map((item) => {
+            const isSelected =
+              item.id === 'ALL'
+                ? statusFilter === 'ALL' && typeFilter === 'ALL'
+                : item.id === 'ACTIVE'
+                  ? statusFilter === 'ACTIVE'
+                  : item.id === 'INACTIVE'
+                    ? statusFilter === 'INACTIVE'
+                    : item.id === 'INDIVIDUAL'
+                      ? typeFilter === 'INDIVIDUAL'
+                      : typeFilter === 'TEAM';
 
-          <div className="flex flex-col items-center justify-center text-center py-0.5 border-l" style={{ borderColor: 'var(--athlon-border)' }}>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-400">
-              Live
-            </span>
-            <span className="text-base font-black font-mono leading-tight mt-0.5 text-emerald-400">
-              {activeCount}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center justify-center text-center py-0.5 border-l" style={{ borderColor: 'var(--athlon-border)' }}>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-amber-400">
-              Off
-            </span>
-            <span className="text-base font-black font-mono leading-tight mt-0.5 text-amber-400">
-              {inactiveCount}
-            </span>
-          </div>
-
-          <div className="flex flex-col items-center justify-center text-center py-0.5 border-l" style={{ borderColor: 'var(--athlon-border)' }}>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-blue-400">
-              Team
-            </span>
-            <span className="text-base font-black font-mono leading-tight mt-0.5 text-blue-400">
-              {teamCount}
-            </span>
-          </div>
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === 'ALL') {
+                    setStatusFilter('ALL');
+                    setTypeFilter('ALL');
+                  } else if (item.id === 'ACTIVE' || item.id === 'INACTIVE') {
+                    setStatusFilter(item.id);
+                    setTypeFilter('ALL');
+                  } else {
+                    setTypeFilter(item.id);
+                    setStatusFilter('ALL');
+                  }
+                }}
+                className={`py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 cursor-pointer ${
+                  isSelected
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-foreground hover:bg-surface'
+                }`}
+              >
+                <span className="text-[15px] font-black font-mono leading-none tabular-nums">
+                  {item.count}
+                </span>
+                <span
+                  className={`text-[9px] font-bold uppercase tracking-wider leading-none ${
+                    isSelected ? 'text-primary-foreground/85' : 'text-text-muted'
+                  }`}
+                >
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* 3. Search Bar */}
+        {/* 3. Slim Search Bar */}
         <div className="relative">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search sports, formats, or categories..."
-            className="w-full pl-8 pr-7 py-2 rounded-xl text-xs border transition-all focus:outline-none focus:ring-1 focus:ring-primary"
-            style={{
-              backgroundColor: 'var(--athlon-surface)',
-              borderColor: 'var(--athlon-border)',
-              color: 'var(--athlon-text)',
-            }}
+            className="w-full h-10 pl-9 pr-8 rounded-xl text-xs font-medium bg-card border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary shadow-xs transition-colors"
           />
           {search && (
             <button
+              type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-text-muted hover:text-foreground cursor-pointer"
+              aria-label="Clear search"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           )}
         </div>
 
-        {/* 4. Horizontal Quick Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
-          {[
-            { id: 'ALL', label: 'All Sports' },
-            { id: 'ACTIVE', label: `Active (${activeCount})` },
-            { id: 'INACTIVE', label: `Inactive (${inactiveCount})` },
-            { id: 'INDIVIDUAL', label: 'Solo / Doubles' },
-            { id: 'TEAM', label: 'Team Sports' },
-          ].map((pill) => {
-            const isSelected =
-              pill.id === 'ALL'
-                ? statusFilter === 'ALL' && typeFilter === 'ALL'
-                : pill.id === 'ACTIVE'
-                  ? statusFilter === 'ACTIVE'
-                  : pill.id === 'INACTIVE'
-                    ? statusFilter === 'INACTIVE'
-                    : pill.id === 'INDIVIDUAL'
-                      ? typeFilter === 'INDIVIDUAL'
-                      : typeFilter === 'TEAM';
-
-            return (
-              <button
-                key={pill.id}
-                onClick={() => {
-                  if (pill.id === 'ALL') {
-                    setStatusFilter('ALL');
-                    setTypeFilter('ALL');
-                  } else if (pill.id === 'ACTIVE' || pill.id === 'INACTIVE') {
-                    setStatusFilter(pill.id);
-                    setTypeFilter('ALL');
-                  } else if (pill.id === 'INDIVIDUAL' || pill.id === 'TEAM') {
-                    setTypeFilter(pill.id);
-                    setStatusFilter('ALL');
-                  }
-                }}
-                className={`px-3 py-1.5 rounded-xl text-[10.5px] font-bold whitespace-nowrap transition-all border shrink-0 active:scale-95 ${isSelected
-                    ? 'bg-primary text-black font-black border-primary shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground'
-                  }`}
-                style={{
-                  backgroundColor: isSelected ? undefined : 'var(--athlon-surface)',
-                  borderColor: isSelected ? undefined : 'var(--athlon-border)',
-                }}
-              >
-                {pill.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 5. Mobile Cards List */}
-        {filteredSports.length === 0 ? (
-          <div
-            className="p-8 rounded-2xl border text-center space-y-2.5"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
+        {/* 4. Clean 2-Tier Sport Cards */}
+        {loading ? (
+          <div className="py-12 rounded-2xl bg-card border border-border/80 text-center space-y-2 shadow-xs">
+            <RefreshCw className="w-5 h-5 mx-auto animate-spin text-primary" />
+            <p className="text-xs font-semibold text-text-muted">Syncing sports catalog...</p>
+          </div>
+        ) : filteredSports.length === 0 ? (
+          <div className="p-8 rounded-2xl bg-card border border-border/80 text-center space-y-2.5 shadow-xs">
             <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 text-primary mx-auto flex items-center justify-center">
               <Dumbbell className="w-5 h-5" />
             </div>
-            <h3 className="text-xs font-black uppercase tracking-wider" style={{ color: 'var(--athlon-text)' }}>
+            <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
               No Sports Match Filters
             </h3>
-            <p className="text-[10px]" style={{ color: 'var(--athlon-text-muted)' }}>
+            <p className="text-[11px] text-text-muted">
               Try adjusting search terms or clear filters.
             </p>
             <button
+              type="button"
               onClick={() => {
                 setSearch('');
                 setStatusFilter('ALL');
                 setTypeFilter('ALL');
               }}
-              className="text-[11px] font-bold text-primary hover:underline uppercase"
+              className="text-[11px] font-bold text-primary hover:underline uppercase cursor-pointer"
             >
               Reset Filters
             </button>
@@ -998,160 +955,127 @@ export default function AdminSportsPage() {
           <div className="space-y-2.5">
             {filteredSports.map((sport) => {
               const isActive = sport.isActive !== false;
-              const formatList = sport.formats && sport.formats.length > 0 ? sport.formats.map((f) => f.formatName) : [];
+              const formatCount = sport.formats?.length || 0;
+              const presets = sport.categoryPresets || [];
+              const visiblePresets = presets.slice(0, 2);
+              const extraPresets = Math.max(0, presets.length - visiblePresets.length);
 
               return (
                 <div
                   key={sport.sportUuid || sport.sportName}
-                  className="rounded-2xl border p-3 space-y-2.5 transition-all shadow-xs relative overflow-hidden active:scale-[0.99]"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: isActive ? 'var(--athlon-border)' : 'rgba(245, 158, 11, 0.3)',
-                    opacity: isActive ? 1 : 0.8,
-                  }}
+                  className={`rounded-2xl bg-card border p-3 shadow-xs transition-all ${
+                    isActive ? 'border-border/80' : 'border-warning/35 opacity-75'
+                  }`}
                 >
-                  {/* Glowing Top Accent Line */}
-                  <div
-                    className={`absolute top-0 inset-x-0 h-0.5 ${isActive ? 'bg-gradient-to-r from-emerald-500 via-primary to-teal-400' : 'bg-amber-500/50'
-                      }`}
-                  />
-
-                  {/* Header: Emoji Badge + Title & Code + Edit Button & iOS Toggle Switch */}
-                  <div className="flex items-center justify-between gap-2 pt-0.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  {/* Top Tier: Emoji, Title + Format Subtitle, Power Switch */}
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <div
-                        className="w-10 h-10 rounded-xl border flex items-center justify-center text-xl shrink-0 shadow-xs"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="w-10 h-10 rounded-xl border flex items-center justify-center text-xl shrink-0"
+                        style={
+                          isActive
+                            ? {
+                                backgroundColor: 'var(--athlon-primary-soft)',
+                                borderColor: 'var(--athlon-primary)',
+                              }
+                            : {
+                                backgroundColor: 'var(--athlon-surface)',
+                                borderColor: 'var(--athlon-border)',
+                              }
+                        }
                       >
                         {sport.emoji || '🏆'}
                       </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className="text-sm font-black tracking-tight truncate leading-tight"
-                            style={{ color: 'var(--athlon-text)' }}
-                          >
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h3 className="text-[13.5px] font-black text-foreground tracking-tight truncate leading-snug">
                             {sport.sportName}
-                          </span>
-                          <span
-                            className="text-[8.5px] font-mono font-bold uppercase px-1 py-0.2 rounded border shrink-0"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                              color: 'var(--athlon-text-muted)',
-                            }}
-                          >
-                            {sport.sportCode}
+                          </h3>
+                          <span className="text-[10px] font-mono font-bold text-text-muted shrink-0">
+                            #{sport.displayOrder ?? 1}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1.5 text-[10px] mt-0.5" style={{ color: 'var(--athlon-text-muted)' }}>
-                          {sport.isTeamSport ? (
-                            <span className="flex items-center gap-0.5 text-blue-400 font-semibold">
-                              <Users className="w-2.5 h-2.5" /> Team
-                            </span>
-                          ) : (
-                            <span className="flex items-center gap-0.5 text-emerald-400 font-semibold">
-                              <User className="w-2.5 h-2.5" /> Solo/Doubles
-                            </span>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-text-muted min-w-0">
+                          <span className="inline-flex items-center gap-1 font-bold text-primary shrink-0">
+                            {sport.isTeamSport ? (
+                              <>
+                                <Users className="w-3 h-3" /> Team
+                              </>
+                            ) : (
+                              <>
+                                <User className="w-3 h-3" /> Solo/Doubles
+                              </>
+                            )}
+                          </span>
+                          {sport.defaultFormat && (
+                            <>
+                              <span className="opacity-40 shrink-0">·</span>
+                              <span className="truncate font-medium">{sport.defaultFormat}</span>
+                            </>
                           )}
-                          <span>•</span>
-                          <span>#{sport.displayOrder ?? 1}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {/* Edit Button */}
-                      <button
-                        onClick={() => handleOpenEditModal(sport)}
-                        className="px-2 py-1 rounded-lg border text-[10.5px] font-bold flex items-center gap-1 transition-all active:scale-95 hover:border-primary"
-                        style={{
-                          backgroundColor: 'var(--athlon-surface)',
-                          borderColor: 'var(--athlon-border)',
-                          color: 'var(--athlon-text)',
-                        }}
-                        title="Edit sport, categories & formats"
-                      >
-                        <Pencil className="w-3 h-3 text-primary" />
-                        <span>Edit</span>
-                      </button>
-
-                      {/* iOS Style Interactive Toggle Switch */}
-                      <button
-                        onClick={() => handleToggleStatus(sport)}
-                        className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none shadow-inner ${isActive ? 'bg-emerald-500' : 'bg-zinc-700/60'
-                          }`}
-                        title={isActive ? 'Click to Deactivate' : 'Click to Activate'}
-                      >
-                        <span
-                          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${isActive ? 'translate-x-4' : 'translate-x-0'
-                            }`}
-                        />
-                      </button>
-                    </div>
+                    {/* Theme-driven Switch */}
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isActive}
+                      onClick={() => handleToggleStatus(sport)}
+                      className={`relative inline-flex h-[22px] w-10 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ${
+                        isActive ? 'bg-primary' : 'bg-foreground/15'
+                      }`}
+                      title={isActive ? 'Click to Deactivate' : 'Click to Activate'}
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-[18px] w-[18px] transform rounded-full bg-white shadow-sm transition duration-200 ${
+                          isActive ? 'translate-x-[18px]' : 'translate-x-0'
+                        }`}
+                      />
+                    </button>
                   </div>
 
-                  {/* Formats Strip */}
-                  <div
-                    className="p-2 rounded-xl border space-y-1.5 text-xs"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between text-[10px]">
-                      <div className="flex items-center gap-1 font-bold text-muted-foreground uppercase tracking-wider">
-                        <Trophy className="w-3 h-3 text-amber-400" />
-                        <span>Format:</span>
-                        <span className="text-primary font-black ml-0.5">{sport.defaultFormat || 'Standard'}</span>
-                      </div>
-                      {formatList.length > 0 && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
-                          {formatList.length} formats
+                  {/* Bottom Tier: Clean Presets / Format Count + Edit Action */}
+                  <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
+                      {formatCount > 0 && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-border/80 text-[10px] font-bold text-text-secondary shrink-0">
+                          <Trophy className="w-2.5 h-2.5 text-primary" />
+                          {formatCount} {formatCount === 1 ? 'format' : 'formats'}
+                        </span>
+                      )}
+                      {visiblePresets.map((preset) => (
+                        <span
+                          key={preset}
+                          className="px-2 py-0.5 rounded-md bg-surface/70 border border-border/60 text-[10px] font-medium text-text-muted truncate max-w-[100px]"
+                        >
+                          {preset}
+                        </span>
+                      ))}
+                      {extraPresets > 0 && (
+                        <span className="text-[10px] font-bold text-text-muted shrink-0">
+                          +{extraPresets}
                         </span>
                       )}
                     </div>
 
-                    {/* Category Presets Chips */}
-                    {sport.categoryPresets && sport.categoryPresets.length > 0 && (
-                      <div className="flex items-center gap-1 overflow-x-auto pb-0.5 hide-scrollbar">
-                        <span className="text-[9px] font-bold uppercase tracking-wider opacity-60 shrink-0">Cats:</span>
-                        {sport.categoryPresets.map((preset) => (
-                          <span
-                            key={preset}
-                            className="text-[9.5px] font-medium px-1.5 py-0.5 rounded-md border shrink-0"
-                            style={{
-                              backgroundColor: 'var(--athlon-card)',
-                              borderColor: 'var(--athlon-border)',
-                              color: 'var(--athlon-text)',
-                            }}
-                          >
-                            {preset}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditModal(sport)}
+                      className="h-7 px-2.5 rounded-lg bg-surface hover:border-primary/50 border border-border/80 text-[10px] font-bold uppercase tracking-wider text-foreground flex items-center gap-1 active:scale-95 transition-all shrink-0 cursor-pointer"
+                      title="Edit sport, categories & formats"
+                    >
+                      <Pencil className="w-3 h-3 text-primary" />
+                      <span>Edit</span>
+                    </button>
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-
-        {/* 6. Floating Action Button (FAB) */}
-        <div className="fixed bottom-6 right-5 z-40">
-          <button
-            onClick={handleOpenCreateModal}
-            className="w-12 h-12 rounded-full flex items-center justify-center bg-primary text-black shadow-xl shadow-primary/35 active:scale-90 hover:scale-105 transition-all border border-white/20"
-            aria-label="Add Sport"
-            title="Add Sport"
-          >
-            <Plus className="w-5 h-5 stroke-[3]" />
-          </button>
-        </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────

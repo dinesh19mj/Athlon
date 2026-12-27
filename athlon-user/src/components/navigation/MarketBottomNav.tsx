@@ -31,13 +31,13 @@ export function MarketBottomNav() {
   );
 
   const leftItems: MarketNavItem[] = [
-    { label: 'Market', href: '/market', icon: ShoppingBag, active: isMarketHome },
+    { label: 'Store', href: '/market', icon: ShoppingBag, active: isMarketHome },
     { label: 'Categories', href: '/market/categories', icon: LayoutGrid, active: isCategories },
   ];
 
   const rightItems: MarketNavItem[] = [
     { label: 'Wishlist', href: '/market/wishlist', icon: Heart, active: isWishlist, fillOnActive: true },
-    { label: 'My Market', href: '/market/my', icon: Store, active: isMyMarket },
+    { label: 'My Store', href: '/market/my', icon: Store, active: isMyMarket },
   ];
 
   const renderNavItem = (item: MarketNavItem) => {
@@ -50,8 +50,8 @@ export function MarketBottomNav() {
         href={item.href}
         aria-current={isActive ? 'page' : undefined}
         className={`
-          flex-1 min-w-0 h-[50px] flex flex-col items-center justify-center gap-1
-          rounded-[20px] px-1 transition-all duration-200 active:scale-95 group relative
+          flex-1 min-w-0 h-[48px] flex flex-col items-center justify-center gap-0.5
+          rounded-[11px] px-1 transition-all duration-200 active:scale-95 group relative cursor-pointer
           ${
             isActive
               ? 'floating-pill-item-active'
@@ -59,16 +59,22 @@ export function MarketBottomNav() {
           }
         `}
       >
-        <Icon
-          className={`w-[21px] h-[21px] transition-transform duration-200 group-hover:scale-105 ${
-            isActive ? '' : 'floating-pill-label-inactive'
+        <div
+          className={`transition-transform duration-200 group-hover:scale-105 flex items-center justify-center ${
+            isActive ? '' : 'floating-pill-icon-inactive'
           }`}
-          style={{
-            color: isActive ? 'var(--athlon-primary)' : undefined,
-            fill: isActive && item.fillOnActive ? 'var(--athlon-primary)' : 'none',
-          }}
-          strokeWidth={isActive ? 2.4 : 2}
-        />
+        >
+          <Icon
+            className={`w-[21px] h-[21px] ${
+              isActive ? '' : 'floating-pill-label-inactive'
+            }`}
+            style={{
+              color: isActive ? 'var(--athlon-primary)' : undefined,
+              fill: isActive && item.fillOnActive ? 'var(--athlon-primary)' : 'none',
+            }}
+            strokeWidth={isActive ? 2.3 : 1.9}
+          />
+        </div>
         <span
           className={`text-[10.5px] leading-none tracking-tight truncate ${
             isActive
@@ -89,53 +95,53 @@ export function MarketBottomNav() {
         aria-hidden="true"
         className="md:hidden fixed inset-x-0 bottom-0 z-40 pointer-events-none select-none"
         style={{
-          height: 'calc(38px + env(safe-area-inset-bottom, 0px))',
+          height: 'calc(36px + env(safe-area-inset-bottom, 0px))',
           background: 'linear-gradient(to top, var(--athlon-background) 55%, transparent 100%)',
         }}
       />
       <div
-        className="md:hidden fixed inset-x-0 px-3.5 z-40 pointer-events-none select-none"
+        className="md:hidden fixed inset-x-0 px-3 z-40 pointer-events-none select-none"
         style={{
-          bottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+          bottom: 'calc(10px + env(safe-area-inset-bottom, 0px))',
           transform: 'translate3d(0, 0, 0)',
           WebkitTransform: 'translate3d(0, 0, 0)',
         }}
       >
-      <nav
-        aria-label="Market mobile navigation"
-        className="floating-pill-dock pointer-events-auto relative max-w-[440px] mx-auto h-[66px] rounded-[28px] px-2 flex items-center justify-between gap-1 backdrop-blur-2xl transition-all"
-      >
-        {/* Left 2 Navigation Items */}
-        <div className="flex items-center flex-1 min-w-0 gap-0.5">
-          {leftItems.map(renderNavItem)}
-        </div>
+        <nav
+          aria-label="Market mobile navigation"
+          className="floating-pill-dock pointer-events-auto relative max-w-[440px] mx-auto h-[62px] rounded-[16px] px-1.5 flex items-center justify-between gap-1 backdrop-blur-2xl transition-all"
+        >
+          {/* Left 2 Navigation Items */}
+          <div className="flex items-center flex-1 min-w-0 gap-1">
+            {leftItems.map(renderNavItem)}
+          </div>
 
-        {/* Sleek Centered Sell FAB */}
-        <div className="relative -top-5 shrink-0 mx-1 flex items-center justify-center">
-          <Link
-            href="/market/sell"
-            aria-label="Sell on Athlon Market"
-            aria-current={isSell ? 'page' : undefined}
-            className={`floating-pill-fab w-[56px] h-[56px] rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group relative ${
-              isSell ? 'scale-105' : ''
-            }`}
-          >
-            {/* Subtle top sheen */}
-            <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/30 via-transparent to-black/15 pointer-events-none" />
+          {/* Sleek Centered Sell FAB */}
+          <div className="relative -top-4 shrink-0 mx-1 flex items-center justify-center">
+            <Link
+              href="/market/sell"
+              aria-label="Sell on Athlon Market"
+              aria-current={isSell ? 'page' : undefined}
+              className={`floating-pill-fab w-[52px] h-[52px] rounded-full flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 group relative ${
+                isSell ? 'scale-105' : ''
+              }`}
+            >
+              {/* Subtle top sheen */}
+              <div className="absolute inset-0 rounded-full bg-gradient-to-b from-white/30 via-transparent to-black/15 pointer-events-none" />
 
-            <Plus
-              className="w-7 h-7 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110"
-              strokeWidth={3}
-            />
-          </Link>
-        </div>
+              <Plus
+                className="w-6 h-6 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)] relative z-10 transition-transform duration-200 group-hover:rotate-90 group-hover:scale-110"
+                strokeWidth={3}
+              />
+            </Link>
+          </div>
 
-        {/* Right 2 Navigation Items */}
-        <div className="flex items-center flex-1 min-w-0 gap-0.5">
-          {rightItems.map(renderNavItem)}
-        </div>
-      </nav>
-    </div>
+          {/* Right 2 Navigation Items */}
+          <div className="flex items-center flex-1 min-w-0 gap-1">
+            {rightItems.map(renderNavItem)}
+          </div>
+        </nav>
+      </div>
     </>
   );
 }

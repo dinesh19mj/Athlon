@@ -235,10 +235,10 @@ export default function WorkspaceHeroCard({
             href: orgId ? `/org/${orgId}/tournaments` : '/tournaments',
           },
           {
-            icon: Building2,
-            title: 'FACILITIES',
-            subtitle: 'Club courts',
-            href: orgId ? `/org/${orgId}/court` : '/venues',
+            icon: Swords,
+            title: 'MATCHES',
+            subtitle: 'Club matches',
+            href: orgId ? `/org/${orgId}/matches` : '/home/matches',
           },
           {
             icon: Users,

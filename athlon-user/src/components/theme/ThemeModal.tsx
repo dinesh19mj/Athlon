@@ -16,7 +16,7 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
       open={open}
       onCancel={onClose}
       footer={null}
-      width={780}
+      width={420}
       centered
       className="athlon-theme-modal"
       styles={{
@@ -26,17 +26,17 @@ export function ThemeModal({ open, onClose }: ThemeModalProps) {
         },
         header: {
           backgroundColor: 'transparent',
-          marginBottom: 10,
+          marginBottom: 12,
         },
       }}
       title={
-        <div className="flex items-center gap-2 text-base sm:text-lg font-black text-foreground">
-          <Palette className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-          <span>Appearance &amp; Accent Theme</span>
+        <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-foreground">
+          <Palette className="w-4 h-4 text-primary" />
+          <span>Appearance</span>
         </div>
       }
     >
-      <div className="pt-0 sm:pt-2">
+      <div className="pt-0.5">
         <ThemeSelector />
       </div>
     </Modal>

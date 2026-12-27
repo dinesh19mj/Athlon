@@ -779,272 +779,204 @@ export default function LoggedInVenuesPage() {
 
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
-             - TELEMETRY HUD + 3-COLUMN BOOKINGS GRID (NO STICKY NAVBAR)
+             - UNIFIED EDITORIAL VENUES & COURT PASSES
          ══════════════════════════════════════════════════════════════════════ */}
       <div className="hidden md:block min-h-screen pb-24 bg-background">
-        {/* Ambient Desktop Hero Banner & Telemetry HUD */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Subtle Ambient Glows */}
-          <div className="absolute top-0 right-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-1/3 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
+        {/* 1. Desktop Compact Editorial Header + Search Console */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            />
+          </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
-            {/* Header + Telemetry Row */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              {/* Left Title Area */}
-              <div className="space-y-2 max-w-xl">
-                <div className="flex items-center gap-2">
-                  <Link
-                    href="/home"
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all shadow-xs active:scale-95 shrink-0 hover:bg-white/5 cursor-pointer text-foreground/80 hover:text-foreground mr-1"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                    title="Return to Athlete Workspace"
-                  >
-                    <ArrowLeft className="w-4 h-4" />
-                  </Link>
-
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Athlete Court &amp; Turf Bookings
-                  </div>
-
-                  <button
-                    onClick={handleManualRefresh}
-                    disabled={refreshing}
-                    className="w-9 h-9 rounded-xl border flex items-center justify-center transition-all active:scale-95 cursor-pointer hover:bg-white/5"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                    title="Sync real-time court availability"
-                  >
-                    <RefreshCw
-                      className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`}
-                      style={{ color: 'var(--athlon-primary)' }}
-                    />
-                  </button>
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>Athlete Court &amp; Turf Bookings</span>
                 </div>
-
-                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight uppercase">
-                  Venues &amp; Turf Bookings
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Venues &amp; <span className="text-primary">Turf Bookings</span>
                 </h1>
-                <p className="text-sm text-foreground/60 leading-relaxed font-medium">
+                <p className="text-sm text-text-muted leading-relaxed">
                   Discover verified sports arenas, book hourly courts, reserve floodlit turfs, and manage your court passes.
                 </p>
               </div>
 
-              {/* Right: 4 Telemetry HUD Cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-                {/* Total Venues */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-foreground/50">Total</span>
-                    <Building2 className="w-4 h-4 text-primary" />
+              {/* 2 Compact Highlight Pills (Matching Venues, Academies & Tournaments) */}
+              <div className="flex items-center gap-3 shrink-0">
+                <div className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 flex items-center gap-2.5 shadow-xs">
+                  <Zap className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">Instant Slots</div>
+                    <div className="text-[10.5px] text-text-muted">{instantBookingCount} active arenas</div>
                   </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{venues.length}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Verified arenas</span>
                 </div>
-
-                {/* Instant Booking */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('my-bookings')}
+                  className="px-4 py-2.5 rounded-2xl bg-card border border-border/80 hover:border-primary/40 flex items-center gap-2.5 shadow-xs transition-all cursor-pointer text-left"
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Instant</span>
-                    <Zap className="w-4 h-4 text-emerald-400" />
+                  <Ticket className="w-4 h-4 text-primary shrink-0" />
+                  <div>
+                    <div className="text-xs font-black text-foreground leading-tight">My Passes</div>
+                    <div className="text-[10.5px] text-text-muted">{myBookings.length} reservations</div>
                   </div>
-                  <div className="text-2xl font-black font-mono text-emerald-400">{instantBookingCount}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Slot checkout active</span>
-                </div>
-
-                {/* Floodlit Turfs */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-400">Floodlights</span>
-                    <Flame className="w-4 h-4 text-amber-400" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{floodlitCount}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Night play arenas</span>
-                </div>
-
-                {/* My Bookings */}
-                <div
-                  className="p-4 rounded-2xl border flex flex-col justify-between min-w-[130px] shadow-xs"
-                  style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-sky-400">My Passes</span>
-                    <Ticket className="w-4 h-4 text-sky-400" />
-                  </div>
-                  <div className="text-2xl font-black font-mono text-foreground">{myBookings.length}</div>
-                  <span className="text-[10px] text-foreground/50 font-medium">Court reservations</span>
-                </div>
+                </button>
               </div>
             </div>
 
-            {/* Segmented Control: Browse Venues vs My Bookings */}
-            <div className="pt-2 flex items-center justify-between gap-4 flex-wrap border-t border-foreground/5">
-              <div className="flex items-center gap-2">
+            {/* Unified Search Console */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-xs flex items-center gap-2">
+              <div className="relative shrink-0">
+                <MapPin className="w-4 h-4 text-primary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <select
+                  value={cityFilter}
+                  onChange={(e) => setCityFilter(e.target.value)}
+                  className="h-11 pl-9 pr-8 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground focus:outline-none focus:border-primary/50 cursor-pointer"
+                >
+                  {POPULAR_CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search arena, turf, sport, or landmark..."
+                  className="w-full h-11 pl-10 pr-9 rounded-xl bg-transparent text-sm text-foreground placeholder:text-text-muted focus:outline-none"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                disabled={refreshing}
+                className="h-11 px-4 rounded-xl border border-border/80 bg-surface text-xs font-bold text-foreground/80 hover:border-primary/40 hover:text-foreground inline-flex items-center gap-2 transition-all shrink-0 cursor-pointer disabled:opacity-50"
+                title="Sync real-time court availability"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 text-primary ${refreshing ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Desktop Main Content Feed */}
+        <main className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-6">
+          {/* 2. Clean Unboxed Tabs, Sort & Sport Pills */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <button
+                  type="button"
                   onClick={() => setActiveTab('venues')}
-                  className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 border ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
                     activeTab === 'venues'
-                      ? 'bg-primary text-black border-primary shadow-sm shadow-primary/20 scale-[1.02]'
-                      : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                   }`}
-                  style={{
-                    backgroundColor: activeTab === 'venues' ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                    borderColor: activeTab === 'venues' ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                  }}
                 >
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Explore Sports Venues</span>
                   <span
-                    className="text-[10px] font-mono px-1.5 py-0.2 rounded-md font-bold"
-                    style={{
-                      backgroundColor: activeTab === 'venues' ? 'rgba(0,0,0,0.2)' : 'var(--athlon-surface)',
-                      color: activeTab === 'venues' ? '#000' : 'var(--athlon-text-muted)',
-                    }}
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold leading-none ${
+                      activeTab === 'venues'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
                   >
                     {filteredVenues.length}
                   </span>
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setActiveTab('my-bookings')}
-                  className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-2 border ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-2 border ${
                     activeTab === 'my-bookings'
-                      ? 'bg-primary text-black border-primary shadow-sm shadow-primary/20 scale-[1.02]'
-                      : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                   }`}
-                  style={{
-                    backgroundColor: activeTab === 'my-bookings' ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                    borderColor: activeTab === 'my-bookings' ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                  }}
                 >
                   <Ticket className="w-3.5 h-3.5" />
                   <span>My Court Passes</span>
                   <span
-                    className="text-[10px] font-mono px-1.5 py-0.2 rounded-md font-bold"
-                    style={{
-                      backgroundColor: activeTab === 'my-bookings' ? 'rgba(0,0,0,0.2)' : 'var(--athlon-surface)',
-                      color: activeTab === 'my-bookings' ? '#000' : 'var(--athlon-text-muted)',
-                    }}
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md font-bold leading-none ${
+                      activeTab === 'my-bookings'
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
                   >
                     {myBookings.length}
                   </span>
                 </button>
               </div>
 
-              {/* Search Bar when on Venues Tab */}
               {activeTab === 'venues' && (
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl border w-72 shadow-xs transition-colors focus-within:border-primary/50"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    <Search className="w-3.5 h-3.5 text-foreground/40 shrink-0" />
-                    <input
-                      type="text"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      placeholder="Search arena, turf, landmark..."
-                      className="bg-transparent text-xs text-foreground placeholder:text-foreground/40 focus:outline-none w-full"
-                    />
-                    {searchTerm && (
-                      <button
-                        onClick={() => setSearchTerm('')}
-                        className="text-foreground/40 hover:text-foreground p-0.5 cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as any)}
+                  className="h-9 px-3 rounded-xl border border-border/80 bg-card text-xs font-semibold text-foreground focus:outline-none focus:border-primary/50 cursor-pointer shrink-0"
+                >
+                  <option value="recommended">Featured First</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="courts">Most Courts Available</option>
+                </select>
               )}
             </div>
 
-            {/* Sub-Filters: Sport Categories & City (Venues Tab Only) */}
             {activeTab === 'venues' && (
-              <div className="pt-2 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                {/* Sports Pills */}
-                <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
-                  {SPORTS_CATEGORIES.map((s) => {
-                    const active = selectedSport === s.id;
-                    return (
-                      <button
-                        key={s.id}
-                        onClick={() => setSelectedSport(s.id)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer flex items-center gap-1.5 border shrink-0 ${
-                          active
-                            ? 'bg-primary text-black border-primary shadow-xs'
-                            : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
-                        }`}
-                        style={{
-                          backgroundColor: active ? 'var(--athlon-primary)' : 'var(--athlon-card)',
-                          borderColor: active ? 'var(--athlon-primary)' : 'var(--athlon-border)',
-                        }}
-                      >
-                        <span>{s.icon}</span>
-                        <span>{s.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* City & Sort Controls */}
-                <div className="flex items-center gap-3 shrink-0">
-                  <select
-                    value={cityFilter}
-                    onChange={(e) => setCityFilter(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl border text-xs font-bold text-foreground focus:outline-none cursor-pointer"
-                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  >
-                    {POPULAR_CITIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
-                    className="px-3 py-1.5 rounded-xl border text-xs font-bold text-foreground focus:outline-none cursor-pointer"
-                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  >
-                    <option value="recommended">Featured First</option>
-                    <option value="price_asc">Price: Low to High</option>
-                    <option value="price_desc">Price: High to Low</option>
-                    <option value="courts">Most Courts Available</option>
-                  </select>
-                </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {SPORTS_CATEGORIES.map((s) => {
+                  const active = selectedSport === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSelectedSport(s.id)}
+                      className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 border shrink-0 ${
+                        active
+                          ? 'bg-primary/15 text-primary border-primary/35'
+                          : 'bg-surface border-border/70 text-text-muted hover:text-foreground hover:border-primary/30'
+                      }`}
+                    >
+                      <span>{s.icon}</span>
+                      <span>{s.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
-        </section>
 
-        {/* Desktop Main Content Feed */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-8">
           {activeTab === 'venues' ? (
             /* Venues Grid */
             loading ? (

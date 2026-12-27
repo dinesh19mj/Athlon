@@ -759,333 +759,184 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
       </div>
 
       {/* ========================================================================= */}
-      {/* 🖥️ DESKTOP VIEW ONLY (Athlon 2.0 Command Center Architecture)               */}
+      {/* DESKTOP VIEW                                                              */}
       {/* ========================================================================= */}
-      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-24 space-y-8 animate-in fade-in duration-300">
-        {/* Executive Command Banner */}
-        <div
-          className="relative rounded-3xl border p-6 lg:p-8 overflow-hidden shadow-sm"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div>
-              {/* Badge & Breadcrumb */}
-              <div className="flex items-center gap-2.5 mb-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
-                </span>
-                <span className="text-xs font-black uppercase tracking-wider text-primary">
-                  Club Operations Suite
-                </span>
-                <span className="text-foreground/30">•</span>
-                <span className="text-xs font-semibold text-foreground/50">
-                  Treasury &amp; Financial Ledger
-                </span>
-              </div>
-
-              <h1 className="text-2xl lg:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-                Club Financial Treasury
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6">
+        {/* Header & 4 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Finances &amp; Kitty
+                </h1>
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
                   {filteredFinances.length} {filteredFinances.length === 1 ? 'Record' : 'Records'}
                 </span>
-              </h1>
-              <p className="text-sm text-foreground/60 mt-1.5 max-w-2xl">
-                Oversee club member subscription fees, court rentals, facility maintenance expenses, and equipment purchases with real-time audit ledger tracking.
+              </div>
+              <p className="text-sm text-text-muted mt-1">
+                {orgName} — Track member fees, shared kitty collections, court rentals, and club expenses.
               </p>
             </div>
 
-            {/* Quick Actions */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="p-2.5 rounded-xl border text-foreground/70 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/10 active:scale-95 transition-all shadow-xs disabled:opacity-50"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-                title="Refresh Financial Ledger"
-              >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
+            {canManage && (
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  onClick={() => handleOpenAdd('EXPENSE')}
+                  className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-sm font-semibold text-foreground hover:border-rose-500/40 transition-colors cursor-pointer"
+                >
+                  <ArrowDownRight className="w-4 h-4 text-rose-500" />
+                  Log Expense
+                </button>
 
-              {canManage && (
-                <>
-                  <button
-                    onClick={() => handleOpenAdd('EXPENSE')}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all shadow-xs active:scale-95"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text)',
-                    }}
-                  >
-                    <ArrowDownRight className="w-4 h-4 text-rose-500" />
-                    <span>Log Expense</span>
-                  </button>
+                <button
+                  onClick={() => handleOpenAdd('INCOME')}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold shadow-xs hover:brightness-105 active:scale-[0.99] transition-all cursor-pointer"
+                >
+                  <ArrowUpRight className="w-4 h-4" />
+                  Collect Fee
+                </button>
+              </div>
+            )}
+          </div>
 
-                  <button
-                    onClick={() => handleOpenAdd('INCOME')}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black shadow-lg shadow-primary/20 active:scale-95 transition-all"
-                    style={{
-                      backgroundColor: 'var(--athlon-primary)',
-                      color: '#000000',
-                    }}
-                  >
-                    <ArrowUpRight className="w-4 h-4" />
-                    <span>Collect Fee</span>
-                  </button>
-                </>
-              )}
+          <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border/70">
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Net Cash</p>
+                <p
+                  className={`text-2xl font-bold tabular-nums mt-0.5 ${
+                    Number(summary?.netBalance || 0) >= 0
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  ₹{Number(summary?.netBalance || 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                <Wallet className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Total Collections</p>
+                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
+                  ₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <ArrowUpRight className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Total Expenses</p>
+                <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">
+                  ₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+                <ArrowDownRight className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-medium text-text-muted">Transactions</p>
+                <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">
+                  {finances.length}
+                </p>
+              </div>
+              <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <Activity className="w-4 h-4" />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* 4-Metric Executive Telemetry HUD */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Net Balance */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-primary/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Net Available Cash
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <Wallet className="w-4 h-4 text-primary" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span
-                className={`text-2xl lg:text-3xl font-black font-mono tracking-tight ${
-                  Number(summary?.netBalance || 0) >= 0 ? 'text-emerald-500' : 'text-rose-500'
-                }`}
-              >
-                ₹{Number(summary?.netBalance || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span
-                className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${
-                  Number(summary?.netBalance || 0) >= 0
-                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                    : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
-                }`}
-              >
-                {Number(summary?.netBalance || 0) >= 0 ? 'Surplus ●' : 'Deficit ●'}
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Vault balance</span>
-            </div>
+        {/* Unified Filter & Search Bar */}
+        <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs font-medium text-foreground focus:outline-none focus:border-primary/60 cursor-pointer"
+            >
+              <option value="ALL">All Categories</option>
+              <optgroup label="Income">
+                {INCOME_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Expenses">
+                {EXPENSE_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.label}
+                  </option>
+                ))}
+              </optgroup>
+            </select>
+
+            <span className="text-xs text-text-muted px-2">
+              Showing <span className="font-semibold text-foreground">{filteredFinances.length}</span> of {finances.length}
+            </span>
           </div>
 
-          {/* Card 2: Total Collections */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-emerald-500/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Total Collections
-              </span>
-              <div className="w-9 h-9 rounded-xl border border-emerald-500/20 bg-emerald-500/10 flex items-center justify-center shrink-0">
-                <ArrowUpRight className="w-4 h-4 text-emerald-500" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-emerald-500 tracking-tight">
-                ₹{Number(summary?.totalIncome || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                Inflow
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Subscription &amp; fee dues</span>
-            </div>
-          </div>
-
-          {/* Card 3: Total Expenses */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-rose-500/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Total Expenses
-              </span>
-              <div className="w-9 h-9 rounded-xl border border-rose-500/20 bg-rose-500/10 flex items-center justify-center shrink-0">
-                <ArrowDownRight className="w-4 h-4 text-rose-500" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-rose-500 tracking-tight">
-                ₹{Number(summary?.totalExpense || 0).toLocaleString('en-IN')}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-500 border border-rose-500/20">
-                Outflow
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Operating costs logged</span>
-            </div>
-          </div>
-
-          {/* Card 4: Operating Health / Total Entries */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-primary/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Total Transactions
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <Activity className="w-4 h-4 text-primary" />
-              </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-foreground tracking-tight">
-                {finances.length}
-              </span>
-              <span className="text-xs font-bold text-foreground/40 font-mono">Entries</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20">
-                Audit Active
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">100% reconciled</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Filter & Search Deck */}
-        <div
-          className="p-4 rounded-2xl border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+          <div className="relative w-72 shrink-0">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" />
             <input
               type="text"
-              placeholder="Search by description, category, member, or party..."
+              placeholder="Search description, category, member..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-9 py-2 rounded-xl text-xs font-medium border outline-none transition-all placeholder:text-foreground/40 focus:border-primary"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-                color: 'var(--athlon-text)',
-              }}
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
-            {[{ id: 'ALL', label: 'All Categories' }, ...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES].map((cat: any) => {
-              const active = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setSelectedCategory(cat.id)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
-                    active
-                      ? 'bg-primary text-black border-primary shadow-xs'
-                      : 'border-transparent text-foreground/60 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/5'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
         {/* Desktop Transactions Ledger Table */}
-        <div
-          className="rounded-3xl border overflow-hidden shadow-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        <div className="bg-card border border-border/80 rounded-2xl overflow-hidden shadow-xs">
           {filteredFinances.length === 0 ? (
-            <div className="p-16 text-center space-y-4">
-              <div
-                className="w-16 h-16 mx-auto rounded-3xl border flex items-center justify-center text-3xl shadow-inner"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                💸
+            <div className="py-16 px-6 text-center flex flex-col items-center justify-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                <Wallet className="w-6 h-6" />
               </div>
-              <div className="max-w-md mx-auto space-y-1">
-                <h3 className="text-base font-black text-foreground">No financial records found</h3>
-                <p className="text-xs text-foreground/50">
+              <div>
+                <h3 className="text-base font-semibold text-foreground">No financial records found</h3>
+                <p className="text-sm text-text-muted mt-1 max-w-sm mx-auto">
                   {searchTerm || selectedCategory !== 'ALL'
                     ? 'Try clearing filters or search terms to display more results.'
-                    : 'No income or expense entries have been logged in this club workspace yet.'}
+                    : 'Log member fees or club expenses to start building your treasury ledger.'}
                 </p>
               </div>
               {canManage && (
-                <div className="flex items-center justify-center gap-3 pt-2">
+                <div className="flex items-center justify-center gap-2.5 pt-1">
                   <button
                     onClick={() => handleOpenAdd('INCOME')}
-                    className="px-4 py-2 rounded-xl text-xs font-black bg-primary text-black shadow-md hover:scale-105 active:scale-95 transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:brightness-105 transition-all cursor-pointer"
                   >
-                    + Collect Fee
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    Collect Fee
                   </button>
                   <button
                     onClick={() => handleOpenAdd('EXPENSE')}
-                    className="px-4 py-2 rounded-xl text-xs font-bold border hover:bg-black/[0.04] dark:hover:bg-white/5 transition-all"
-                    style={{ borderColor: 'var(--athlon-border)' }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground hover:border-rose-500/40 transition-colors cursor-pointer"
                   >
-                    + Log Expense
+                    <ArrowDownRight className="w-3.5 h-3.5 text-rose-500" />
+                    Log Expense
                   </button>
                 </div>
               )}
@@ -1094,60 +945,50 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr
-                    className="border-b text-[10px] font-black uppercase tracking-wider text-foreground/40"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    <th className="py-3.5 px-6">Transaction &amp; Category</th>
-                    <th className="py-3.5 px-6">Date &amp; Ref</th>
-                    <th className="py-3.5 px-6">Member / Party</th>
-                    <th className="py-3.5 px-6">Payment Method</th>
-                    <th className="py-3.5 px-6 text-right">Amount (₹)</th>
-                    <th className="py-3.5 px-6 text-right">Actions</th>
+                  <tr className="border-b border-border/70 bg-surface/50">
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted">Transaction &amp; Category</th>
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted">Date &amp; Ref</th>
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted">Member / Party</th>
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted">Method</th>
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted text-right">Amount</th>
+                    <th className="py-3.5 px-5 text-xs font-semibold text-text-muted text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
                   {filteredFinances.map((item) => {
                     const isExpense = item.transactionType === 'EXPENSE';
-                    const categoryObj = (isExpense ? EXPENSE_CATEGORIES : INCOME_CATEGORIES).find(
-                      (c) => c.id === item.category
-                    );
 
                     return (
                       <tr
                         key={item.financeUuid}
-                        className="hover:bg-black/[0.02] dark:hover:bg-white/[0.02] transition-colors group cursor-pointer"
+                        className="hover:bg-surface/40 transition-colors cursor-pointer"
                         onClick={() => setSelectedTxDetail(item)}
                       >
-                        {/* Transaction & Category */}
-                        <td className="py-4 px-6">
-                          <div className="flex items-center gap-3.5">
+                        <td className="py-3.5 px-5">
+                          <div className="flex items-center gap-3">
                             <div
-                              className="w-10 h-10 rounded-2xl border flex items-center justify-center text-lg shrink-0 shadow-2xs group-hover:scale-105 transition-transform"
-                              style={{
-                                backgroundColor: isExpense ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)',
-                                borderColor: isExpense ? 'rgba(239, 68, 68, 0.2)' : 'rgba(16, 185, 129, 0.2)',
-                              }}
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                                isExpense
+                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                              }`}
                             >
-                              {categoryObj?.icon || (isExpense ? '📉' : '📈')}
+                              {isExpense ? (
+                                <ArrowDownRight className="w-4 h-4" />
+                              ) : (
+                                <ArrowUpRight className="w-4 h-4" />
+                              )}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                              <p className="text-sm font-semibold text-foreground truncate">
                                 {item.title || item.category || 'Transaction'}
                               </p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="text-[10px] font-semibold text-foreground/50 uppercase tracking-wider">
-                                  {item.category?.replace(/_/g, ' ')}
-                                </span>
+                              <div className="flex items-center gap-2 mt-0.5 text-xs text-text-muted">
+                                <span>{item.category?.replace(/_/g, ' ')}</span>
                                 {item.notes && (
                                   <>
-                                    <span className="text-foreground/20">•</span>
-                                    <span className="text-[11px] text-foreground/40 truncate max-w-xs">
-                                      {item.notes}
-                                    </span>
+                                    <span>·</span>
+                                    <span className="truncate max-w-xs">{item.notes}</span>
                                   </>
                                 )}
                               </div>
@@ -1155,65 +996,53 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                           </div>
                         </td>
 
-                        {/* Date & Ref */}
-                        <td className="py-4 px-6">
-                          <div className="text-xs font-semibold text-foreground/80">
+                        <td className="py-3.5 px-5">
+                          <div className="text-xs font-medium text-foreground">
                             {item.transactionDate ? String(item.transactionDate).slice(0, 10) : '—'}
                           </div>
-                          <div className="text-[10px] font-mono font-bold text-foreground/40 mt-0.5">
+                          <div className="text-[11px] font-mono text-text-muted mt-0.5">
                             {item.receiptUrl ? '#REC' : `#TX-${(item.financeUuid || '').slice(0, 8)}`}
                           </div>
                         </td>
 
-                        {/* Member / Party */}
-                        <td className="py-4 px-6">
+                        <td className="py-3.5 px-5">
                           {item.memberName ? (
-                            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-xs font-bold text-foreground">
-                              <span>👤</span>
-                              <span>{item.memberName}</span>
-                            </div>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border/70 text-xs font-medium text-foreground">
+                              <User className="w-3.5 h-3.5 text-primary/70" />
+                              {item.memberName}
+                            </span>
                           ) : item.paidToOrBy ? (
-                            <div className="text-xs font-medium text-foreground/70">
-                              {item.paidToOrBy}
-                            </div>
+                            <span className="text-xs font-medium text-foreground">{item.paidToOrBy}</span>
                           ) : (
-                            <span className="text-xs text-foreground/30 italic">—</span>
+                            <span className="text-xs text-text-muted">—</span>
                           )}
                         </td>
 
-                        {/* Payment Method */}
-                        <td className="py-4 px-6">
-                          <span
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border shadow-2xs"
-                            style={{
-                              backgroundColor: 'var(--athlon-surface)',
-                              borderColor: 'var(--athlon-border)',
-                              color: 'var(--athlon-text-muted)',
-                            }}
-                          >
-                            <CreditCard className="w-3 h-3 text-primary" />
+                        <td className="py-3.5 px-5">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface border border-border/70 text-[11px] font-medium text-text-muted">
+                            <CreditCard className="w-3 h-3 text-primary/70" />
                             {item.paymentMethod || 'CASH'}
                           </span>
                         </td>
 
-                        {/* Amount */}
-                        <td className="py-4 px-6 text-right">
+                        <td className="py-3.5 px-5 text-right">
                           <span
-                            className={`text-base font-black font-mono tracking-tight ${
-                              isExpense ? 'text-rose-500' : 'text-emerald-500'
+                            className={`text-sm font-bold font-mono tabular-nums ${
+                              isExpense
+                                ? 'text-rose-600 dark:text-rose-400'
+                                : 'text-emerald-600 dark:text-emerald-400'
                             }`}
                           >
                             {isExpense ? '- ' : '+ '}₹{Number(item.amount || 0).toLocaleString('en-IN')}
                           </span>
                         </td>
 
-                        {/* Actions */}
-                        <td className="py-4 px-6 text-right">
-                          <div className="flex items-center justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
+                        <td className="py-3.5 px-5 text-right">
+                          <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                             <button
                               onClick={() => setSelectedTxDetail(item)}
-                              className="p-2 rounded-xl text-foreground/40 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/10 transition-colors"
-                              title="View Transaction Dossier"
+                              className="p-2 rounded-lg text-text-muted hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
+                              title="View Transaction Details"
                             >
                               <Eye className="w-4 h-4" />
                             </button>
@@ -1222,7 +1051,7 @@ function ClubFinancesView({ orgUuid, orgName, org }: { orgUuid: string; orgName:
                                 onClick={() => {
                                   if (item.financeUuid) handleDelete(item.financeUuid);
                                 }}
-                                className="p-2 rounded-xl text-foreground/30 hover:text-rose-500 hover:bg-rose-500/10 transition-colors"
+                                className="p-2 rounded-lg text-text-muted hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                                 title="Delete Record"
                               >
                                 <Trash2 className="w-4 h-4" />

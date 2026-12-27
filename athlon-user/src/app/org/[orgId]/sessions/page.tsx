@@ -266,7 +266,10 @@ export default function CommunitySessionsPage() {
         paddingTop: 'max(1.25rem, calc(env(safe-area-inset-top, 0px) + 0.75rem))',
       }}
     >
-      <div className="w-full max-w-lg md:max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 flex flex-col gap-3.5 md:gap-5 pt-2 pb-28">
+      {/* ══════════════════════════════════════════════════════════════════════
+          1. MOBILE VIEW ONLY (< md) - PRESERVED UNTOUCHED
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="block md:hidden w-full max-w-lg mx-auto px-3.5 sm:px-6 flex flex-col gap-3.5 pt-2 pb-28">
         {/* ── UNIFIED HERO + 3-COLUMN INLINE TELEMETRY CARD ── */}
         <section className="w-full rounded-[22px] bg-card border border-border/80 shadow-sm overflow-hidden">
           <div className="px-4 py-3.5 flex items-center justify-between gap-2.5">
@@ -679,6 +682,307 @@ export default function CommunitySessionsPage() {
                           borderColor: 'var(--athlon-border)',
                         }}
                         title="Delete Session"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          2. DESKTOP VIEW ONLY (>= md) - CLEAN WORKSPACE SESSIONS MANAGER
+         ══════════════════════════════════════════════════════════════════════ */}
+      <div className="hidden md:block w-full max-w-7xl mx-auto px-6 lg:px-8 pt-4 pb-16 space-y-6">
+        {/* Top Workspace Header */}
+        <section className="rounded-2xl border border-border/80 bg-card p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-6">
+            <div className="flex items-center gap-4 min-w-0">
+              <div
+                className="w-12 h-12 rounded-2xl border border-primary/25 flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <Calendar className="w-6 h-6" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-2">
+                  <h1 className="text-2xl font-black tracking-tight text-foreground truncate">
+                    Let&apos;s Play Sessions
+                  </h1>
+                  <span
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-primary/25 text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    Pickup Games
+                  </span>
+                </div>
+                <p className="text-xs text-text-muted">
+                  Organize court games, manage 1-tap RSVPs, track court fees, and run match-day roll call.
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="h-10 px-4 rounded-xl bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-2 hover:brightness-110 active:scale-[0.98] transition-all cursor-pointer shadow-xs shrink-0"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Host Session</span>
+            </button>
+          </div>
+
+          {/* 4-Column Divided KPI Strip */}
+          <div className="grid grid-cols-4 divide-x divide-border/70 rounded-xl border border-border/70 bg-surface/60">
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Total Sessions</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : sessions.length}
+                </div>
+              </div>
+              <CalendarDays className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Confirmed RSVPs</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : totalGoing}
+                </div>
+              </div>
+              <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Upcoming Games</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading
+                    ? '—'
+                    : sessions.filter((s) => s.sessionDate >= new Date().toISOString().split('T')[0]).length}
+                </div>
+              </div>
+              <Clock className="w-4 h-4 text-primary shrink-0" />
+            </div>
+
+            <div className="px-5 py-3.5 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-semibold text-text-muted">Circle Players</div>
+                <div className="text-2xl font-black tabular-nums text-foreground mt-0.5">
+                  {loading ? '—' : members.length || 1}
+                </div>
+              </div>
+              <Users className="w-4 h-4 text-primary shrink-0" />
+            </div>
+          </div>
+        </section>
+
+        {/* Clean Unboxed Filter Tabs */}
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {[
+              { id: 'ALL', label: 'All Sessions', count: sessions.length },
+              {
+                id: 'UPCOMING',
+                label: 'Upcoming',
+                count: sessions.filter((s) => s.sessionDate >= new Date().toISOString().split('T')[0]).length,
+              },
+              {
+                id: 'THIS_WEEK',
+                label: 'This Week',
+                count: sessions.filter((s) => {
+                  const today = new Date().toISOString().split('T')[0];
+                  const w = new Date();
+                  w.setDate(w.getDate() + 7);
+                  return s.sessionDate >= today && s.sessionDate <= w.toISOString().split('T')[0];
+                }).length,
+              },
+            ].map((tab) => {
+              const isSelected = filterTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setFilterTab(tab.id as any)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all border cursor-pointer inline-flex items-center gap-2 ${
+                    isSelected
+                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                      : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold leading-none ${
+                      isSelected
+                        ? 'bg-primary-foreground/20 text-primary-foreground'
+                        : 'bg-surface text-text-muted'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="text-xs font-medium text-text-muted tabular-nums">
+            Showing {filteredSessions.length} {filteredSessions.length === 1 ? 'session' : 'sessions'}
+          </span>
+        </div>
+
+        {/* Desktop Sessions Content */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-52 rounded-2xl animate-pulse bg-card border border-border/80" />
+            ))}
+          </div>
+        ) : filteredSessions.length === 0 ? (
+          <div className="py-14 px-8 rounded-3xl border border-dashed border-border bg-card text-center space-y-4 max-w-lg mx-auto shadow-xs">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-primary mx-auto border border-primary/20"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+            >
+              <Calendar className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-black text-foreground">No Sessions Scheduled Yet</h3>
+              <p className="text-xs text-text-muted max-w-xs mx-auto leading-relaxed">
+                Host your circle&apos;s next court game or friendly doubles match with 1-tap RSVPs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(true)}
+              className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-bold text-xs inline-flex items-center gap-2 hover:brightness-110 transition-all cursor-pointer shadow-xs"
+            >
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+              <span>Host First Session</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredSessions.map((sess) => {
+              const isGoing = sess.currentUserRsvp === 'GOING';
+              const max = sess.maxPlayers || sess.maxParticipants || 8;
+              const current =
+                sess.goingCount ||
+                sess.confirmedPlayersCount ||
+                (sess.rsvps ? sess.rsvps.filter((r) => r.status === 'GOING').length : 0);
+              const fillPct = Math.min(100, Math.round((current / max) * 100));
+              const isFull = max ? current >= max : false;
+              const spotsLeft = Math.max(0, max - current);
+              const costRaw =
+                sess.costPerPlayer !== undefined && sess.costPerPlayer !== null
+                  ? sess.costPerPlayer
+                  : sess.costPerPerson;
+              const cost = costRaw !== undefined && costRaw !== null ? Number(costRaw) : 0;
+
+              return (
+                <div
+                  key={sess.sessionUuid}
+                  className="p-5 rounded-2xl border border-border/80 bg-card shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span
+                        className="px-2.5 py-0.5 rounded-lg text-[10.5px] font-bold border border-primary/25 text-primary"
+                        style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                      >
+                        {sess.sport || 'Badminton'}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-foreground">
+                        {cost > 0 ? `₹${cost} / player` : 'Free'}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="text-base font-black text-foreground leading-snug line-clamp-1">{sess.title}</h3>
+                      {sess.description && (
+                        <p className="text-xs text-text-muted line-clamp-2 mt-1">{sess.description}</p>
+                      )}
+                    </div>
+
+                    <div className="space-y-1.5 text-xs text-text-muted">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span className="truncate">
+                          {formatSessionDate(sess.sessionDate)} · {formatSessionTime(sess.startTime)} –{' '}
+                          {formatSessionTime(sess.endTime)}
+                        </span>
+                      </div>
+                      {(sess.venueName || sess.courtName || sess.city) && (
+                        <div className="flex items-center gap-2">
+                          <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span className="truncate">
+                            {[sess.venueName, sess.courtName, sess.city].filter(Boolean).join(' · ')}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Capacity Bar */}
+                    <div className="space-y-1.5 pt-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold text-foreground tabular-nums">
+                          {current} / {max} players
+                        </span>
+                        <span className="text-text-muted">
+                          {isFull ? 'Full' : `${spotsLeft} ${spotsLeft === 1 ? 'spot' : 'spots'} left`}
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
+                        <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${fillPct}%` }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="pt-3 border-t border-border/60 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleRsvp(sess.sessionUuid, isGoing ? 'NOT_GOING' : 'GOING')}
+                      disabled={!isGoing && isFull}
+                      className={`flex-1 h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                        isGoing
+                          ? 'bg-primary/15 text-primary border border-primary/30'
+                          : isFull
+                          ? 'bg-surface text-text-muted border border-border/70 cursor-not-allowed'
+                          : 'bg-primary text-primary-foreground hover:brightness-110 shadow-xs'
+                      }`}
+                    >
+                      {isGoing ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Playing</span>
+                        </>
+                      ) : isFull ? (
+                        <span>Full</span>
+                      ) : (
+                        <span>{cost > 0 ? `Join (₹${cost})` : '1-Tap RSVP'}</span>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSessionForAttendance(sess)}
+                      className="h-9 px-3 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                    >
+                      <UserCheck className="w-3.5 h-3.5 text-primary" />
+                      <span>Roll Call</span>
+                    </button>
+
+                    {(isAdmin || canManage) && (
+                      <button
+                        type="button"
+                        onClick={() => setSessionToDelete(sess)}
+                        title="Delete Session"
+                        className="w-9 h-9 rounded-xl border border-error/25 bg-error/10 text-error hover:bg-error/15 flex items-center justify-center transition-all cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1244,14 +1548,16 @@ export default function CommunitySessionsPage() {
         </div>
       )}
 
-      {/* ─── Dynamic 3D Floating Action Button (FAB) for Hosting Sessions ─── */}
-      <Athlon3DFAB
-        onClick={() => setShowCreateModal(true)}
-        label="Host Session"
-        title="Host Game Session"
-        ariaLabel="Host Game Session"
-        className="fixed bottom-22 right-4 md:bottom-8 md:right-8 z-40"
-      />
+      {/* ─── Dynamic 3D Floating Action Button (Mobile Only — Desktop uses Header CTA) ─── */}
+      <div className="block md:hidden">
+        <Athlon3DFAB
+          onClick={() => setShowCreateModal(true)}
+          label="Host Session"
+          title="Host Game Session"
+          ariaLabel="Host Game Session"
+          className="fixed bottom-22 right-4 z-40"
+        />
+      </div>
 
       {/* Floating Toast Notification */}
       {toastMessage && (

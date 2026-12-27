@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
   Search,
@@ -9,6 +9,7 @@ import {
   Users,
   DollarSign,
   Trophy,
+  ChevronLeft,
   ChevronRight,
   ActivityIcon,
   Shield,
@@ -27,6 +28,7 @@ import {
   Home,
   LayoutGrid,
   List,
+  Columns3,
   GalleryHorizontal,
   Clock,
   Megaphone,
@@ -55,6 +57,18 @@ export default function TournamentsPage() {
   const isUserLoggedIn = mounted && isAuthenticated;
   const [activeTab, setActiveTab] = useState('upcoming');
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'carousel'>('grid');
+  const [desktopViewMode, setDesktopViewMode] = useState<'scroll' | 'grid'>('scroll');
+  const desktopAnnouncementsRef = useRef<HTMLDivElement>(null);
+  const desktopChampionshipsRef = useRef<HTMLDivElement>(null);
+  const desktopTournamentsRef = useRef<HTMLDivElement>(null);
+
+  const scrollDesktopRail = (ref: React.RefObject<HTMLDivElement | null>, direction: 'left' | 'right') => {
+    if (!ref.current) return;
+    ref.current.scrollBy({
+      left: direction === 'left' ? -400 : 400,
+      behavior: 'smooth',
+    });
+  };
   const [desktopFilter, setDesktopFilter] = useState<'all' | 'announcements' | 'championships' | 'upcoming' | 'live' | 'completed'>('all');
   const [selectedSport, setSelectedSport] = useState<string>('all');
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
@@ -845,61 +859,58 @@ export default function TournamentsPage() {
       {/* ══════════════════════════════════════════════════════════════════════
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block">
-        {/* Desktop Top Navbar (Full Width) */}
-        <header
-          className="sticky top-0 z-50 w-full border-b backdrop-blur-xl bg-background/85 transition-all duration-300"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="hidden md:block bg-background">
+        {/* Desktop Top Navbar (Unified with Home, Venues & Academies) */}
+        <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl transition-all">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-[76px] flex items-center justify-between gap-6">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <AthlonLogo height={44} />
+            <Link href="/" className="flex items-center shrink-0">
+              <AthlonLogo height={96} className="-my-2" />
             </Link>
 
-            {/* Center Navigation Links */}
-            <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">
+            {/* Center Navigation Capsule */}
+            <nav className="flex items-center gap-1 p-1 rounded-2xl bg-card/80 border border-border/80 shadow-xs">
               <Link
                 href="/"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Home className="w-4 h-4 text-primary" />
+                <Home className="w-3.5 h-3.5 text-primary" />
                 <span>Home</span>
               </Link>
 
               <Link
                 href="/venues"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Building2 className="w-4 h-4 text-emerald-400" />
+                <Building2 className="w-3.5 h-3.5 text-primary" />
                 <span>Venues &amp; Turfs</span>
               </Link>
 
               <Link
                 href="/academies"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <GraduationCap className="w-4 h-4 text-emerald-400" />
+                <GraduationCap className="w-3.5 h-3.5 text-primary" />
                 <span>Academies</span>
               </Link>
 
               <Link
                 href="/tournaments"
                 onClick={() => setDesktopFilter('all')}
-                className="px-4 py-2 rounded-xl text-sm font-black bg-primary text-black transition-all flex items-center gap-2 shadow-sm"
+                className="px-4 py-2 rounded-xl text-[13px] font-bold bg-primary text-primary-foreground transition-all flex items-center gap-2 shadow-xs"
               >
-                <Trophy className="w-4 h-4 text-black" />
+                <Trophy className="w-3.5 h-3.5" />
                 <span>Tournaments</span>
               </Link>
 
               <Link
                 href="/live-score"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Tv className="w-4 h-4 text-blue-400" />
+                <Tv className="w-3.5 h-3.5 text-primary" />
                 <span>Live Arena</span>
                 {liveCount > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-error animate-pulse" />
                 )}
               </Link>
             </nav>
@@ -908,379 +919,540 @@ export default function TournamentsPage() {
             <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 href="/tournaments/announce"
-                className="flex items-center gap-1.5 bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl hover:bg-primary/15 transition-all shadow-xs whitespace-nowrap shrink-0"
+                className="h-10 px-4 rounded-xl bg-card border border-border/80 hover:border-primary/50 text-foreground text-[13px] font-bold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0"
               >
-                <Trophy className="w-4 h-4 shrink-0" />
+                <Trophy className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span>Host Tournament</span>
               </Link>
 
-              {isUserLoggedIn ? (
-                <Link
-                  href="/home"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Go to App</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              )}
+              <Link
+                href={isUserLoggedIn ? '/home' : '/login'}
+                className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-[13px] font-bold inline-flex items-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
+              >
+                <span>{isUserLoggedIn ? 'Go to App' : 'Get Started'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
             </div>
           </div>
         </header>
 
-        {/* Full-Width Discovery Hero Banner */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Background */}
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-0 right-1/4 w-[500px] h-[300px] bg-primary/10 rounded-full blur-[100px]" />
-            <div className="absolute bottom-0 left-1/4 w-[450px] h-[250px] bg-emerald-500/10 rounded-full blur-[90px]" />
+        {/* Desktop Compact Editorial Header + Search Console */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
-              className="absolute inset-0 opacity-[0.02]"
-              style={{
-                backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-                backgroundSize: '40px 40px',
-              }}
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-14 space-y-8">
-            <div className="flex items-center justify-between gap-8">
-              <div className="space-y-3 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-widest bg-primary/10 border border-primary/25 text-primary">
-                  <Trophy className="w-4 h-4" />
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <Trophy className="w-3.5 h-3.5" />
                   <span>Public Sports Competition Hub</span>
                 </div>
-
-                <h1 className="text-3xl lg:text-5xl font-black text-foreground tracking-tight leading-tight uppercase">
-                  Discover Tournaments &{' '}
-                  <span className="bg-gradient-to-r from-primary via-emerald-400 to-amber-300 bg-clip-text text-transparent">
-                    Team Championships
-                  </span>
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Tournaments &amp; <span className="text-primary">Team Championships</span>
                 </h1>
-
-                <p className="text-sm lg:text-base text-foreground/75 leading-relaxed">
-                  Join franchise team draft auctions, register your squad for multi-tier pool leagues, or enter single and doubles knockout tournament brackets.
+                <p className="text-sm lg:text-[15px] text-text-muted leading-relaxed">
+                  Join franchise draft auctions, register your squad for pool leagues, or enter singles and doubles knockout brackets with live scoring.
                 </p>
               </div>
 
-              {/* 4 Metric Highlights */}
-              <div className="grid grid-cols-2 gap-3 shrink-0">
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                    <Trophy className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Total Events</span>
-                    <div className="text-lg font-black text-foreground font-mono">{totalCount}</div>
+              {/* Right Quick Trust Cards */}
+              <div className="hidden lg:flex items-center gap-2.5 shrink-0 pb-1">
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Shield className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">Live Brackets</div>
+                    <div className="text-[10.5px] text-text-muted">Draws &amp; schedules</div>
                   </div>
                 </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-                    <Shield className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Championships</span>
-                    <div className="text-lg font-black text-emerald-400 font-mono">{totalChampionships}</div>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-                    <Calendar className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Upcoming</span>
-                    <div className="text-lg font-black text-foreground font-mono">{upcomingCount}</div>
-                  </div>
-                </div>
-
-                <div
-                  className="p-4 rounded-2xl border flex items-center gap-3 w-44"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                >
-                  <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
-                    <Tv className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-extrabold uppercase text-foreground/50">Live Arena</span>
-                    <div className="text-lg font-black text-blue-400 font-mono">{liveCount}</div>
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Tv className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">Digital Scoring</div>
+                    <div className="text-[10.5px] text-text-muted">Real-time arena</div>
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Unified Search Bar */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-sm flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search tournaments, championships, venues, or sports..."
+                  className="w-full h-11 bg-surface border border-border/70 rounded-xl pl-10 pr-9 text-[13px] text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 font-medium transition-colors"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-card border border-border/80 text-text-muted hover:text-foreground flex items-center justify-center cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDesktopFilter(desktopFilter === 'live' ? 'all' : 'live')}
+                className={`h-11 px-4 rounded-xl text-[13px] font-bold flex items-center gap-2 border transition-all cursor-pointer shrink-0 ${
+                  desktopFilter === 'live'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-surface border-border/70 text-foreground/80 hover:border-primary/40 hover:text-foreground'
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${liveCount > 0 ? 'bg-error animate-pulse' : 'bg-primary'}`} />
+                <span>Live Now</span>
+                {liveCount > 0 && (
+                  <span className="text-[11px] font-mono font-black opacity-85">({liveCount})</span>
+                )}
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Desktop Filter & Search Dock */}
-        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-8">
-          {/* Unified 2-Row Filter Deck */}
-          <div
-            className="p-4 rounded-[28px] border shadow-sm space-y-3.5"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            {/* Row 1: Primary Stage Segmented Switcher */}
-            <div
-              className="p-1.5 rounded-2xl border flex items-center gap-1.5"
-              style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-            >
-              {[
-                { id: 'all', label: 'All Events', count: totalCount, icon: Layers },
-                { id: 'announcements', label: 'Community Flyers', count: totalAnnouncements, icon: Megaphone },
-                { id: 'championships', label: 'Team Championships', count: totalChampionships, icon: Shield },
-                { id: 'upcoming', label: 'Upcoming Draws', count: upcomingCount, icon: Calendar },
-                { id: 'live', label: 'Live in Arena', count: liveCount, icon: Tv, isLive: true },
-                { id: 'completed', label: 'Completed', icon: CheckCircle2 },
-              ].map((tab) => {
-                const isSelected = desktopFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setDesktopFilter(tab.id as any)}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-black transition-all ${
-                      isSelected
-                        ? 'bg-primary text-black shadow-md shadow-primary/20 scale-[1.01]'
-                        : 'text-foreground/70 hover:text-foreground hover:bg-white/[0.04]'
-                    }`}
-                  >
-                    <tab.icon className={`w-3.5 h-3.5 ${tab.isLive && liveCount > 0 && !isSelected ? 'text-red-400 animate-pulse' : ''}`} />
-                    <span>{tab.label}</span>
-                    {tab.count !== undefined && (
-                      <span
-                        className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-black shrink-0 ${
-                          isSelected
-                            ? 'bg-black/20 text-black'
-                            : tab.isLive && liveCount > 0
-                            ? 'bg-red-500/20 text-red-400'
-                            : 'bg-white/10 text-foreground/50'
-                        }`}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Row 2: Sport Category Chips & Search Bar */}
-            <div className="flex items-center justify-between gap-4 pt-1">
-              {/* Sport Category Pills */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-foreground/40 mr-1 flex items-center gap-1">
-                  <Filter className="w-3 h-3" /> Sport:
-                </span>
-                {sportsList.map((sport) => {
-                  const isSelected = selectedSport === sport;
+        {/* Sticky Filter & View Ribbon */}
+        <div className="border-b border-border/70 bg-background/90 backdrop-blur-xl sticky top-[76px] z-40">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3 space-y-2.5">
+            {/* Row 1: Stage Tabs + View Switcher */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+                {[
+                  { id: 'all', label: 'All Events', count: totalCount },
+                  { id: 'announcements', label: 'Flyers', count: totalAnnouncements },
+                  { id: 'championships', label: 'Championships', count: totalChampionships },
+                  { id: 'upcoming', label: 'Upcoming', count: upcomingCount },
+                  { id: 'live', label: 'Live', count: liveCount, isLive: true },
+                  { id: 'completed', label: 'Completed' },
+                ].map((tab) => {
+                  const isSelected = desktopFilter === tab.id;
                   return (
                     <button
-                      key={sport}
-                      onClick={() => setSelectedSport(sport)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all border ${
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setDesktopFilter(tab.id as any)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border inline-flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-primary/15 text-primary border-primary/30 font-black shadow-sm'
-                          : 'bg-surface/50 text-foreground/60 border-foreground/10 hover:text-foreground hover:bg-surface'
+                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                          : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                       }`}
                     >
-                      {sport === 'all' ? 'All Sports' : sport}
+                      {tab.isLive && liveCount > 0 && !isSelected && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
+                      )}
+                      <span>{tab.label}</span>
+                      {tab.count !== undefined && (
+                        <span
+                          className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md ${
+                            isSelected
+                              ? 'bg-primary-foreground/15 text-primary-foreground'
+                              : 'bg-surface text-text-muted'
+                          }`}
+                        >
+                          {tab.count}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Interactive Search Input */}
-              <div className="relative w-80 shrink-0">
-                <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search events, venues, sports..."
-                  className="w-full pl-10 pr-9 py-2 rounded-xl border text-xs font-medium focus:outline-none focus:border-primary transition-all placeholder:text-foreground/30"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                    color: 'var(--athlon-text)',
-                  }}
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground p-0.5"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
+              {/* Right: Sport Filter + Scrolling/Grid Switcher */}
+              <div className="flex items-center gap-2.5 shrink-0">
+                {sportsList.length > 1 && (
+                  <div className="flex items-center gap-1.5">
+                    {sportsList.slice(0, 5).map((sport) => {
+                      const isSelected = selectedSport === sport;
+                      return (
+                        <button
+                          key={sport}
+                          type="button"
+                          onClick={() => setSelectedSport(sport)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all border cursor-pointer ${
+                            isSelected
+                              ? 'border-primary/40 text-primary'
+                              : 'bg-card border-border/70 text-text-muted hover:text-foreground'
+                          }`}
+                          style={isSelected ? { backgroundColor: 'var(--athlon-primary-soft)' } : undefined}
+                        >
+                          {sport === 'all' ? 'All Sports' : sport}
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
+
+                <div className="flex items-center p-0.5 rounded-xl bg-card border border-border/80">
+                  <button
+                    type="button"
+                    onClick={() => setDesktopViewMode('scroll')}
+                    title="Scrolling Cards"
+                    className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                      desktopViewMode === 'scroll'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    <Columns3 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDesktopViewMode('grid')}
+                    title="Grid View"
+                    className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                      desktopViewMode === 'grid'
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    <LayoutGrid className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+        </div>
 
-          {/* Desktop Content Section */}
+        {/* Desktop Content Section */}
+        <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-10">
           {loading ? (
-            <div className="py-28 text-center text-foreground/50 text-xs font-bold uppercase tracking-widest">
-              Loading tournaments & championships...
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div key={n} className="h-[300px] rounded-2xl bg-card border border-border/70 animate-pulse" />
+              ))}
             </div>
-          ) : desktopChampionships.length === 0 && desktopTournaments.length === 0 ? (
-            <div
-              className="py-24 px-8 rounded-[36px] border border-dashed flex flex-col items-center justify-center text-center"
-              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-            >
-              <Trophy className="w-12 h-12 text-foreground/30 mb-4" />
-              <h3 className="text-xl font-black text-foreground mb-2">No Competitions Found</h3>
-              <p className="text-xs text-foreground/60 max-w-md mb-6 leading-relaxed">
-                {searchQuery
-                  ? `No events matched "${searchQuery}". Try clearing search filters or selecting another sport.`
-                  : 'There are currently no public competitions matching your selected category.'}
-              </p>
-              {searchQuery && (
+          ) : desktopAnnouncements.length === 0 && desktopChampionships.length === 0 && desktopTournaments.length === 0 ? (
+            <div className="py-16 px-8 rounded-3xl border border-dashed border-border bg-card flex flex-col items-center justify-center text-center max-w-xl mx-auto shadow-xs space-y-3">
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center border"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                  color: 'var(--athlon-primary)',
+                }}
+              >
+                <Trophy className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-foreground">No Competitions Found</h3>
+                <p className="text-sm text-text-muted max-w-md leading-relaxed">
+                  {searchQuery
+                    ? `No events matched "${searchQuery}". Try clearing search filters or selecting another sport.`
+                    : 'There are currently no public competitions matching your selected filter.'}
+                </p>
+              </div>
+              {(searchQuery || selectedSport !== 'all' || desktopFilter !== 'all') && (
                 <button
-                  onClick={() => setSearchQuery('')}
-                  className="px-5 py-2.5 rounded-2xl bg-primary text-black font-black text-xs shadow-md"
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedSport('all');
+                    setDesktopFilter('all');
+                  }}
+                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 transition-all cursor-pointer"
                 >
-                  Clear Filter
+                  Reset Filters
                 </button>
               )}
             </div>
           ) : (
             <div className="space-y-12">
-              {/* 0. Community Tournament Flyers Section */}
+              {/* 0. Community Tournament Flyers */}
               {desktopAnnouncements.length > 0 && (
-                <section className="space-y-5">
-                  <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <Megaphone className="w-5 h-5 text-amber-500" />
-                      <h2 className="text-lg font-black text-foreground">
-                        Community Tournament Flyers ({desktopAnnouncements.length})
-                      </h2>
+                <section className="space-y-4">
+                  <div className="flex items-end justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <Megaphone className="w-4.5 h-4.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-lg font-black text-foreground tracking-tight">
+                            Community Tournament Flyers
+                          </h2>
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                            {desktopAnnouncements.length}
+                          </span>
+                        </div>
+                        <p className="text-xs text-text-muted">Direct entry &amp; organizer event posters</p>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      <span className="text-xs text-foreground/50">Direct entry & contact announcements</span>
+
+                    <div className="flex items-center gap-3">
                       {isUserLoggedIn && (
                         <Link
                           href="/tournaments/announce"
-                          className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                          className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
                         >
-                          <Plus className="w-3.5 h-3.5" /> Announce Yours
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Announce Yours</span>
                         </Link>
+                      )}
+                      {desktopViewMode === 'scroll' && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => scrollDesktopRail(desktopAnnouncementsRef, 'left')}
+                            className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                            aria-label="Scroll flyers left"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => scrollDesktopRail(desktopAnnouncementsRef, 'right')}
+                            className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                            aria-label="Scroll flyers right"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-                    {desktopAnnouncements.map((announcement) => (
-                      <div key={announcement.uuid} className="h-full">
-                        <PublicAnnouncementCard announcement={announcement} />
-                      </div>
-                    ))}
-                  </div>
+                  {desktopViewMode === 'scroll' ? (
+                    <div
+                      ref={desktopAnnouncementsRef}
+                      className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                    >
+                      {desktopAnnouncements.map((announcement) => (
+                        <div key={announcement.uuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                          <PublicAnnouncementCard announcement={announcement} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {desktopAnnouncements.map((announcement) => (
+                        <div key={announcement.uuid} className="h-full">
+                          <PublicAnnouncementCard announcement={announcement} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
 
-              {/* 1. Team Championships Section */}
+              {/* 1. Team Championships */}
               {desktopFilter !== 'announcements' && desktopChampionships.length > 0 && (
-                <section className="space-y-5">
-                  <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <Shield className="w-5 h-5 text-primary" />
-                      <h2 className="text-lg font-black text-foreground">
-                        Team Championships ({desktopChampionships.length})
-                      </h2>
+                <section className="space-y-4">
+                  <div className="flex items-end justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <Shield className="w-4.5 h-4.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-lg font-black text-foreground tracking-tight">
+                            Team Championships
+                          </h2>
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                            {desktopChampionships.length}
+                          </span>
+                        </div>
+                        <p className="text-xs text-text-muted">Franchise leagues &amp; player auction arenas</p>
+                      </div>
                     </div>
-                    <span className="text-xs text-foreground/50">Franchise Leagues & Player Auction Arena</span>
+
+                    {desktopViewMode === 'scroll' && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => scrollDesktopRail(desktopChampionshipsRef, 'left')}
+                          className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                          aria-label="Scroll championships left"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollDesktopRail(desktopChampionshipsRef, 'right')}
+                          className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                          aria-label="Scroll championships right"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-                    {desktopChampionships.map((champ) => (
-                      <div key={champ.championshipId || champ.championshipUuid} className="h-full">
-                        <PublicTeamChampionshipCard championship={champ} />
-                      </div>
-                    ))}
-                  </div>
+                  {desktopViewMode === 'scroll' ? (
+                    <div
+                      ref={desktopChampionshipsRef}
+                      className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                    >
+                      {desktopChampionships.map((champ) => (
+                        <div key={champ.championshipId || champ.championshipUuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                          <PublicTeamChampionshipCard championship={champ} />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {desktopChampionships.map((champ) => (
+                        <div key={champ.championshipId || champ.championshipUuid} className="h-full">
+                          <PublicTeamChampionshipCard championship={champ} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
 
-              {/* 2. Tournaments Section */}
+              {/* 2. Tournaments & Draws */}
               {desktopFilter !== 'announcements' && desktopTournaments.length > 0 && (
-                <section className="space-y-5">
-                  <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--athlon-border)' }}>
-                    <div className="flex items-center gap-2.5">
-                      <Trophy className="w-5 h-5 text-primary" />
-                      <h2 className="text-lg font-black text-foreground">
-                        Tournaments & Draws ({desktopTournaments.length})
-                      </h2>
+                <section className="space-y-4">
+                  <div className="flex items-end justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                          color: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <Trophy className="w-4.5 h-4.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-lg font-black text-foreground tracking-tight">
+                            Tournaments &amp; Draws
+                          </h2>
+                          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted tabular-nums">
+                            {desktopTournaments.length}
+                          </span>
+                        </div>
+                        <p className="text-xs text-text-muted">Single &amp; double elimination knockout brackets</p>
+                      </div>
                     </div>
-                    <span className="text-xs text-foreground/50">Single & Double Elimination Draws</span>
+
+                    {desktopViewMode === 'scroll' && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => scrollDesktopRail(desktopTournamentsRef, 'left')}
+                          className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                          aria-label="Scroll tournaments left"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollDesktopRail(desktopTournamentsRef, 'right')}
+                          className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                          aria-label="Scroll tournaments right"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
-                    {desktopTournaments.map((tournament) => (
-                      <div key={tournament.tournamentId || tournament.tournamentUuid} className="h-full">
-                        <PublicTournamentCard tournament={tournament} hrefPrefix="/tournaments" />
-                      </div>
-                    ))}
-                  </div>
+                  {desktopViewMode === 'scroll' ? (
+                    <div
+                      ref={desktopTournamentsRef}
+                      className="flex items-stretch gap-5 overflow-x-auto pb-2 snap-x scroll-px-6 hide-scrollbar"
+                    >
+                      {desktopTournaments.map((tournament) => (
+                        <div key={tournament.tournamentId || tournament.tournamentUuid} className="snap-start shrink-0 w-[360px] lg:w-[380px] flex">
+                          <PublicTournamentCard tournament={tournament} hrefPrefix="/tournaments" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {desktopTournaments.map((tournament) => (
+                        <div key={tournament.tournamentId || tournament.tournamentUuid} className="h-full">
+                          <PublicTournamentCard tournament={tournament} hrefPrefix="/tournaments" />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               )}
             </div>
           )}
         </main>
 
-        {/* Desktop Branded Footer */}
-        <footer
-          className="mt-20 border-t pt-12 pb-10 text-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary font-black">
-                  <Trophy className="w-4 h-4" />
-                </div>
-                <span className="font-black text-foreground text-sm tracking-wide">ATHLON SPORTS</span>
+        {/* Desktop Editorial Footer (Unified with Home) */}
+        <footer className="mt-16 border-t border-border/70 bg-card/60">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-12 space-y-10">
+            <div className="grid grid-cols-12 gap-8">
+              <div className="col-span-4 space-y-3">
+                <Link href="/" className="inline-flex items-center">
+                  <AthlonLogo height={60} />
+                </Link>
+                <p className="text-xs text-text-muted leading-relaxed max-w-xs">
+                  Book courts &amp; turfs, join verified academies, shop pro gear, and compete in live-scored tournaments.
+                </p>
               </div>
 
-              <div className="flex items-center gap-8 text-foreground/60 font-medium">
-                <Link href="/tournaments" className="hover:text-primary transition-colors">Tournaments</Link>
-                <Link href="/tournaments" className="hover:text-primary transition-colors">Team Championships</Link>
-                <Link href="/academies" className="hover:text-primary transition-colors">Academies</Link>
-                <Link href="/live-score" className="hover:text-primary transition-colors">Live Scoring</Link>
-                <Link href="/login" className="hover:text-primary transition-colors">Organizer Hub</Link>
+              <div className="col-span-3 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Discover</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/venues" className="hover:text-primary transition-colors">Venues &amp; Turfs</Link></li>
+                  <li><Link href="/academies" className="hover:text-primary transition-colors">Academies</Link></li>
+                  <li><Link href="/coaches" className="hover:text-primary transition-colors">Coaches</Link></li>
+                  <li><Link href="/market" className="hover:text-primary transition-colors">Athlon Store</Link></li>
+                </ul>
+              </div>
+
+              <div className="col-span-3 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Compete</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/tournaments" className="hover:text-primary transition-colors">Tournaments</Link></li>
+                  <li><Link href="/live-score" className="hover:text-primary transition-colors">Live Arena</Link></li>
+                  <li><Link href="/tournaments/announce" className="hover:text-primary transition-colors">Host Tournament</Link></li>
+                </ul>
+              </div>
+
+              <div className="col-span-2 space-y-3">
+                <h4 className="text-[11px] font-black uppercase tracking-wider text-foreground">Platform</h4>
+                <ul className="space-y-2 text-xs text-text-muted font-medium">
+                  <li><Link href="/login" className="hover:text-primary transition-colors">Organizer Hub</Link></li>
+                  <li><Link href="/terms" className="hover:text-primary transition-colors">Terms</Link></li>
+                  <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy</Link></li>
+                </ul>
               </div>
             </div>
 
-            <div className="border-t pt-6 flex items-center justify-between text-foreground/40 text-[11px]" style={{ borderColor: 'var(--athlon-border)' }}>
+            <div className="border-t border-border/70 pt-6 flex items-center justify-between text-[11px] text-text-muted">
               <p>© 2026 Athlon Sports Platform. All rights reserved.</p>
-              <p>The tournament experience, elevated.</p>
+              <p>Play, book, and compete in one arena.</p>
             </div>
           </div>
         </footer>

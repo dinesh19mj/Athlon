@@ -193,7 +193,7 @@ export function AppModeSwitcher({ className = '' }: AppModeSwitcherProps) {
             overflow-hidden group
             ${isMarket ? 'app-mode-active-pill' : 'app-mode-inactive-pill'}
           `}
-          aria-label="Switch to Market"
+          aria-label="Switch to Store"
           aria-current={isMarket ? 'page' : undefined}
         >
           {/* Top Glass Specular Arc Sheen */}
@@ -234,7 +234,7 @@ export function AppModeSwitcher({ className = '' }: AppModeSwitcherProps) {
                 : 'font-bold tracking-[0.10em] text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'
             }`}
           >
-            MARKET
+            STORE
           </span>
         </button>
       </div>

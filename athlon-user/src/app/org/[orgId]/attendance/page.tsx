@@ -344,38 +344,119 @@ function ClubAttendanceView({
       )}
 
       {/* ── HEADER SECTION (DESKTOP) ── */}
-      <div className="hidden md:flex md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-3xl font-black text-foreground tracking-tight">
-              Club Attendance
-            </h1>
-            <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
-              {totalCount} {totalCount === 1 ? 'Member' : 'Members'}
-            </span>
+      <div className="hidden md:block bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                Club Attendance
+              </h1>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
+                {totalCount} {totalCount === 1 ? 'Member' : 'Members'}
+              </span>
+              {!canTakeAttendance && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface border border-border/70 text-text-muted">
+                  <User className="w-3 h-3 text-primary" />
+                  Athlete Mode
+                </span>
+              )}
+            </div>
+            <p className="text-sm text-text-muted mt-1">
+              Track daily athlete check-ins and attendance records for {orgName}.
+            </p>
           </div>
-          <p className="text-sm font-semibold text-foreground/50 mt-1">
-            Track daily athlete check-ins and attendance records for <span className="text-foreground font-bold">{orgName}</span>
-          </p>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleShiftDate(-1)}
+              className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+              title="Previous Day"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <div className="relative flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface border border-border/80 hover:border-primary/40 transition-colors">
+              <CalendarIcon className="w-4 h-4 text-primary shrink-0" />
+              <div className="flex items-baseline gap-1.5 text-xs font-semibold text-foreground whitespace-nowrap">
+                <span>{formattedDate.weekday},</span>
+                <span className="tabular-nums">
+                  {formattedDate.day} {formattedDate.month} {formattedDate.year}
+                </span>
+              </div>
+              <input
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                title="Choose custom date"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleShiftDate(1)}
+              className="p-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-foreground hover:border-primary/40 transition-colors cursor-pointer"
+              title="Next Day"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+
+            {!isToday && (
+              <button
+                type="button"
+                onClick={handleSetToday}
+                className="px-3 py-2 rounded-xl text-xs font-semibold bg-primary/12 text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+              >
+                Today
+              </button>
+            )}
+          </div>
         </div>
 
-        {/* Action Dock */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-surface border border-border text-xs font-bold text-foreground hover:bg-surface-hover transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 text-primary ${refreshing ? 'animate-spin' : ''}`} />
-            <span>{refreshing ? 'Syncing...' : 'Sync'}</span>
-          </button>
+        <div className="grid grid-cols-4 gap-4 pt-4 border-t border-border/70">
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Total Roster</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{totalCount}</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <Users className="w-4 h-4" />
+            </div>
+          </div>
 
-          {!canTakeAttendance && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-foreground/5 border border-border text-[11px] font-bold text-foreground/70">
-              <User className="w-3.5 h-3.5 text-primary" />
-              <span>Athlete Mode</span>
-            </span>
-          )}
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Present</p>
+              <div className="flex items-baseline gap-1.5 tabular-nums mt-0.5">
+                <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{presentCount}</span>
+                <span className="text-xs font-semibold text-text-muted">({attendanceRate}%)</span>
+              </div>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+              <Check className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Absent</p>
+              <p className="text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums mt-0.5">{absentCount}</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <X className="w-4 h-4" />
+            </div>
+          </div>
+
+          <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-text-muted">Unmarked</p>
+              <p className="text-2xl font-bold text-foreground tabular-nums mt-0.5">{unmarkedCount}</p>
+            </div>
+            <div className="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -589,238 +670,14 @@ function ClubAttendanceView({
         </div>
       </div>
 
-      {/* ── DESKTOP DATE NAVIGATOR CONTROL ── */}
-      <div
-        className="hidden md:block p-4 rounded-3xl border shadow-sm space-y-3.5 relative overflow-hidden"
-        style={{
-          backgroundColor: 'var(--athlon-card)',
-          borderColor: 'var(--athlon-border)',
-        }}
-      >
-        <div className="flex items-center justify-between gap-3.5">
-          {/* Day Shifter with Embedded Calendar */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={() => handleShiftDate(-1)}
-              className="p-2.5 rounded-2xl border text-foreground/70 hover:text-foreground transition-all active:scale-95 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-              title="Previous Day"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
+      {/* ── DESKTOP BULK ACTIONS MOVED TO TOOLBAR ── */}
 
-            {/* Custom Interactive Date Badge with Native Picker */}
-            <div
-              className="relative flex items-center gap-2 px-4 py-2 rounded-2xl border transition-all shadow-inner group hover:border-primary/50"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <CalendarIcon className="w-4 h-4 text-primary shrink-0 group-hover:scale-110 transition-transform" />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-xs font-black text-foreground">{formattedDate.weekday},</span>
-                <span className="text-xs font-mono font-black text-foreground">
-                  {formattedDate.day} {formattedDate.month} {formattedDate.year}
-                </span>
-              </div>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
-                title="Choose custom date"
-              />
-            </div>
-
-            <button
-              onClick={() => handleShiftDate(1)}
-              className="p-2.5 rounded-2xl border text-foreground/70 hover:text-foreground transition-all active:scale-95 cursor-pointer"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-              title="Next Day"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-
-            {/* Quick Date Pills */}
-            <div className="flex items-center gap-1.5 pl-1">
-              <button
-                onClick={handleSetToday}
-                className={`px-3.5 py-2 rounded-2xl text-xs font-black transition-all cursor-pointer ${isToday
-                  ? 'bg-primary text-black shadow-md shadow-primary/25'
-                  : 'border text-foreground/70 hover:text-foreground'
-                  }`}
-                style={{
-                  backgroundColor: !isToday ? 'var(--athlon-surface)' : undefined,
-                  borderColor: !isToday ? 'var(--athlon-border)' : undefined,
-                }}
-              >
-                Today
-              </button>
-            </div>
-          </div>
-
-          {/* Admin / Coach Fast Bulk Actions */}
-          {canTakeAttendance && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                onClick={() => handleBulkMark('PRESENT')}
-                disabled={saving || totalCount === 0}
-                className="px-3.5 py-2 rounded-2xl text-xs font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 active:scale-95 transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
-              >
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Mark All Present</span>
-              </button>
-
-              <button
-                onClick={() => handleBulkMark('ABSENT')}
-                disabled={saving || totalCount === 0}
-                className="px-3.5 py-2 rounded-2xl text-xs font-black bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25 active:scale-95 transition-all disabled:opacity-40 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
-              >
-                <X className="w-3.5 h-3.5 text-rose-400" />
-                <span>Mark All Absent</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile date strip merged into unified top card above */}
-
-      {/* ── DESKTOP BENTO HUD STATS (UNTOUCHED) ── */}
-      <div className="hidden md:grid md:grid-cols-4 gap-4">
-        {/* Total Roster */}
-        <div
-          className="p-5 rounded-3xl border shadow-sm space-y-2 relative overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-black uppercase tracking-wider text-foreground/50">
-              Total Roster
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-foreground/5 border border-foreground/10 flex items-center justify-center text-foreground/60">
-              <Users className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-3xl font-black text-foreground font-mono">{totalCount}</div>
-          <div className="text-[11px] font-semibold text-foreground/40">Active Club Athletes</div>
-        </div>
-
-        {/* Present */}
-        <div
-          className="p-5 rounded-3xl border shadow-sm space-y-2 relative overflow-hidden border-emerald-500/30"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-          }}
-        >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center justify-between relative z-10">
-            <span className="text-[10.5px] font-black uppercase tracking-wider text-emerald-400">
-              Present
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-              <Check className="w-3.5 h-3.5 stroke-[3]" />
-            </div>
-          </div>
-          <div className="flex items-baseline gap-2 relative z-10">
-            <span className="text-3xl font-black text-emerald-400 font-mono">
-              {presentCount}
-            </span>
-            <span className="text-xs font-bold text-emerald-400/80 font-mono">
-              ({attendanceRate}%)
-            </span>
-          </div>
-          <div className="w-full bg-foreground/10 h-1.5 rounded-full overflow-hidden relative z-10">
-            <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-500 shadow-sm"
-              style={{ width: `${attendanceRate}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Absent */}
-        <div
-          className="p-5 rounded-3xl border shadow-sm space-y-2 relative overflow-hidden border-rose-500/30"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-          }}
-        >
-          <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="flex items-center justify-between relative z-10">
-            <span className="text-[10.5px] font-black uppercase tracking-wider text-rose-400">
-              Absent
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400">
-              <X className="w-3.5 h-3.5 stroke-[3]" />
-            </div>
-          </div>
-          <div className="text-3xl font-black text-rose-400 font-mono relative z-10">
-            {absentCount}
-          </div>
-          <div className="text-[11px] font-semibold text-rose-400/60 relative z-10">
-            {totalCount > 0 ? `${Math.round((absentCount / totalCount) * 100)}% of roster` : '0%'}
-          </div>
-        </div>
-
-        {/* Unmarked */}
-        <div
-          className="p-5 rounded-3xl border shadow-sm space-y-2 relative overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-[10.5px] font-black uppercase tracking-wider text-foreground/50">
-              Unmarked
-            </span>
-            <div className="w-7 h-7 rounded-xl bg-foreground/5 border border-foreground/10 flex items-center justify-center text-foreground/60">
-              <Clock className="w-3.5 h-3.5" />
-            </div>
-          </div>
-          <div className="text-3xl font-black text-foreground/70 font-mono">
-            {unmarkedCount}
-          </div>
-          <div className="text-[11px] font-semibold text-foreground/40">Pending Verification</div>
-        </div>
-      </div>
-
-      {/* Mobile mini stat bar merged into unified top card above */}
-
-      {/* ── DESKTOP VIP "YOUR DAILY ATTENDANCE" (UNTOUCHED) ── */}
+      {/* ── DESKTOP SELF ATTENDANCE CARD ── */}
       {myAttendanceRecord && (
-        <div
-          className="hidden md:block relative overflow-hidden rounded-[32px] border p-6 shadow-xl transition-all duration-300"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div
-            className="absolute top-0 right-0 w-64 h-64 rounded-full blur-3xl pointer-events-none opacity-20"
-            style={{
-              backgroundColor:
-                myAttendanceRecord.status === 'PRESENT'
-                  ? '#10b981'
-                  : myAttendanceRecord.status === 'ABSENT'
-                    ? '#ef4444'
-                    : 'var(--athlon-primary)',
-            }}
-          />
-
-          <div className="relative z-10 space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-13 h-13 rounded-2xl bg-primary/10 border border-primary/25 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
+        <div className="hidden md:flex items-center justify-between gap-6 rounded-2xl bg-card border border-border/80 px-5 py-4 shadow-xs">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative shrink-0">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 overflow-hidden flex items-center justify-center">
                   {myAttendanceRecord.photo ? (
                     <img
                       src={UserService.getPhotoUrl(myAttendanceRecord.photo)}
@@ -828,88 +685,78 @@ function ClubAttendanceView({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-base font-black text-primary font-mono">
+                    <span className="text-base font-bold text-primary">
                       {myAttendanceRecord.fullName?.charAt(0)?.toUpperCase() || 'U'}
                     </span>
                   )}
                 </div>
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-card ${
+                    myAttendanceRecord.status === 'PRESENT'
+                      ? 'bg-emerald-600'
+                      : myAttendanceRecord.status === 'ABSENT'
+                      ? 'bg-rose-600'
+                      : 'bg-amber-400'
+                  }`}
+                />
+            </div>
 
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-lg font-black text-foreground tracking-tight truncate">
-                      {myAttendanceRecord.fullName}
-                    </h3>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary text-black">
-                      You
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-foreground/5 border border-foreground/10 text-foreground/70">
-                      {myAttendanceRecord.role || role || 'Member'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-foreground/50 mt-0.5 font-medium">
-                    {isToday
-                      ? "Today's Attendance Check-in"
-                      : `Attendance for ${formattedDate.full}`}
-                  </p>
-                </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground truncate">
+                  {myAttendanceRecord.fullName}
+                </h3>
+                <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-primary/12 text-primary">
+                  You
+                </span>
+                <span className="text-[11px] font-medium text-text-muted capitalize">
+                  · {(myAttendanceRecord.role || role || 'Member').toLowerCase()}
+                </span>
               </div>
-
-              <div>
+              <p className="text-xs text-text-muted mt-0.5">
                 {myAttendanceRecord.status === 'PRESENT' ? (
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-400 border border-emerald-500/35 shadow-sm">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Present</span>
-                    {myAttendanceRecord.checkInTime && (
-                      <span className="text-[11px] opacity-80 font-mono font-normal">
-                        • {String(myAttendanceRecord.checkInTime).slice(0, 5)}
-                      </span>
-                    )}
+                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+                    Checked in{myAttendanceRecord.checkInTime ? ` at ${String(myAttendanceRecord.checkInTime).slice(0, 5)}` : ''}
+                    {isToday ? ' today' : ` · ${formattedDate.full}`}
                   </span>
                 ) : myAttendanceRecord.status === 'ABSENT' ? (
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black bg-rose-500/15 text-rose-400 border border-rose-500/35 shadow-sm">
-                    <X className="w-4 h-4 text-rose-400" />
-                    <span>Absent</span>
+                  <span className="text-rose-600 dark:text-rose-400 font-medium">
+                    Marked absent{isToday ? ' today' : ` · ${formattedDate.full}`}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-foreground/5 text-foreground/50 border border-foreground/10">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    <span>Not Marked</span>
+                  <span>
+                    {isToday ? 'Mark your own attendance for today' : `Your attendance for ${formattedDate.full}`}
                   </span>
                 )}
-              </div>
+              </p>
             </div>
+          </div>
 
-            <div
-              className="p-1.5 rounded-2xl border grid grid-cols-2 gap-2 shadow-inner"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-border/80 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleStatusChange(myAttendanceRecord.organizationMemberUuid, 'PRESENT')}
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                myAttendanceRecord.status === 'PRESENT'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-text-muted hover:text-emerald-600 dark:hover:text-emerald-400'
+              }`}
             >
-              <button
-                type="button"
-                onClick={() => handleStatusChange(myAttendanceRecord.organizationMemberUuid, 'PRESENT')}
-                className={`py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${myAttendanceRecord.status === 'PRESENT'
-                  ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/30 scale-[1.01]'
-                  : 'text-foreground/60 hover:text-emerald-400 hover:bg-emerald-500/10'
-                  }`}
-              >
-                <Check className="w-4 h-4 stroke-[3]" />
-                <span>Present</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleStatusChange(myAttendanceRecord.organizationMemberUuid, 'ABSENT')}
-                className={`py-2.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${myAttendanceRecord.status === 'ABSENT'
-                  ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30 scale-[1.01]'
-                  : 'text-foreground/60 hover:text-rose-400 hover:bg-rose-500/10'
-                  }`}
-              >
-                <X className="w-4 h-4 stroke-[3]" />
-                <span>Absent</span>
-              </button>
-            </div>
+              <Check className="w-3.5 h-3.5" />
+              <span>Present</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStatusChange(myAttendanceRecord.organizationMemberUuid, 'ABSENT')}
+              className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer ${
+                myAttendanceRecord.status === 'ABSENT'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-text-muted hover:text-rose-600 dark:hover:text-rose-400'
+              }`}
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>Absent</span>
+            </button>
           </div>
         </div>
       )}
@@ -1003,8 +850,8 @@ function ClubAttendanceView({
 
       {/* ── ATHLETE ROSTER DIRECTORY ── */}
       <div className="space-y-3 sm:space-y-4">
-        {/* Search & Status Filter Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+        {/* Search & Status Filter Bar (Mobile Untouched) */}
+        <div className="flex md:hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
           {/* Search Box */}
           <div className="relative flex-1">
             <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -1068,6 +915,82 @@ function ClubAttendanceView({
           </div>
         </div>
 
+        {/* Desktop Unified Filter, Bulk Actions & Search Bar */}
+        <div className="hidden md:flex p-2 rounded-2xl bg-card border border-border/80 items-center justify-between gap-3 shadow-xs">
+          <div className="flex items-center gap-1">
+            {(
+              [
+                { key: 'ALL', label: 'All', count: totalCount },
+                { key: 'PRESENT', label: 'Present', count: presentCount },
+                { key: 'ABSENT', label: 'Absent', count: absentCount },
+                { key: 'UNMARKED', label: 'Pending', count: unmarkedCount },
+              ] as const
+            ).map((filter) => {
+              const active = statusFilter === filter.key;
+              return (
+                <button
+                  key={filter.key}
+                  onClick={() => setStatusFilter(filter.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    active
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-text-muted hover:text-foreground hover:bg-surface font-medium'
+                  }`}
+                >
+                  <span>{filter.label}</span>
+                  <span className={`text-[11px] tabular-nums ${active ? 'text-primary' : 'text-text-muted/70'}`}>
+                    {filter.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {canTakeAttendance && totalCount > 0 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleBulkMark('PRESENT')}
+                  disabled={saving}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  All Present
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleBulkMark('ABSENT')}
+                  disabled={saving}
+                  className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition-colors disabled:opacity-40 cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  All Absent
+                </button>
+              </div>
+            )}
+
+            <div className="relative w-64 shrink-0">
+              <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search athletes..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface/60 border border-border/70 text-xs text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 transition-colors"
+              />
+              {searchTerm && (
+                <button
+                  onClick={() => setSearchTerm('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
         {/* Roster List or Empty State */}
         {loading ? (
           <div
@@ -1110,33 +1033,19 @@ function ClubAttendanceView({
           </div>
         ) : (
           <>
-            {/* ── DESKTOP TABLE VIEW (UNTOUCHED) ── */}
-            <div
-              className="hidden md:block rounded-[28px] border overflow-hidden shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
+            {/* ── DESKTOP TABLE VIEW ── */}
+            <div className="hidden md:block rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-foreground/5 bg-foreground/[0.02]">
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">
-                        Athlete
-                      </th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest">
-                        Role
-                      </th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-center">
-                        Attendance Status
-                      </th>
-                      <th className="px-6 py-4 text-xs font-black text-foreground/50 uppercase tracking-widest text-right">
-                        Check-in Time
-                      </th>
+                    <tr className="border-b border-border/70 bg-surface/50">
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Athlete</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted">Role</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-center">Attendance Status</th>
+                      <th className="px-5 py-3.5 text-xs font-semibold text-text-muted text-right">Check-in Time</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-foreground/5">
+                  <tbody className="divide-y divide-border/60">
                     {displayRoster.map((member) => {
                       const isPresent = member.status === 'PRESENT';
                       const isAbsent = member.status === 'ABSENT';
@@ -1145,12 +1054,11 @@ function ClubAttendanceView({
                       return (
                         <tr
                           key={member.organizationMemberUuid}
-                          className="hover:bg-foreground/[0.02] transition-colors group"
+                          className="hover:bg-surface/40 transition-colors"
                         >
-                          {/* Member Name + Photo */}
-                          <td className="px-6 py-4">
-                            <div className="flex items-center gap-3.5">
-                              <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-xl bg-primary/10 overflow-hidden flex items-center justify-center shrink-0">
                                 {member.photo ? (
                                   <img
                                     src={UserService.getPhotoUrl(member.photo)}
@@ -1158,96 +1066,85 @@ function ClubAttendanceView({
                                     className="w-full h-full object-cover"
                                   />
                                 ) : (
-                                  <span className="text-xs font-black text-primary font-mono">
+                                  <span className="text-xs font-bold text-primary">
                                     {member.fullName?.charAt(0)?.toUpperCase() || 'A'}
                                   </span>
                                 )}
                               </div>
                               <div>
-                                <div className="font-black text-sm text-foreground">
+                                <div className="font-semibold text-sm text-foreground">
                                   {member.fullName}
                                 </div>
-                                <div className="text-xs font-mono text-foreground/50 flex items-center gap-1.5 mt-0.5">
+                                <div className="text-xs font-mono text-text-muted flex items-center gap-1 mt-0.5">
                                   <Phone className="w-3 h-3 text-primary/70" />
-                                  <span>{member.phone ? `+91 ${member.phone}` : '-'}</span>
+                                  <span>{member.phone ? `+91 ${member.phone}` : '—'}</span>
                                 </div>
                               </div>
                             </div>
                           </td>
 
-                          {/* Role */}
-                          <td className="px-6 py-4">
-                            <span className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-foreground/5 border border-foreground/10 text-foreground/70 inline-flex items-center gap-1">
+                          <td className="px-5 py-3.5">
+                            <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-surface border border-border/70 text-foreground/80 inline-flex items-center gap-1.5">
                               {member.role === 'ADMIN' ? (
-                                <Shield className="w-3 h-3 text-purple-400" />
+                                <Shield className="w-3.5 h-3.5 text-purple-500" />
                               ) : member.role === 'COACH' ? (
-                                <Sparkles className="w-3 h-3 text-amber-400" />
+                                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                               ) : (
-                                <User className="w-3 h-3 text-primary" />
+                                <User className="w-3.5 h-3.5 text-primary/70" />
                               )}
                               <span>{member.role || 'MEMBER'}</span>
                             </span>
                           </td>
 
-                          {/* Status Action Buttons / Indicator */}
-                          <td className="px-6 py-4">
+                          <td className="px-5 py-3.5">
                             {canModify ? (
-                              <div
-                                className="flex items-center justify-center gap-1.5 p-1 rounded-2xl border max-w-xs mx-auto shadow-inner"
-                                style={{
-                                  backgroundColor: 'var(--athlon-surface)',
-                                  borderColor: 'var(--athlon-border)',
-                                }}
-                              >
+                              <div className="flex items-center justify-center gap-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(member.organizationMemberUuid, 'PRESENT')}
-                                  className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${isPresent
-                                    ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/25 scale-[1.02]'
-                                    : 'text-foreground/50 hover:text-emerald-400 hover:bg-emerald-500/10'
-                                    }`}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer border ${
+                                    isPresent
+                                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                                      : 'bg-card border-border/80 text-text-muted hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-600/40'
+                                  }`}
                                 >
-                                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                                  <Check className="w-3.5 h-3.5" />
                                   <span>Present</span>
                                 </button>
 
                                 <button
                                   type="button"
                                   onClick={() => handleStatusChange(member.organizationMemberUuid, 'ABSENT')}
-                                  className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer ${isAbsent
-                                    ? 'bg-rose-500 text-white shadow-md shadow-rose-500/25 scale-[1.02]'
-                                    : 'text-foreground/50 hover:text-rose-400 hover:bg-rose-500/10'
-                                    }`}
+                                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer border ${
+                                    isAbsent
+                                      ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
+                                      : 'bg-card border-border/80 text-text-muted hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-600/40'
+                                  }`}
                                 >
-                                  <X className="w-3.5 h-3.5 stroke-[2.5]" />
+                                  <X className="w-3.5 h-3.5" />
                                   <span>Absent</span>
                                 </button>
                               </div>
                             ) : (
                               <div className="flex justify-center">
                                 <span
-                                  className={`px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 ${isPresent
-                                    ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
-                                    : isAbsent
-                                      ? 'bg-rose-500/15 text-rose-400 border border-rose-500/25'
-                                      : 'bg-foreground/5 text-foreground/40 border border-foreground/10'
-                                    }`}
+                                  className={`px-2.5 py-1 rounded-md text-xs font-semibold inline-flex items-center gap-1 ${
+                                    isPresent
+                                      ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                                      : isAbsent
+                                      ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                                      : 'bg-surface text-text-muted'
+                                  }`}
                                 >
-                                  {isPresent ? (
-                                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                                  ) : isAbsent ? (
-                                    <X className="w-3.5 h-3.5 stroke-[2.5]" />
-                                  ) : null}
-                                  {member.status || 'UNMARKED'}
+                                  {member.status || 'Unmarked'}
                                 </span>
                               </div>
                             )}
                           </td>
 
-                          {/* Check-in Time */}
-                          <td className="px-6 py-4 text-right">
-                            <span className="text-xs font-mono font-bold text-foreground/50">
-                              {member.checkInTime ? String(member.checkInTime).slice(0, 5) : '-'}
+                          <td className="px-5 py-3.5 text-right">
+                            <span className="text-xs font-mono text-text-muted">
+                              {member.checkInTime ? String(member.checkInTime).slice(0, 5) : '—'}
                             </span>
                           </td>
                         </tr>

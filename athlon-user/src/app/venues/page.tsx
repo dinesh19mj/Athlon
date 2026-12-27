@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
@@ -10,6 +10,7 @@ import {
   Search,
   Filter,
   Sparkles,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Layers,
@@ -35,6 +36,7 @@ import {
   ChevronDown,
   LayoutGrid,
   List,
+  Columns3,
   GraduationCap,
   Loader2,
 } from 'lucide-react';
@@ -43,6 +45,7 @@ import { OrganizationService } from '@/lib/api/organization';
 import { VenueMarketplaceCard } from '@/components/marketplace/VenueMarketplaceCard';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
 import { AthlonLogo } from '@/components/common/AthlonLogo';
+import { ConsumerDesktopNavbar } from '@/components/navigation/ConsumerDesktopNavbar';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
 
@@ -81,6 +84,16 @@ export default function PublicVenuesDiscoveryPage() {
   const [sortBy, setSortBy] = useState<'recommended' | 'price_asc' | 'price_desc' | 'courts'>('recommended');
   const [quickFilter, setQuickFilter] = useState<'all' | 'instant' | 'ac' | 'floodlight'>('all');
   const [viewMode, setViewMode] = useState<'grid' | 'compact'>('grid');
+  const [desktopViewMode, setDesktopViewMode] = useState<'scroll' | 'grid'>('scroll');
+  const desktopScrollRef = useRef<HTMLDivElement>(null);
+
+  const scrollDesktopRail = (direction: 'left' | 'right') => {
+    if (!desktopScrollRef.current) return;
+    desktopScrollRef.current.scrollBy({
+      left: direction === 'left' ? -400 : 400,
+      behavior: 'smooth',
+    });
+  };
 
   useEffect(() => {
     async function loadVenues() {
@@ -584,59 +597,59 @@ export default function PublicVenuesDiscoveryPage() {
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
-          2. DESKTOP VIEW ONLY (>= md) - PREMIUM REDESIGNED VENUES DIRECTORY
+          2. DESKTOP VIEW ONLY (>= md) - REDESIGNED VENUES DIRECTORY
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block pb-16">
-        {/* Desktop Top Navbar (Full Width) */}
-        <header
-          className="sticky top-0 z-50 w-full border-b backdrop-blur-xl bg-background/85 transition-all duration-300"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="hidden md:block bg-background pb-16">
+        {/* Desktop Top Navbar (Logged-in Consumer Navbar or Public Marketing Navbar) */}
+        {isAuthenticated ? (
+          <ConsumerDesktopNavbar />
+        ) : (
+        <header className="sticky top-0 z-50 w-full border-b border-border/70 bg-background/85 backdrop-blur-xl transition-all">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 h-[76px] flex items-center justify-between gap-6">
             {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0">
-              <AthlonLogo height={44} />
+            <Link href="/" className="flex items-center shrink-0">
+              <AthlonLogo height={96} className="-my-2" />
             </Link>
 
-            {/* Center Navigation Links */}
-            <nav className="flex items-center gap-1 bg-surface/40 p-1.5 rounded-2xl border border-foreground/5 backdrop-blur-md">
+            {/* Center Navigation Capsule */}
+            <nav className="flex items-center gap-1 p-1 rounded-2xl bg-card/80 border border-border/80 shadow-xs">
               <Link
                 href="/"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Home className="w-4 h-4 text-primary" />
+                <Home className="w-3.5 h-3.5 text-primary" />
                 <span>Home</span>
               </Link>
 
               <Link
                 href="/venues"
-                className="px-4 py-2 rounded-xl text-sm font-black bg-primary text-black transition-all flex items-center gap-2 shadow-sm"
+                className="px-4 py-2 rounded-xl text-[13px] font-bold bg-primary text-primary-foreground transition-all flex items-center gap-2 shadow-xs"
               >
-                <Building2 className="w-4 h-4 text-black" />
+                <Building2 className="w-3.5 h-3.5" />
                 <span>Venues &amp; Turfs</span>
               </Link>
 
               <Link
                 href="/academies"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <GraduationCap className="w-4 h-4 text-emerald-400" />
+                <GraduationCap className="w-3.5 h-3.5 text-primary" />
                 <span>Academies</span>
               </Link>
 
               <Link
                 href="/tournaments"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Trophy className="w-4 h-4 text-amber-400" />
+                <Trophy className="w-3.5 h-3.5 text-primary" />
                 <span>Tournaments</span>
               </Link>
 
               <Link
                 href="/live-score"
-                className="px-4 py-2 rounded-xl text-sm font-bold text-foreground/80 hover:text-foreground hover:bg-foreground/5 transition-all flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-[13px] font-semibold text-foreground/75 hover:text-foreground hover:bg-surface transition-all flex items-center gap-2"
               >
-                <Tv className="w-4 h-4 text-blue-400" />
+                <Tv className="w-3.5 h-3.5 text-primary" />
                 <span>Live Arena</span>
               </Link>
             </nav>
@@ -645,88 +658,84 @@ export default function PublicVenuesDiscoveryPage() {
             <div className="flex items-center gap-2.5 shrink-0">
               <Link
                 href="/subscription"
-                className="flex items-center gap-1.5 bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl hover:bg-primary/15 transition-all shadow-xs whitespace-nowrap shrink-0"
+                className="h-10 px-4 rounded-xl bg-card border border-border/80 hover:border-primary/50 text-foreground text-[13px] font-bold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0"
               >
-                <Building2 className="w-4 h-4 shrink-0" />
+                <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
                 <span>List Venue</span>
               </Link>
 
-              {isAuthenticated ? (
-                <Link
-                  href="/home"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Go to App</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="flex items-center gap-1.5 bg-primary text-black text-xs sm:text-sm font-black px-4 py-2 rounded-xl hover:scale-105 active:scale-95 transition-all shadow-md whitespace-nowrap shrink-0"
-                  style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
-                >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </Link>
-              )}
+              <Link
+                href={isAuthenticated ? '/home' : '/login'}
+                className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-[13px] font-bold inline-flex items-center gap-1.5 hover:brightness-110 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+                style={{ boxShadow: '0 4px 16px var(--athlon-primary-glow)' }}
+              >
+                <span>{isAuthenticated ? 'Go to App' : 'Get Started'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </Link>
             </div>
           </div>
         </header>
+        )}
 
-        {/* Desktop Discovery Hero Banner */}
-        <section
-          className="relative w-full border-b overflow-hidden"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Background */}
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-0 right-1/4 w-[550px] h-[320px] bg-primary/10 rounded-full blur-[110px]" />
-            <div className="absolute bottom-0 left-1/4 w-[450px] h-[260px] bg-emerald-500/10 rounded-full blur-[90px]" />
+        {/* Desktop Compact Editorial Header + Search Console */}
+        <section className="relative w-full border-b border-border/70 bg-card/40 overflow-hidden">
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
             <div
-              className="absolute inset-0 opacity-[0.03]"
-              style={{
-                backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-                backgroundSize: '48px 48px',
-              }}
+              className="absolute -top-24 right-1/4 w-[480px] h-[300px] rounded-full blur-[110px] opacity-30"
+              style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
             />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-            <div className="space-y-3 max-w-3xl">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-primary/10 border border-primary/25 text-primary">
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                <span>Verified Sports Arenas &amp; Turfs</span>
+          <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 py-10 lg:py-12 space-y-6">
+            <div className="flex items-end justify-between gap-8">
+              <div className="space-y-2.5 max-w-2xl">
+                <div
+                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-bold"
+                  style={{
+                    backgroundColor: 'var(--athlon-primary-soft)',
+                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                    color: 'var(--athlon-primary)',
+                  }}
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <span>Verified Courts &amp; Floodlit Turfs</span>
+                </div>
+                <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight leading-tight">
+                  Book Courts, Turfs &amp; <span className="text-primary">Sports Arenas</span>
+                </h1>
+                <p className="text-sm lg:text-[15px] text-text-muted leading-relaxed">
+                  Check real-time hourly availability for badminton courts, football turfs, cricket nets, tennis, and pickleball arenas near you.
+                </p>
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-foreground tracking-tight uppercase leading-tight">
-                Discover &amp; Book <br />
-                <span className="bg-gradient-to-r from-primary via-emerald-400 to-amber-300 bg-clip-text text-transparent">
-                  Courts, Turfs &amp; Arenas
-                </span>
-              </h1>
-              <p className="text-base text-foreground/70 leading-relaxed max-w-2xl">
-                Real-time slot availability for badminton courts, synthetic football turfs, cricket practice nets, tennis arenas, and pickleball courts near you.
-              </p>
+
+              {/* Right Quick Trust Pills */}
+              <div className="hidden lg:flex items-center gap-2.5 shrink-0 pb-1">
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Zap className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">Instant Slots</div>
+                    <div className="text-[10.5px] text-text-muted">Live availability</div>
+                  </div>
+                </div>
+                <div className="px-3.5 py-2.5 rounded-xl bg-card border border-border/80 flex items-center gap-2 shadow-xs">
+                  <Clock className="w-4 h-4 text-primary shrink-0" />
+                  <div className="leading-tight">
+                    <div className="text-xs font-black text-foreground">Hourly Rates</div>
+                    <div className="text-[10.5px] text-text-muted">Transparent pricing</div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Desktop Unified Search Bar */}
-            <div
-              className="p-3 rounded-2xl border shadow-xl flex items-center gap-3 backdrop-blur-xl"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
+            {/* Unified Search Bar */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 shadow-sm flex items-center gap-2">
               {/* City Selector */}
-              <div className="relative min-w-[180px]">
+              <div className="relative min-w-[190px]">
                 <MapPin className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <select
                   value={cityFilter}
                   onChange={(e) => setCityFilter(e.target.value)}
-                  className="w-full appearance-none pl-10 pr-8 py-3 rounded-xl text-sm font-bold bg-card border border-border/80 text-foreground outline-none focus:border-primary transition-all cursor-pointer"
+                  className="w-full h-11 appearance-none pl-10 pr-8 rounded-xl text-[13px] font-bold bg-surface border border-border/70 text-foreground outline-none focus:border-primary/60 transition-colors cursor-pointer"
                 >
                   {POPULAR_CITIES.map((c) => (
                     <option key={c} value={c} className="bg-card text-foreground">
@@ -734,132 +743,109 @@ export default function PublicVenuesDiscoveryPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-foreground/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
-
-              <div className="w-[1px] h-8 bg-border/80" />
-
-              {/* Sport Category Select */}
-              <div className="relative min-w-[170px]">
-                <select
-                  value={selectedSport}
-                  onChange={(e) => setSelectedSport(e.target.value)}
-                  className="w-full appearance-none px-4 py-3 rounded-xl text-sm font-bold bg-card border border-border/80 text-foreground outline-none focus:border-primary transition-all cursor-pointer"
-                >
-                  {SPORTS_CATEGORIES.map((cat) => (
-                    <option key={cat.id} value={cat.id} className="bg-card text-foreground">
-                      {cat.icon} {cat.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-foreground/40 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
-              <div className="w-[1px] h-8 bg-border/80" />
 
               {/* Search Keyword Input */}
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-foreground/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Search arena name, locality, turf type..."
+                  placeholder="Search venue name, locality, or surface type..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-card border border-border/80 rounded-xl pl-10 pr-8 py-3 text-sm text-foreground focus:outline-none focus:border-primary font-medium transition-all"
+                  className="w-full h-11 bg-surface border border-border/70 rounded-xl pl-10 pr-9 text-[13px] text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary/60 font-medium transition-colors"
                 />
                 {searchTerm && (
                   <button
                     type="button"
                     onClick={() => setSearchTerm('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-foreground/10 text-foreground/60 flex items-center justify-center hover:bg-foreground/20 text-xs"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-card border border-border/80 text-text-muted hover:text-foreground flex items-center justify-center cursor-pointer"
+                    aria-label="Clear search"
                   >
                     <X className="w-3 h-3" />
                   </button>
                 )}
               </div>
 
-              {/* Instant Slot Quick Toggle */}
+              {/* Instant Slot Toggle */}
               <button
                 type="button"
                 onClick={() => setQuickFilter(quickFilter === 'instant' ? 'all' : 'instant')}
-                className={`px-4 py-3 rounded-xl text-sm font-black flex items-center gap-2 border transition-all cursor-pointer ${
+                className={`h-11 px-4 rounded-xl text-[13px] font-bold flex items-center gap-2 border transition-all cursor-pointer shrink-0 ${
                   quickFilter === 'instant'
-                    ? 'bg-primary text-black border-primary shadow-sm'
-                    : 'bg-card border-border/80 text-foreground/75 hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-surface border-border/70 text-foreground/80 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
-                <Zap className="w-4 h-4 text-amber-500" />
+                <Zap className={`w-4 h-4 ${quickFilter === 'instant' ? '' : 'text-primary'}`} />
                 <span>Instant Slot</span>
               </button>
             </div>
           </div>
         </section>
 
-        {/* Desktop Filter Ribbon & Sorting */}
-        <div
-          className="border-b"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
-            {/* Left: Sports pills */}
-            <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar">
+        {/* Sticky Filter & Sort Ribbon */}
+        <div className="border-b border-border/70 bg-background/90 backdrop-blur-xl sticky top-[76px] z-40">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
+            {/* Left: Sports & Quick Amenity Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
               {SPORTS_CATEGORIES.map((cat) => {
                 const isSelected = selectedSport === cat.id;
                 return (
                   <button
                     key={cat.id}
+                    type="button"
                     onClick={() => setSelectedSport(cat.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border flex items-center gap-1.5 ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border ${
                       isSelected
-                        ? 'bg-primary text-black border-primary shadow-xs font-black'
-                        : 'bg-card border-border/70 text-foreground/70 hover:bg-card/80 hover:text-foreground'
+                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                        : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                     }`}
                   >
-                    <span>{cat.icon}</span>
-                    <span>{cat.label}</span>
+                    {cat.label}
                   </button>
                 );
               })}
 
               <div className="w-[1px] h-5 bg-border/80 shrink-0 mx-1" />
 
-              {/* Amenity Quick Filters */}
               <button
+                type="button"
                 onClick={() => setQuickFilter(quickFilter === 'ac' ? 'all' : 'ac')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border ${
                   quickFilter === 'ac'
-                    ? 'bg-primary text-black border-primary shadow-xs font-black'
-                    : 'bg-card border-border/70 text-foreground/70 hover:bg-card/80 hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
-                <span>❄️ AC Courts</span>
+                AC Courts
               </button>
 
               <button
+                type="button"
                 onClick={() => setQuickFilter(quickFilter === 'floodlight' ? 'all' : 'floodlight')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer shrink-0 border ${
                   quickFilter === 'floodlight'
-                    ? 'bg-primary text-black border-primary shadow-xs font-black'
-                    : 'bg-card border-border/70 text-foreground/70 hover:bg-card/80 hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-card border-border/80 text-foreground/75 hover:border-primary/40 hover:text-foreground'
                 }`}
               >
-                <span>💡 Floodlights</span>
+                Floodlights
               </button>
             </div>
 
-            {/* Right: Results Count, Sort Dropdown & View Mode Switcher */}
-            <div className="flex items-center gap-3 shrink-0">
-              <span className="text-xs font-black text-foreground">
+            {/* Right: Count, Sort & Grid/List Switcher */}
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="text-xs font-bold text-text-muted tabular-nums">
                 {loading
-                  ? 'Loading venues...'
+                  ? 'Loading...'
                   : `${filteredVenues.length} ${filteredVenues.length === 1 ? 'Venue' : 'Venues'}`}
               </span>
 
               {isFiltered && (
                 <button
+                  type="button"
                   onClick={resetFilters}
                   className="text-xs font-bold text-primary hover:underline cursor-pointer"
                 >
@@ -870,38 +856,38 @@ export default function PublicVenuesDiscoveryPage() {
               <select
                 value={sortBy}
                 onChange={(e: any) => setSortBy(e.target.value)}
-                className="text-xs font-bold bg-card border border-border/80 rounded-xl px-3 py-1.5 text-foreground outline-none cursor-pointer shadow-xs"
+                className="h-8 text-xs font-bold bg-card border border-border/80 rounded-xl px-3 text-foreground outline-none focus:border-primary/60 cursor-pointer"
               >
-                <option value="recommended">⚡ Best Match</option>
-                <option value="price_asc">💰 Price: Low to High</option>
-                <option value="price_desc">💎 Price: High to Low</option>
-                <option value="courts">🏟️ Most Courts</option>
+                <option value="recommended">Best Match</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="courts">Most Courts</option>
               </select>
 
-              <div className="flex items-center p-1 rounded-xl bg-card border border-border/80 shadow-xs">
+              <div className="flex items-center p-0.5 rounded-xl bg-card border border-border/80">
                 <button
                   type="button"
-                  onClick={() => setViewMode('grid')}
-                  title="Grid View"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                    viewMode === 'grid'
-                      ? 'bg-primary text-black font-black shadow-xs'
-                      : 'text-foreground/50 hover:text-foreground'
+                  onClick={() => setDesktopViewMode('scroll')}
+                  title="Scrolling Cards"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'scroll'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
                   }`}
                 >
-                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <Columns3 className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => setViewMode('compact')}
-                  title="List View"
-                  className={`p-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                    viewMode === 'compact'
-                      ? 'bg-primary text-black font-black shadow-xs'
-                      : 'text-foreground/50 hover:text-foreground'
+                  onClick={() => setDesktopViewMode('grid')}
+                  title="Grid View"
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    desktopViewMode === 'grid'
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
                   }`}
                 >
-                  <List className="w-3.5 h-3.5" />
+                  <LayoutGrid className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -911,75 +897,104 @@ export default function PublicVenuesDiscoveryPage() {
         {/* Desktop Content Directory Grid */}
         <main className="max-w-7xl mx-auto px-6 lg:px-8 py-8 space-y-6">
           {loading ? (
-            <div className="py-24 flex flex-col items-center justify-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary">
-                <Loader2 className="w-6 h-6 animate-spin" />
-              </div>
-              <p className="text-sm font-bold text-foreground/50">Discovering courts &amp; turfs...</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div key={n} className="h-[320px] rounded-2xl bg-card border border-border/70 animate-pulse" />
+              ))}
             </div>
           ) : venues.length === 0 ? (
-            <div
-              className="py-20 text-center space-y-4 border rounded-3xl p-10 max-w-xl mx-auto shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="w-16 h-16 rounded-3xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary mx-auto">
-                <Building2 className="w-8 h-8" />
+            <div className="py-16 text-center space-y-3 border border-dashed border-border rounded-3xl bg-card p-10 max-w-xl mx-auto shadow-xs">
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto border"
+                style={{
+                  backgroundColor: 'var(--athlon-primary-soft)',
+                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 24%, transparent)',
+                  color: 'var(--athlon-primary)',
+                }}
+              >
+                <Building2 className="w-7 h-7" />
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <h3 className="text-lg font-black text-foreground">No Venues Registered Yet</h3>
-                <p className="text-sm text-foreground/60 leading-relaxed max-w-md mx-auto">
-                  There are currently no sports arenas or turf complexes registered in the directory. Verified courts will appear here once onboarded.
+                <p className="text-sm text-text-muted leading-relaxed max-w-md mx-auto">
+                  Verified courts and turf complexes will appear here as soon as they are onboarded.
                 </p>
               </div>
               <div className="pt-2">
                 <Link
                   href={isAuthenticated ? '/home' : '/'}
-                  className="px-6 py-3 rounded-2xl bg-primary text-black text-sm font-black uppercase tracking-wider shadow-sm hover:brightness-110 inline-flex items-center gap-2 active:scale-95 transition-all"
+                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-xs font-black inline-flex items-center gap-2 hover:brightness-110 transition-all"
                 >
                   <span>Back to Home</span>
                 </Link>
               </div>
             </div>
           ) : filteredVenues.length === 0 ? (
-            <div
-              className="py-20 text-center space-y-4 border rounded-3xl p-10 max-w-xl mx-auto shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="w-16 h-16 rounded-3xl bg-foreground/5 border border-border/80 flex items-center justify-center text-foreground/40 mx-auto">
-                <Search className="w-8 h-8" />
+            <div className="py-16 text-center space-y-3 border border-dashed border-border rounded-3xl bg-card p-10 max-w-xl mx-auto shadow-xs">
+              <div className="w-14 h-14 rounded-2xl bg-surface border border-border/80 flex items-center justify-center text-text-muted mx-auto">
+                <Search className="w-6 h-6" />
               </div>
-              <div className="space-y-1.5">
-                <h3 className="text-lg font-bold text-foreground">No Venues Found</h3>
-                <p className="text-sm text-foreground/50 leading-relaxed max-w-md mx-auto">
-                  No arenas match your filters in {cityFilter}. Try resetting filters or choosing &quot;All Cities&quot;.
+              <div className="space-y-1">
+                <h3 className="text-lg font-black text-foreground">No Matching Venues</h3>
+                <p className="text-sm text-text-muted leading-relaxed max-w-md mx-auto">
+                  No arenas match your current filters in {cityFilter}. Try resetting filters or switching to &quot;All Cities&quot;.
                 </p>
               </div>
-              <button
-                onClick={resetFilters}
-                className="px-6 py-3 rounded-2xl bg-primary text-black text-sm font-black uppercase tracking-wider shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
-              >
-                Reset All Filters
-              </button>
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="h-10 px-5 rounded-xl bg-primary text-primary-foreground text-xs font-black hover:brightness-110 transition-all cursor-pointer"
+                >
+                  Reset All Filters
+                </button>
+              </div>
             </div>
-          ) : viewMode === 'compact' ? (
-            <div className="space-y-3 max-w-4xl mx-auto">
-              {filteredVenues.map((venue: any) => (
-                <div key={venue.venueUuid || venue.venueId || venue.id}>
-                  <VenueMarketplaceCard venue={venue} variant="compact" />
+          ) : desktopViewMode === 'scroll' ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-muted">
+                  Browse Venues
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => scrollDesktopRail('left')}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll venues left"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollDesktopRail('right')}
+                    className="w-8 h-8 rounded-xl border border-border/80 bg-card hover:border-primary/50 hover:text-primary flex items-center justify-center text-text-muted transition-all active:scale-95 cursor-pointer"
+                    aria-label="Scroll venues right"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
                 </div>
-              ))}
+              </div>
+
+              <div
+                ref={desktopScrollRef}
+                className="flex items-stretch gap-5 overflow-x-auto pb-3 snap-x scroll-px-6 hide-scrollbar"
+              >
+                {filteredVenues.map((venue: any) => (
+                  <div
+                    key={venue.venueUuid || venue.venueId || venue.id}
+                    className="snap-start shrink-0 w-[350px] lg:w-[370px] flex"
+                  >
+                    <VenueMarketplaceCard venue={venue} variant="card" className="w-full h-full shadow-xs hover:shadow-md transition-all" />
+                  </div>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredVenues.map((venue: any) => (
                 <div key={venue.venueUuid || venue.venueId || venue.id} className="h-full">
-                  <VenueMarketplaceCard venue={venue} variant="card" className="h-full shadow-sm hover:shadow-lg transition-all" />
+                  <VenueMarketplaceCard venue={venue} variant="card" className="h-full shadow-xs hover:shadow-md transition-all" />
                 </div>
               ))}
             </div>

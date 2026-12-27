@@ -203,61 +203,25 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
   const isOnlineActive = config && (config.onlineOnboardingStatus === 'ACTIVE' || config.onlineOnboardingStatus === 'UNDER_REVIEW');
 
   return (
-    <div className="space-y-4 sm:space-y-6 max-w-5xl pb-20 sm:pb-8 animate-in fade-in duration-300">
-      {/* ── 1. Top Hero Card (Fintech Command Center) ── */}
-      <div
-        className="relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-6 border shadow-md transition-all"
-        style={{
-          backgroundColor: 'var(--athlon-card)',
-          borderColor: 'var(--athlon-border)',
-          boxShadow: '0 12px 32px -8px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), inset 0 1px 1px 0 rgba(255, 255, 255, 0.08)',
-        }}
-      >
-        {/* Subtle Ambient Glow Halos */}
-        <div
-          className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-20 transition-all"
-          style={{ backgroundColor: 'var(--athlon-primary)' }}
-        />
-        <div
-          className="absolute -bottom-16 -left-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-10 transition-all"
-          style={{ backgroundColor: 'var(--athlon-primary)' }}
-        />
-
-        {/* Top Header Row */}
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
-          <div className="flex items-center sm:items-start gap-3 sm:gap-4">
-            <div
-              className="w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl border flex items-center justify-center shrink-0 shadow-sm"
-              style={{
-                backgroundColor: 'var(--athlon-primary-soft)',
-                borderColor: 'var(--athlon-primary)',
-                color: 'var(--athlon-primary)',
-              }}
-            >
-              <CreditCard className="w-5 h-5 sm:w-6 sm:h-6" />
+    <div className="space-y-4 sm:space-y-5 w-full pb-20 sm:pb-6 animate-in fade-in duration-300">
+      {/* ── 1. Top Header Card ── */}
+      <div className="rounded-2xl p-4 sm:p-5 bg-card border border-border/80 shadow-xs transition-all">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="flex items-center sm:items-start gap-3 sm:gap-3.5">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
+              <CreditCard className="w-5 h-5" />
             </div>
 
-            <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-wider border shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                    color: 'var(--athlon-primary)',
-                  }}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <div className="space-y-0.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base sm:text-lg font-bold text-foreground tracking-tight">
                   Payments &amp; Settlements
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-foreground/5 border border-foreground/10 text-foreground/75 text-[9px] sm:text-[10px] font-black uppercase tracking-wide">
+                </h2>
+                <span className="px-2 py-0.5 rounded-md bg-surface border border-border/80 text-text-muted text-[10px] font-semibold uppercase tracking-wide">
                   {paymentMode === 'BOTH' ? 'Hybrid Mode' : paymentMode === 'OFFLINE_ONLY' ? 'Spot / UPI Only' : 'Online Gateway'}
                 </span>
               </div>
-              <h2 className="text-base sm:text-xl md:text-2xl font-black text-foreground tracking-tight">
-                Universal Payment Gateway
-              </h2>
-              <p className="text-[11px] sm:text-xs text-foreground/60 font-medium leading-relaxed max-w-xl">
+              <p className="text-xs text-text-muted leading-relaxed max-w-xl">
                 Accept online registrations via Razorpay, collect spot cash at venue desk, or share direct UPI &amp; bank details.
               </p>
             </div>
@@ -269,11 +233,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
               onClick={fetchConfig}
               disabled={loading}
               title="Refresh credentials from server"
-              className="p-2 sm:px-3 sm:py-2 rounded-xl border text-foreground/75 hover:text-foreground text-[11px] sm:text-xs font-bold transition-all active:scale-95 flex items-center gap-1.5 shadow-xs hover:bg-foreground/5"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
+              className="p-2 sm:px-3 sm:py-2 rounded-xl bg-surface border border-border/80 text-foreground/75 hover:text-foreground text-xs font-semibold transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span className="hidden sm:inline">Sync</span>
@@ -281,32 +241,12 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
             <button
               onClick={handleSaveConfig}
               disabled={saving}
-              className="px-4 py-2 sm:px-5 sm:py-2.5 rounded-xl font-black text-[11px] sm:text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-primary/25 flex items-center gap-2 disabled:opacity-50 hover:brightness-110"
-              style={{
-                backgroundColor: 'var(--athlon-primary)',
-                color: '#000000',
-              }}
+              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs active:scale-95 transition-all shadow-xs flex items-center gap-2 disabled:opacity-50 hover:opacity-90 cursor-pointer"
             >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5 stroke-[2.5]" />}
-              <span>Save</span>
+              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+              <span>Save Changes</span>
             </button>
           </div>
-        </div>
-
-        {/* Feature Pills Strip */}
-        <div
-          className="relative z-10 mt-3 sm:mt-4 pt-3 border-t flex flex-wrap items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foreground/[0.03] border border-foreground/10 text-foreground/75">
-            <Zap className="w-3 h-3 text-amber-500" /> Instant Online Checkout
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foreground/[0.03] border border-foreground/10 text-foreground/75">
-            <Smartphone className="w-3 h-3 text-primary" /> Direct UPI &amp; QR
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-foreground/[0.03] border border-foreground/10 text-foreground/75">
-            <Banknote className="w-3 h-3 text-emerald-500" /> 0% Platform Commission
-          </span>
         </div>
       </div>
 
@@ -326,13 +266,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
       )}
 
       {/* ── STEP 1: Payment Acceptance Mode ── */}
-      <div
-        className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border space-y-3.5 sm:space-y-4 shadow-sm transition-all"
-        style={{
-          backgroundColor: 'var(--athlon-card)',
-          borderColor: 'var(--athlon-border)',
-        }}
-      >
+      <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 space-y-3.5 sm:space-y-4 shadow-xs transition-all">
         <div className="flex items-center justify-between">
           <div>
             <span
@@ -544,13 +478,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
 
       {/* ── STEP 2: Direct Offline & Spot Settlement Setup ── */}
       {(paymentMode === 'OFFLINE_ONLY' || paymentMode === 'BOTH') && (
-        <div
-          className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border space-y-4 sm:space-y-5 shadow-sm transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 space-y-4 sm:space-y-5 shadow-xs transition-all">
           <div
             className="flex items-center justify-between border-b pb-3"
             style={{ borderColor: 'var(--athlon-border)' }}
@@ -605,10 +533,12 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">💵</span>
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <Banknote className="w-4 h-4" />
+                  </div>
                   <div>
                     <span className="text-xs font-bold block">Cash at Venue</span>
-                    <span className="text-[10px] text-foreground/50 font-medium">Pay at reception desk</span>
+                    <span className="text-[10px] text-text-muted font-medium">Pay at reception desk</span>
                   </div>
                 </div>
                 <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
@@ -633,10 +563,12 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
                 }}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">📱</span>
+                  <div className="w-8 h-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                    <QrCode className="w-4 h-4" />
+                  </div>
                   <div>
                     <span className="text-xs font-bold block">Direct UPI / QR</span>
-                    <span className="text-[10px] text-foreground/50 font-medium">Scan &amp; pay directly</span>
+                    <span className="text-[10px] text-text-muted font-medium">Scan &amp; pay directly</span>
                   </div>
                 </div>
                 <div
@@ -660,10 +592,12 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="text-base">🏛️</span>
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <Landmark className="w-4 h-4" />
+                  </div>
                   <div>
                     <span className="text-xs font-bold block">Bank Transfer</span>
-                    <span className="text-[10px] text-foreground/50 font-medium">IMPS / NEFT transfer</span>
+                    <span className="text-[10px] text-text-muted font-medium">IMPS / NEFT transfer</span>
                   </div>
                 </div>
                 <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
@@ -903,13 +837,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
 
       {/* ── STEP 3: Razorpay Route Online Gateway Integration ── */}
       {(paymentMode === 'ONLINE_ONLY' || paymentMode === 'BOTH') && (
-        <div
-          className="p-4 sm:p-6 rounded-2xl sm:rounded-3xl border space-y-4 shadow-sm transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
+        <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border/80 space-y-4 shadow-xs transition-all">
           <div
             className="flex items-center justify-between border-b pb-3"
             style={{ borderColor: 'var(--athlon-border)' }}
@@ -966,11 +894,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
                 type="button"
                 onClick={handleEnableOnlinePayments}
                 disabled={enabling}
-                className="px-5 py-2.5 rounded-xl font-black text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-primary/20 inline-flex items-center gap-2 disabled:opacity-50 hover:brightness-110 cursor-pointer"
-                style={{
-                  backgroundColor: 'var(--athlon-primary)',
-                  color: '#000000',
-                }}
+                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs active:scale-95 transition-all shadow-xs inline-flex items-center gap-2 disabled:opacity-50 hover:opacity-90 cursor-pointer"
               >
                 {enabling ? (
                   <>

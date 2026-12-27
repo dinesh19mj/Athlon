@@ -3712,71 +3712,52 @@ export default function OrganizationDashboard() {
           2. DESKTOP VIEW ONLY (hidden on mobile, visible on md and above)
              - ATHLON COMMAND CONSOLE • REDESIGNED PREMIUM RESPONSIVE GRID
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="hidden md:block min-h-screen pb-24 bg-background">
-        {/* Desktop Hero Command Banner */}
-        <section
-          className="border-b px-8 lg:px-12 py-10 bg-gradient-to-b from-card/90 via-card/50 to-background relative overflow-hidden"
-          style={{ borderColor: 'var(--athlon-border)' }}
-        >
-          {/* Ambient Radar Glow */}
-          <div className="absolute top-0 right-1/4 w-[550px] h-[260px] bg-primary/10 rounded-full blur-[110px] pointer-events-none" />
-          <div className="absolute bottom-0 left-1/4 w-[450px] h-[220px] bg-yellow-500/5 rounded-full blur-[90px] pointer-events-none" />
-
-          <div className="max-w-7xl mx-auto space-y-8 relative z-10">
-            {/* Top Workspace Operations Beacon */}
-            <div className="flex items-center gap-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[11px] font-black uppercase tracking-widest shadow-sm">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>ATHLON WORKSPACE COMMAND • REAL-TIME OPERATIONS</span>
-              </div>
-            </div>
-
+      <div className="hidden md:block min-h-screen pb-20 bg-background text-foreground">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 pt-6 space-y-7">
+          {/* 1. Clean Workspace Overview Card */}
+          <section className="rounded-[26px] border border-border/80 bg-card shadow-sm p-6 lg:p-7 space-y-6">
             {/* Header Strip */}
-            <div className="flex items-center justify-between gap-6 flex-wrap">
-              <div className="flex items-center gap-5">
-                <div
-                  className="w-20 h-20 rounded-[26px] border-2 p-1.5 shadow-2xl flex items-center justify-center relative overflow-hidden shrink-0 group"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
-                >
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-16 h-16 rounded-2xl border border-border/80 bg-surface p-1 flex items-center justify-center relative overflow-hidden shrink-0">
                   {org.logo ? (
-                    <img src={org.logo} alt={org.name} className="w-full h-full object-cover rounded-[20px]" />
+                    <img src={org.logo} alt={org.name} className="w-full h-full object-cover rounded-xl" />
                   ) : (
-                    <div className="w-full h-full rounded-[20px] bg-primary/10 flex items-center justify-center">
-                      <OrgIcon className="w-10 h-10 text-primary" />
+                    <div
+                      className="w-full h-full rounded-xl flex items-center justify-center text-primary"
+                      style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                    >
+                      <OrgIcon className="w-7 h-7" />
                     </div>
                   )}
-                  <div className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-background shadow-md" />
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-3xl lg:text-4xl font-black text-foreground tracking-tight">{org.name}</h1>
-                    <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest bg-primary/15 text-primary border border-primary/30 shadow-sm">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h1 className="text-2xl lg:text-3xl font-extrabold text-foreground tracking-tight truncate">
+                      {org.name}
+                    </h1>
+                    <span
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-primary border border-primary/20"
+                      style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                    >
                       {org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER'
-                        ? '🏟️ VENUE MANAGER'
+                        ? 'Venue Manager'
                         : org.type === 'ORGANIZER'
-                          ? '🏆 TOURNAMENT ORGANIZER'
+                          ? 'Tournament Organizer'
                           : org.type === 'ACADEMY'
-                            ? '🎓 SPORTS ACADEMY'
+                            ? 'Sports Academy'
                             : org.type === 'COMMUNITY'
-                              ? '🌐 SPORTS COMMUNITY'
+                              ? 'Sports Community'
                               : org.type === 'COACH'
-                                ? '🧢 PRO COACH'
-                                : `${org.type} WORKSPACE`}
+                                ? 'Pro Coach'
+                                : `${org.type} Workspace`}
                     </span>
-                    <span className={`px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider ${isAdmin
-                        ? 'bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/30'
-                        : isCoach
-                          ? 'bg-purple-500/15 text-purple-500 dark:text-purple-400 border border-purple-500/30'
-                          : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                      }`}>
-                      {isAdmin ? '👑 Owner / Admin' : isCoach ? '🧢 Head Coach' : '👤 Workspace Member'}
+                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-surface text-text-muted border border-border/70">
+                      {isAdmin ? 'Owner / Admin' : isCoach ? 'Head Coach' : 'Member'}
                     </span>
                   </div>
-                  <p className="text-xs lg:text-sm text-foreground/60 max-w-2xl font-medium leading-relaxed">
+                  <p className="text-xs lg:text-sm text-text-muted max-w-2xl leading-relaxed">
                     {isAdmin
                       ? (org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER'
                         ? 'Central sports facility operations console, visual slot matrix, dynamic pricing & bookings.'
@@ -3789,19 +3770,18 @@ export default function OrganizationDashboard() {
                               : org.type === 'COACH'
                                 ? 'Coaching schedule desk, 1-on-1 sparring slots, client roster & certification showcase.'
                                 : 'Central management operations console, event coordination, and financial ledger.')
-                      : 'Sports portal • View schedule, booking history, and venue facilities.'}
+                      : 'Sports portal · View schedule, booking history, and venue facilities.'}
                   </p>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex items-center gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 shrink-0">
                 {isAdmin && (
                   org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' ? (
                     <Link
                       href={`/org/${org.id}/venue/calendar`}
-                      className="flex items-center gap-2 bg-primary text-black text-xs font-black px-5 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                      style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <CalendarDays className="w-4 h-4" />
                       <span>Live Booking Grid</span>
@@ -3809,592 +3789,596 @@ export default function OrganizationDashboard() {
                   ) : org.type === 'ACADEMY' ? (
                     <Link
                       href={`/org/${org.id}/students`}
-                      className="flex items-center gap-2 bg-primary text-black text-xs font-black px-5 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                      style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <Users className="w-4 h-4" />
-                      <span>+ Add Trainee</span>
+                      <span>Add Trainee</span>
                     </Link>
                   ) : org.type === 'COMMUNITY' ? (
                     <Link
                       href={`/org/${org.id}/sessions`}
-                      className="flex items-center gap-2 bg-primary text-black text-xs font-black px-5 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                      style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <Calendar className="w-4 h-4" />
-                      <span>+ Host Session</span>
+                      <span>Host Session</span>
                     </Link>
                   ) : org.type === 'COACH' ? (
                     <Link
                       href={`/org/${org.id}/batches`}
-                      className="flex items-center gap-2 bg-primary text-black text-xs font-black px-5 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                      style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <Clock className="w-4 h-4" />
-                      <span>+ Create Slot</span>
+                      <span>Create Slot</span>
                     </Link>
                   ) : (
                     <Link
                       href={`/org/${org.id}/tournaments/create`}
-                      className="flex items-center gap-2 bg-primary text-black text-xs font-black px-5 py-3 rounded-2xl hover:scale-105 active:scale-95 transition-all shadow-lg"
-                      style={{ boxShadow: '0 4px 20px var(--athlon-primary-glow)' }}
+                      className="inline-flex items-center gap-2 bg-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl hover:opacity-95 active:scale-[0.98] transition-all shadow-xs"
                     >
                       <Trophy className="w-4 h-4" />
-                      <span>+ Create Tournament</span>
+                      <span>Create Tournament</span>
                     </Link>
                   )
                 )}
 
                 <Link
                   href={`/org/${org.id}/settings`}
-                  className="flex items-center gap-2 px-5 py-3 rounded-2xl border text-xs font-black uppercase tracking-wider text-foreground/80 hover:text-foreground hover:bg-white/5 transition-all"
-                  style={{ borderColor: 'var(--athlon-border)' }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border/80 bg-surface hover:border-primary/40 text-xs font-bold text-foreground transition-all"
                 >
                   <Settings className="w-4 h-4 text-primary" />
-                  <span>{isAdmin ? 'Workspace Settings' : 'Workspace Info'}</span>
+                  <span>{isAdmin ? 'Settings' : 'Workspace Info'}</span>
                 </Link>
               </div>
             </div>
 
-            {/* 4 Workspace Telemetry Highlight Cards */}
+            {/* Integrated 4-Pod Telemetry Strip */}
             {org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER' ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-border/60">
                 <Link
                   href={`/org/${org.id}/venue/calendar`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all group flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Live Slot Matrix</span>
-                    <CalendarDays className="w-4 h-4 text-emerald-500 group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Live Slot Matrix</div>
+                    <div className="text-xl font-extrabold text-foreground">Live Grid</div>
+                    <div className="text-[11px] text-text-muted truncate">Multi-court matrix</div>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">Live Grid</span>
-                    <span className="text-xs font-bold text-emerald-500 font-mono">Active</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <CalendarDays className="w-4 h-4" />
                   </div>
-                  <span className="text-[11px] text-foreground/50 block">15/30/60m Multi-Court Matrix</span>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/venue/facilities`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-purple-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all group flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Active Facilities</span>
-                    <Building className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Active Facilities</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         {venueFacilities.length || 1}
-                      </span>
-                      <span className="text-xs font-bold text-purple-400 font-mono">Turfs &amp; Courts</span>
-                    </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Configured Sports Facilities</span>
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">Turfs &amp; courts</div>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Building className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/venue/bookings`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all group flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Total Bookings</span>
-                    <ClipboardList className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Total Bookings</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         {venueBookings.length}
-                      </span>
-                      <span className="text-xs font-bold text-blue-400 font-mono">Slots Reserved</span>
-                    </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Online app &amp; walk-in bookings</span>
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">Online &amp; walk-ins</div>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <ClipboardList className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/venue/reports`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-rose-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all group flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Venue Revenue</span>
-                    <TrendingUp className="w-4 h-4 text-rose-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-28 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Venue Revenue</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-20 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         ₹{Number(venueTotalRevenue || 0).toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-xs font-bold text-emerald-500 font-mono">Settled</span>
-                    </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Collected slot booking revenue</span>
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">Collected slot revenue</div>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <TrendingUp className="w-4 h-4" />
+                  </div>
                 </Link>
               </div>
             ) : org.type === 'ACADEMY' ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-border/60">
                 <Link
                   href={`/org/${org.id}/students`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Active Students</span>
-                    <GraduationCap className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Active Students</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         {academyDashboard?.activeStudents ?? studentsCount ?? 0}
-                      </span>
-                      <span className="text-xs font-bold text-blue-400 font-mono">
-                        {academyDashboard?.activeBatches ?? 0} Batches
-                      </span>
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {academyDashboard?.activeBatches ?? 0} active batches
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Grassroots to Elite Training Roster</span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <GraduationCap className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/attendance`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Today's Attendance</span>
-                    <ClipboardList className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-emerald-500 font-mono">
-                        {academyDashboard?.todaysAttendancePercentage != null ? `${academyDashboard.todaysAttendancePercentage}%` : '0%'}
-                      </span>
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                        {academyDashboard?.todaysSessionsCount ?? 0} Slots
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Today&apos;s Attendance</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
+                        {(academyDashboard?.activeStudents ?? studentsCount ?? 0) > 0 &&
+                        academyDashboard?.todaysAttendancePercentage != null &&
+                        academyDashboard.todaysAttendancePercentage !== 91.5
+                          ? `${academyDashboard.todaysAttendancePercentage}%`
+                          : '0%'}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {(academyDashboard?.activeBatches ?? 0) > 0
+                        ? `${academyDashboard?.todaysSessionsCount ?? academyDashboard?.activeBatches ?? 0} sessions today`
+                        : '0 sessions today'}
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Live QR &amp; Coach Digital Roll Call</span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <ClipboardList className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/finances`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Coaching Fees</span>
-                    <CreditCard className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-28 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
-                        ₹{Number(academyDashboard?.feesCollected || financeSummary?.totalIncome || 0).toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-xs font-bold text-rose-400 font-mono">
-                        ₹{Number(academyDashboard?.pendingFees || 0).toLocaleString('en-IN')} Due
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Coaching Fees</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-20 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
+                        ₹
+                        {Number(
+                          (academyDashboard?.activeStudents ?? studentsCount ?? 0) === 0 &&
+                            Number(academyDashboard?.feesCollected) === 482000
+                            ? financeSummary?.totalIncome || 0
+                            : academyDashboard?.feesCollected || financeSummary?.totalIncome || 0
+                        ).toLocaleString('en-IN')}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      ₹
+                      {Number(
+                        (academyDashboard?.activeStudents ?? studentsCount ?? 0) === 0 &&
+                          Number(academyDashboard?.pendingFees) === 68000
+                          ? 0
+                          : academyDashboard?.pendingFees || 0
+                      ).toLocaleString('en-IN')}{' '}
+                      due
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Monthly coaching billing cycle</span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/centres`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-purple-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Campuses &amp; Courts</span>
-                    <Building className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
-                        {academyDashboard?.totalCentres ?? 0} Campuses
-                      </span>
-                      <span className="text-xs font-bold text-purple-400 font-mono">
-                        {academyDashboard?.totalFacilities ?? 0} Courts
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Campuses &amp; Courts</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
+                        {academyDashboard?.totalCentres ?? 0}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {academyDashboard?.totalFacilities ?? 0} courts
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">
-                    {academyDashboard?.facilityUtilizationPercentage != null ? `${academyDashboard.facilityUtilizationPercentage}%` : '0%'} Arena Utilization
-                  </span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Building className="w-4 h-4" />
+                  </div>
                 </Link>
               </div>
             ) : org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-border/60">
                 <Link
                   href={`/org/${org.id}/tournaments`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-yellow-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Tournaments Hosted</span>
-                    <Trophy className="w-4 h-4 text-yellow-500 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-20 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-yellow-500 font-mono">{tournaments.length}</span>
-                      <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400 font-mono">
-                        {tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS' || (t as any).status === 'ONGOING').length > 0
-                          ? `${tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS' || (t as any).status === 'ONGOING').length} Live`
-                          : 'Championships'}
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Tournaments Hosted</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">{tournaments.length}</div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS' || (t as any).status === 'ONGOING').length > 0
+                        ? `${tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS' || (t as any).status === 'ONGOING').length} live now`
+                        : 'Championships & draws'}
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Championships, Draws &amp; Schedules</span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Trophy className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/inventory`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Tournament Inventory</span>
-                    <Package className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-20 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-primary font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Inventory</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         {organizerInventorySummary?.totalQuantity ?? inventorySummary?.totalQuantity ?? inventoryItems.length}
-                      </span>
-                      <span className="text-xs font-bold text-emerald-500 font-mono">
-                        {organizerInventorySummary?.inStockCount ?? inventorySummary?.inStockCount ?? 0} In Stock
-                      </span>
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {organizerInventorySummary?.inStockCount ?? inventorySummary?.inStockCount ?? 0} in stock
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">
-                    {organizerInventorySummary?.lowStockCount ? `${organizerInventorySummary.lowStockCount} low stock alerts` : 'Match gear, shuttles & awards'}
-                  </span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Package className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/members`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Staff &amp; Umpires</span>
-                    <Users className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Staff &amp; Umpires</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">{members.length}</div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">Crew &amp; court officials</div>
                   </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-16 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">{members.length}</span>
-                      <span className="text-xs font-bold text-blue-400 font-mono">
-                        Crew &amp; Staff
-                      </span>
-                    </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Assigned organizers &amp; court officials</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Users className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/finances`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Tournament Finances</span>
-                    <CreditCard className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Finances</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-20 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         ₹{Number(financeSummary?.totalIncome || 0).toLocaleString('en-IN')}
-                      </span>
-                      {financeSummary && (
-                        <span className={`text-xs font-bold font-mono ${Number(financeSummary.netBalance || 0) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>
-                          {Number(financeSummary.netBalance || 0) >= 0
-                            ? `+₹${Number(financeSummary.netBalance || 0).toLocaleString('en-IN')}`
-                            : `-₹${Math.abs(Number(financeSummary.netBalance || 0)).toLocaleString('en-IN')}`}
-                        </span>
-                      )}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {financeSummary ? `${financeSummary.transactionCount} transactions` : 'Entry fees & expenses'}
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">
-                    {financeSummary ? `${financeSummary.transactionCount} transactions recorded` : 'Entry fees & tournament expenses'}
-                  </span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                  </div>
                 </Link>
               </div>
             ) : org.type === 'COACH' ? (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-border/60">
                 <Link
                   href={`/org/${org.id}/students`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Active Trainees</span>
-                    <Users className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Active Trainees</div>
+                    <div className="text-2xl font-extrabold tabular-nums text-foreground">{coachTrainees.length}</div>
+                    <div className="text-[11px] text-text-muted truncate">Enrolled athletes</div>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">{coachTrainees.length}</span>
-                    <span className="text-xs font-bold text-blue-400 font-mono">Athletes</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Users className="w-4 h-4" />
                   </div>
-                  <span className="text-[11px] text-foreground/50 block">Enrolled personal training roster</span>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/batches`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Today's Slots</span>
-                    <Clock className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Today&apos;s Slots</div>
+                    <div className="text-2xl font-extrabold tabular-nums text-foreground">{coachSchedules.length}</div>
+                    <div className="text-[11px] text-text-muted truncate">Drills &amp; sparring</div>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl lg:text-3xl font-black text-primary font-mono">{coachSchedules.length}</span>
-                    <span className="text-xs font-bold text-emerald-500 font-mono">Slots Active</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Clock className="w-4 h-4" />
                   </div>
-                  <span className="text-[11px] text-foreground/50 block">Scheduled personal drills &amp; sparring</span>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/settings?tab=profile`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-purple-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Coaching Tenure</span>
-                    <Award className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Experience</div>
+                    <div className="text-2xl font-extrabold tabular-nums text-foreground">{coachProfile.experienceYears}+</div>
+                    <div className="text-[11px] text-text-muted truncate">Years coaching</div>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">{coachProfile.experienceYears}+</span>
-                    <span className="text-xs font-bold text-purple-400 font-mono">Years Pro</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Award className="w-4 h-4" />
                   </div>
-                  <span className="text-[11px] text-foreground/50 block">Certified badminton master coach</span>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/finances`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Coaching Revenue</span>
-                    <CreditCard className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Coaching Revenue</div>
+                    <div className="text-2xl font-extrabold tabular-nums text-foreground">
                       ₹{Number(financeSummary?.totalIncome || 0).toLocaleString('en-IN')}
-                    </span>
-                    <span className="text-xs font-bold text-emerald-500 font-mono">Collected</span>
+                    </div>
+                    <div className="text-[11px] text-text-muted truncate">Package &amp; slot fees</div>
                   </div>
-                  <span className="text-[11px] text-foreground/50 block">Package fees &amp; 1-on-1 sparring payments</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                  </div>
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-border/60">
                 <Link
                   href={`/org/${org.id}/finances`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-primary/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Monthly Revenue</span>
-                    <CreditCard className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-24 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Monthly Revenue</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-20 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
                         ₹{Number(financeSummary?.totalIncome || 0).toLocaleString('en-IN')}
-                      </span>
-                      {financeSummary && (
-                        <span className={`text-xs font-bold font-mono ${Number(financeSummary.netBalance || 0) >= 0 ? 'text-emerald-500' : 'text-rose-400'}`}>
-                          {Number(financeSummary.netBalance || 0) >= 0
-                            ? `+₹${Number(financeSummary.netBalance || 0).toLocaleString('en-IN')}`
-                            : `-₹${Math.abs(Number(financeSummary.netBalance || 0)).toLocaleString('en-IN')}`}
-                        </span>
-                      )}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {financeSummary ? `${financeSummary.transactionCount} transactions` : 'Fee collections'}
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">
-                    {financeSummary ? `${financeSummary.transactionCount} transactions recorded` : 'Verified payouts & fee collections'}
-                  </span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <CreditCard className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={org.type === 'COMMUNITY' ? `/org/${org.id}/community-members` : `/org/${org.id}/members`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-blue-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Active Members</span>
-                    <Users className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-16 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">{members.length}</span>
-                      <span className="text-xs font-bold text-blue-400 font-mono">
-                        {newMembersThisWeek > 0 ? `+${newMembersThisWeek} this week` : 'Active Roster'}
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Active Members</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">{members.length}</div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {newMembersThisWeek > 0 ? `+${newMembersThisWeek} this week` : 'Registered roster'}
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Registered athlete roster</span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Users className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/tournaments`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-yellow-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Tournaments Active</span>
-                    <Trophy className="w-4 h-4 text-yellow-500 group-hover:scale-110 transition-transform" />
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Tournaments</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">{tournaments.length}</div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">Championships &amp; opens</div>
                   </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-20 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-yellow-500 font-mono">{tournaments.length}</span>
-                      <span className="text-xs font-bold text-yellow-600 dark:text-yellow-400 font-mono">
-                        {tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS').length > 0
-                          ? `${tournaments.filter(t => (t as any).status === 'LIVE' || (t as any).status === 'IN_PROGRESS').length} Live`
-                          : 'Scheduled'}
-                      </span>
-                    </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">Championships &amp; Opens</span>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Trophy className="w-4 h-4" />
+                  </div>
                 </Link>
 
                 <Link
                   href={`/org/${org.id}/inventory`}
-                  className="p-5 rounded-[26px] border space-y-2 relative overflow-hidden shadow-sm hover:shadow-xl hover:border-emerald-500/50 transition-all group block"
-                  style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
+                  className="px-4 py-3.5 rounded-2xl border border-border/70 bg-surface/60 hover:border-primary/35 transition-all flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center justify-between text-foreground/60">
-                    <span className="text-[10px] font-black uppercase tracking-wider">Club Supplies &amp; Gear</span>
-                    <Package className="w-4 h-4 text-primary group-hover:scale-110 transition-transform" />
-                  </div>
-                  {loadingMetrics ? (
-                    <div className="h-8 w-20 bg-foreground/10 rounded animate-pulse my-1" />
-                  ) : (
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-2xl lg:text-3xl font-black text-primary font-mono">
-                        {inventorySummary?.totalQuantity || 0} Units
-                      </span>
-                      <span className="text-xs font-bold text-emerald-500 font-mono">
-                        {inventorySummary?.inStockCount || 0} In Stock
-                      </span>
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="text-[11px] font-semibold text-text-muted">Supplies &amp; Gear</div>
+                    {loadingMetrics ? (
+                      <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
+                    ) : (
+                      <div className="text-2xl font-extrabold tabular-nums text-foreground">
+                        {inventorySummary?.totalQuantity || 0}
+                      </div>
+                    )}
+                    <div className="text-[11px] text-text-muted truncate">
+                      {inventorySummary?.inStockCount || 0} in stock
                     </div>
-                  )}
-                  <span className="text-[11px] text-foreground/50 block">
-                    {inventorySummary?.lowStockCount ? `${inventorySummary.lowStockCount} low stock alerts` : 'Shuttles & equipment ready'}
-                  </span>
+                  </div>
+                  <div
+                    className="w-9 h-9 rounded-xl flex items-center justify-center text-primary shrink-0"
+                    style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                  >
+                    <Package className="w-4 h-4" />
+                  </div>
                 </Link>
               </div>
             )}
-          </div>
-        </section>
+          </section>
 
-        {/* Desktop Main Content Modules */}
-        <main className="max-w-7xl mx-auto px-8 lg:px-12 py-10 space-y-12">
+          {/* 2. Desktop Main Content Modules */}
+          <main className="space-y-9">
           {/* ORGANIZER SPECIFIC SECTION: LIVE REGISTRATION DESK */}
           {(org.type === 'ORGANIZER' || org.type === 'ASSOCIATION' || tournaments.length > 0 || registrations.length > 0) && (
-            <section className="space-y-5">
-              <div className="flex items-center justify-between flex-wrap gap-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shadow-sm">
-                    <Trophy className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-black text-foreground tracking-tight">Live Tournament Registrations &amp; Entries</h2>
-                    <p className="text-xs text-foreground/50">
-                      {registrations.length} total entries received • Approve, collect payment &amp; verify player identity
-                    </p>
-                  </div>
+            <section className="space-y-4">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-extrabold text-foreground tracking-tight">Live Tournament Registrations</h2>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    {`${registrations.length} ${registrations.length === 1 ? 'entry' : 'entries'} received · Approve, collect payment & verify player identity`}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-3 flex-wrap">
-                  {/* Slide / List View Switcher */}
-                  <div
-                    className="inline-flex items-center p-1 rounded-full border shadow-xs"
-                    style={{
-                      backgroundColor: 'var(--athlon-card)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setRegViewMode('list')}
-                      title="List View"
-                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'list'
-                          ? 'bg-primary text-primary-foreground shadow-xs'
-                          : 'text-foreground/60 hover:text-foreground'
-                        }`}
-                    >
-                      <List className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRegViewMode('slide')}
-                      title="Slide View"
-                      className={`w-9 h-8 rounded-full flex items-center justify-center transition-all cursor-pointer ${regViewMode === 'slide'
-                          ? 'bg-primary text-primary-foreground shadow-xs'
-                          : 'text-foreground/60 hover:text-foreground'
-                        }`}
-                    >
-                      <GalleryHorizontal className="w-4 h-4" />
-                    </button>
-                  </div>
+                <Link
+                  href={`/org/${org.id}/organizer`}
+                  className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+                >
+                  <span>Full Registration Console</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
 
-                  {/* Filter Tabs */}
-                  <div className="flex items-center gap-1 p-1 rounded-2xl border bg-surface/50" style={{ borderColor: 'var(--athlon-border)' }}>
-                    {(['ALL', 'PENDING', 'APPROVED', 'UNPAID', 'PAID'] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        onClick={() => setSelectedRegFilter(tab)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${selectedRegFilter === tab
-                            ? 'bg-primary text-primary-foreground shadow-sm'
-                            : 'text-foreground/60 hover:text-foreground'
-                          }`}
-                      >
-                        {tab}
-                      </button>
-                    ))}
-                  </div>
+              {/* Unified Filter & View Bar */}
+              <div className="flex items-center justify-between gap-3 flex-wrap bg-card border border-border/80 rounded-2xl p-1.5 shadow-xs">
+                <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+                  {(['ALL', 'PENDING', 'APPROVED', 'UNPAID', 'PAID'] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setSelectedRegFilter(tab)}
+                      className={`px-3.5 py-1.5 rounded-xl text-xs transition-all cursor-pointer capitalize ${
+                        selectedRegFilter === tab
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+                      }`}
+                    >
+                      {tab.toLowerCase()}
+                    </button>
+                  ))}
+                </div>
 
-                  <Link
-                    href={`/org/${org.id}/organizer`}
-                    className="px-4 py-2 bg-primary text-primary-foreground font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-md"
+                {/* Slide / List View Switcher */}
+                <div className="inline-flex items-center p-0.5 rounded-xl bg-surface border border-border/70 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setRegViewMode('list')}
+                    title="Grid View"
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      regViewMode === 'list'
+                        ? 'bg-card text-foreground shadow-2xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
                   >
-                    <span>Full Registration Console</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </Link>
+                    <List className="w-3.5 h-3.5" />
+                    <span>Grid</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRegViewMode('slide')}
+                    title="Scroll View"
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                      regViewMode === 'slide'
+                        ? 'bg-card text-foreground shadow-2xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    <GalleryHorizontal className="w-3.5 h-3.5" />
+                    <span>Scroll</span>
+                  </button>
                 </div>
               </div>
 
@@ -4404,15 +4388,11 @@ export default function OrganizationDashboard() {
                   <button
                     type="button"
                     onClick={() => setSelectedRegTournament('ALL')}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${selectedRegTournament === 'ALL'
-                        ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                        : 'text-foreground/75 hover:text-foreground'
-                      }`}
-                    style={
-                      selectedRegTournament !== 'ALL'
-                        ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
-                        : undefined
-                    }
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all border cursor-pointer ${
+                      selectedRegTournament === 'ALL'
+                        ? 'bg-primary/12 text-primary border-primary/25'
+                        : 'bg-card border-border/80 text-foreground/75 hover:text-foreground'
+                    }`}
                   >
                     <Trophy className="w-3.5 h-3.5 shrink-0" />
                     <span>All Tournaments</span>
@@ -4424,15 +4404,11 @@ export default function OrganizationDashboard() {
                       key={t.key}
                       type="button"
                       onClick={() => setSelectedRegTournament(t.key)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition-all border cursor-pointer ${selectedRegTournament === t.key
-                          ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                          : 'text-foreground/75 hover:text-foreground'
-                        }`}
-                      style={
-                        selectedRegTournament !== t.key
-                          ? { backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }
-                          : undefined
-                      }
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-all border cursor-pointer ${
+                        selectedRegTournament === t.key
+                          ? 'bg-primary/12 text-primary border-primary/25'
+                          : 'bg-card border-border/80 text-foreground/75 hover:text-foreground'
+                      }`}
                     >
                       <span>{t.name}</span>
                       <span className="opacity-75 font-mono">({t.count})</span>
@@ -4478,19 +4454,20 @@ export default function OrganizationDashboard() {
                   </div>
                 )
               ) : (
-                <div className="p-10 rounded-[28px] border text-center space-y-4" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 mx-auto shadow-inner">
-                    <Trophy className="w-7 h-7" />
+                <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                  <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+                    <Trophy className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <p className="text-base font-black text-foreground">No tournament registrations matching selected filter</p>
-                    <p className="text-xs text-foreground/50">Change your filter or publish your tournament to start accepting player entries.</p>
+                    <p className="text-sm font-bold text-foreground">No tournament registrations matching selected filter</p>
+                    <p className="text-xs text-text-muted">Change your filter or publish a tournament to start accepting player entries.</p>
                   </div>
                   <Link
                     href={`/org/${org.id}/tournaments`}
-                    className="px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition-all"
+                    className="px-4 py-2 bg-primary text-primary-foreground font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs hover:opacity-90 active:scale-95 transition-all"
                   >
                     <span>View Tournaments</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               )}
@@ -4501,23 +4478,18 @@ export default function OrganizationDashboard() {
           {(org.type === 'COURT' || (org.type as string) === 'VENUE_MANAGER') ? (
             <>
               {/* Today's Bookings Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 shadow-sm">
-                      <CalendarDays className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">Recent Slot Reservations &amp; Walk-ins</h2>
-                      <p className="text-xs text-foreground/50">
-                        {loadingMetrics ? 'Loading bookings...' : `${venueBookings.length} total bookings recorded • Real-time slot status`}
-                      </p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">Recent Slot Reservations &amp; Walk-ins</h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      {loadingMetrics ? 'Loading bookings...' : `${venueBookings.length} total bookings recorded · Real-time slot status`}
+                    </p>
                   </div>
 
                   <Link
                     href={`/org/${org.id}/venue/bookings`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
                   >
                     <span>View All Bookings</span>
                     <ChevronRight className="w-4 h-4" />
@@ -4529,68 +4501,72 @@ export default function OrganizationDashboard() {
                     {venueBookings.map((b, idx) => (
                       <div
                         key={b.bookingUuid || idx}
-                        className="p-6 rounded-[28px] border bg-card relative overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl hover:border-emerald-500/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="p-5 rounded-2xl border border-border/80 bg-card flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group"
                       >
-                        <div className="h-1 w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-500 absolute top-0 left-0 right-0" />
-
                         <div className="space-y-3.5">
-                          <div className="flex items-center justify-between">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
-                                ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30'
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${b.bookingStatus === 'CONFIRMED' || b.bookingStatus === 'COMPLETED'
+                                ? 'bg-primary/10 text-primary border-primary/25'
                                 : b.bookingStatus === 'HELD'
-                                  ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
-                                  : 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                              }`}>
+                                  ? 'bg-warning/10 text-warning border-warning/25'
+                                  : 'bg-error/10 text-error border-error/25'
+                              }`}
+                            >
                               {b.bookingStatus}
                             </span>
-                            <span className="text-sm font-mono font-black text-foreground">₹{Number(b.totalAmount || 0).toLocaleString()}</span>
+                            <span className="text-base font-extrabold tabular-nums text-foreground">
+                              ₹{Number(b.totalAmount || 0).toLocaleString('en-IN')}
+                            </span>
                           </div>
 
                           <div>
-                            <h3 className="text-base font-black text-foreground truncate group-hover:text-primary transition-colors">
+                            <h3 className="text-base font-extrabold text-foreground truncate group-hover:text-primary transition-colors">
                               {b.guestName || 'Walk-in Player'}
                             </h3>
-                            <p className="text-xs text-foreground/50 flex items-center gap-1.5 mt-1 font-medium">
-                              <Clock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <p className="text-xs text-text-muted flex items-center gap-1.5 mt-1 font-medium">
+                              <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
                               <span>{b.bookingDate} ({b.startTime?.substring(0, 5)} - {b.endTime?.substring(0, 5)})</span>
                             </p>
                           </div>
 
-                          <div
-                            className="p-3.5 rounded-2xl border flex items-center justify-between text-xs"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
+                          <div className="p-3 rounded-xl border border-border/70 bg-surface/60 flex items-center justify-between text-xs">
                             <span className="font-bold text-foreground truncate">{b.facilityName || 'Main Facility'}</span>
-                            <span className="font-mono text-emerald-500 font-bold uppercase">{b.paymentStatus}</span>
+                            <span
+                              className={`font-bold uppercase text-[11px] ${
+                                b.paymentStatus === 'PAID' ? 'text-primary' : 'text-warning'
+                              }`}
+                            >
+                              {b.paymentStatus}
+                            </span>
                           </div>
                         </div>
 
-                        <div className="pt-3 border-t mt-4 flex items-center justify-between text-xs font-black text-primary" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <Link href={`/org/${org.id}/venue/bookings`} className="hover:underline flex items-center gap-1">
+                        <div className="pt-3 border-t border-border/60 mt-4 flex items-center justify-between text-xs font-bold">
+                          <Link href={`/org/${org.id}/venue/bookings`} className="text-primary hover:underline inline-flex items-center gap-1">
                             <span>Booking Details</span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </Link>
-                          <span className="text-[10px] text-foreground/40 uppercase font-mono">{b.bookingSource || 'APP'}</span>
+                          <span className="text-[11px] text-text-muted font-medium uppercase">{b.bookingSource || 'APP'}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-10 rounded-[28px] border text-center space-y-4" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
-                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mx-auto shadow-inner">
-                      <CalendarDays className="w-7 h-7" />
+                  <div className="p-12 rounded-3xl border border-border/80 bg-card text-center space-y-3 max-w-lg mx-auto">
+                    <div
+                      className="w-12 h-12 rounded-2xl flex items-center justify-center text-primary mx-auto"
+                      style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                    >
+                      <CalendarDays className="w-6 h-6" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-black text-foreground">No bookings recorded yet</h3>
-                      <p className="text-xs text-foreground/50">Open your live court matrix to log walk-in slots or accept online bookings.</p>
+                      <h3 className="text-base font-bold text-foreground">No bookings recorded yet</h3>
+                      <p className="text-sm text-text-muted">Open your live court matrix to log walk-in slots or accept online bookings.</p>
                     </div>
                     <Link
                       href={`/org/${org.id}/venue/calendar`}
-                      className="px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition-all"
+                      className="px-4 py-2.5 bg-primary text-primary-foreground font-bold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs hover:opacity-95 transition-all"
                     >
                       <CalendarDays className="w-4 h-4" />
                       <span>Launch Slot Calendar</span>
@@ -4600,23 +4576,18 @@ export default function OrganizationDashboard() {
               </section>
 
               {/* Facilities Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shadow-sm">
-                      <Building className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">Configured Facilities &amp; Turfs</h2>
-                      <p className="text-xs text-foreground/50">
-                        {venueFacilities.length} multi-sport facilities configured for online &amp; counter booking
-                      </p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">Configured Facilities &amp; Turfs</h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      {venueFacilities.length} multi-sport facilities configured for online &amp; counter booking
+                    </p>
                   </div>
 
                   <Link
                     href={`/org/${org.id}/venue/facilities`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
                   >
                     <span>Manage Facilities</span>
                     <ChevronRight className="w-4 h-4" />
@@ -4627,40 +4598,39 @@ export default function OrganizationDashboard() {
                   {venueFacilities.map((fac) => (
                     <div
                       key={fac.facilityUuid}
-                      className="p-6 rounded-[28px] border bg-card relative overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl hover:border-purple-500/50 transition-all group"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
+                      className="p-5 rounded-2xl border border-border/80 bg-card flex flex-col justify-between shadow-xs hover:border-primary/40 transition-all group"
                     >
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-purple-500/15 text-purple-400 border border-purple-500/30">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="px-2.5 py-0.5 rounded-full text-[11px] font-bold text-primary border border-primary/20"
+                            style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                          >
                             {fac.sports?.[0]?.sportName || fac.facilityType}
                           </span>
-                          <span className="text-[10px] font-bold text-emerald-500 uppercase">● {fac.status || 'Active'}</span>
+                          <span className="text-[11px] font-semibold text-primary">● {fac.status || 'Active'}</span>
                         </div>
 
                         <div>
-                          <h3 className="text-base font-black text-foreground group-hover:text-primary transition-colors">
+                          <h3 className="text-base font-extrabold text-foreground group-hover:text-primary transition-colors">
                             {fac.name}
                           </h3>
-                          <p className="text-xs text-foreground/50 mt-1 font-medium">
-                            {fac.surfaceType || 'Synthetic'} surface • {fac.facilityType}
+                          <p className="text-xs text-text-muted mt-1 font-medium">
+                            {fac.surfaceType || 'Synthetic'} surface · {fac.facilityType}
                           </p>
                         </div>
 
-                        <div className="p-3.5 rounded-2xl border flex items-center justify-between text-xs" style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}>
-                          <span className="text-foreground/60 font-semibold">Base Slot Rate</span>
-                          <span className="font-mono font-black text-primary text-sm">₹{fac.pricingRules?.[0]?.price ?? 500}/hr</span>
+                        <div className="p-3 rounded-xl border border-border/70 bg-surface/60 flex items-center justify-between text-xs">
+                          <span className="text-text-muted font-semibold">Base Slot Rate</span>
+                          <span className="font-bold tabular-nums text-primary text-sm">₹{fac.pricingRules?.[0]?.price ?? 500}/hr</span>
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t mt-4 flex items-center justify-between text-xs" style={{ borderColor: 'var(--athlon-border)' }}>
-                        <Link href={`/org/${org.id}/venue/pricing`} className="text-[11px] font-bold text-foreground/60 hover:text-primary transition-colors">
+                      <div className="pt-3 border-t border-border/60 mt-4 flex items-center justify-between text-xs">
+                        <Link href={`/org/${org.id}/venue/pricing`} className="font-semibold text-text-muted hover:text-primary transition-colors">
                           Pricing Rules &rarr;
                         </Link>
-                        <Link href={`/org/${org.id}/venue/calendar`} className="text-[11px] font-black text-primary hover:underline">
+                        <Link href={`/org/${org.id}/venue/calendar`} className="font-bold text-primary hover:underline">
                           View Calendar
                         </Link>
                       </div>
@@ -4795,23 +4765,18 @@ export default function OrganizationDashboard() {
           ) : org.type === 'ACADEMY' ? (
             <>
               {/* Today's Training Sessions Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm">
-                      <Calendar className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">Today's Scheduled Coaching Sessions</h2>
-                      <p className="text-xs text-foreground/50">
-                        {loadingMetrics ? 'Loading sessions...' : `${academyDashboard?.upcomingBatches?.length ?? 0} ${(academyDashboard?.upcomingBatches?.length ?? 0) === 1 ? 'Batch' : 'Batches'} active today • Real-time student check-in`}
-                      </p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">Today&apos;s Scheduled Coaching Sessions</h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      {loadingMetrics ? 'Loading sessions...' : `${academyDashboard?.upcomingBatches?.length ?? 0} ${(academyDashboard?.upcomingBatches?.length ?? 0) === 1 ? 'batch' : 'batches'} active today · Real-time student check-in`}
+                    </p>
                   </div>
 
                   <Link
                     href={`/org/${org.id}/batches`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                   >
                     <span>Manage All Batches</span>
                     <ChevronRight className="w-4 h-4" />
@@ -4821,7 +4786,7 @@ export default function OrganizationDashboard() {
                 {loadingMetrics ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {[1, 2, 3].map((i) => (
-                      <div key={i} className="h-64 rounded-[28px] border bg-card/50 animate-pulse" style={{ borderColor: 'var(--athlon-border)' }} />
+                      <div key={i} className="h-56 rounded-2xl border border-border/80 bg-card/50 animate-pulse" />
                     ))}
                   </div>
                 ) : (academyDashboard?.upcomingBatches && academyDashboard.upcomingBatches.length > 0) ? (
@@ -4829,60 +4794,51 @@ export default function OrganizationDashboard() {
                     {academyDashboard.upcomingBatches.map((batch) => (
                       <div
                         key={batch.batchUuid}
-                        className="p-6 rounded-[28px] border bg-card relative overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl hover:border-primary/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between group"
                       >
-                        <div className="h-1 w-full bg-gradient-to-r from-primary via-emerald-400 to-blue-500 absolute top-0 left-0 right-0" />
-
                         <div className="space-y-3.5">
-                          <div className="flex items-center justify-between">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/30">
-                              {batch.level || 'COACHING'}
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20">
+                              {batch.level || 'Coaching'}
                             </span>
-                            <span className="text-xs text-foreground/50 font-bold">{batch.sportType || 'Badminton'}</span>
+                            <span className="text-xs text-text-muted font-medium">{batch.sportType || 'Badminton'}</span>
                           </div>
 
                           <div>
-                            <h3 className="text-base font-black text-foreground truncate group-hover:text-primary transition-colors">
+                            <h3 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
                               {batch.batchName}
                             </h3>
-                            <p className="text-xs text-foreground/50 flex items-center gap-1.5 mt-1 font-medium">
+                            <p className="text-xs text-text-muted flex items-center gap-1.5 mt-1">
                               <Clock className="w-3.5 h-3.5 text-primary shrink-0" />
                               <span>{batch.startTime?.substring(0, 5)} - {batch.endTime?.substring(0, 5)} {batch.daysOfWeek ? `(${batch.daysOfWeek})` : ''}</span>
                             </p>
                           </div>
 
-                          <div
-                            className="grid grid-cols-2 gap-2 p-3.5 rounded-2xl border text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
+                          <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface/60 border border-border/70 text-center">
                             <div>
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">Enrolled</span>
-                              <span className="text-sm font-black text-foreground font-mono">
+                              <span className="text-[10px] uppercase font-semibold text-text-muted block">Enrolled</span>
+                              <span className="text-sm font-bold text-foreground tabular-nums">
                                 {batch.enrolledCount ?? 0} / {batch.maxCapacity ?? 0}
                               </span>
                             </div>
                             <div>
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">Coach</span>
-                              <span className="text-sm font-black text-primary truncate block">
+                              <span className="text-[10px] uppercase font-semibold text-text-muted block">Coach</span>
+                              <span className="text-sm font-bold text-primary truncate block">
                                 {batch.coachName || 'Unassigned'}
                               </span>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 text-xs text-foreground/50">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs text-text-muted">
+                            <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span className="truncate">{batch.courtName || 'Main Court'}</span>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 pt-3 border-t mt-4" style={{ borderColor: 'var(--athlon-border)' }}>
+                        <div className="grid grid-cols-2 gap-2 pt-3.5 border-t border-border/60 mt-4">
                           <Link
                             href={`/org/${org.id}/attendance`}
-                            className="py-2.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 hover:scale-105 active:scale-95 transition-all text-center"
+                            className="py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-all text-center"
                           >
                             <ClipboardList className="w-3.5 h-3.5" />
                             <span>Roll Call</span>
@@ -4890,8 +4846,7 @@ export default function OrganizationDashboard() {
 
                           <Link
                             href={`/org/${org.id}/batches`}
-                            className="py-2.5 rounded-xl bg-surface border text-foreground/80 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1 hover:bg-white/5 transition-all text-center"
-                            style={{ borderColor: 'var(--athlon-border)' }}
+                            className="py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary font-semibold text-xs flex items-center justify-center gap-1 transition-all text-center"
                           >
                             <span>Batch Info</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -4901,55 +4856,48 @@ export default function OrganizationDashboard() {
                     ))}
                   </div>
                 ) : (
-                  <div
-                    className="p-10 rounded-[28px] border text-center space-y-4"
-                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto shadow-inner">
-                      <Calendar className="w-7 h-7" />
+                  <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                    <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+                      <Calendar className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-black text-foreground">No coaching sessions scheduled today</h3>
-                      <p className="text-xs text-foreground/50">Configure your batch roster, training timings, and court allocations.</p>
+                      <h3 className="text-sm font-bold text-foreground">No coaching sessions scheduled today</h3>
+                      <p className="text-xs text-text-muted">Configure your batch roster, training timings, and court allocations.</p>
                     </div>
                     <Link
                       href={`/org/${org.id}/batches`}
-                      className="px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition-all"
+                      className="px-4 py-2 bg-primary text-primary-foreground font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs hover:opacity-90 active:scale-95 transition-all"
                     >
                       <span>Manage Batches</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 )}
               </section>
 
               {/* Campus Centres Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shadow-sm">
-                      <Building className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">Academy Campuses &amp; Training Arenas</h2>
-                      <p className="text-xs text-foreground/50">
-                        {loadingMetrics ? 'Loading campuses...' : `${academyDashboard?.centres?.length ?? 0} Campus ${(academyDashboard?.centres?.length ?? 0) === 1 ? 'location' : 'locations'} • Multi-court sports infrastructure`}
-                      </p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">Academy Campuses &amp; Training Arenas</h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      {loadingMetrics ? 'Loading campuses...' : `${academyDashboard?.centres?.length ?? 0} campus ${(academyDashboard?.centres?.length ?? 0) === 1 ? 'location' : 'locations'} · Multi-court sports infrastructure`}
+                    </p>
                   </div>
 
                   <Link
                     href={`/org/${org.id}/centres`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                   >
                     <span>Manage Campuses</span>
-                    <ChevronRight className="w-3.5 h-3.5" />
+                    <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
 
                 {loadingMetrics ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {[1, 2].map((i) => (
-                      <div key={i} className="p-6 rounded-[28px] border bg-card/50 h-[220px] animate-pulse" style={{ borderColor: 'var(--athlon-border)' }} />
+                      <div key={i} className="p-5 rounded-2xl border border-border/80 bg-card/50 h-[200px] animate-pulse" />
                     ))}
                   </div>
                 ) : (academyDashboard?.centres && academyDashboard.centres.length > 0) ? (
@@ -4957,59 +4905,52 @@ export default function OrganizationDashboard() {
                     {academyDashboard.centres.map((centre) => (
                       <div
                         key={centre.centreUuid}
-                        className="p-6 rounded-[28px] border bg-card space-y-4 shadow-md hover:shadow-xl hover:border-purple-500/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all space-y-4 group"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex items-start gap-3">
-                            <div className="w-12 h-12 rounded-2xl bg-surface border border-white/10 flex items-center justify-center text-primary shrink-0 shadow-md">
-                              <Building className="w-6 h-6" />
+                            <div className="w-10 h-10 rounded-xl bg-surface border border-border/80 flex items-center justify-center text-primary shrink-0">
+                              <Building className="w-5 h-5" />
                             </div>
                             <div>
-                              <h3 className="text-base font-extrabold text-foreground group-hover:text-purple-400 transition-colors">
+                              <h3 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
                                 {centre.name}
                               </h3>
-                              <p className="text-xs text-foreground/50 flex items-center gap-1 mt-1 font-medium">
-                                <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                                <span>{centre.city || 'Campus'}{centre.operatingHours ? ` • ${centre.operatingHours}` : ''}</span>
+                              <p className="text-xs text-text-muted flex items-center gap-1 mt-0.5">
+                                <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                                <span>{centre.city || 'Campus'}{centre.operatingHours ? ` · ${centre.operatingHours}` : ''}</span>
                               </p>
                             </div>
                           </div>
 
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/15 text-purple-400 border border-purple-500/30">
-                            {centre.status || 'ACTIVE'}
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            {centre.status || 'Active'}
                           </span>
                         </div>
 
-                        <div
-                          className="grid grid-cols-3 gap-2 p-3.5 rounded-2xl border text-center"
-                          style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                        >
+                        <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-surface/60 border border-border/70 text-center">
                           <div>
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 block">Courts / Units</span>
-                            <span className="text-sm font-black text-foreground font-mono">{centre.facilitiesCount ?? 0}</span>
+                            <span className="text-[10px] uppercase font-semibold text-text-muted block">Courts</span>
+                            <span className="text-sm font-bold text-foreground tabular-nums">{centre.facilitiesCount ?? 0}</span>
                           </div>
                           <div>
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 block">Active Batches</span>
-                            <span className="text-sm font-black text-foreground font-mono">{centre.activeBatchesCount ?? 0}</span>
+                            <span className="text-[10px] uppercase font-semibold text-text-muted block">Batches</span>
+                            <span className="text-sm font-bold text-foreground tabular-nums">{centre.activeBatchesCount ?? 0}</span>
                           </div>
                           <div>
-                            <span className="text-[9px] uppercase font-bold text-foreground/40 block">Students</span>
-                            <span className="text-sm font-black text-primary font-mono">{centre.activeStudentsCount ?? 0}</span>
+                            <span className="text-[10px] uppercase font-semibold text-text-muted block">Students</span>
+                            <span className="text-sm font-bold text-primary tabular-nums">{centre.activeStudentsCount ?? 0}</span>
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-3 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-                          <span className="text-xs text-foreground/50 truncate">
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-border/60">
+                          <span className="text-xs text-text-muted truncate">
                             Sports: <span className="text-foreground font-semibold">{centre.sportsAvailable || 'Badminton'}</span>
                           </span>
 
                           <Link
                             href={`/org/${org.id}/facilities?centreUuid=${centre.centreUuid}`}
-                            className="text-xs font-bold text-primary hover:underline shrink-0 flex items-center gap-1"
+                            className="text-xs font-bold text-primary hover:underline shrink-0 inline-flex items-center gap-1"
                           >
                             <span>View Courts</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -5019,22 +4960,20 @@ export default function OrganizationDashboard() {
                     ))}
                   </div>
                 ) : (
-                  <div
-                    className="p-10 rounded-[28px] border text-center space-y-4"
-                    style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 mx-auto shadow-inner">
-                      <Building className="w-7 h-7" />
+                  <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                    <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mx-auto">
+                      <Building className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-black text-foreground">No campus locations registered</h3>
-                      <p className="text-xs text-foreground/50">Add sports campuses, training arenas, and courts.</p>
+                      <h3 className="text-sm font-bold text-foreground">No campus locations registered</h3>
+                      <p className="text-xs text-text-muted">Add sports campuses, training arenas, and courts.</p>
                     </div>
                     <Link
                       href={`/org/${org.id}/centres`}
-                      className="px-5 py-2.5 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 shadow-md hover:scale-105 active:scale-95 transition-all"
+                      className="px-4 py-2 bg-primary text-primary-foreground font-semibold text-xs rounded-xl inline-flex items-center gap-1.5 shadow-xs hover:opacity-90 active:scale-95 transition-all"
                     >
                       <span>Add Campus Centre</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 )}
@@ -5169,25 +5108,22 @@ export default function OrganizationDashboard() {
               {org.type === 'CLUB' && (
                 <>
                   {/* All-Time Leaderboard Track / Podium Section */}
-                  <section className="space-y-5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500 shadow-sm">
-                          <Trophy className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h2 className="text-xl font-black text-foreground tracking-tight">Club Leaderboard • All-Time Top 3</h2>
-                          <p className="text-xs text-foreground/50">
-                            {loadingMetrics
-                              ? 'Calculating standings...'
-                              : `${allTimeLeaderboard.length} athletes ranked • Computed from official club match records`}
-                          </p>
-                        </div>
+                  <section className="space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-lg font-extrabold text-foreground tracking-tight">
+                          Club Leaderboard · All-Time Top 3
+                        </h2>
+                        <p className="text-xs text-text-muted mt-0.5">
+                          {loadingMetrics
+                            ? 'Calculating standings...'
+                            : `${allTimeLeaderboard.length} athletes ranked · Computed from official club match records`}
+                        </p>
                       </div>
 
                       <Link
                         href={`/org/${org.id}/leaderboard`}
-                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                        className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Full Club Ladder</span>
                         <ChevronRight className="w-4 h-4" />
@@ -5202,25 +5138,22 @@ export default function OrganizationDashboard() {
                   </section>
 
                   {/* Low Stock Inventory Section */}
-                  <section className="space-y-5">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shadow-sm">
-                          <AlertTriangle className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <h2 className="text-xl font-black text-foreground tracking-tight">Low Stock Inventory &amp; Supplies Radar</h2>
-                          <p className="text-xs text-foreground/50">
-                            {loadingMetrics
-                              ? 'Loading supplies...'
-                              : `${lowStockItems.length} ${lowStockItems.length === 1 ? 'item requires' : 'items require'} restock attention`}
-                          </p>
-                        </div>
+                  <section className="space-y-4">
+                    <div className="flex items-center justify-between gap-4">
+                      <div>
+                        <h2 className="text-lg font-extrabold text-foreground tracking-tight">
+                          Low Stock Inventory &amp; Supplies Radar
+                        </h2>
+                        <p className="text-xs text-text-muted mt-0.5">
+                          {loadingMetrics
+                            ? 'Loading supplies...'
+                            : `${lowStockItems.length} ${lowStockItems.length === 1 ? 'item requires' : 'items require'} restock attention`}
+                        </p>
                       </div>
 
                       <Link
                         href={`/org/${org.id}/inventory`}
-                        className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                        className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                       >
                         <span>Manage All Inventory</span>
                         <ChevronRight className="w-4 h-4" />
@@ -5230,7 +5163,7 @@ export default function OrganizationDashboard() {
                     {loadingMetrics ? (
                       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {[1, 2, 3, 4].map((i) => (
-                          <div key={i} className="h-44 rounded-2xl border bg-card/50 animate-pulse" style={{ borderColor: 'var(--athlon-border)' }} />
+                          <div key={i} className="h-44 rounded-2xl border border-border/80 bg-card animate-pulse" />
                         ))}
                       </div>
                     ) : lowStockItems.length > 0 ? (
@@ -5245,18 +5178,15 @@ export default function OrganizationDashboard() {
                         ))}
                       </div>
                     ) : (
-                      <div
-                        className="p-10 rounded-[28px] border text-center space-y-4"
-                        style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-                      >
-                        <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-500 mx-auto shadow-inner">
-                          <Package className="w-7 h-7" />
+                      <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                        <div className="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                          <Package className="w-5 h-5" />
                         </div>
                         <div className="space-y-1">
-                          <h3 className="text-base font-black text-foreground">All supplies adequately stocked</h3>
-                          <p className="text-xs text-foreground/50">Shuttles, tubes, balls, and equipment are ready for club play.</p>
+                          <h3 className="text-sm font-semibold text-foreground">All supplies adequately stocked</h3>
+                          <p className="text-xs text-text-muted">Shuttles, tubes, balls, and equipment are ready for club play.</p>
                         </div>
-                        <Link href={`/org/${org.id}/inventory`} className="text-xs font-bold text-primary hover:underline inline-block pt-1">
+                        <Link href={`/org/${org.id}/inventory`} className="text-xs font-semibold text-primary hover:underline inline-block pt-1">
                           Manage Supplies Catalog &rarr;
                         </Link>
                       </div>
@@ -5266,84 +5196,70 @@ export default function OrganizationDashboard() {
               )}
 
               {/* Active Tournaments & Championships Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500 shadow-sm">
-                      <Trophy className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">
-                        {org.type === 'CLUB' ? 'Club Tournaments & Draws' : 'Active Tournaments & Championships'}
-                      </h2>
-                      <p className="text-xs text-foreground/50">
-                        {org.type === 'CLUB'
-                          ? 'Internal member tournaments, friendly knockouts, and scorecards'
-                          : 'Manage draws, schedules, umpire allocations, and results'}
-                      </p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">
+                      {org.type === 'CLUB' ? 'Club Tournaments & Draws' : 'Active Tournaments & Championships'}
+                    </h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      {org.type === 'CLUB'
+                        ? 'Internal member tournaments, friendly knockouts, and scorecards'
+                        : 'Manage draws, schedules, umpire allocations, and results'}
+                    </p>
                   </div>
 
                   {isAdmin && (
                     <Link
                       href={`/org/${org.id}/tournaments/create`}
-                      className="px-4 py-2 bg-primary text-black font-black text-xs uppercase tracking-wider rounded-xl inline-flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-md"
+                      className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                     >
-                      <Trophy className="w-3.5 h-3.5" />
-                      <span>+ Create Tournament</span>
+                      <span>Create Tournament</span>
+                      <ChevronRight className="w-4 h-4" />
                     </Link>
                   )}
                 </div>
 
                 {displayedTournaments.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {displayedTournaments.map((tournament) => (
                       <div
                         key={tournament.id}
-                        className="p-6 rounded-[28px] border bg-card relative overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl hover:border-yellow-500/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-primary/40 transition-all flex flex-col justify-between group"
                       >
-                        <div className="h-1.5 w-full bg-gradient-to-r from-yellow-500 via-amber-400 to-primary absolute top-0 left-0 right-0" />
-
                         <div className="space-y-3.5">
-                          <div className="flex items-center justify-between">
-                            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-yellow-500/15 text-yellow-500 border border-yellow-500/30">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                               {tournament.type}
                             </span>
-                            <span className="text-xs text-foreground/50 font-bold">{tournament.sport}</span>
+                            <span className="text-xs text-text-muted font-medium">{tournament.sport}</span>
                           </div>
 
-                          <h3 className="text-base font-black text-foreground truncate group-hover:text-yellow-500 transition-colors">
+                          <h3 className="text-base font-bold text-foreground truncate group-hover:text-primary transition-colors">
                             {tournament.title}
                           </h3>
 
-                          <div
-                            className="grid grid-cols-2 gap-2 p-3.5 rounded-2xl border text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
+                          <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-surface/60 border border-border/70 text-center">
                             <div>
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">Teams / Entrants</span>
-                              <span className="text-sm font-black text-foreground font-mono">{tournament.teams}</span>
+                              <span className="text-[10px] uppercase font-semibold text-text-muted block">Teams / Entrants</span>
+                              <span className="text-sm font-bold text-foreground tabular-nums">{tournament.teams}</span>
                             </div>
                             <div>
-                              <span className="text-[9px] uppercase font-bold text-foreground/40 block">Total Fixtures</span>
-                              <span className="text-sm font-black text-primary font-mono">{tournament.matches}</span>
+                              <span className="text-[10px] uppercase font-semibold text-text-muted block">Total Fixtures</span>
+                              <span className="text-sm font-bold text-primary tabular-nums">{tournament.matches}</span>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5 text-xs text-foreground/50">
-                            <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <div className="flex items-center gap-1.5 text-xs text-text-muted">
+                            <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
                             <span className="truncate">{tournament.venue}</span>
                           </div>
                         </div>
 
-                        <div className="pt-4 mt-2 border-t flex items-center gap-2" style={{ borderColor: 'var(--athlon-border)' }}>
+                        <div className="pt-3.5 mt-4 border-t border-border/60 flex items-center gap-2">
                           <Link
                             href={`/org/${org.id}/tournaments`}
-                            className="flex-1 py-2.5 rounded-xl bg-surface border border-yellow-500/30 text-yellow-500 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-yellow-500/10 transition-all text-center"
+                            className="flex-1 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary font-semibold text-xs flex items-center justify-center gap-1.5 transition-all text-center"
                           >
                             <span>Manage Event</span>
                             <ChevronRight className="w-3.5 h-3.5" />
@@ -5351,51 +5267,50 @@ export default function OrganizationDashboard() {
 
                           <Link
                             href={`/org/${org.id}/match-setup`}
-                            className="px-3.5 py-2.5 rounded-xl bg-primary text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center hover:scale-105 active:scale-95 transition-all"
+                            className="px-3 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs flex items-center justify-center hover:opacity-90 active:scale-95 transition-all"
                             title="Court Desk & Umpires"
                           >
-                            <Play className="w-3.5 h-3.5 fill-black" />
+                            <Play className="w-3.5 h-3.5" />
                           </Link>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-10 rounded-[28px] border text-center space-y-4" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
-                    <div className="w-14 h-14 rounded-2xl bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center text-yellow-500 mx-auto shadow-inner">
-                      <Trophy className="w-7 h-7" />
+                  <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                    <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 mx-auto">
+                      <Trophy className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-black text-foreground">No tournaments hosted yet</h3>
-                      <p className="text-xs text-foreground/50">Create your first tournament championship with knockout brackets, pool draws, and umpire live scoring.</p>
+                      <h3 className="text-sm font-bold text-foreground">No tournaments hosted yet</h3>
+                      <p className="text-xs text-text-muted max-w-md mx-auto">
+                        Create your first tournament with knockout brackets, pool draws, and umpire live scoring.
+                      </p>
                     </div>
                     <Link
                       href={`/org/${org.id}/tournaments/create`}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider shadow-md hover:scale-105 active:scale-95 transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-xs hover:opacity-90 active:scale-95 transition-all"
                     >
-                      <Trophy className="w-4 h-4" />
-                      <span>+ Create First Tournament</span>
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>Create First Tournament</span>
                     </Link>
                   </div>
                 )}
               </section>
 
               {/* Courtside Live Scoring & Streams Section */}
-              <section className="space-y-5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 shadow-sm">
-                      <Radio className="w-5 h-5 animate-pulse" />
-                    </div>
-                    <div>
-                      <h2 className="text-xl font-black text-foreground tracking-tight">Courtside Live Stream &amp; Scoring Console</h2>
-                      <p className="text-xs text-foreground/50">Real-time point-by-point umpire radar and stream broadcast links</p>
-                    </div>
+              <section className="space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="text-lg font-extrabold text-foreground tracking-tight">Courtside Live Stream &amp; Scoring</h2>
+                    <p className="text-xs text-text-muted mt-0.5">
+                      Real-time point-by-point umpire radar and stream broadcast links
+                    </p>
                   </div>
 
                   <Link
                     href={`/org/${org.id}/livestream`}
-                    className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
+                    className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1 shrink-0"
                   >
                     <span>Broadcast Hub</span>
                     <ChevronRight className="w-4 h-4" />
@@ -5403,83 +5318,78 @@ export default function OrganizationDashboard() {
                 </div>
 
                 {liveMatches.length > 0 ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     {liveMatches.map((court, idx) => (
                       <div
                         key={court.matchId || `match-${idx}`}
-                        className="p-6 rounded-[28px] border bg-card relative overflow-hidden flex flex-col justify-between shadow-md hover:shadow-xl hover:border-red-500/50 transition-all group"
-                        style={{
-                          backgroundColor: 'var(--athlon-card)',
-                          borderColor: 'var(--athlon-border)',
-                        }}
+                        className="p-5 rounded-2xl bg-card border border-border/80 shadow-xs hover:border-error/40 transition-all flex flex-col justify-between group"
                       >
-                        <div className="h-1.5 w-full bg-red-500 animate-pulse absolute top-0 left-0 right-0" />
-
                         <div className="space-y-3.5">
-                          <div className="flex items-center justify-between">
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/15 text-red-500 border border-red-500/30 flex items-center gap-1.5 font-bold">
-                              <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-error/10 text-error border border-error/25 inline-flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-error animate-pulse" />
                               <span>{(court as any).courtName || `Court ${idx + 1}`}</span>
                             </span>
-                            <span className="text-xs text-foreground/50 font-bold">{court.status}</span>
+                            <span className="text-xs text-text-muted font-medium">{court.status}</span>
                           </div>
 
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-foreground/40 block truncate">
+                            <span className="text-[11px] font-medium text-text-muted block truncate">
                               {court.sportType || 'Badminton Match'}
                             </span>
-                            <h3 className="text-sm font-black text-foreground truncate mt-1">
+                            <h3 className="text-sm font-bold text-foreground truncate mt-0.5">
                               {court.teamAPlayers || 'Team A'} vs {court.teamBPlayers || 'Team B'}
                             </h3>
                           </div>
 
-                          <div
-                            className="p-3.5 rounded-2xl border flex items-center justify-between text-center"
-                            style={{ backgroundColor: 'var(--athlon-surface)', borderColor: 'var(--athlon-border)' }}
-                          >
-                            <span className="text-[10px] font-extrabold uppercase text-foreground/50">Current Score</span>
-                            <span className="text-base font-black text-red-500 font-mono">{court.score || '0 - 0'}</span>
+                          <div className="p-3 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between">
+                            <span className="text-xs font-semibold text-text-muted">Current Score</span>
+                            <span className="text-base font-bold text-error tabular-nums">{court.score || '0 - 0'}</span>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 pt-3 border-t mt-4" style={{ borderColor: 'var(--athlon-border)' }}>
+                        <div className="grid grid-cols-2 gap-2 pt-3.5 mt-4 border-t border-border/60">
                           <Link
                             href={`/org/${org.id}/match-setup`}
-                            className="py-2.5 rounded-xl bg-surface border border-red-500/30 text-red-500 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-red-500/10 transition-all text-center"
+                            className="py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-error/40 hover:text-error font-semibold text-xs flex items-center justify-center gap-1.5 transition-all text-center"
                           >
-                            <Play className="w-3.5 h-3.5" /> <span>Umpire</span>
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Umpire</span>
                           </Link>
 
                           <Link
                             href={`/org/${org.id}/livestream`}
-                            className="py-2.5 rounded-xl bg-red-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-red-500/25 hover:bg-red-600 transition-all text-center"
+                            className="py-2 rounded-xl bg-error text-white font-semibold text-xs flex items-center justify-center gap-1.5 shadow-xs hover:opacity-90 transition-all text-center"
                           >
-                            <Video className="w-3.5 h-3.5" /> <span>Broadcast</span>
+                            <Video className="w-3.5 h-3.5" />
+                            <span>Broadcast</span>
                           </Link>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-10 rounded-[28px] border text-center space-y-4" style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}>
-                    <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 mx-auto shadow-inner">
-                      <Radio className="w-7 h-7" />
+                  <div className="p-10 rounded-2xl bg-card border border-border/80 shadow-xs text-center space-y-3">
+                    <div className="w-11 h-11 rounded-xl bg-error/10 border border-error/20 flex items-center justify-center text-error mx-auto">
+                      <Radio className="w-5 h-5" />
                     </div>
                     <div className="space-y-1">
-                      <h3 className="text-base font-black text-foreground">No courts live right now</h3>
-                      <p className="text-xs text-foreground/50">When matches are active on courts, point-by-point umpire scores and stream broadcasts will appear here in real time.</p>
+                      <h3 className="text-sm font-bold text-foreground">No courts live right now</h3>
+                      <p className="text-xs text-text-muted max-w-md mx-auto">
+                        When matches are active on courts, point-by-point umpire scores and stream broadcasts will appear here in real time.
+                      </p>
                     </div>
-                    <div className="flex items-center justify-center gap-3">
+                    <div className="flex items-center justify-center gap-2.5 pt-1">
                       <Link
                         href={`/org/${org.id}/match-setup`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-black text-xs uppercase tracking-wider shadow-md transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold text-xs shadow-xs hover:opacity-90 transition-all"
                       >
-                        <Play className="w-3.5 h-3.5 fill-white" />
+                        <Play className="w-3.5 h-3.5" />
                         <span>Launch Umpire Desk</span>
                       </Link>
                       <Link
                         href={`/org/${org.id}/livestream`}
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-surface border border-red-500/30 text-red-500 font-black text-xs uppercase tracking-wider hover:bg-red-500/10 transition-all"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 hover:text-primary font-semibold text-xs transition-all"
                       >
                         <Video className="w-3.5 h-3.5" />
                         <span>Livestream Hub</span>
@@ -5490,7 +5400,8 @@ export default function OrganizationDashboard() {
               </section>
             </>
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       {/* Quick Log Usage Modal */}

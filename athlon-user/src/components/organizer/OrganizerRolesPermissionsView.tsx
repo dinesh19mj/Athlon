@@ -959,108 +959,62 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
         )}
       </div>
       {/* ========================================================================= */}
-      {/* 🖥️ 2. DESKTOP VIEW ONLY (ATHLON 2.0 COMMAND CENTER ARCHITECTURE)           */}
+      {/* 🖥️ 2. DESKTOP VIEW ONLY (REDESIGNED)                                      */}
       {/* ========================================================================= */}
-      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 pt-8 pb-24 space-y-8 animate-in fade-in duration-300">
-        {/* Executive Command Banner */}
-        <div
-          className="relative rounded-3xl border p-6 lg:p-8 overflow-hidden shadow-sm"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          {/* Ambient Lighting Glow */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
-          <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div>
-              {/* Badge & Breadcrumb */}
-              <div className="flex items-center gap-2.5 mb-2.5">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </span>
-                <span className="text-xs font-black uppercase tracking-wider text-emerald-500">
-                  Tournament Operations Suite
-                </span>
-                <span className="text-foreground/30">•</span>
-                <span className="text-xs font-semibold text-foreground/50">
-                  Officials &amp; Governance Matrix
+      <div className="hidden md:block max-w-7xl mx-auto px-6 lg:px-8 py-6 space-y-6 animate-in fade-in duration-300">
+        {/* Streamlined Header & 4 KPI Pods */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs space-y-5">
+          <div className="flex items-start justify-between gap-6">
+            <div className="space-y-1 max-w-2xl">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                  Roles &amp; Permissions
+                </h1>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
+                  {officials.length} {officials.length === 1 ? 'Official' : 'Officials'}
                 </span>
               </div>
-
-              <h1 className="text-2xl lg:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-                Roles &amp; Permissions Command
-                <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
-                  {officials.length} {officials.length === 1 ? 'Official' : 'Officials'} Appointed
-                </span>
-              </h1>
-              <p className="text-sm text-foreground/60 mt-1.5 max-w-2xl">
-                Appoint tournament directors, chief umpires, desk scorers, and finance controllers. Fine-tune granular read/write module clearances across the organization.
+              <p className="text-xs text-text-muted leading-relaxed">
+                Appoint tournament directors, chief umpires, desk scorers, and configure module access across {orgName}.
               </p>
             </div>
 
             {/* Quick Actions */}
-            <div className="flex items-center gap-3 shrink-0">
-              <button
-                onClick={handleRefresh}
-                disabled={refreshing}
-                className="p-2.5 rounded-xl border text-foreground/70 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/10 active:scale-95 transition-all shadow-xs disabled:opacity-50"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-                title="Refresh Official Records"
-              >
-                <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-              </button>
-
+            <div className="flex items-center gap-2.5 shrink-0">
               {canManage && activeTab === 'OFFICIALS' && (
                 <button
+                  type="button"
                   onClick={handleOpenAddModal}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black shadow-lg shadow-primary/20 active:scale-95 transition-all hover:scale-105"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary)',
-                    color: '#000000',
-                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4 stroke-[3]" />
-                  <span>+ Appoint Official</span>
+                  <UserPlus className="w-4 h-4" />
+                  <span>Appoint Official</span>
                 </button>
               )}
 
               {canManage && activeTab === 'PERMISSIONS' && (
                 <>
                   <button
+                    type="button"
                     onClick={handleResetPermissions}
                     disabled={resettingPermissions}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all shadow-xs active:scale-95 hover:bg-black/[0.04] dark:hover:bg-white/10"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                      color: 'var(--athlon-text-muted)',
-                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-semibold text-foreground hover:border-primary/40 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {resettingPermissions ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Reset Defaults'}
                   </button>
 
                   <button
+                    type="button"
                     onClick={handleSavePermissions}
                     disabled={savingPermissions}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black shadow-lg shadow-primary/20 active:scale-95 transition-all"
-                    style={{
-                      backgroundColor: 'var(--athlon-primary)',
-                      color: '#000000',
-                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                   >
                     {savingPermissions ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
                     ) : (
                       <>
-                        <Check className="w-4 h-4 stroke-[3]" />
-                        <span>Save Clearance Matrix</span>
+                        <Check className="w-4 h-4" />
+                        <span>Save Permissions</span>
                       </>
                     )}
                   </button>
@@ -1068,216 +1022,123 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
               )}
             </div>
           </div>
-        </div>
 
-        {/* 4-Metric Executive Telemetry HUD */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Total Appointed Officials */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-primary/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Appointed Roster
-              </span>
-              <div
-                className="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <Users className="w-4 h-4 text-primary" />
+          {/* 4 Metric Pods */}
+          <div className="grid grid-cols-4 gap-3.5 pt-4 border-t border-border/70">
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Appointed Roster
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  {officials.length}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Verified officials
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
               </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-foreground tracking-tight">
-                {officials.length}
-              </span>
-              <span className="text-xs font-bold text-foreground/40 font-mono">Members</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                Active Staff
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Verified phone lookup</span>
-            </div>
-          </div>
 
-          {/* Card 2: Tournament Leadership */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-amber-500/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Event Directors
-              </span>
-              <div className="w-9 h-9 rounded-xl border border-amber-500/20 bg-amber-500/10 flex items-center justify-center shrink-0">
-                <Trophy className="w-4 h-4 text-amber-500" />
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Event Directors
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  {officials.filter((o) => o.role === 'TOURNAMENT_DIRECTOR' || o.role === 'ADMIN').length}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Directors &amp; admins
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <Trophy className="w-4 h-4" />
               </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-amber-500 tracking-tight">
-                {officials.filter((o) => o.role === 'TOURNAMENT_DIRECTOR' || o.role === 'ADMIN').length}
-              </span>
-              <span className="text-xs font-bold text-amber-500/60 font-mono">Leaders</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20">
-                Executive
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Directors &amp; owners</span>
-            </div>
-          </div>
 
-          {/* Card 3: Referees & Scorers */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-purple-500/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Umpires &amp; Scorers
-              </span>
-              <div className="w-9 h-9 rounded-xl border border-purple-500/20 bg-purple-500/10 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-4 h-4 text-purple-400" />
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Umpires &amp; Scorers
+                </span>
+                <div className="text-2xl font-extrabold text-foreground tabular-nums">
+                  {officials.filter((o) => o.role === 'CHIEF_UMPIRE' || o.role === 'DESK_OFFICIAL').length}
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  Court operations
+                </span>
+              </div>
+              <div className="w-9 h-9 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-purple-400 tracking-tight">
-                {officials.filter((o) => o.role === 'CHIEF_UMPIRE' || o.role === 'DESK_OFFICIAL').length}
-              </span>
-              <span className="text-xs font-bold text-purple-400/60 font-mono">Officials</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-400 border border-purple-500/20">
-                Court Operations
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">Match arbiters</span>
-            </div>
-          </div>
 
-          {/* Card 4: Governance Compliance */}
-          <div
-            className="p-5 rounded-2xl border relative overflow-hidden transition-all shadow-xs hover:border-emerald-500/40 group"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-xs font-bold text-foreground/50 uppercase tracking-wider">
-                Governance Health
-              </span>
-              <div className="w-9 h-9 rounded-xl border border-emerald-500/20 bg-emerald-500/10 flex items-center justify-center shrink-0">
-                <Lock className="w-4 h-4 text-emerald-500" />
+            <div className="px-4 py-3.5 rounded-xl bg-surface/60 border border-border/70 flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] font-semibold text-text-muted block truncate">
+                  Governance Health
+                </span>
+                <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  100%
+                </div>
+                <span className="text-[11px] text-text-muted block truncate">
+                  9 modules secured
+                </span>
               </div>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl lg:text-3xl font-black font-mono text-emerald-500 tracking-tight">
-                100%
-              </span>
-              <span className="text-xs font-bold text-emerald-500/60 font-mono">RBAC</span>
-            </div>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                Enforced
-              </span>
-              <span className="text-[11px] text-foreground/40 font-medium">9 modules secured</span>
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* View Switcher Capsule Bar */}
-        <div className="flex items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--athlon-border)' }}>
-          <div className="flex items-center gap-2 p-1 rounded-2xl border bg-surface/50" style={{ borderColor: 'var(--athlon-border)' }}>
-            <button
-              onClick={() => setActiveTab('OFFICIALS')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition-all ${
-                activeTab === 'OFFICIALS'
-                  ? 'bg-primary text-black shadow-md shadow-primary/20 scale-[1.02]'
-                  : 'text-foreground/60 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/5'
-              }`}
-            >
-              <Users className="w-4 h-4" />
-              <span>Appointed Officials ({officials.length})</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('PERMISSIONS')}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black transition-all ${
-                activeTab === 'PERMISSIONS'
-                  ? 'bg-primary text-black shadow-md shadow-primary/20 scale-[1.02]'
-                  : 'text-foreground/60 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/5'
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Granular Permissions Matrix</span>
-            </button>
-          </div>
-
-          <div className="hidden lg:flex items-center gap-2 text-xs text-foreground/40 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Athlon Multi-Role Access Control</span>
-          </div>
+        {/* View Switcher Bar */}
+        <div className="inline-flex items-center gap-1 p-1.5 rounded-2xl bg-card border border-border/80 shadow-xs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('OFFICIALS')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+              activeTab === 'OFFICIALS'
+                ? 'bg-primary/12 text-primary font-semibold'
+                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Appointed Officials ({officials.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('PERMISSIONS')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+              activeTab === 'PERMISSIONS'
+                ? 'bg-primary/12 text-primary font-semibold'
+                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>Permissions Matrix</span>
+          </button>
         </div>
 
         {/* ===================================================================== */}
         {/* TAB 1 DESKTOP: OFFICIALS DIRECTORY                                    */}
         {/* ===================================================================== */}
         {activeTab === 'OFFICIALS' && (
-          <div className="space-y-6">
-            {/* Filter & Search Deck */}
-            <div
-              className="p-4 rounded-2xl border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 shadow-xs"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              {/* Search Box */}
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
-                <input
-                  type="text"
-                  placeholder="Search by official name, phone number, role, or title..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-9 py-2 rounded-xl text-xs font-medium border outline-none transition-all placeholder:text-foreground/40 focus:border-primary"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                    color: 'var(--athlon-text)',
-                  }}
-                />
-                {searchTerm && (
-                  <button
-                    onClick={() => setSearchTerm('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
+          <div className="space-y-5">
+            {/* Filter & Search Bar */}
+            <div className="p-2 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3 shadow-xs">
               {/* Role Filter Chips */}
-              <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar">
+              <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar min-w-0 flex-1">
                 <button
+                  type="button"
                   onClick={() => setSelectedRoleFilter('ALL')}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                  className={`px-3.5 py-2 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     selectedRoleFilter === 'ALL'
-                      ? 'bg-primary text-black border-primary shadow-xs'
-                      : 'border-transparent text-foreground/60 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/5'
+                      ? 'bg-primary/12 text-primary font-semibold'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
                   }`}
                 >
                   All Roles ({officials.length})
@@ -1288,19 +1149,17 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
                   return (
                     <button
                       key={r.id}
+                      type="button"
                       onClick={() => setSelectedRoleFilter(isSelected ? 'ALL' : r.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border ${
+                      className={`px-3 py-2 rounded-xl text-xs whitespace-nowrap transition-all inline-flex items-center gap-1.5 cursor-pointer shrink-0 ${
                         isSelected
-                          ? 'bg-primary text-black border-primary shadow-xs'
-                          : 'border-transparent text-foreground/60 hover:text-foreground hover:bg-black/[0.04] dark:hover:bg-white/5'
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
                       }`}
                     >
-                      <span>{r.icon}</span>
                       <span>{r.label}</span>
                       {count > 0 && (
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded-md font-mono ${
-                          isSelected ? 'bg-black/20 text-black' : 'bg-foreground/5 text-foreground/50'
-                        }`}>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface text-text-muted tabular-nums font-semibold">
                           {count}
                         </span>
                       )}
@@ -1308,35 +1167,44 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
                   );
                 })}
               </div>
+
+              {/* Search Box */}
+              <div className="relative w-64 lg:w-72 shrink-0">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                <input
+                  type="text"
+                  placeholder="Search name, phone, or role..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-8 py-2 rounded-xl text-xs bg-surface border border-border/80 text-foreground placeholder:text-text-muted focus:outline-none focus:border-primary transition-colors"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-foreground p-0.5 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Desktop Officials Table */}
-            <div
-              className="rounded-3xl border overflow-hidden shadow-xs"
-              style={{
-                backgroundColor: 'var(--athlon-card)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
+            <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
               {loadingOfficials ? (
-                <div className="p-16 text-center text-foreground/50 font-bold text-xs space-y-2">
+                <div className="p-16 text-center text-text-muted font-medium text-xs space-y-2">
                   <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
-                  <p>Loading appointed tournament officials...</p>
+                  <p>Loading appointed officials...</p>
                 </div>
               ) : filteredOfficials.length === 0 ? (
-                <div className="p-16 text-center space-y-4">
-                  <div
-                    className="w-16 h-16 mx-auto rounded-3xl border flex items-center justify-center text-3xl shadow-inner"
-                    style={{
-                      backgroundColor: 'var(--athlon-surface)',
-                      borderColor: 'var(--athlon-border)',
-                    }}
-                  >
-                    🛡️
+                <div className="py-16 px-8 text-center space-y-3">
+                  <div className="w-12 h-12 mx-auto rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
+                    <ShieldCheck className="w-6 h-6" />
                   </div>
                   <div className="max-w-md mx-auto space-y-1">
-                    <h3 className="text-base font-black text-foreground">No officials match your filters</h3>
-                    <p className="text-xs text-foreground/50">
+                    <h3 className="text-base font-bold text-foreground">No officials match your filters</h3>
+                    <p className="text-xs text-text-muted">
                       {searchTerm || selectedRoleFilter !== 'ALL'
                         ? 'Try clearing search terms or selecting a different role filter.'
                         : 'No tournament officials have been appointed to this workspace yet.'}
@@ -1345,11 +1213,12 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
                   {canManage && (
                     <div className="pt-2">
                       <button
+                        type="button"
                         onClick={handleOpenAddModal}
-                        className="px-5 py-2.5 rounded-xl text-xs font-black bg-primary text-black shadow-md hover:scale-105 active:scale-95 transition-all inline-flex items-center gap-2"
+                        className="px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary text-primary-foreground shadow-xs hover:opacity-90 active:scale-95 transition-all inline-flex items-center gap-2 cursor-pointer"
                       >
-                        <UserPlus className="w-4 h-4 stroke-[3]" />
-                        <span>+ Appoint First Official</span>
+                        <UserPlus className="w-4 h-4" />
+                        <span>Appoint First Official</span>
                       </button>
                     </div>
                   )}
@@ -1736,28 +1605,28 @@ export default function OrganizerRolesPermissionsView({ orgUuid, orgName }: Orga
                               type="button"
                               disabled={!canManage || isAdminRole}
                               onClick={() => handleToggleMatrixAccess(module.id, 'MANAGE')}
-                              className={`py-1.5 px-3.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-50 ${
+                              className={`py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer ${
                                 currentLevel === 'MANAGE'
-                                  ? 'bg-emerald-500 text-black shadow-md shadow-emerald-500/25 border border-emerald-400 scale-[1.02]'
-                                  : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                  : 'text-text-muted hover:text-foreground'
                               }`}
                             >
                               <ShieldCheck className="w-3.5 h-3.5" />
-                              <span>MANAGE</span>
+                              <span>Manage</span>
                             </button>
 
                             <button
                               type="button"
                               disabled={!canManage || isAdminRole}
                               onClick={() => handleToggleMatrixAccess(module.id, 'VIEW')}
-                              className={`py-1.5 px-3.5 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-50 ${
+                              className={`py-1.5 px-3 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer ${
                                 currentLevel === 'VIEW'
-                                  ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25 border border-sky-400 scale-[1.02]'
-                                  : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+                                  ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                                  : 'text-text-muted hover:text-foreground'
                               }`}
                             >
                               <Eye className="w-3.5 h-3.5" />
-                              <span>VIEW ONLY</span>
+                              <span>View</span>
                             </button>
 
                             <button

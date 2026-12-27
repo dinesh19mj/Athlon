@@ -762,36 +762,25 @@ export function OrganizationProfileEditor({
   return (
     <div className={`space-y-6 w-full max-w-full overflow-x-hidden ${isModal ? '' : 'pb-28 sm:pb-8'}`}>
       {/* ── Banner & Identity Pod Preview ── */}
-      <div
-        className="relative rounded-xl sm:rounded-3xl overflow-hidden border shadow-2xs sm:shadow-xl w-full max-w-full transition-colors"
-        style={{
-          backgroundColor: 'var(--athlon-card)',
-          borderColor: 'var(--athlon-border)',
-          boxShadow:
-            '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.12)), inset 0 1px 1px 0 rgba(255, 255, 255, 0.1)',
-        }}
-      >
+      <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-card border border-border/80 shadow-xs w-full max-w-full transition-colors">
         {/* Cover Photo Backdrop */}
-        <div
-          className="relative w-full h-28 sm:h-52 group overflow-hidden"
-          style={{ backgroundColor: 'var(--athlon-card)' }}
-        >
+        <div className="relative w-full h-28 sm:h-40 group overflow-hidden bg-surface">
           <img
             src={coverError ? 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=1600&q=80' : coverUrl}
             alt=""
             onError={() => setCoverError(true)}
-            className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+            className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.02]"
           />
           {/* Smooth adaptive gradient veil */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-black/40" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/25" />
 
           {/* Cover Action Button */}
           <button
             type="button"
             onClick={() => coverInputRef.current?.click()}
-            className="absolute top-2.5 right-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-black/75 hover:bg-black/90 text-white text-[10.5px] font-bold backdrop-blur-md border border-white/25 transition-all shadow-2xs active:scale-95"
+            className="absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/65 hover:bg-black/80 text-white text-[11px] font-semibold backdrop-blur-md border border-white/20 transition-all cursor-pointer active:scale-95"
           >
-            <Camera className="w-3.5 h-3.5 text-primary" />
+            <Camera className="w-3.5 h-3.5" />
             <span>Change Cover</span>
           </button>
           <input
@@ -803,35 +792,27 @@ export function OrganizationProfileEditor({
           />
 
           <div className="absolute top-3 left-3 flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider bg-black/75 text-white border border-white/25 backdrop-blur-md shadow-2xs">
+            <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/65 text-white border border-white/20 backdrop-blur-md">
               {type}
             </span>
           </div>
         </div>
 
         {/* Identity & Avatar */}
-        <div className="relative px-3.5 sm:px-6 pb-5 pt-0 w-full max-w-full">
-          <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-8 sm:-mt-12 relative z-10 w-full">
-            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-3 text-center sm:text-left min-w-0 max-w-full">
+        <div className="relative px-3.5 sm:px-6 pb-4 sm:pb-5 pt-0 w-full max-w-full">
+          <div className="flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 -mt-8 sm:-mt-10 relative z-10 w-full">
+            <div className="flex flex-col sm:flex-row items-center sm:items-end gap-3.5 text-center sm:text-left min-w-0 max-w-full">
               <div className="relative group/avatar shrink-0">
-                <div
-                  className="w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl border-2 sm:border-4 p-0.5 overflow-hidden shadow-2xs sm:shadow-2xl flex items-center justify-center transition-all"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-card)',
-                    boxShadow:
-                      '0 10px 25px -5px var(--athlon-shadow, rgba(0,0,0,0.2)), 0 0 0 2px var(--athlon-primary)',
-                  }}
-                >
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl border-2 sm:border-4 border-card bg-card overflow-hidden shadow-md flex items-center justify-center">
                   {logoUrl && !logoError ? (
                     <img
                       src={logoUrl}
                       alt=""
                       onError={() => setLogoError(true)}
-                      className="w-full h-full object-cover rounded-xl"
+                      className="w-full h-full object-cover rounded-lg sm:rounded-xl"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-black text-xl rounded-xl">
+                    <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-xl rounded-lg sm:rounded-xl">
                       {name ? name.substring(0, 2).toUpperCase() : 'AT'}
                     </div>
                   )}
@@ -839,10 +820,10 @@ export function OrganizationProfileEditor({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute inset-1 rounded-xl bg-black/75 opacity-0 group-hover/avatar:opacity-100 flex flex-col items-center justify-center text-[10px] font-semibold text-white transition-opacity backdrop-blur-sm"
+                  className="absolute inset-1 rounded-xl bg-black/70 opacity-0 group-hover/avatar:opacity-100 flex flex-col items-center justify-center text-[10px] font-semibold text-white transition-opacity backdrop-blur-xs cursor-pointer"
                   title="Upload Logo"
                 >
-                  <Camera className="w-4 h-4 mb-0.5 text-primary" />
+                  <Camera className="w-4 h-4 mb-0.5" />
                   Edit Logo
                 </button>
                 <input
@@ -854,11 +835,17 @@ export function OrganizationProfileEditor({
                 />
               </div>
 
-              <div className="min-w-0 max-w-full">
-                <h3 className="text-sm sm:text-2xl font-bold text-foreground tracking-tight truncate">
-                  {name || 'Organization Name'}
-                </h3>
-                <p className="text-[10px] sm:text-xs text-foreground/60 line-clamp-1 max-w-md font-medium mt-0.5">
+              <div className="min-w-0 max-w-full sm:pb-0.5">
+                <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
+                  <h3 className="text-sm sm:text-xl font-bold text-foreground tracking-tight truncate">
+                    {name || 'Organization Name'}
+                  </h3>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-[11px] font-semibold text-text-muted">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    Profile {profileHealth.score}%
+                  </span>
+                </div>
+                <p className="text-[10px] sm:text-xs text-text-muted line-clamp-1 max-w-lg mt-0.5">
                   {bio || orgCopy.bannerFallbackBio}
                 </p>
               </div>
@@ -870,11 +857,7 @@ export function OrganizationProfileEditor({
                 <button
                   type="button"
                   onClick={() => setShowPreviewModal(true)}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-foreground text-xs font-bold border transition-all active:scale-95 shadow-xs"
-                  style={{
-                    backgroundColor: 'var(--athlon-card)',
-                    borderColor: 'var(--athlon-border)',
-                  }}
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5 text-primary" />
                   <span>Preview</span>
@@ -883,26 +866,20 @@ export function OrganizationProfileEditor({
                   type="button"
                   onClick={handleSaveProfile}
                   disabled={saving}
-                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl font-black text-xs transition-all shadow-md active:scale-95 ${saving
-                    ? 'opacity-70 cursor-wait'
-                    : hasUnpublishedChanges
-                      ? 'hover:brightness-110'
-                      : 'cursor-default'
-                    }`}
-                  style={{
-                    backgroundColor: hasUnpublishedChanges ? 'var(--athlon-primary)' : 'rgba(16, 185, 129, 0.12)',
-                    color: hasUnpublishedChanges ? '#000000' : 'rgb(16, 185, 129)',
-                    border: hasUnpublishedChanges
-                      ? '1px solid var(--athlon-primary)'
-                      : '1px solid rgba(16, 185, 129, 0.3)',
-                  }}
+                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs transition-all active:scale-95 ${
+                    saving
+                      ? 'opacity-70 cursor-wait bg-primary text-primary-foreground'
+                      : hasUnpublishedChanges
+                        ? 'bg-primary text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer'
+                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 cursor-default'
+                  }`}
                 >
                   {saving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : hasUnpublishedChanges ? (
                     <Save className="w-3.5 h-3.5" />
                   ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+                    <CheckCircle2 className="w-3.5 h-3.5" />
                   )}
                   <span>{saving ? 'Publishing...' : hasUnpublishedChanges ? 'Publish Changes' : 'Published'}</span>
                 </button>
@@ -911,9 +888,9 @@ export function OrganizationProfileEditor({
           </div>
         </div>
 
-        {/* Completeness Bar */}
+        {/* Mobile Completeness Bar (Mobile Only) */}
         <div
-          className="border-t px-3.5 sm:px-6 py-2.5 flex items-center justify-between gap-3 text-xs w-full max-w-full"
+          className="flex sm:hidden border-t px-3.5 py-2.5 items-center justify-between gap-3 text-xs w-full max-w-full"
           style={{
             backgroundColor: 'var(--athlon-primary-soft)',
             borderColor: 'var(--athlon-border)',
@@ -925,7 +902,7 @@ export function OrganizationProfileEditor({
             <span className="text-primary font-bold text-[11px]">{profileHealth.score}%</span>
           </div>
           <div
-            className="w-24 sm:w-36 h-2 rounded-full overflow-hidden shrink-0 border"
+            className="w-24 h-2 rounded-full overflow-hidden shrink-0 border"
             style={{
               backgroundColor: 'var(--athlon-card)',
               borderColor: 'var(--athlon-border)',
@@ -957,14 +934,15 @@ export function OrganizationProfileEditor({
       )}
 
       {/* ── Segmented Navigation Tabs ── */}
-      <div className="flex p-1 rounded-xl bg-card border border-border gap-1 shadow-2xs overflow-x-auto hide-scrollbar w-full max-w-full">
+      <div className="flex sm:inline-flex p-1 rounded-xl bg-card border border-border/80 gap-1 shadow-xs overflow-x-auto hide-scrollbar w-full sm:w-auto max-w-full">
         <button
           type="button"
           onClick={() => setActiveTab('general')}
-          className={`flex-1 min-w-[70px] sm:min-w-0 shrink-0 sm:shrink flex items-center justify-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap ${activeTab === 'general'
-            ? 'bg-primary text-primary-foreground shadow-sm'
-            : 'text-foreground/70 hover:text-foreground hover:bg-surface'
-            }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
+            activeTab === 'general'
+              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+          }`}
         >
           <Building2 className="w-3.5 h-3.5 shrink-0" />
           <span>Identity</span>
@@ -974,10 +952,11 @@ export function OrganizationProfileEditor({
           <button
             type="button"
             onClick={() => setActiveTab('credentials')}
-            className={`flex-1 min-w-[85px] sm:min-w-0 shrink-0 sm:shrink flex items-center justify-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap ${activeTab === 'credentials'
-              ? 'bg-primary text-primary-foreground shadow-sm'
-              : 'text-foreground/70 hover:text-foreground hover:bg-surface'
-              }`}
+            className={`flex-1 sm:flex-initial min-w-[85px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
+              activeTab === 'credentials'
+                ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
           >
             <Award className="w-3.5 h-3.5 shrink-0" />
             <span>Credentials</span>
@@ -987,10 +966,11 @@ export function OrganizationProfileEditor({
         <button
           type="button"
           onClick={() => setActiveTab('location')}
-          className={`flex-1 min-w-[70px] sm:min-w-0 shrink-0 sm:shrink flex items-center justify-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap ${activeTab === 'location'
-            ? 'bg-primary text-primary-foreground shadow-sm'
-            : 'text-foreground/70 hover:text-foreground hover:bg-surface'
-            }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
+            activeTab === 'location'
+              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+          }`}
         >
           <MapPin className="w-3.5 h-3.5 shrink-0" />
           <span>Location</span>
@@ -999,10 +979,11 @@ export function OrganizationProfileEditor({
         <button
           type="button"
           onClick={() => setActiveTab('sports')}
-          className={`flex-1 min-w-[70px] sm:min-w-0 shrink-0 sm:shrink flex items-center justify-center gap-1.5 py-1.5 px-2.5 sm:px-3 rounded-lg text-[10.5px] sm:text-xs font-bold transition-all whitespace-nowrap ${activeTab === 'sports'
-            ? 'bg-primary text-primary-foreground shadow-sm'
-            : 'text-foreground/70 hover:text-foreground hover:bg-surface'
-            }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
+            activeTab === 'sports'
+              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+          }`}
         >
           <Dumbbell className="w-3.5 h-3.5 shrink-0" />
           <span>{isSingleSport ? 'Sport' : 'Sports'}</span>
@@ -1013,7 +994,7 @@ export function OrganizationProfileEditor({
       <div className="space-y-6">
         {/* TAB 1: General */}
         {activeTab === 'general' && (
-          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-3xl border border-border space-y-3.5 sm:space-y-5 shadow-2xs animate-in fade-in">
+          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-border/80 space-y-3.5 sm:space-y-5 shadow-xs animate-in fade-in">
             <div className="border-b border-border pb-3">
               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Award className="w-4 h-4 text-primary" /> {orgCopy.identityTitle}
@@ -1151,7 +1132,7 @@ export function OrganizationProfileEditor({
 
         {/* TAB: Coach Credentials & Experience (COACH only) */}
         {activeTab === 'credentials' && (
-          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-3xl border border-border space-y-3.5 sm:space-y-5 shadow-2xs animate-in fade-in">
+          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-border/80 space-y-3.5 sm:space-y-5 shadow-xs animate-in fade-in">
             <div className="border-b border-border pb-3">
               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <Award className="w-4 h-4 text-primary" /> Professional Coach Credentials & Experience
@@ -1320,7 +1301,7 @@ export function OrganizationProfileEditor({
 
         {/* TAB 2: Location */}
         {activeTab === 'location' && (
-          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-3xl border border-border space-y-3.5 sm:space-y-5 shadow-2xs animate-in fade-in">
+          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-border/80 space-y-3.5 sm:space-y-5 shadow-xs animate-in fade-in">
             <div className="border-b border-border pb-3">
               <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-primary" /> {isOrganizer ? 'Headquarters Location & Direct Contacts' : isAssociation ? 'Secretariat Location & Direct Contacts' : isCoach ? 'Training Base & Direct Contacts' : 'Campus Location & Direct Contacts'}
@@ -1530,7 +1511,7 @@ export function OrganizationProfileEditor({
 
         {/* TAB 3: Sports */}
         {activeTab === 'sports' && (
-          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-3xl border border-border space-y-3.5 sm:space-y-5 shadow-2xs animate-in fade-in">
+          <div className="bg-card p-3.5 sm:p-6 rounded-xl sm:rounded-2xl border border-border/80 space-y-3.5 sm:space-y-5 shadow-xs animate-in fade-in">
             <div className="border-b border-border pb-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-foreground flex items-center gap-2">

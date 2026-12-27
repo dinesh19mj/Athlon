@@ -545,28 +545,12 @@ export default function OrganizationLayout({ children }: { children: React.React
               isLive: false,
               lockedVenueFeature: hasRecurring ? undefined : 'VENUE_RECURRING_BOOKINGS',
             },
-            {
-              name: 'Customers & CRM',
-              href: `/org/${orgId}/venue/customers`,
-              icon: Users,
-              badge: hasCrm ? null : 'PRO',
-              isLive: false,
-              lockedVenueFeature: hasCrm ? undefined : 'VENUE_ADVANCED_CRM',
-            },
           ],
         },
         {
           title: 'Facility Management',
           items: [
             { name: 'Facilities & Courts', href: `/org/${orgId}/venue/facilities`, icon: Building, badge: courtsQuotaBadge, isLive: false },
-            {
-              name: 'Memberships & Passes',
-              href: `/org/${orgId}/venue/memberships`,
-              icon: CreditCard,
-              badge: hasMemberships ? null : 'PRO',
-              isLive: false,
-              lockedVenueFeature: hasMemberships ? undefined : 'VENUE_MEMBERSHIPS',
-            },
             {
               name: 'Pricing & Slot Rates',
               href: `/org/${orgId}/venue/pricing`,
@@ -756,13 +740,13 @@ export default function OrganizationLayout({ children }: { children: React.React
         {/* Header Strip with Athlon Brand Emblem & Collapse Toggle */}
         <div
           className={`border-b flex items-center transition-all ${
-            isSidebarCollapsed ? 'p-3 justify-center flex-col gap-3' : 'px-4 py-2 h-16 justify-between'
+            isSidebarCollapsed ? 'p-3 justify-center flex-col gap-3' : 'px-4 py-2 h-[72px] justify-between'
           }`}
           style={{ borderColor: 'var(--athlon-border)' }}
         >
           {!isSidebarCollapsed ? (
             <div className="flex items-center min-w-0 flex-1 mr-2">
-              <AthlonLogo height={50} />
+              <AthlonLogo height={82} className="-my-2" />
             </div>
           ) : (
             <AthlonLogo collapsed />
@@ -782,27 +766,6 @@ export default function OrganizationLayout({ children }: { children: React.React
             )}
           </button>
         </div>
-
-        {/* Workspace Switcher (Expanded only, or compact avatar in collapsed) */}
-        {!isSidebarCollapsed ? (
-          <div className="px-4 pt-4 pb-2">
-            <ContextSwitcher />
-          </div>
-        ) : (
-          <div className="p-3 border-b flex justify-center" style={{ borderColor: 'var(--athlon-border)' }}>
-            <div
-              className="w-10 h-10 rounded-xl overflow-hidden border flex items-center justify-center bg-black/40 shadow-inner"
-              style={{ borderColor: 'var(--athlon-border)' }}
-              title={activeOrg.name}
-            >
-              {activeOrg.logo ? (
-                <img src={activeOrg.logo} alt={activeOrg.name} className="w-full h-full object-cover" />
-              ) : (
-                <span className="font-black text-xs text-primary">{activeOrg.name.charAt(0)}</span>
-              )}
-            </div>
-          </div>
-        )}
 
         {/* Navigation Items */}
         <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto hide-scrollbar">
