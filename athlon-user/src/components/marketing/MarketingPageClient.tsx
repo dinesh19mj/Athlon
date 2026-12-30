@@ -55,9 +55,67 @@ import { CommunityService, SessionResponse } from '@/lib/api/community';
 import { venueApi, facilityApi } from '@/lib/api/venue';
 import { OrganizationService } from '@/lib/api/organization';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
+import { Barlow_Condensed } from 'next/font/google';
 import { Athlon3DIcon } from '@/components/common/Athlon3DIcon';
 import { AthlonLogo } from '@/components/common/AthlonLogo';
-import { Hero3DSportsShowcase } from '@/components/common/Hero3DSportsShowcase';
+import { Hero3DSportsShowcase, Hero3DSportScene } from '@/components/common/Hero3DSportsShowcase';
+
+const athleticDisplay = Barlow_Condensed({
+  subsets: ['latin'],
+  weight: ['700', '800'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+});
+
+const MOBILE_HERO_SPORT_SCENES: {
+  id: Hero3DSportScene;
+  label: string;
+  durationMs: number;
+  headlineTop: string;
+  headlineAccent: string;
+  subtitle: string;
+}[] = [
+    {
+      id: 'badminton',
+      label: 'Badminton',
+      durationMs: 15000,
+      headlineTop: 'Smash Fast.',
+      headlineAccent: 'Rule The Net.',
+      subtitle: 'Crisp drops, fast rallies & doubles action.',
+    },
+    {
+      id: 'cricket',
+      label: 'Cricket',
+      durationMs: 15000,
+      headlineTop: 'Every Ball.',
+      headlineAccent: 'Every Boundary.',
+      subtitle: 'Step to the crease and own the over.',
+    },
+    {
+      id: 'football',
+      label: 'Football',
+      durationMs: 13000,
+      headlineTop: 'Pass. Press.',
+      headlineAccent: 'Find The Net.',
+      subtitle: 'Floodlit turf pace & five-a-side flair.',
+    },
+    {
+      id: 'pickleball',
+      label: 'Pickleball',
+      durationMs: 10000,
+      headlineTop: 'Dink Smart.',
+      headlineAccent: 'Own The Kitchen.',
+      subtitle: 'Quick volleys & razor-sharp doubles play.',
+    },
+    {
+      id: 'volleyball',
+      label: 'Volleyball',
+      durationMs: 12000,
+      headlineTop: 'Serve. Set.',
+      headlineAccent: 'Spike To Win.',
+      subtitle: 'High blocks, clean sets & relentless rallies.',
+    },
+  ];
 import HomeSearchFilterBar from '@/components/home/HomeSearchFilterBar';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { AppModeSwitcher } from '@/components/navigation/AppModeSwitcher';
@@ -80,6 +138,31 @@ export function MarketingPageClient() {
   // Auth Modal State
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
+
+  // Mobile Hero Alternating Showcase: 'CARD' <-> 'SPORTS_3D'
+  const [mobileHeroSlide, setMobileHeroSlide] = useState<'CARD' | 'SPORTS_3D'>('CARD');
+  const [mobileSportIndex, setMobileSportIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.innerWidth >= 768) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const durationMs =
+      mobileHeroSlide === 'CARD' ? 7000 : MOBILE_HERO_SPORT_SCENES[mobileSportIndex].durationMs;
+    const timer = window.setTimeout(() => {
+      if (mobileHeroSlide === 'CARD') {
+        setMobileHeroSlide('SPORTS_3D');
+      } else {
+        setMobileHeroSlide('CARD');
+        setMobileSportIndex((prev) => (prev + 1) % MOBILE_HERO_SPORT_SCENES.length);
+      }
+    }, durationMs);
+
+    return () => window.clearTimeout(timer);
+  }, [mobileHeroSlide, mobileSportIndex]);
+
+  const currentMobileSport = MOBILE_HERO_SPORT_SCENES[mobileSportIndex];
 
   // For every non-logged-in user, auto-open the login modal when opening the application
   useEffect(() => {
@@ -605,402 +688,402 @@ export function MarketingPageClient() {
               HYPER-STYLISH ATHLETIC ARENA HERO (Theme Adaptive)
              â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
           <section
-            className="relative w-full rounded-[26px] overflow-hidden border p-5 shadow-xl transition-all"
+            className="relative w-full h-[205px] sm:h-[215px] rounded-[26px] overflow-hidden border shadow-xl transition-all select-none"
             style={{
               backgroundColor: 'var(--athlon-card)',
               borderColor: 'var(--athlon-border)',
               boxShadow: '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.15)), 0 0 0 1px var(--athlon-border), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12)',
             }}
           >
-            {/* 1. Top Edge Neon Energy Rail */}
-            <div
-              className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
-              style={{
-                background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
-              }}
-            />
-
-            {/* 2. Stadium Floodlight Spotlight Beams & Multi-Layered Neon Halos */}
-            <div
-              className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-50 dark:opacity-70 animate-pulse duration-1000 z-0"
-              style={{
-                background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.4) 40%, transparent 75%)',
-              }}
-            />
-            <div
-              className="absolute -bottom-16 -left-16 w-52 h-52 rounded-full blur-3xl pointer-events-none opacity-25 dark:opacity-40 z-0"
-              style={{
-                background: 'radial-gradient(circle, var(--athlon-primary-light, #54AC68) 0%, rgba(34, 197, 94, 0.2) 50%, transparent 80%)',
-              }}
-            />
-            <div
-              className="absolute top-1/3 right-1/4 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-20 dark:opacity-30 z-0"
-              style={{ backgroundColor: 'var(--athlon-primary)' }}
-            />
-
-            {/* 3. Tech Dot-Matrix Pattern with Precision Fade Mask */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-[0.16] dark:opacity-[0.24] z-0"
-              style={{
-                backgroundImage: 'radial-gradient(circle, var(--athlon-primary) 1.2px, transparent 1.2px)',
-                backgroundSize: '16px 16px',
-                maskImage: 'radial-gradient(ellipse 85% 85% at 75% 25%, black 20%, transparent 80%)',
-                WebkitMaskImage: 'radial-gradient(ellipse 85% 85% at 75% 25%, black 20%, transparent 80%)',
-              }}
-            />
-
-            {/* 4. Diagonal Athletic Turf / Carbon Speed Texture */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-[0.035] dark:opacity-[0.06] z-0"
-              style={{
-                backgroundImage: 'repeating-linear-gradient(45deg, var(--athlon-primary) 0, var(--athlon-primary) 1px, transparent 0, transparent 12px)',
-              }}
-            />
-
-            {/* 5. Comprehensive Multi-Sport Arena, Stadium & Court Wireframe Skeleton */}
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
-              viewBox="0 0 360 260"
-              preserveAspectRatio="xMidYMid slice"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="athlonHeroGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="var(--athlon-primary)" stopOpacity="0.5" />
-                  <stop offset="60%" stopColor="var(--athlon-primary)" stopOpacity="0.15" />
-                  <stop offset="100%" stopColor="transparent" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="athlonBeamGradient" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="var(--athlon-primary)" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="var(--athlon-primary)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-
-              {/* Stadium Floodlight Cones */}
-              <polygon points="340,-20 200,240 250,240 370,-20" fill="url(#athlonBeamGradient)" opacity="0.32" />
-
-              {/* â”€â”€â”€ STADIUM ARENA BOWL ARCHITECTURAL SKELETON â”€â”€â”€ */}
-              <g opacity="0.32" stroke="var(--athlon-primary)">
-                {/* Outer Grandstand Rim & Tiers */}
-                <ellipse cx="295" cy="55" rx="120" ry="72" fill="none" strokeWidth="1.2" strokeDasharray="3 3" />
-                <ellipse cx="295" cy="55" rx="100" ry="60" fill="none" strokeWidth="0.8" opacity="0.6" />
-                <ellipse cx="295" cy="55" rx="82" ry="48" fill="none" strokeWidth="1" />
-                <ellipse cx="295" cy="55" rx="66" ry="38" fill="none" strokeWidth="0.75" strokeDasharray="2 2" />
-
-                {/* Stadium Radial Structural Truss Ribs */}
-                <line x1="295" y1="55" x2="175" y2="55" strokeWidth="0.75" opacity="0.4" />
-                <line x1="295" y1="55" x2="200" y2="15" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="235" y2="-10" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="295" y2="-17" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="355" y2="-10" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="390" y2="15" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="415" y2="55" strokeWidth="0.75" opacity="0.4" />
-                <line x1="295" y1="55" x2="390" y2="95" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="355" y2="120" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="295" y2="127" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="235" y2="120" strokeWidth="0.75" opacity="0.5" />
-                <line x1="295" y1="55" x2="200" y2="95" strokeWidth="0.75" opacity="0.5" />
-
-                {/* Arena Floodlight Mast Skeleton Tower */}
-                <g transform="translate(332, 2)">
-                  <polygon points="0,0 8,-12 16,0" fill="none" strokeWidth="1" />
-                  <line x1="4" y1="-6" x2="12" y2="-6" strokeWidth="0.7" />
-                  <circle cx="2" cy="-12" r="1.5" fill="var(--athlon-primary)" />
-                  <circle cx="8" cy="-15" r="1.5" fill="var(--athlon-primary)" />
-                  <circle cx="14" cy="-12" r="1.5" fill="var(--athlon-primary)" />
-                </g>
-              </g>
-
-              {/* â”€â”€â”€ ISOMETRIC COURT SKELETON (BADMINTON / TENNIS) â”€â”€â”€ */}
-              <g transform="translate(205, 52)" opacity="0.38" stroke="var(--athlon-primary)">
-                {/* Court Outer Perimeter Wireframe */}
-                <polygon points="15,40 85,0 150,35 80,75" fill="none" strokeWidth="1.2" />
-                {/* Singles Sidelines */}
-                <line x1="22" y1="36" x2="87" y2="-1" strokeWidth="0.7" strokeDasharray="3 2" />
-                <line x1="73" y1="71" x2="138" y2="34" strokeWidth="0.7" strokeDasharray="3 2" />
-                {/* Center Division / Net Wireframe & Posts */}
-                <polygon points="50,20 115,55 115,44 50,9" fill="rgba(84, 172, 104, 0.08)" strokeWidth="1" />
-                {/* Net Mesh Crosshatches */}
-                <line x1="62" y1="17" x2="62" y2="28" strokeWidth="0.6" />
-                <line x1="74" y1="23" x2="74" y2="34" strokeWidth="0.6" />
-                <line x1="86" y1="30" x2="86" y2="41" strokeWidth="0.6" />
-                <line x1="98" y1="37" x2="98" y2="48" strokeWidth="0.6" />
-                <line x1="110" y1="44" x2="110" y2="55" strokeWidth="0.6" />
-                {/* Net Posts */}
-                <line x1="50" y1="20" x2="50" y2="6" strokeWidth="1.8" strokeLinecap="round" />
-                <line x1="115" y1="55" x2="115" y2="41" strokeWidth="1.8" strokeLinecap="round" />
-                {/* Service Lines */}
-                <line x1="32" y1="30" x2="67" y2="49" strokeWidth="0.7" />
-                <line x1="97" y1="26" x2="132" y2="45" strokeWidth="0.7" />
-                <line x1="50" y1="40" x2="115" y2="35" strokeWidth="0.7" />
-              </g>
-
-              {/* â”€â”€â”€ FOOTBALL / TURF PITCH SKELETON â”€â”€â”€ */}
-              <g transform="translate(18, 148)" opacity="0.22" stroke="var(--athlon-primary)">
-                {/* Touchlines & Halfway Line */}
-                <rect x="0" y="0" width="130" height="75" rx="3" fill="none" strokeWidth="1" />
-                <line x1="65" y1="0" x2="65" y2="75" strokeWidth="0.9" />
-                {/* Center Circle & Spot */}
-                <circle cx="65" cy="37.5" r="16" fill="none" strokeWidth="0.9" />
-                <circle cx="65" cy="37.5" r="2" fill="var(--athlon-primary)" />
-                {/* Left Penalty Box & Goal Area */}
-                <rect x="0" y="16" width="24" height="43" fill="none" strokeWidth="0.8" />
-                <rect x="0" y="26" width="9" height="23" fill="none" strokeWidth="0.7" />
-                <path d="M 24 30 A 10 10 0 0 1 24 45" fill="none" strokeWidth="0.75" />
-                {/* Right Penalty Box & Goal Area */}
-                <rect x="106" y="16" width="24" height="43" fill="none" strokeWidth="0.8" />
-                <rect x="121" y="26" width="9" height="23" fill="none" strokeWidth="0.7" />
-                <path d="M 106 30 A 10 10 0 0 0 106 45" fill="none" strokeWidth="0.75" />
-              </g>
-
-              {/* â”€â”€â”€ SPORTS EQUIPMENT SKELETONS (Racket, Shuttlecock, Ball Seams) â”€â”€â”€ */}
-              {/* 1. Badminton Racket Wireframe Skeleton (Positioned at the beginning of "COMPETE TODAY.") */}
-              <g transform="translate(36, 62) rotate(-26)" opacity="0.38" stroke="var(--athlon-primary)">
-                {/* Dual-Bevel Isometric Racket Head Rim */}
-                <ellipse cx="0" cy="0" rx="17" ry="23" fill="rgba(84, 172, 104, 0.05)" strokeWidth="1.4" />
-                <ellipse cx="0" cy="0" rx="15.5" ry="21.5" fill="none" strokeWidth="0.6" opacity="0.7" />
-                {/* High-Tension Racket Strings Matrix */}
-                <line x1="-11" y1="-14" x2="-11" y2="14" strokeWidth="0.5" />
-                <line x1="-5.5" y1="-20" x2="-5.5" y2="20" strokeWidth="0.5" />
-                <line x1="0" y1="-23" x2="0" y2="23" strokeWidth="0.6" />
-                <line x1="5.5" y1="-20" x2="5.5" y2="20" strokeWidth="0.5" />
-                <line x1="11" y1="-14" x2="11" y2="14" strokeWidth="0.5" />
-                <line x1="-14" y1="-12" x2="14" y2="-12" strokeWidth="0.5" />
-                <line x1="-16" y1="-6" x2="16" y2="-6" strokeWidth="0.5" />
-                <line x1="-17" y1="0" x2="17" y2="0" strokeWidth="0.6" />
-                <line x1="-16" y1="6" x2="16" y2="6" strokeWidth="0.5" />
-                <line x1="-14" y1="12" x2="14" y2="12" strokeWidth="0.5" />
-                {/* Built-in T-Joint & Shaft */}
-                <polygon points="-4.5,22 4.5,22 1.5,30 -1.5,30" fill="rgba(84, 172, 104, 0.2)" strokeWidth="1" />
-                <line x1="0" y1="30" x2="0" y2="60" strokeWidth="1.6" />
-                {/* Ergonomic Contour Grip Handle */}
-                <rect x="-3" y="60" width="6" height="26" rx="1.5" fill="rgba(84, 172, 104, 0.12)" strokeWidth="1.2" />
-                <line x1="-3" y1="66" x2="3" y2="67" strokeWidth="0.6" />
-                <line x1="-3" y1="72" x2="3" y2="73" strokeWidth="0.6" />
-                <line x1="-3" y1="78" x2="3" y2="79" strokeWidth="0.6" />
-                {/* Butt Cap */}
-                <rect x="-4" y="85" width="8" height="2.5" rx="0.8" fill="var(--athlon-primary)" strokeWidth="0.8" />
-              </g>
-
-              {/* 2. Premium Aerodynamic Tournament Feather Shuttlecock */}
-              <g transform="translate(170, 24) rotate(28) scale(0.7)" opacity="0.45" stroke="var(--athlon-primary)">
-                {/* Flight Wind Trails */}
-                <path d="M -16 6 Q -26 12 -34 14" fill="none" strokeWidth="0.75" strokeDasharray="3 3" opacity="0.45" />
-                <path d="M -14 0 Q -24 5 -32 6" fill="none" strokeWidth="0.65" strokeDasharray="2 3" opacity="0.35" />
-
-                {/* Translucent Feather Cone Fill */}
-                <path
-                  d="M -5 7 C -7 -2 -11 -12 -16 -23 C -8 -26 8 -26 16 -23 C 11 -12 7 -2 5 7 Z"
-                  fill="rgba(84, 172, 104, 0.08)"
-                  stroke="none"
-                />
-
-                {/* Feather Outer Flared Contours */}
-                <path d="M -5 7 C -7 -2 -11 -12 -16 -23" fill="none" strokeWidth="1.2" />
-                <path d="M 5 7 C 7 -2 11 -12 16 -23" fill="none" strokeWidth="1.2" />
-
-                {/* 16 Overlapping Feather Shafts (Rachis Spines) */}
-                <line x1="0" y1="7" x2="0" y2="-24.5" strokeWidth="0.8" />
-                <line x1="-1.8" y1="7" x2="-3.2" y2="-24.2" strokeWidth="0.65" />
-                <line x1="1.8" y1="7" x2="3.2" y2="-24.2" strokeWidth="0.65" />
-                <line x1="-3.5" y1="7" x2="-6.8" y2="-24" strokeWidth="0.65" />
-                <line x1="3.5" y1="7" x2="6.8" y2="-24" strokeWidth="0.65" />
-                <line x1="-4.6" y1="7" x2="-11" y2="-23.6" strokeWidth="0.65" />
-                <line x1="4.6" y1="7" x2="11" y2="-23.6" strokeWidth="0.65" />
-
-                {/* Scalloped Individual Feather Tips Crown */}
-                <path
-                  d="M -16 -23 C -15.5 -26.5 -12.5 -26.5 -11 -23.5 C -10 -27 -7 -27 -5.5 -24 C -4.5 -27.5 -1.5 -27.5 0 -24.5 C 1.5 -27.5 4.5 -27.5 5.5 -24 C 7 -27 10 -27 11 -23.5 C 12.5 -26.5 15.5 -26.5 16 -23"
-                  fill="none"
-                  strokeWidth="0.9"
-                  strokeLinecap="round"
-                />
-                <ellipse cx="0" cy="-23.5" rx="16" ry="3.2" fill="none" strokeWidth="0.5" strokeDasharray="3 2" opacity="0.6" />
-
-                {/* Dual Binding Thread Lines (The signature twin rings of tournament shuttles) */}
-                <ellipse cx="0" cy="-6" rx="8.5" ry="2" fill="none" strokeWidth="0.9" />
-                <ellipse cx="0" cy="-6" rx="8.5" ry="2" fill="none" strokeWidth="0.9" strokeDasharray="2 1.5" />
-                <ellipse cx="0" cy="-14.5" rx="12.2" ry="2.6" fill="none" strokeWidth="0.9" strokeDasharray="2.5 1.5" />
-
-                {/* Feather Vane Texture Shading */}
-                <line x1="-12" y1="-14" x2="-14.5" y2="-19" strokeWidth="0.5" opacity="0.7" />
-                <line x1="12" y1="-14" x2="14.5" y2="-19" strokeWidth="0.5" opacity="0.7" />
-                <line x1="-8" y1="-6" x2="-10" y2="-10" strokeWidth="0.5" opacity="0.6" />
-                <line x1="8" y1="-6" x2="10" y2="-10" strokeWidth="0.5" opacity="0.6" />
-
-                {/* Cork Base Ribbon Collar (Signature colored tape band) */}
-                <rect x="-5" y="7" width="10" height="3" rx="0.5" fill="rgba(84, 172, 104, 0.35)" strokeWidth="0.9" />
-
-                {/* Natural Rounded Cork Dome Base */}
-                <path
-                  d="M -5 10 C -5 15.5 5 15.5 5 10 Z"
-                  fill="rgba(84, 172, 104, 0.25)"
-                  strokeWidth="1.1"
-                />
-              </g>
-
-              {/* 3. Sports Ball Geodesic / Seam Skeleton (Basketball & Tennis curved arcs) */}
-              <g transform="translate(230, 185)" opacity="0.25" stroke="var(--athlon-primary)">
-                <circle cx="0" cy="0" r="16" fill="none" strokeWidth="1.2" />
-                <path d="M -16 0 A 16 16 0 0 1 16 0" fill="none" strokeWidth="0.8" />
-                <path d="M 0 -16 A 16 16 0 0 1 0 16" fill="none" strokeWidth="0.8" />
-                <path d="M -11 -11 C -4 -4, -4 4, -11 11" fill="none" strokeWidth="0.8" strokeDasharray="2 1" />
-                <path d="M 11 -11 C 4 -4, 4 4, 11 11" fill="none" strokeWidth="0.8" strokeDasharray="2 1" />
-              </g>
-
-              {/* 4. Running Track Curved Velocity Lanes */}
-              <g opacity="0.28" stroke="var(--athlon-primary)">
-                <ellipse cx="320" cy="40" rx="145" ry="110" fill="none" strokeWidth="0.8" strokeDasharray="4 4" />
-                <ellipse cx="320" cy="40" rx="180" ry="135" fill="none" strokeWidth="1" />
-                <ellipse cx="320" cy="40" rx="215" ry="160" fill="none" strokeWidth="0.8" strokeDasharray="2 2" />
-              </g>
-
-              {/* Velocity Chevrons in Top-Right */}
-              <g transform="translate(295, 14)" stroke="var(--athlon-primary)" strokeWidth="1.5" strokeLinecap="round" opacity="0.35">
-                <line x1="0" y1="0" x2="6" y2="10" />
-                <line x1="6" y1="10" x2="0" y2="20" />
-                <line x1="8" y1="0" x2="14" y2="10" />
-                <line x1="14" y1="10" x2="8" y2="20" />
-                <line x1="16" y1="0" x2="22" y2="10" />
-                <line x1="22" y1="10" x2="16" y2="20" />
-              </g>
-
-              {/* Technical Reticles & Grid Coordinates */}
-              <path d="M 335 150 L 345 150 M 340 145 L 340 155" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.3" />
-              <path d="M 28 215 L 36 215 M 32 211 L 32 219" stroke="var(--athlon-primary)" strokeWidth="0.8" opacity="0.25" />
-              <path d="M 16 12 L 22 12 M 16 12 L 16 18" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.35" />
-              <path d="M 344 248 L 338 248 M 344 248 L 344 242" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.35" />
-            </svg>
-
-
-
-            {/* 8. Top Specular Arc Light */}
-            <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-            <div className="relative z-10 space-y-4">
-              {/* 1. Live Platform Ticker Pill */}
-              <div className="flex items-center justify-between gap-2">
-                <div
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary-soft)',
-                    borderColor: 'var(--athlon-primary)',
-                  }}
+            <AnimatePresence initial={false} mode="sync">
+              {mobileHeroSlide === 'CARD' ? (
+                <motion.div
+                  key="marketing-hero-card"
+                  initial={{ opacity: 0, scale: 0.98, y: 6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.985, y: -6 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 w-full h-full px-5 py-3.5 flex flex-col justify-center will-change-[transform,opacity]"
                 >
-                  <span className="relative flex h-2 w-2">
-                    <span
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                    <span
-                      className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ backgroundColor: 'var(--athlon-primary)' }}
-                    />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-primary">
-                    Live Sports
-                  </span>
-                </div>
-              </div>
+                  {/* 1. Top Edge Neon Energy Rail */}
+                  <div
+                    className="absolute top-0 inset-x-0 h-[2px] opacity-75 pointer-events-none z-0"
+                    style={{
+                      background: 'linear-gradient(90deg, transparent 0%, var(--athlon-primary) 50%, transparent 100%)',
+                    }}
+                  />
 
-              {/* 2. Bold Hero Typography */}
-              <div className="space-y-1">
-                <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
-                  <span>Compete Today.</span>
-                  <br />
-                  <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                    Champion Tomorrow.
-                  </span>
-                </h1>
-                <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
-                  Discover tournaments, reserve courts, and track live match scoring instantly.
-                </p>
-              </div>
+                  {/* 2. Stadium Floodlight Spotlight Beams & Multi-Layered Neon Halos */}
+                  <div
+                    className="absolute -top-16 -right-16 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-50 dark:opacity-70 animate-pulse duration-1000 z-0"
+                    style={{
+                      background: 'radial-gradient(circle, var(--athlon-primary) 0%, rgba(52, 211, 153, 0.4) 40%, transparent 75%)',
+                    }}
+                  />
+                  <div
+                    className="absolute -bottom-16 -left-16 w-52 h-52 rounded-full blur-3xl pointer-events-none opacity-25 dark:opacity-40 z-0"
+                    style={{
+                      background: 'radial-gradient(circle, var(--athlon-primary-light, #54AC68) 0%, rgba(34, 197, 94, 0.2) 50%, transparent 80%)',
+                    }}
+                  />
+                  <div
+                    className="absolute top-1/3 right-1/4 w-36 h-36 rounded-full blur-2xl pointer-events-none opacity-20 dark:opacity-30 z-0"
+                    style={{ backgroundColor: 'var(--athlon-primary)' }}
+                  />
 
-              {/* 3. Action Buttons */}
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
-                <Link
-                  href="/tournaments"
-                  className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase"
-                  style={{
-                    backgroundColor: 'var(--athlon-primary)',
-                    color: 'var(--athlon-primary-foreground)',
-                    boxShadow: '0 4px 16px var(--athlon-primary-glow)',
-                  }}
-                >
-                  <Trophy className="w-3.5 h-3.5" strokeWidth={2.2} style={{ color: 'var(--athlon-primary-foreground)' }} />
-                  <span>Tournaments</span>
-                </Link>
-                <Link
-                  href="/venues"
-                  className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md"
-                  style={{
-                    backgroundColor: 'var(--athlon-surface)',
-                    borderColor: 'var(--athlon-border)',
-                    color: 'var(--athlon-text)',
-                  }}
-                >
-                  <Building2 className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
-                  <span>Book Venues</span>
-                </Link>
-              </div>
+                  {/* 3. Tech Dot-Matrix Pattern with Precision Fade Mask */}
+                  <div
+                    className="absolute inset-0 pointer-events-none opacity-[0.16] dark:opacity-[0.24] z-0"
+                    style={{
+                      backgroundImage: 'radial-gradient(circle, var(--athlon-primary) 1.2px, transparent 1.2px)',
+                      backgroundSize: '16px 16px',
+                      maskImage: 'radial-gradient(ellipse 85% 85% at 75% 25%, black 20%, transparent 80%)',
+                      WebkitMaskImage: 'radial-gradient(ellipse 85% 85% at 75% 25%, black 20%, transparent 80%)',
+                    }}
+                  />
 
-              {/* 4. Live Telemetry Strip with Dynamic Counts */}
-              <div
-                className="grid grid-cols-3 divide-x rounded-2xl p-2.5 mt-1 border backdrop-blur-md"
-                style={{
-                  backgroundColor: 'var(--athlon-surface)',
-                  borderColor: 'var(--athlon-border)',
-                }}
-              >
-                <Link
-                  href="/tournaments"
-                  className="flex flex-col items-center justify-center text-center px-1 transition-opacity active:opacity-70"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-xs font-black text-foreground font-mono leading-none">
-                    {loading ? '...' : (tournaments.length + championships.length)}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                    Events
-                  </span>
-                </Link>
+                  {/* 4. Diagonal Athletic Turf / Carbon Speed Texture */}
+                  <div
+                    className="absolute inset-0 pointer-events-none opacity-[0.035] dark:opacity-[0.06] z-0"
+                    style={{
+                      backgroundImage: 'repeating-linear-gradient(45deg, var(--athlon-primary) 0, var(--athlon-primary) 1px, transparent 0, transparent 12px)',
+                    }}
+                  />
 
-                <Link
-                  href="/venues"
-                  className="flex flex-col items-center justify-center text-center px-1 transition-opacity active:opacity-70"
-                  style={{ borderColor: 'var(--athlon-border)' }}
-                >
-                  <span className="text-xs font-black text-primary font-mono leading-none">
-                    {loading ? '...' : publicVenues.length}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                    Venues
-                  </span>
-                </Link>
+                  {/* 5. Comprehensive Multi-Sport Arena, Stadium & Court Wireframe Skeleton */}
+                  <svg
+                    className="absolute inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-0"
+                    viewBox="0 0 360 260"
+                    preserveAspectRatio="xMidYMid slice"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <defs>
+                      <linearGradient id="athlonHeroGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="var(--athlon-primary)" stopOpacity="0.5" />
+                        <stop offset="60%" stopColor="var(--athlon-primary)" stopOpacity="0.15" />
+                        <stop offset="100%" stopColor="transparent" stopOpacity="0" />
+                      </linearGradient>
+                      <linearGradient id="athlonBeamGradient" x1="100%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="var(--athlon-primary)" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="var(--athlon-primary)" stopOpacity="0" />
+                      </linearGradient>
+                    </defs>
 
-                <Link
-                  href="/live-score"
-                  className="flex flex-col items-center justify-center text-center px-1 transition-opacity active:opacity-70"
-                  style={{ borderColor: 'var(--athlon-border)' }}
+                    {/* Stadium Floodlight Cones */}
+                    <polygon points="340,-20 200,240 250,240 370,-20" fill="url(#athlonBeamGradient)" opacity="0.32" />
+
+                    {/* â”€â”€â”€ STADIUM ARENA BOWL ARCHITECTURAL SKELETON â”€â”€â”€ */}
+                    <g opacity="0.32" stroke="var(--athlon-primary)">
+                      {/* Outer Grandstand Rim & Tiers */}
+                      <ellipse cx="295" cy="55" rx="120" ry="72" fill="none" strokeWidth="1.2" strokeDasharray="3 3" />
+                      <ellipse cx="295" cy="55" rx="100" ry="60" fill="none" strokeWidth="0.8" opacity="0.6" />
+                      <ellipse cx="295" cy="55" rx="82" ry="48" fill="none" strokeWidth="1" />
+                      <ellipse cx="295" cy="55" rx="66" ry="38" fill="none" strokeWidth="0.75" strokeDasharray="2 2" />
+
+                      {/* Stadium Radial Structural Truss Ribs */}
+                      <line x1="295" y1="55" x2="175" y2="55" strokeWidth="0.75" opacity="0.4" />
+                      <line x1="295" y1="55" x2="200" y2="15" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="235" y2="-10" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="295" y2="-17" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="355" y2="-10" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="390" y2="15" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="415" y2="55" strokeWidth="0.75" opacity="0.4" />
+                      <line x1="295" y1="55" x2="390" y2="95" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="355" y2="120" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="295" y2="127" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="235" y2="120" strokeWidth="0.75" opacity="0.5" />
+                      <line x1="295" y1="55" x2="200" y2="95" strokeWidth="0.75" opacity="0.5" />
+
+                      {/* Arena Floodlight Mast Skeleton Tower */}
+                      <g transform="translate(332, 2)">
+                        <polygon points="0,0 8,-12 16,0" fill="none" strokeWidth="1" />
+                        <line x1="4" y1="-6" x2="12" y2="-6" strokeWidth="0.7" />
+                        <circle cx="2" cy="-12" r="1.5" fill="var(--athlon-primary)" />
+                        <circle cx="8" cy="-15" r="1.5" fill="var(--athlon-primary)" />
+                        <circle cx="14" cy="-12" r="1.5" fill="var(--athlon-primary)" />
+                      </g>
+                    </g>
+
+                    {/* â”€â”€â”€ ISOMETRIC COURT SKELETON (BADMINTON / TENNIS) â”€â”€â”€ */}
+                    <g transform="translate(205, 52)" opacity="0.38" stroke="var(--athlon-primary)">
+                      {/* Court Outer Perimeter Wireframe */}
+                      <polygon points="15,40 85,0 150,35 80,75" fill="none" strokeWidth="1.2" />
+                      {/* Singles Sidelines */}
+                      <line x1="22" y1="36" x2="87" y2="-1" strokeWidth="0.7" strokeDasharray="3 2" />
+                      <line x1="73" y1="71" x2="138" y2="34" strokeWidth="0.7" strokeDasharray="3 2" />
+                      {/* Center Division / Net Wireframe & Posts */}
+                      <polygon points="50,20 115,55 115,44 50,9" fill="rgba(84, 172, 104, 0.08)" strokeWidth="1" />
+                      {/* Net Mesh Crosshatches */}
+                      <line x1="62" y1="17" x2="62" y2="28" strokeWidth="0.6" />
+                      <line x1="74" y1="23" x2="74" y2="34" strokeWidth="0.6" />
+                      <line x1="86" y1="30" x2="86" y2="41" strokeWidth="0.6" />
+                      <line x1="98" y1="37" x2="98" y2="48" strokeWidth="0.6" />
+                      <line x1="110" y1="44" x2="110" y2="55" strokeWidth="0.6" />
+                      {/* Net Posts */}
+                      <line x1="50" y1="20" x2="50" y2="6" strokeWidth="1.8" strokeLinecap="round" />
+                      <line x1="115" y1="55" x2="115" y2="41" strokeWidth="1.8" strokeLinecap="round" />
+                      {/* Service Lines */}
+                      <line x1="32" y1="30" x2="67" y2="49" strokeWidth="0.7" />
+                      <line x1="97" y1="26" x2="132" y2="45" strokeWidth="0.7" />
+                      <line x1="50" y1="40" x2="115" y2="35" strokeWidth="0.7" />
+                    </g>
+
+                    {/* â”€â”€â”€ FOOTBALL / TURF PITCH SKELETON â”€â”€â”€ */}
+                    <g transform="translate(18, 148)" opacity="0.22" stroke="var(--athlon-primary)">
+                      {/* Touchlines & Halfway Line */}
+                      <rect x="0" y="0" width="130" height="75" rx="3" fill="none" strokeWidth="1" />
+                      <line x1="65" y1="0" x2="65" y2="75" strokeWidth="0.9" />
+                      {/* Center Circle & Spot */}
+                      <circle cx="65" cy="37.5" r="16" fill="none" strokeWidth="0.9" />
+                      <circle cx="65" cy="37.5" r="2" fill="var(--athlon-primary)" />
+                      {/* Left Penalty Box & Goal Area */}
+                      <rect x="0" y="16" width="24" height="43" fill="none" strokeWidth="0.8" />
+                      <rect x="0" y="26" width="9" height="23" fill="none" strokeWidth="0.7" />
+                      <path d="M 24 30 A 10 10 0 0 1 24 45" fill="none" strokeWidth="0.75" />
+                      {/* Right Penalty Box & Goal Area */}
+                      <rect x="106" y="16" width="24" height="43" fill="none" strokeWidth="0.8" />
+                      <rect x="121" y="26" width="9" height="23" fill="none" strokeWidth="0.7" />
+                      <path d="M 106 30 A 10 10 0 0 0 106 45" fill="none" strokeWidth="0.75" />
+                    </g>
+
+                    {/* â”€â”€â”€ SPORTS EQUIPMENT SKELETONS (Racket, Shuttlecock, Ball Seams) â”€â”€â”€ */}
+                    {/* 1. Badminton Racket Wireframe Skeleton (Positioned at the beginning of "COMPETE TODAY.") */}
+                    <g transform="translate(36, 62) rotate(-26)" opacity="0.38" stroke="var(--athlon-primary)">
+                      {/* Dual-Bevel Isometric Racket Head Rim */}
+                      <ellipse cx="0" cy="0" rx="17" ry="23" fill="rgba(84, 172, 104, 0.05)" strokeWidth="1.4" />
+                      <ellipse cx="0" cy="0" rx="15.5" ry="21.5" fill="none" strokeWidth="0.6" opacity="0.7" />
+                      {/* High-Tension Racket Strings Matrix */}
+                      <line x1="-11" y1="-14" x2="-11" y2="14" strokeWidth="0.5" />
+                      <line x1="-5.5" y1="-20" x2="-5.5" y2="20" strokeWidth="0.5" />
+                      <line x1="0" y1="-23" x2="0" y2="23" strokeWidth="0.6" />
+                      <line x1="5.5" y1="-20" x2="5.5" y2="20" strokeWidth="0.5" />
+                      <line x1="11" y1="-14" x2="11" y2="14" strokeWidth="0.5" />
+                      <line x1="-14" y1="-12" x2="14" y2="-12" strokeWidth="0.5" />
+                      <line x1="-16" y1="-6" x2="16" y2="-6" strokeWidth="0.5" />
+                      <line x1="-17" y1="0" x2="17" y2="0" strokeWidth="0.6" />
+                      <line x1="-16" y1="6" x2="16" y2="6" strokeWidth="0.5" />
+                      <line x1="-14" y1="12" x2="14" y2="12" strokeWidth="0.5" />
+                      {/* Built-in T-Joint & Shaft */}
+                      <polygon points="-4.5,22 4.5,22 1.5,30 -1.5,30" fill="rgba(84, 172, 104, 0.2)" strokeWidth="1" />
+                      <line x1="0" y1="30" x2="0" y2="60" strokeWidth="1.6" />
+                      {/* Ergonomic Contour Grip Handle */}
+                      <rect x="-3" y="60" width="6" height="26" rx="1.5" fill="rgba(84, 172, 104, 0.12)" strokeWidth="1.2" />
+                      <line x1="-3" y1="66" x2="3" y2="67" strokeWidth="0.6" />
+                      <line x1="-3" y1="72" x2="3" y2="73" strokeWidth="0.6" />
+                      <line x1="-3" y1="78" x2="3" y2="79" strokeWidth="0.6" />
+                      {/* Butt Cap */}
+                      <rect x="-4" y="85" width="8" height="2.5" rx="0.8" fill="var(--athlon-primary)" strokeWidth="0.8" />
+                    </g>
+
+                    {/* 2. Premium Aerodynamic Tournament Feather Shuttlecock */}
+                    <g transform="translate(170, 24) rotate(28) scale(0.7)" opacity="0.45" stroke="var(--athlon-primary)">
+                      {/* Flight Wind Trails */}
+                      <path d="M -16 6 Q -26 12 -34 14" fill="none" strokeWidth="0.75" strokeDasharray="3 3" opacity="0.45" />
+                      <path d="M -14 0 Q -24 5 -32 6" fill="none" strokeWidth="0.65" strokeDasharray="2 3" opacity="0.35" />
+
+                      {/* Translucent Feather Cone Fill */}
+                      <path
+                        d="M -5 7 C -7 -2 -11 -12 -16 -23 C -8 -26 8 -26 16 -23 C 11 -12 7 -2 5 7 Z"
+                        fill="rgba(84, 172, 104, 0.08)"
+                        stroke="none"
+                      />
+
+                      {/* Feather Outer Flared Contours */}
+                      <path d="M -5 7 C -7 -2 -11 -12 -16 -23" fill="none" strokeWidth="1.2" />
+                      <path d="M 5 7 C 7 -2 11 -12 16 -23" fill="none" strokeWidth="1.2" />
+
+                      {/* 16 Overlapping Feather Shafts (Rachis Spines) */}
+                      <line x1="0" y1="7" x2="0" y2="-24.5" strokeWidth="0.8" />
+                      <line x1="-1.8" y1="7" x2="-3.2" y2="-24.2" strokeWidth="0.65" />
+                      <line x1="1.8" y1="7" x2="3.2" y2="-24.2" strokeWidth="0.65" />
+                      <line x1="-3.5" y1="7" x2="-6.8" y2="-24" strokeWidth="0.65" />
+                      <line x1="3.5" y1="7" x2="6.8" y2="-24" strokeWidth="0.65" />
+                      <line x1="-4.6" y1="7" x2="-11" y2="-23.6" strokeWidth="0.65" />
+                      <line x1="4.6" y1="7" x2="11" y2="-23.6" strokeWidth="0.65" />
+
+                      {/* Scalloped Individual Feather Tips Crown */}
+                      <path
+                        d="M -16 -23 C -15.5 -26.5 -12.5 -26.5 -11 -23.5 C -10 -27 -7 -27 -5.5 -24 C -4.5 -27.5 -1.5 -27.5 0 -24.5 C 1.5 -27.5 4.5 -27.5 5.5 -24 C 7 -27 10 -27 11 -23.5 C 12.5 -26.5 15.5 -26.5 16 -23"
+                        fill="none"
+                        strokeWidth="0.9"
+                        strokeLinecap="round"
+                      />
+                      <ellipse cx="0" cy="-23.5" rx="16" ry="3.2" fill="none" strokeWidth="0.5" strokeDasharray="3 2" opacity="0.6" />
+
+                      {/* Dual Binding Thread Lines (The signature twin rings of tournament shuttles) */}
+                      <ellipse cx="0" cy="-6" rx="8.5" ry="2" fill="none" strokeWidth="0.9" />
+                      <ellipse cx="0" cy="-6" rx="8.5" ry="2" fill="none" strokeWidth="0.9" strokeDasharray="2 1.5" />
+                      <ellipse cx="0" cy="-14.5" rx="12.2" ry="2.6" fill="none" strokeWidth="0.9" strokeDasharray="2.5 1.5" />
+
+                      {/* Feather Vane Texture Shading */}
+                      <line x1="-12" y1="-14" x2="-14.5" y2="-19" strokeWidth="0.5" opacity="0.7" />
+                      <line x1="12" y1="-14" x2="14.5" y2="-19" strokeWidth="0.5" opacity="0.7" />
+                      <line x1="-8" y1="-6" x2="-10" y2="-10" strokeWidth="0.5" opacity="0.6" />
+                      <line x1="8" y1="-6" x2="10" y2="-10" strokeWidth="0.5" opacity="0.6" />
+
+                      {/* Cork Base Ribbon Collar (Signature colored tape band) */}
+                      <rect x="-5" y="7" width="10" height="3" rx="0.5" fill="rgba(84, 172, 104, 0.35)" strokeWidth="0.9" />
+
+                      {/* Natural Rounded Cork Dome Base */}
+                      <path
+                        d="M -5 10 C -5 15.5 5 15.5 5 10 Z"
+                        fill="rgba(84, 172, 104, 0.25)"
+                        strokeWidth="1.1"
+                      />
+                    </g>
+
+                    {/* 3. Sports Ball Geodesic / Seam Skeleton (Basketball & Tennis curved arcs) */}
+                    <g transform="translate(230, 185)" opacity="0.25" stroke="var(--athlon-primary)">
+                      <circle cx="0" cy="0" r="16" fill="none" strokeWidth="1.2" />
+                      <path d="M -16 0 A 16 16 0 0 1 16 0" fill="none" strokeWidth="0.8" />
+                      <path d="M 0 -16 A 16 16 0 0 1 0 16" fill="none" strokeWidth="0.8" />
+                      <path d="M -11 -11 C -4 -4, -4 4, -11 11" fill="none" strokeWidth="0.8" strokeDasharray="2 1" />
+                      <path d="M 11 -11 C 4 -4, 4 4, 11 11" fill="none" strokeWidth="0.8" strokeDasharray="2 1" />
+                    </g>
+
+                    {/* 4. Running Track Curved Velocity Lanes */}
+                    <g opacity="0.28" stroke="var(--athlon-primary)">
+                      <ellipse cx="320" cy="40" rx="145" ry="110" fill="none" strokeWidth="0.8" strokeDasharray="4 4" />
+                      <ellipse cx="320" cy="40" rx="180" ry="135" fill="none" strokeWidth="1" />
+                      <ellipse cx="320" cy="40" rx="215" ry="160" fill="none" strokeWidth="0.8" strokeDasharray="2 2" />
+                    </g>
+
+                    {/* Velocity Chevrons in Top-Right */}
+                    <g transform="translate(295, 14)" stroke="var(--athlon-primary)" strokeWidth="1.5" strokeLinecap="round" opacity="0.35">
+                      <line x1="0" y1="0" x2="6" y2="10" />
+                      <line x1="6" y1="10" x2="0" y2="20" />
+                      <line x1="8" y1="0" x2="14" y2="10" />
+                      <line x1="14" y1="10" x2="8" y2="20" />
+                      <line x1="16" y1="0" x2="22" y2="10" />
+                      <line x1="22" y1="10" x2="16" y2="20" />
+                    </g>
+
+                    {/* Technical Reticles & Grid Coordinates */}
+                    <path d="M 335 150 L 345 150 M 340 145 L 340 155" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.3" />
+                    <path d="M 28 215 L 36 215 M 32 211 L 32 219" stroke="var(--athlon-primary)" strokeWidth="0.8" opacity="0.25" />
+                    <path d="M 16 12 L 22 12 M 16 12 L 16 18" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.35" />
+                    <path d="M 344 248 L 338 248 M 344 248 L 344 242" stroke="var(--athlon-primary)" strokeWidth="1" opacity="0.35" />
+                  </svg>
+
+
+
+                  {/* 8. Top Specular Arc Light */}
+                  <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
+
+                  <div className="relative z-10 space-y-2.5 -mt-1">
+                    {/* 1. Live Platform Ticker Pill */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full border backdrop-blur-md"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary-soft)',
+                          borderColor: 'var(--athlon-primary)',
+                        }}
+                      >
+                        <span className="relative flex h-2 w-2">
+                          <span
+                            className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                            style={{ backgroundColor: 'var(--athlon-primary)' }}
+                          />
+                          <span
+                            className="relative inline-flex rounded-full h-2 w-2"
+                            style={{ backgroundColor: 'var(--athlon-primary)' }}
+                          />
+                        </span>
+                        <span className="text-[10px] font-black uppercase tracking-wider text-primary">
+                          Live Sports
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* 2. Bold Hero Typography */}
+                    <div className="space-y-1">
+                      <h1 className="text-[19px] sm:text-[21px] font-black leading-[1.14] tracking-tight uppercase text-foreground">
+                        <span>Compete Today.</span>
+                        <br />
+                        <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
+                          Champion Tomorrow.
+                        </span>
+                      </h1>
+                      <p className="text-[11px] text-text-secondary leading-relaxed font-medium pt-0.5">
+                        Discover tournaments, reserve courts, and track live match scoring instantly.
+                      </p>
+                    </div>
+
+                    {/* 3. Action Buttons */}
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <Link
+                        href="/tournaments"
+                        className="flex items-center justify-center gap-1.5 text-[9.5px] font-bold px-3 py-2.5 rounded-xl hover:scale-[1.02] active:scale-95 transition-all shadow-md tracking-wider uppercase"
+                        style={{
+                          backgroundColor: 'var(--athlon-primary)',
+                          color: 'var(--athlon-primary-foreground)',
+                          boxShadow: '0 4px 16px var(--athlon-primary-glow)',
+                        }}
+                      >
+                        <Trophy className="w-3.5 h-3.5" strokeWidth={2.2} style={{ color: 'var(--athlon-primary-foreground)' }} />
+                        <span>Tournaments</span>
+                      </Link>
+                      <Link
+                        href="/venues"
+                        className="flex items-center justify-center gap-1.5 border text-[9.5px] font-bold px-3 py-2.5 rounded-xl active:scale-95 transition-all shadow-sm tracking-wider uppercase backdrop-blur-md"
+                        style={{
+                          backgroundColor: 'var(--athlon-surface)',
+                          borderColor: 'var(--athlon-border)',
+                          color: 'var(--athlon-text)',
+                        }}
+                      >
+                        <Building2 className="w-3.5 h-3.5 text-primary" strokeWidth={2.2} />
+                        <span>Book Venues</span>
+                      </Link>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={`marketing-sports-3d-${currentMobileSport.id}`}
+                  initial={{ opacity: 0, scale: 0.98, y: 6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.985, y: -6 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 z-10 w-full h-full overflow-hidden will-change-[transform,opacity]"
+                  style={{ backgroundColor: 'var(--athlon-card)' }}
                 >
-                  {liveScores.length > 0 ? (
-                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono leading-none flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                      <span>{liveScores.length} Live</span>
-                    </span>
-                  ) : (
-                    <span className="text-xs font-black text-foreground/60 font-mono leading-none">
-                      0 Live
-                    </span>
-                  )}
-                  <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                    Scoring
-                  </span>
-                </Link>
-              </div>
-            </div>
+                  <div className="relative z-10 w-full h-full grid grid-cols-12 items-center px-4 py-3 gap-1">
+                    {/* Left Top Logo & Athletic Display Copy */}
+                    <div className="col-span-5 h-full flex flex-col justify-center gap-2.5 min-w-0 py-1">
+                      <div className="flex items-center justify-start overflow-visible">
+                        <AthlonLogo height={90} className="-mt-8 -mb-3 -ml-5 max-w-none shrink-0" />
+                      </div>
+
+                      <div className="space-y-1.5 pl-0.5">
+                        <p
+                          className={`${athleticDisplay.className} text-[19px] sm:text-[22px] font-extrabold italic uppercase leading-[1.02] tracking-wide text-foreground`}
+                        >
+                          <span className="block whitespace-nowrap">{currentMobileSport.headlineTop}</span>
+                          <span className="block whitespace-nowrap text-primary">{currentMobileSport.headlineAccent}</span>
+                        </p>
+                        <p className="text-[10.5px] font-medium leading-[1.35] text-text-secondary max-w-[155px]">
+                          {currentMobileSport.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right Live 3D Sports Court Animation */}
+                    <div className="col-span-7 h-full relative flex items-center justify-center overflow-hidden">
+                      <div className="w-full h-full flex items-center justify-center scale-[1.12] origin-center">
+                        <Hero3DSportsShowcase
+                          controlledSport={currentMobileSport.id}
+                          compact
+                          hideSwitcher
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </section>
 
           {/* Primary Categories with 3D Icons */}
