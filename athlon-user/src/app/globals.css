@@ -832,28 +832,17 @@ html.dark .floating-pill-dock,
   background: transparent;
 }
 
-.floating-pill-item-active {
-  background: color-mix(in srgb, var(--athlon-primary) 13%, transparent);
-  border: 1px solid color-mix(in srgb, var(--athlon-primary) 20%, transparent);
-}
-
+.floating-pill-item-active,
+html.light .floating-pill-item-active,
 html.dark .floating-pill-item-active,
-:root.dark .floating-pill-item-active {
-  background: color-mix(in srgb, var(--athlon-primary) 22%, rgba(255, 255, 255, 0.04));
-  border: 1px solid color-mix(in srgb, var(--athlon-primary) 38%, transparent);
-  box-shadow: 0 0 16px -4px color-mix(in srgb, var(--athlon-primary) 40%, transparent);
-}
-
-.floating-pill-item-active-live {
-  background: rgba(239, 68, 68, 0.13);
-  border: 1px solid rgba(239, 68, 68, 0.24);
-}
-
+:root.dark .floating-pill-item-active,
+.floating-pill-item-active-live,
+html.light .floating-pill-item-active-live,
 html.dark .floating-pill-item-active-live,
 :root.dark .floating-pill-item-active-live {
-  background: rgba(239, 68, 68, 0.22);
-  border: 1px solid rgba(239, 68, 68, 0.42);
-  box-shadow: 0 0 16px -4px rgba(239, 68, 68, 0.4);
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .floating-pill-label-inactive {

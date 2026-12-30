@@ -49,15 +49,7 @@ export function MarketBottomNav() {
         key={item.label}
         href={item.href}
         aria-current={isActive ? 'page' : undefined}
-        className={`
-          flex-1 min-w-0 h-[48px] flex flex-col items-center justify-center gap-0.5
-          rounded-[11px] px-1 transition-all duration-200 active:scale-95 group relative cursor-pointer
-          ${
-            isActive
-              ? 'floating-pill-item-active'
-              : 'floating-pill-item-inactive hover:bg-foreground/[0.05]'
-          }
-        `}
+        className="flex-1 min-w-0 h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[11px] px-1 transition-all duration-200 active:scale-95 group relative cursor-pointer floating-pill-item-inactive"
       >
         <div
           className={`transition-transform duration-200 group-hover:scale-105 flex items-center justify-center ${

@@ -21,7 +21,7 @@ interface AthlonThemeContextValue {
 
 const AthlonThemeContext = createContext<AthlonThemeContextValue | null>(null);
 
-const ICON_STYLE_STORAGE_KEY = 'athlon_icon_style';
+const ICON_STYLE_STORAGE_KEY = 'athlon_icon_style_v2';
 
 export function AthlonThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<AthlonTheme>(() => themeController.getCurrentTheme());

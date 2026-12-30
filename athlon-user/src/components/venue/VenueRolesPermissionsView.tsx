@@ -374,6 +374,309 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
         </div>
       )}
 
+      {/* ── MOBILE VIEW: COMPACT, LOW-HEADING ROLES & STAFF (< md) ── */}
+      <div className="block md:hidden space-y-3.5">
+        {/* Compact Segmented Bar + Add Staff */}
+        <div className="flex items-center gap-2">
+          <div className="flex-1 p-1 rounded-xl bg-card border border-border/80 grid grid-cols-2 gap-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab('STAFF')}
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                activeTab === 'STAFF'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-text-muted'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5" />
+              <span>Staff ({staffList.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('PERMISSIONS')}
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                activeTab === 'PERMISSIONS'
+                  ? 'bg-primary text-white shadow-xs'
+                  : 'text-text-muted'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              <span>Roles</span>
+            </button>
+          </div>
+
+          {canManage && (
+            <button
+              type="button"
+              onClick={() => setIsAddModalOpen(true)}
+              className="px-3 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1 shadow-xs shrink-0 active:scale-95 transition-transform"
+              aria-label="Add Staff"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Add</span>
+            </button>
+          )}
+        </div>
+
+        {/* MOBILE TAB 1: STAFF */}
+        {activeTab === 'STAFF' && (
+          <div className="space-y-3">
+            {/* Compact Search Row */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
+                <input
+                  type="text"
+                  placeholder="Search staff..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-8 pr-7 py-2 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground outline-none focus:border-primary"
+                />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchTerm('')}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setRefreshing(true);
+                  loadStaff(false);
+                }}
+                disabled={refreshing}
+                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-text-muted shrink-0"
+                aria-label="Refresh staff"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+              </button>
+            </div>
+
+            {loadingStaff ? (
+              <div className="space-y-2.5">
+                {[1, 2, 3].map((i) => (
+                  <div key={i} className="h-20 rounded-2xl bg-card border border-border/80 animate-pulse" />
+                ))}
+              </div>
+            ) : filteredStaff.length === 0 ? (
+              <div className="py-10 px-4 text-center rounded-2xl bg-card border border-border/80 space-y-2.5">
+                <Users className="w-8 h-8 text-text-muted/50 mx-auto" />
+                <p className="text-xs font-bold text-foreground">No staff added yet</p>
+                {canManage && (
+                  <button
+                    type="button"
+                    onClick={() => setIsAddModalOpen(true)}
+                    className="px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs"
+                  >
+                    + Add Staff
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {filteredStaff.map((staff) => {
+                  const roleCfg =
+                    VENUE_ROLES_CONFIG.find((r) => r.id === staff.role?.toUpperCase()) ||
+                    VENUE_ROLES_CONFIG[2];
+                  return (
+                    <div
+                      key={staff.staffUuid}
+                      className="p-3.5 rounded-2xl bg-card border border-border/80 flex items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-extrabold text-foreground truncate">
+                            {staff.fullName || 'Staff Member'}
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md text-[9.5px] font-bold bg-primary/10 text-primary shrink-0">
+                            {roleCfg.label.split('/')[0].trim()}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-text-muted truncate">
+                          {staff.phone || staff.email || staff.designation || 'Active'}
+                        </div>
+                      </div>
+
+                      {canManage && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setEditingStaff(staff)}
+                            className="p-2 rounded-xl bg-surface border border-border/70 text-foreground"
+                            aria-label="Edit staff"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveStaff(staff)}
+                            className="p-2 rounded-xl bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                            aria-label="Remove staff"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* MOBILE TAB 2: ROLES & ACCESS */}
+        {activeTab === 'PERMISSIONS' && (
+          <div className="space-y-3">
+            {/* Horizontal Role Chips */}
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+              {VENUE_ROLES_CONFIG.map((r) => {
+                const isSelected = selectedMatrixRole === r.id;
+                const shortLabel = r.label.split('/')[0].trim();
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedMatrixRole(r.id)}
+                    className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                      isSelected
+                        ? 'bg-primary/12 border-primary text-primary ring-1 ring-primary/25'
+                        : 'bg-card border-border/80 text-text-muted'
+                    }`}
+                  >
+                    {shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Compact Module Access Card */}
+            <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
+              {/* Single Concise Header Bar */}
+              <div className="px-3.5 py-2.5 border-b border-border/70 bg-surface/40 flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-foreground truncate">
+                  {currentRoleConfig.label.split('/')[0].trim()}
+                </span>
+                {canManage && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        VENUE_MODULES_CONFIG.forEach((m) =>
+                          handleSetPermission(currentRoleConfig.id, m.id, 'MANAGE')
+                        );
+                      }}
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-primary/10 text-primary"
+                    >
+                      All Manage
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        VENUE_MODULES_CONFIG.forEach((m) =>
+                          handleSetPermission(currentRoleConfig.id, m.id, 'VIEW')
+                        );
+                      }}
+                      className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-text-muted"
+                    >
+                      All View
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Single-Line Module Permission Rows */}
+              <div className="divide-y divide-border/60">
+                {VENUE_MODULES_CONFIG.map((mod) => {
+                  const rolePerms =
+                    permissionsMatrix[currentRoleConfig.id] ||
+                    VENUE_DEFAULT_PERMISSIONS[currentRoleConfig.id] ||
+                    {};
+                  const currentLevel: VenueAccessLevel = rolePerms[mod.id] || 'VIEW';
+
+                  return (
+                    <div
+                      key={mod.id}
+                      className="px-3 py-2.5 flex items-center justify-between gap-2"
+                    >
+                      <span className="text-[11.5px] font-bold text-foreground truncate min-w-0">
+                        {mod.name}
+                      </span>
+
+                      <div className="inline-flex items-center p-0.5 rounded-lg bg-surface/90 border border-border/70 shrink-0">
+                        {(
+                          [
+                            { id: 'MANAGE', label: 'Manage' },
+                            { id: 'VIEW', label: 'View' },
+                            { id: 'NONE', label: 'None' },
+                          ] as const
+                        ).map((lvl) => {
+                          const active = currentLevel === lvl.id;
+                          return (
+                            <button
+                              key={lvl.id}
+                              type="button"
+                              disabled={!canManage}
+                              onClick={() =>
+                                handleSetPermission(currentRoleConfig.id, mod.id, lvl.id)
+                              }
+                              className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                                active
+                                  ? lvl.id === 'MANAGE'
+                                    ? 'bg-primary text-white shadow-xs'
+                                    : lvl.id === 'VIEW'
+                                      ? 'bg-sky-500 text-white shadow-xs'
+                                      : 'bg-rose-500 text-white shadow-xs'
+                                  : 'text-text-muted'
+                              }`}
+                            >
+                              {lvl.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Compact Footer Actions */}
+              {canManage && (
+                <div className="px-3.5 py-3 border-t border-border/70 bg-surface/40 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleResetToDefaults}
+                    disabled={resettingPermissions}
+                    className="px-3 py-2 rounded-xl border border-border/80 bg-card text-xs font-bold text-rose-500 shrink-0"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSavePermissions}
+                    disabled={savingPermissions}
+                    className="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs"
+                  >
+                    {savingPermissions ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>Save Permissions</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* ── DESKTOP VIEW (UNTOUCHED, md+) ── */}
+      <div className="hidden md:block space-y-6">
       {/* ── Top Header Card ── */}
       <div className="rounded-2xl bg-card border border-border/80 p-5 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -790,179 +1093,219 @@ export default function VenueRolesPermissionsView({ orgUuid, orgName }: VenueRol
           </div>
         </div>
       )}
+      </div>
 
       {/* ══════════════════════════════════════════════════════════════════════
           MODAL 1: ADD VENUE STAFF BY PHONE
          ══════════════════════════════════════════════════════════════════════ */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => {
+            setIsAddModalOpen(false);
+            setVerifiedUser(null);
+            setVerifyError(null);
+          }}
+        >
           <div
-            className="w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-card border border-border/80 shadow-2xl overflow-hidden max-h-[92vh] flex flex-col animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="p-5 border-b border-border flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                  <UserPlus className="w-5 h-5" />
+            <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-2xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                  <UserPlus className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-base font-black text-foreground">Add Venue Staff Member</h3>
-                  <p className="text-xs text-foreground/50">Verify Athlon athlete/user account by phone number</p>
+                <div className="min-w-0">
+                  <h3 className="text-base font-extrabold tracking-tight text-foreground leading-tight">
+                    Add Staff
+                  </h3>
+                  <p className="text-[11px] text-text-muted truncate">
+                    Verify Athlon account by mobile number
+                  </p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setIsAddModalOpen(false);
                   setVerifiedUser(null);
                   setVerifyError(null);
                 }}
-                className="p-2 rounded-xl text-foreground/40 hover:text-foreground hover:bg-surface"
+                className="w-8 h-8 rounded-full bg-surface border border-border/70 flex items-center justify-center text-text-muted hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                aria-label="Close"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Modal Body Form */}
-            <form onSubmit={handleAddStaff} className="p-5 space-y-4">
+            <form onSubmit={handleAddStaff} className="p-5 space-y-4 overflow-y-auto">
               {/* Phone Verification Field */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <label className="text-xs font-bold text-foreground">
-                  Staff Mobile Number <span className="text-red-500">*</span>
+                  Mobile Number <span className="text-rose-500">*</span>
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground/40" />
+                  <div className="flex items-center flex-1 min-w-0 rounded-xl bg-surface/70 border border-border/80 focus-within:border-primary focus-within:bg-background overflow-hidden transition-colors">
+                    <span className="px-2.5 py-2.5 bg-surface border-r border-border/70 text-xs font-extrabold text-foreground shrink-0">
+                      +91
+                    </span>
                     <input
                       type="tel"
-                      placeholder="10-digit phone number (e.g. 9876543210)"
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="10-digit number"
                       value={phoneInput}
                       onChange={(e) => {
-                        setPhoneInput(e.target.value);
+                        setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10));
                         setVerifiedUser(null);
                         setVerifyError(null);
                       }}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
+                      className="min-w-0 flex-1 px-3 py-2.5 bg-transparent text-xs font-bold text-foreground tabular-nums outline-none"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={handleVerifyPhone}
-                    disabled={verifyingPhone || !phoneInput.trim()}
-                    className="px-4 py-2.5 rounded-xl bg-primary/15 hover:bg-primary/25 text-primary border border-primary/30 text-xs font-black flex items-center gap-1.5 shrink-0 transition-colors"
+                    disabled={verifyingPhone || phoneInput.trim().length < 10}
+                    className="px-3.5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold flex items-center gap-1.5 shrink-0 hover:brightness-105 disabled:opacity-45 transition-all cursor-pointer"
                   >
-                    {verifyingPhone ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                    {verifyingPhone ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Search className="w-3.5 h-3.5" />
+                    )}
                     <span>Verify</span>
                   </button>
                 </div>
 
                 {/* Verification Result Feedback */}
                 {verifiedUser && (
-                  <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-3">
+                  <div className="p-2.5 rounded-2xl bg-primary/10 border border-primary/25 flex items-center gap-2.5">
                     {verifiedUser.photo ? (
                       <img
                         src={verifiedUser.photo}
                         alt={verifiedUser.firstName}
-                        className="w-9 h-9 rounded-xl object-cover border border-emerald-500/40 shrink-0"
+                        className="w-9 h-9 rounded-xl object-cover border border-primary/30 shrink-0"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 font-black text-sm flex items-center justify-center shrink-0">
+                      <div className="w-9 h-9 rounded-xl bg-primary text-white font-extrabold text-xs flex items-center justify-center shrink-0">
                         {verifiedUser.firstName?.charAt(0) || 'U'}
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-black text-foreground truncate">
-                        {`${verifiedUser.firstName || ''} ${verifiedUser.lastName || ''}`.trim() || verifiedUser.email}
-                      </p>
-                      <p className="text-[10px] text-foreground/60 font-mono">
-                        {verifiedUser.phone || phoneInput} • {verifiedUser.city || 'Athlon Verified'}
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-xs font-extrabold text-foreground truncate">
+                          {`${verifiedUser.firstName || ''} ${verifiedUser.lastName || ''}`.trim() ||
+                            verifiedUser.email}
+                        </p>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                      </div>
+                      <p className="text-[10.5px] text-text-muted tabular-nums truncate">
+                        {verifiedUser.phone || `+91 ${phoneInput}`} · {verifiedUser.city || 'Verified'}
                       </p>
                     </div>
                   </div>
                 )}
 
                 {verifyError && (
-                  <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/25 flex items-start gap-2.5 text-xs text-red-400">
+                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-start gap-2 text-[11.5px] font-medium text-rose-500">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>{verifyError}</span>
                   </div>
                 )}
               </div>
 
-              {/* Role Selection */}
+              {/* Role Chips */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-foreground">
-                  Venue Operational Role <span className="text-red-500">*</span>
+                  Role <span className="text-rose-500">*</span>
                 </label>
-                <select
-                  value={formRole}
-                  onChange={(e) => setFormRole(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                >
-                  {VENUE_ROLES_CONFIG.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.icon} {r.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex flex-wrap gap-1.5">
+                  {VENUE_ROLES_CONFIG.map((r) => {
+                    const active = formRole === r.id;
+                    const shortLabel = r.label.split('/')[0].trim();
+                    return (
+                      <button
+                        key={r.id}
+                        type="button"
+                        onClick={() => setFormRole(r.id)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-primary/12 border-primary text-primary ring-1 ring-primary/25'
+                            : 'bg-surface/60 border-border/80 text-text-muted hover:text-foreground'
+                        }`}
+                      >
+                        {shortLabel}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Custom Designation */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">
-                  Custom Designation / Job Title (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Lead Turf Operations Executive"
-                  value={formDesignation}
-                  onChange={(e) => setFormDesignation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                />
-              </div>
+              {/* Optional Details Group */}
+              <div className="rounded-2xl bg-surface/50 border border-border/70 p-3.5 space-y-3">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-text-muted">Designation</label>
+                    <input
+                      type="text"
+                      placeholder="Optional"
+                      value={formDesignation}
+                      onChange={(e) => setFormDesignation(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-text-muted">Courts</label>
+                    <input
+                      type="text"
+                      placeholder="ALL"
+                      value={formFacilities}
+                      onChange={(e) => setFormFacilities(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-semibold text-foreground outline-none focus:border-primary"
+                    />
+                  </div>
+                </div>
 
-              {/* Assigned Facilities */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">
-                  Assigned Courts / Facilities (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="e.g. Badminton Courts 1-4, Main Football Turf"
-                  value={formFacilities}
-                  onChange={(e) => setFormFacilities(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                />
-              </div>
-
-              {/* Notes */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">Operational Notes</label>
-                <textarea
-                  rows={2}
-                  placeholder="Shift timings, emergency contact, or specific responsibility notes..."
-                  value={formNotes}
-                  onChange={(e) => setFormNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-surface border border-border text-xs font-medium text-foreground outline-none focus:border-primary resize-none"
-                />
+                <div className="space-y-1">
+                  <label className="text-[11px] font-bold text-text-muted">Notes (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Shift timings or remarks..."
+                    value={formNotes}
+                    onChange={(e) => setFormNotes(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground outline-none focus:border-primary"
+                  />
+                </div>
               </div>
 
               {/* Submit Buttons */}
-              <div className="pt-2 flex items-center justify-end gap-2 border-t border-border">
+              <div className="pt-3 flex items-center gap-2.5 border-t border-border/70">
                 <button
                   type="button"
-                  onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-xs font-bold text-foreground border border-border transition-colors"
+                  onClick={() => {
+                    setIsAddModalOpen(false);
+                    setVerifiedUser(null);
+                    setVerifyError(null);
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-surface/70 hover:bg-surface text-xs font-bold text-foreground border border-border/80 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingAdd || !verifiedUser}
-                  className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black shadow-lg shadow-primary/20 hover:brightness-110 disabled:opacity-50 flex items-center gap-2"
+                  className="flex-[1.4] py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold shadow-sm hover:brightness-105 disabled:opacity-45 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                 >
-                  {submittingAdd ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                  <span>Confirm &amp; Add Staff</span>
+                  {submittingAdd ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5" />
+                  )}
+                  <span>Add Staff</span>
                 </button>
               </div>
             </form>

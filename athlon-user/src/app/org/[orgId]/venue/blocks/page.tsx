@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Shield,
@@ -40,6 +40,7 @@ import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenueBlocksPage() {
   const params = useParams();
+  const router = useRouter();
   const orgId = params?.orgId as string;
 
   const [venue, setVenue] = useState<VenueDto | null>(null);
@@ -362,14 +363,14 @@ export default function VenueBlocksPage() {
           {/* Side-by-Side Quick Actions */}
           <div className="px-4 pb-3.5 grid grid-cols-2 gap-2">
             <button
-              onClick={() => setIsMaintModalOpen(true)}
+              onClick={() => router.push(`/org/${orgId}/venue/blocks/maintenance/new`)}
               className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-500/12 border border-amber-500/25 text-amber-700 dark:text-amber-400 font-bold text-xs active:scale-[0.98] transition-all"
             >
               <Wrench className="w-3.5 h-3.5 shrink-0" />
               <span>Maintenance</span>
             </button>
             <button
-              onClick={() => setIsBlockModalOpen(true)}
+              onClick={() => router.push(`/org/${orgId}/venue/blocks/new`)}
               className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-xs"
             >
               <Lock className="w-3.5 h-3.5 shrink-0" />
@@ -490,7 +491,7 @@ export default function VenueBlocksPage() {
 
         {/* Mobile Add Block FAB */}
         <Athlon3DFAB
-          onClick={() => setIsBlockModalOpen(true)}
+          onClick={() => router.push(`/org/${orgId}/venue/blocks/new`)}
           label="Add Block"
           title="Add Court Block"
           ariaLabel="Add Court Block"
@@ -522,7 +523,7 @@ export default function VenueBlocksPage() {
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
-              onClick={() => setIsMaintModalOpen(true)}
+              onClick={() => router.push(`/org/${orgId}/venue/blocks/maintenance/new`)}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-card border border-border/80 hover:border-primary/40 font-bold text-xs text-foreground transition-all cursor-pointer"
             >
               <Wrench className="w-3.5 h-3.5 text-warning" />
@@ -531,7 +532,7 @@ export default function VenueBlocksPage() {
 
             <button
               type="button"
-              onClick={() => setIsBlockModalOpen(true)}
+              onClick={() => router.push(`/org/${orgId}/venue/blocks/new`)}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />
@@ -731,7 +732,7 @@ export default function VenueBlocksPage() {
             </div>
             <button
               type="button"
-              onClick={() => setIsBlockModalOpen(true)}
+              onClick={() => router.push(`/org/${orgId}/venue/blocks/new`)}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 shadow-xs cursor-pointer"
             >
               <Plus className="w-4 h-4" />

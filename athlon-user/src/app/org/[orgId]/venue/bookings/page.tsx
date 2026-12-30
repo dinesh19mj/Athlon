@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   ClipboardList,
@@ -44,12 +44,14 @@ import {
   FacilityDto,
   BookingDto,
   BookingStatus,
-  PaymentStatus
+  PaymentStatus,
+  SlotDto
 } from '@/lib/api/venue';
 import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenueBookingsPage() {
   const params = useParams();
+  const router = useRouter();
   const orgId = params?.orgId as string;
 
   const [venue, setVenue] = useState<VenueDto | null>(null);
@@ -73,12 +75,15 @@ export default function VenueBookingsPage() {
   const [isWalkinModalOpen, setIsWalkinModalOpen] = useState(false);
   const [selectedFacilityId, setSelectedFacilityId] = useState<number>(0);
   const [bookingDate, setBookingDate] = useState(new Date().toISOString().split('T')[0]);
-  const [startTime, setStartTime] = useState('07:00');
-  const [endTime, setEndTime] = useState('08:00');
+  const [availableSlots, setAvailableSlots] = useState<SlotDto[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedSlotKeys, setSelectedSlotKeys] = useState<string[]>([]);
   const [guestName, setGuestName] = useState('');
+  const [guestCountryCode, setGuestCountryCode] = useState('+91');
   const [guestPhone, setGuestPhone] = useState('');
   const [sportName, setSportName] = useState('Badminton');
-  const [basePrice, setBasePrice] = useState(500);
+  const [basePrice, setBasePrice] = useState(0);
+  const [bookingMode, setBookingMode] = useState<'WALK_IN' | 'PHONE'>('WALK_IN');
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'CASH' | 'CARD'>('UPI');
   const [submittingWalkin, setSubmittingWalkin] = useState(false);
   const [walkinError, setWalkinError] = useState<string | null>(null);
@@ -124,6 +129,84 @@ export default function VenueBookingsPage() {
       setBookings(res.data);
     }
   };
+
+  useEffect(() => {
+    if (!isWalkinModalOpen || !selectedFacilityId || !bookingDate) return;
+    let cancelled = false;
+
+    const loadSlots = async () => {
+      try {
+        setLoadingSlots(true);
+        setSelectedSlotKeys([]);
+        setBasePrice(0);
+        setWalkinError(null);
+
+        const fac = facilities.find((f) => f.facilityId === selectedFacilityId);
+        const primarySport = fac?.sports?.find((s) => s.isPrimary)?.sportName || fac?.sports?.[0]?.sportName;
+        if (primarySport) setSportName(primarySport);
+
+        const res = await facilityApi.getFacilityAvailability(selectedFacilityId, bookingDate);
+        if (!cancelled) {
+          if (res.success && res.data?.slots) {
+            setAvailableSlots(res.data.slots);
+          } else {
+            setAvailableSlots([]);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load facility slots:', err);
+        if (!cancelled) {
+          setAvailableSlots([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingSlots(false);
+        }
+      }
+    };
+
+    loadSlots();
+    return () => {
+      cancelled = true;
+    };
+  }, [isWalkinModalOpen, selectedFacilityId, bookingDate, facilities]);
+
+  const getSlotKey = (slot: SlotDto) => `${slot.startTime}-${slot.endTime}`;
+
+  const selectedSlots = useMemo(() => {
+    const keySet = new Set(selectedSlotKeys);
+    return availableSlots
+      .filter((s) => keySet.has(getSlotKey(s)))
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+  }, [availableSlots, selectedSlotKeys]);
+
+  const toggleWalkinSlot = (slot: SlotDto) => {
+    if (!slot.isAvailable && slot.status !== 'AVAILABLE') return;
+    const key = getSlotKey(slot);
+    setWalkinError(null);
+    setSelectedSlotKeys((prev) => {
+      const exists = prev.includes(key);
+      const next = exists ? prev.filter((k) => k !== key) : [...prev, key];
+      const nextSet = new Set(next);
+      const nextTotal = availableSlots
+        .filter((s) => nextSet.has(getSlotKey(s)))
+        .reduce((sum, s) => sum + (Number(s.price) || 0), 0);
+      setBasePrice(nextTotal);
+      return next;
+    });
+  };
+
+  const formatSlotTime12h = (t?: string) => {
+    if (!t) return '';
+    const [hStr, mStr] = t.split(':');
+    let h = parseInt(hStr, 10);
+    if (isNaN(h)) return t.slice(0, 5);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}:${(mStr || '00').slice(0, 2)} ${ampm}`;
+  };
+
+  const ensureSeconds = (t: string) => (t.length === 5 ? `${t}:00` : t);
 
   const handleStatusUpdate = async (status: BookingStatus) => {
     if (!selectedBooking || !venue) return;
@@ -183,32 +266,91 @@ export default function VenueBookingsPage() {
     e.preventDefault();
     if (!venue || !selectedFacilityId) return;
 
+    if (selectedSlots.length === 0) {
+      setWalkinError('Please select at least one available slot.');
+      return;
+    }
+
     try {
       setSubmittingWalkin(true);
       setWalkinError(null);
 
-      const res = await bookingApi.createBooking({
-        venueId: venue.venueId,
-        facilityId: selectedFacilityId,
-        guestName: guestName.trim() || 'Walk-in Guest',
-        guestPhone: guestPhone.trim(),
-        bookingDate,
-        startTime: `${startTime}:00`,
-        endTime: `${endTime}:00`,
-        sportName,
-        baseAmount: Number(basePrice),
-        totalAmount: Number(basePrice),
-        bookingSource: 'WALK_IN',
-        paymentStatus: 'PAID',
-        paymentMethod,
-        paidAmount: Number(basePrice),
-        notes: `On-spot walkin reservation (${paymentMethod})`,
-      });
-
-      if (res.success) {
-        setIsWalkinModalOpen(false);
-        await loadBookings(venue.venueId);
+      // Merge contiguous selected slots into ranges so adjacent slots form a single booking
+      const ranges: { startTime: string; endTime: string; slotSum: number; count: number }[] = [];
+      for (const slot of selectedSlots) {
+        const sTime = ensureSeconds(slot.startTime);
+        const eTime = ensureSeconds(slot.endTime);
+        const last = ranges[ranges.length - 1];
+        if (last && last.endTime === sTime) {
+          last.endTime = eTime;
+          last.slotSum += Number(slot.price) || 0;
+          last.count += 1;
+        } else {
+          ranges.push({
+            startTime: sTime,
+            endTime: eTime,
+            slotSum: Number(slot.price) || 0,
+            count: 1,
+          });
+        }
       }
+
+      const enteredTotal = Number(basePrice) || 0;
+      const totalCatalogSum = ranges.reduce((acc, r) => acc + r.slotSum, 0);
+      const totalSlotCount = selectedSlots.length;
+      let allocatedSoFar = 0;
+
+      for (let i = 0; i < ranges.length; i++) {
+        const range = ranges[i];
+        let rangeAmount: number;
+        if (ranges.length === 1) {
+          rangeAmount = enteredTotal;
+        } else if (i === ranges.length - 1) {
+          rangeAmount = Math.max(0, enteredTotal - allocatedSoFar);
+        } else if (totalCatalogSum > 0) {
+          rangeAmount = Math.round((enteredTotal * range.slotSum) / totalCatalogSum);
+        } else {
+          rangeAmount = Math.round((enteredTotal * range.count) / totalSlotCount);
+        }
+        allocatedSoFar += rangeAmount;
+
+        const rawPhone = guestPhone.trim();
+        const formattedPhone = rawPhone
+          ? rawPhone.startsWith('+')
+            ? rawPhone
+            : `${guestCountryCode.trim() || '+91'}${rawPhone}`
+          : '';
+
+        const isWalkIn = bookingMode === 'WALK_IN';
+        const res = await bookingApi.createBooking({
+          venueId: venue.venueId,
+          facilityId: selectedFacilityId,
+          guestName: guestName.trim() || (isWalkIn ? 'Walk-in Guest' : 'Phone Guest'),
+          guestPhone: formattedPhone,
+          bookingDate,
+          startTime: range.startTime,
+          endTime: range.endTime,
+          sportName,
+          baseAmount: rangeAmount,
+          totalAmount: rangeAmount,
+          bookingSource: bookingMode,
+          paymentStatus: isWalkIn ? 'PAID' : 'UNPAID',
+          ...(isWalkIn ? { paymentMethod, paidAmount: rangeAmount } : { paidAmount: 0 }),
+          notes: isWalkIn
+            ? `On-spot walk-in reservation (${paymentMethod}, ${range.count} slot${range.count > 1 ? 's' : ''})`
+            : `Phone call reservation — pay at venue (${range.count} slot${range.count > 1 ? 's' : ''})`,
+        });
+
+        if (!res.success) {
+          throw new Error(res.message || 'Failed to create booking');
+        }
+      }
+
+      setIsWalkinModalOpen(false);
+      setSelectedSlotKeys([]);
+      setGuestName('');
+      setGuestPhone('');
+      await loadBookings(venue.venueId);
     } catch (err: any) {
       console.error('Failed walkin booking:', err);
       setWalkinError(err?.message || 'Failed to create booking');
@@ -469,8 +611,8 @@ export default function VenueBookingsPage() {
                   key={st.id}
                   onClick={() => setStatusFilter(st.id)}
                   className={`px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer ${isActive
-                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                      : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'border-border/80 bg-card text-foreground/65 hover:text-foreground'
                     }`}
                 >
                   <span>{st.label}</span>
@@ -609,8 +751,8 @@ export default function VenueBookingsPage() {
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider border ${isPaid
-                            ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
-                            : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                          ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'
+                          : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/25'
                           }`}
                       >
                         {b.paymentStatus}
@@ -646,13 +788,7 @@ export default function VenueBookingsPage() {
 
         {/* Mobile Walk-In FAB */}
         <Athlon3DFAB
-          onClick={() => {
-            setGuestName('');
-            setGuestPhone('');
-            setBasePrice(500);
-            setWalkinError(null);
-            setIsWalkinModalOpen(true);
-          }}
+          onClick={() => router.push(`/org/${orgId}/venue/bookings/new`)}
           label="Walk-In"
           title="Add Walk-In Booking"
           ariaLabel="Add Walk-In Booking"
@@ -681,20 +817,13 @@ export default function VenueBookingsPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setGuestName('');
-              setGuestPhone('');
-              setBasePrice(500);
-              setWalkinError(null);
-              setIsWalkinModalOpen(true);
-            }}
+          <Link
+            href={`/org/${orgId}/venue/bookings/new`}
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-95 active:scale-[0.98] transition-all shadow-xs cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>New Walk-In Booking</span>
-          </button>
+          </Link>
         </div>
 
         {/* 2. Sleek Divided 4-Column Telemetry Strip */}
@@ -821,17 +950,15 @@ export default function VenueBookingsPage() {
                   key={st.id}
                   type="button"
                   onClick={() => setStatusFilter(st.id)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${
-                    statusFilter === st.id
-                      ? 'bg-primary text-primary-foreground border-primary shadow-xs'
-                      : 'bg-surface border-border/70 text-text-muted hover:text-foreground hover:border-primary/30'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 shrink-0 border cursor-pointer ${statusFilter === st.id
+                    ? 'bg-primary text-primary-foreground border-primary shadow-xs'
+                    : 'bg-surface border-border/70 text-text-muted hover:text-foreground hover:border-primary/30'
+                    }`}
                 >
                   <span>{st.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums leading-none ${
-                      statusFilter === st.id ? '' : 'bg-card text-text-muted'
-                    }`}
+                    className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums leading-none ${statusFilter === st.id ? '' : 'bg-card text-text-muted'
+                      }`}
                     style={
                       statusFilter === st.id
                         ? { backgroundColor: 'rgba(0, 0, 0, 0.22)', color: '#FFFFFF' }
@@ -875,11 +1002,10 @@ export default function VenueBookingsPage() {
                     key={pm.id}
                     type="button"
                     onClick={() => setDesktopPaymentFilter(pm.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      desktopPaymentFilter === pm.id
-                        ? 'bg-card text-foreground shadow-xs border border-border/70'
-                        : 'text-text-muted hover:text-foreground border border-transparent'
-                    }`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${desktopPaymentFilter === pm.id
+                      ? 'bg-card text-foreground shadow-xs border border-border/70'
+                      : 'text-text-muted hover:text-foreground border border-transparent'
+                      }`}
                   >
                     {pm.label}
                   </button>
@@ -899,11 +1025,10 @@ export default function VenueBookingsPage() {
                     key={df.id}
                     type="button"
                     onClick={() => setDesktopDateFilter(df.id)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      desktopDateFilter === df.id
-                        ? 'bg-card text-foreground shadow-xs border border-border/70'
-                        : 'text-text-muted hover:text-foreground border border-transparent'
-                    }`}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${desktopDateFilter === df.id
+                      ? 'bg-card text-foreground shadow-xs border border-border/70'
+                      : 'text-text-muted hover:text-foreground border border-transparent'
+                      }`}
                   >
                     {df.label}
                   </button>
@@ -1026,7 +1151,7 @@ export default function VenueBookingsPage() {
                         </div>
                       </div>
                       <span className="text-[10.5px] font-semibold text-text-muted px-2 py-0.5 rounded-full bg-card border border-border/70 whitespace-nowrap shrink-0">
-                        {b.bookingSource === 'WALK_IN' ? 'Walk-In' : 'Online'}
+                        {b.bookingSource === 'WALK_IN' ? 'Walk-In' : b.bookingSource === 'PHONE' ? 'Phone Call' : 'Online'}
                       </span>
                     </div>
 
@@ -1052,11 +1177,10 @@ export default function VenueBookingsPage() {
                           ₹{Number(b.totalAmount || 0).toLocaleString('en-IN')}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${
-                            b.paymentStatus === 'PAID'
-                              ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-                              : 'bg-warning/12 text-warning border-warning/25'
-                          }`}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${b.paymentStatus === 'PAID'
+                            ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                            : 'bg-warning/12 text-warning border-warning/25'
+                            }`}
                         >
                           {b.paymentStatus}
                         </span>
@@ -1409,8 +1533,8 @@ export default function VenueBookingsPage() {
                       type="button"
                       onClick={() => setPayMethod(m)}
                       className={`py-2 rounded-xl text-xs font-bold border transition-all ${payMethod === m
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border bg-background text-muted-foreground'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-background text-muted-foreground'
                         }`}
                     >
                       {m}
@@ -1476,22 +1600,53 @@ export default function VenueBookingsPage() {
             )}
 
             <form onSubmit={handleCreateWalkin} className="space-y-4">
+              {/* Booking Source Toggle: Walk-in vs Phone Call */}
               <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Select Facility / Court</label>
-                <select
-                  value={selectedFacilityId}
-                  onChange={(e) => setSelectedFacilityId(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                >
-                  {facilities.map((fac) => (
-                    <option key={fac.facilityId} value={fac.facilityId}>
-                      {fac.name} ({fac.facilityType})
-                    </option>
-                  ))}
-                </select>
+                <label className="text-xs font-bold text-foreground">Booking Type</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setBookingMode('WALK_IN')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      bookingMode === 'WALK_IN'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <UserCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span>Walk-in</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBookingMode('PHONE')}
+                    className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                      bookingMode === 'PHONE'
+                        ? 'border-primary bg-primary/10 text-primary'
+                        : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" />
+                    <span>Phone Call</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-foreground">Select Facility</label>
+                  <select
+                    value={selectedFacilityId}
+                    onChange={(e) => setSelectedFacilityId(Number(e.target.value))}
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                  >
+                    {facilities.map((fac) => (
+                      <option key={fac.facilityId} value={fac.facilityId}>
+                        {fac.name} ({fac.facilityType})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-foreground">Date</label>
                   <input
@@ -1499,38 +1654,113 @@ export default function VenueBookingsPage() {
                     required
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full px-2 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Start Time</label>
-                  <input
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-2 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">End Time</label>
-                  <input
-                    type="time"
-                    required
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-2 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
+                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* Multi-Slot Selector */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-foreground">
+                    Select Slots <span className="text-text-muted font-medium">(multiple allowed)</span>
+                  </label>
+                  {selectedSlots.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-bold text-primary">
+                        {selectedSlots.length} selected
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedSlotKeys([]);
+                          setBasePrice(0);
+                        }}
+                        className="text-[11px] font-semibold text-text-muted hover:text-foreground cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {loadingSlots ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+                      <div key={n} className="h-12 rounded-xl bg-surface animate-pulse border border-border/60" />
+                    ))}
+                  </div>
+                ) : availableSlots.length === 0 ? (
+                  <div className="p-3.5 rounded-xl bg-surface border border-border text-xs text-text-muted text-center">
+                    No slots configured for this court &amp; date.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-0.5">
+                    {availableSlots.map((slot) => {
+                      const key = getSlotKey(slot);
+                      const isAvailable = slot.isAvailable || slot.status === 'AVAILABLE';
+                      const isSelected = selectedSlotKeys.includes(key);
+                      const statusLabel =
+                        slot.status === 'BOOKED'
+                          ? 'Booked'
+                          : slot.status === 'BLOCKED'
+                            ? 'Blocked'
+                            : slot.status === 'MAINTENANCE'
+                              ? 'Maint.'
+                              : slot.status === 'HELD'
+                                ? 'Held'
+                                : slot.status === 'RESERVED'
+                                  ? 'Reserved'
+                                  : slot.status === 'CLOSED'
+                                    ? 'Closed'
+                                    : '';
+
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          disabled={!isAvailable}
+                          onClick={() => toggleWalkinSlot(slot)}
+                          className={`relative px-2.5 py-2 rounded-xl border text-left transition-all ${!isAvailable
+                            ? 'bg-surface/60 border-border/50 text-text-muted opacity-55 cursor-not-allowed'
+                            : isSelected
+                              ? 'border-primary bg-primary/12 text-foreground ring-1 ring-primary/30 cursor-pointer'
+                              : 'bg-background border-border hover:border-primary/50 text-foreground cursor-pointer'
+                            }`}
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="text-[11px] font-bold leading-tight tabular-nums">
+                              {formatSlotTime12h(slot.startTime)}
+                            </span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-primary shrink-0" />}
+                          </div>
+                          <div className="flex items-center justify-between gap-1 mt-0.5">
+                            <span className="text-[10px] text-text-muted tabular-nums">
+                              to {formatSlotTime12h(slot.endTime)}
+                            </span>
+                            {isAvailable ? (
+                              <span className={`text-[10px] font-bold tabular-nums ${isSelected ? 'text-primary' : 'text-text-muted'}`}>
+                                ₹{Number(slot.price || 0)}
+                              </span>
+                            ) : (
+                              <span className="text-[9.5px] font-bold uppercase text-rose-500">
+                                {statusLabel || 'N/A'}
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Player / Guest Name</label>
+                  <label className="text-xs font-bold text-foreground">Player Name</label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Vikas Nair"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-medium text-foreground outline-none focus:border-primary"
@@ -1538,13 +1768,23 @@ export default function VenueBookingsPage() {
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-foreground">Phone Number</label>
-                  <input
-                    type="tel"
-                    placeholder="e.g. 9876543210"
-                    value={guestPhone}
-                    onChange={(e) => setGuestPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-medium text-foreground outline-none focus:border-primary"
-                  />
+                  <div className="flex items-center rounded-xl bg-background border border-border focus-within:border-primary overflow-hidden">
+                    <input
+                      type="text"
+                      aria-label="Country code"
+                      value={guestCountryCode}
+                      onChange={(e) => setGuestCountryCode(e.target.value)}
+                      className="w-10 px-1.5 py-2.5 bg-surface/70 border-r border-border text-xs font-bold text-foreground text-center outline-none shrink-0"
+                    />
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      value={guestPhone}
+                      onChange={(e) => setGuestPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      className="min-w-0 flex-1 px-2.5 py-2.5 bg-transparent text-xs font-medium text-foreground tabular-nums outline-none"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -1572,24 +1812,30 @@ export default function VenueBookingsPage() {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Payment Method</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['UPI', 'CASH', 'CARD'] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => setPaymentMethod(m)}
-                      className={`py-2 rounded-xl text-xs font-bold border transition-all ${paymentMethod === m
+              {bookingMode === 'WALK_IN' ? (
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-foreground">Payment Method</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {(['UPI', 'CASH', 'CARD'] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPaymentMethod(m)}
+                        className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${paymentMethod === m
                           ? 'border-primary bg-primary/10 text-primary'
                           : 'border-border bg-background text-muted-foreground'
-                        }`}
-                    >
-                      {m}
-                    </button>
-                  ))}
+                          }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <p className="text-[11px] text-text-muted px-3 py-2 rounded-xl bg-surface/60 border border-border/70">
+                  Phone reservation will be saved as <strong className="text-foreground">Unpaid</strong> — collect payment when the player arrives.
+                </p>
+              )}
 
               <div className="flex items-center gap-3 pt-4 border-t border-border">
                 <button
@@ -1601,10 +1847,10 @@ export default function VenueBookingsPage() {
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingWalkin}
-                  className="flex-1 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 disabled:opacity-50"
+                  disabled={submittingWalkin || selectedSlots.length === 0}
+                  className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 disabled:opacity-50 cursor-pointer"
                 >
-                  {submittingWalkin ? 'Confirming...' : 'Create & Collect'}
+                  {submittingWalkin ? 'Creating...' : 'Create'}
                 </button>
               </div>
             </form>

@@ -34,11 +34,7 @@ export function FloatingBottomNav({
     const isActive = Boolean(item.active);
     const isLiveAccent = item.accent === 'live';
 
-    const activePillClass = isActive
-      ? isLiveAccent
-        ? 'floating-pill-item-active-live'
-        : 'floating-pill-item-active'
-      : 'floating-pill-item-inactive hover:bg-foreground/[0.05]';
+    const activePillClass = 'floating-pill-item-inactive';
 
     const labelClass = isActive
       ? isLiveAccent
@@ -53,7 +49,7 @@ export function FloatingBottomNav({
       <>
         <div
           className={`transition-transform duration-200 group-hover:scale-105 flex items-center justify-center ${
-            isActive ? '' : 'floating-pill-icon-inactive'
+            isActive ? 'scale-105' : 'floating-pill-icon-inactive'
           }`}
         >
           <Athlon3DIcon type={item.iconType} size={27} active={isActive} />

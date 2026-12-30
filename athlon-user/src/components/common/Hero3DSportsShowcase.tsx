@@ -7,16 +7,29 @@ export type Hero3DSportScene = 'badminton' | 'cricket' | 'football' | 'picklebal
 
 interface Hero3DSportsShowcaseProps {
   initialSport?: Hero3DSportScene;
+  controlledSport?: Hero3DSportScene;
+  onSportChange?: (scene: Hero3DSportScene) => void;
+  compact?: boolean;
+  hideSwitcher?: boolean;
   className?: string;
 }
 
 export function Hero3DSportsShowcase({
   initialSport = 'badminton',
+  controlledSport,
+  onSportChange,
+  compact = false,
+  hideSwitcher = false,
   className = '',
 }: Hero3DSportsShowcaseProps) {
   // Always use the vivid realistic 3D court/stadium palette in both light and dark themes
   const isLight = true;
-  const [heroSportScene, setHeroSportScene] = useState<Hero3DSportScene>(initialSport);
+  const [internalSportScene, setInternalSportScene] = useState<Hero3DSportScene>(initialSport);
+  const heroSportScene = controlledSport ?? internalSportScene;
+  const setHeroSportScene = (scene: Hero3DSportScene) => {
+    setInternalSportScene(scene);
+    onSportChange?.(scene);
+  };
   const [cricketBallIdx, setCricketBallIdx] = useState(0);
   const [footballPlayIdx, setFootballPlayIdx] = useState(0);
   const [volleyballRallyIdx, setVolleyballRallyIdx] = useState(0);
@@ -365,13 +378,23 @@ export function Hero3DSportsShowcase({
                 );
 
                 return (
-                  <div className={`relative -mt-4 lg:-mt-6 flex flex-col items-center justify-center select-none ${className}`}>
-                    <div className="relative h-[355px] lg:h-[385px] w-full flex items-center justify-center">
+                  <div
+                    className={`relative flex flex-col items-center justify-center select-none ${
+                      compact ? 'w-full h-full' : '-mt-4 lg:-mt-6'
+                    } ${className}`}
+                  >
+                    <div
+                      className={`relative w-full flex items-center justify-center ${
+                        compact ? 'h-full' : 'h-[355px] lg:h-[385px]'
+                      }`}
+                    >
                       {/* Soft Grounded Ambient Spotlight */}
-                      <div
-                        className="absolute w-72 h-56 rounded-full blur-[85px] opacity-30 pointer-events-none"
-                        style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
-                      />
+                      {!compact && (
+                        <div
+                          className="absolute w-72 h-56 rounded-full blur-[85px] opacity-30 pointer-events-none"
+                          style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+                        />
+                      )}
 
                       <AnimatePresence mode="wait">
                         {heroSportScene === 'badminton' ? (
@@ -3005,25 +3028,27 @@ export function Hero3DSportsShowcase({
                     </div>
 
                     {/* Minimal Sport Scene Switcher Pills */}
-                    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-card/80 border border-border/70 backdrop-blur-sm">
-                      {(['badminton', 'cricket', 'football', 'pickleball', 'volleyball'] as const).map((scene) => {
-                        const active = heroSportScene === scene;
-                        return (
-                          <button
-                            key={scene}
-                            type="button"
-                            onClick={() => setHeroSportScene(scene)}
-                            className={`px-3 py-1 rounded-full text-[11px] font-semibold capitalize transition-all cursor-pointer ${
-                              active
-                                ? 'bg-primary/15 text-primary'
-                                : 'text-text-muted hover:text-foreground'
-                            }`}
-                          >
-                            {scene}
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {!hideSwitcher && (
+                      <div className="inline-flex items-center gap-1 p-1 rounded-full bg-card/80 border border-border/70 backdrop-blur-sm">
+                        {(['badminton', 'cricket', 'football', 'pickleball', 'volleyball'] as const).map((scene) => {
+                          const active = heroSportScene === scene;
+                          return (
+                            <button
+                              key={scene}
+                              type="button"
+                              onClick={() => setHeroSportScene(scene)}
+                              className={`px-3 py-1 rounded-full text-[11px] font-semibold capitalize transition-all cursor-pointer ${
+                                active
+                                  ? 'bg-primary/15 text-primary'
+                                  : 'text-text-muted hover:text-foreground'
+                              }`}
+                            >
+                              {scene}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
 }

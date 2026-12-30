@@ -203,7 +203,314 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
   const isOnlineActive = config && (config.onlineOnboardingStatus === 'ACTIVE' || config.onlineOnboardingStatus === 'UNDER_REVIEW');
 
   return (
-    <div className="space-y-4 sm:space-y-5 w-full pb-20 sm:pb-6 animate-in fade-in duration-300">
+    <>
+    {/* ── MOBILE VIEW: COMPACT, STYLISH PAYMENTS STUDIO (< md) ── */}
+    <div className="block md:hidden space-y-3.5 w-full pb-24 animate-in fade-in duration-300">
+      {/* Compact Header Row */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-sm font-extrabold text-foreground tracking-tight truncate">
+            Payment Mode
+          </h2>
+          <span className="px-2 py-0.5 rounded-full bg-surface border border-border/80 text-[10px] font-bold text-primary shrink-0">
+            {paymentMode === 'BOTH' ? 'Hybrid' : paymentMode === 'OFFLINE_ONLY' ? 'Spot Only' : 'Online'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={fetchConfig}
+            disabled={loading}
+            aria-label="Sync payment settings"
+            className="w-8 h-8 rounded-xl bg-card border border-border/80 flex items-center justify-center text-text-muted active:scale-95 transition-transform"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          </button>
+          <button
+            type="button"
+            onClick={handleSaveConfig}
+            disabled={saving}
+            className="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs active:scale-95 disabled:opacity-50 transition-all"
+          >
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            <span>Save</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Alerts */}
+      {errorMessage && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2 text-rose-500 text-xs font-semibold">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
+      {successMessage && (
+        <div className="p-3 rounded-xl bg-primary/10 border border-primary/25 flex items-center gap-2 text-primary text-xs font-semibold">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {/* 3-Column Mode Selector Tiles */}
+      <div className="grid grid-cols-3 gap-2">
+        {(
+          [
+            { id: 'BOTH', label: 'Hybrid', sub: 'Online + Spot', icon: Sparkles },
+            { id: 'OFFLINE_ONLY', label: 'Spot Only', sub: '0% Fees', icon: Banknote },
+            { id: 'ONLINE_ONLY', label: 'Online', sub: 'Razorpay', icon: Zap },
+          ] as const
+        ).map((m) => {
+          const Icon = m.icon;
+          const active = paymentMode === m.id;
+          return (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setPaymentMode(m.id)}
+              className={`relative px-2 py-3 rounded-2xl border flex flex-col items-center justify-center gap-1.5 text-center transition-all ${
+                active
+                  ? 'bg-primary/10 border-primary ring-1 ring-primary/25 shadow-xs'
+                  : 'bg-card border-border/80 active:scale-[0.98]'
+              }`}
+            >
+              {active && (
+                <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-primary text-white flex items-center justify-center">
+                  <Check className="w-2 h-2 stroke-[3]" />
+                </span>
+              )}
+              <div
+                className={`w-8 h-8 rounded-xl flex items-center justify-center transition-colors ${
+                  active ? 'bg-primary text-white shadow-xs' : 'bg-surface text-text-muted'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+              </div>
+              <div className="leading-tight">
+                <div className={`text-[11px] font-extrabold ${active ? 'text-primary' : 'text-foreground'}`}>
+                  {m.label}
+                </div>
+                <div className="text-[9.5px] font-semibold text-text-muted mt-0.5">
+                  {m.sub}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Offline Channels & Direct Settlement */}
+      {(paymentMode === 'OFFLINE_ONLY' || paymentMode === 'BOTH') && (
+        <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
+          {/* Channels Header + 3-Col Toggles */}
+          <div className="p-3.5 space-y-2.5 border-b border-border/60">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-extrabold text-foreground">Offline Channels</span>
+              <span className="text-[10px] font-semibold text-text-muted">Tap to toggle</span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { label: 'Cash', active: offlineCashAllowed, toggle: () => setOfflineCashAllowed(!offlineCashAllowed), icon: Banknote },
+                { label: 'UPI / QR', active: offlineUpiAllowed, toggle: () => setOfflineUpiAllowed(!offlineUpiAllowed), icon: QrCode },
+                { label: 'Bank', active: offlineBankTransferAllowed, toggle: () => setOfflineBankTransferAllowed(!offlineBankTransferAllowed), icon: Landmark },
+              ].map((ch) => {
+                const Icon = ch.icon;
+                return (
+                  <button
+                    key={ch.label}
+                    type="button"
+                    onClick={ch.toggle}
+                    className={`py-2 px-2 rounded-xl border flex items-center justify-center gap-1.5 transition-all ${
+                      ch.active
+                        ? 'bg-primary/12 border-primary text-primary font-extrabold'
+                        : 'bg-surface/60 border-border/70 text-text-muted font-semibold opacity-65'
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px]">{ch.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Hairline-Divided UPI & Bank Fields */}
+          <div className="divide-y divide-border/60">
+            {/* UPI ID */}
+            <div className="px-3.5 py-2.5 flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-lg bg-surface text-primary text-xs font-black flex items-center justify-center shrink-0">
+                @
+              </span>
+              <div className="flex-1 min-w-0">
+                <label className="block text-[9.5px] font-bold uppercase tracking-wider text-text-muted">
+                  Direct UPI ID
+                </label>
+                <input
+                  type="text"
+                  value={offlineUpiId}
+                  onChange={(e) => setOfflineUpiId(e.target.value)}
+                  placeholder="name@okbank"
+                  className="w-full bg-transparent text-xs font-semibold font-mono text-foreground outline-none mt-0.5 placeholder:text-text-muted/50"
+                />
+              </div>
+              {offlineUpiId && (
+                <button
+                  type="button"
+                  onClick={() => copyToClipboard(offlineUpiId, 'upi')}
+                  className="p-1.5 rounded-lg bg-surface text-primary shrink-0"
+                  aria-label="Copy UPI ID"
+                >
+                  {copiedKey === 'upi' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              )}
+            </div>
+
+            {/* UPI QR URL */}
+            <div className="px-3.5 py-2.5 flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-lg bg-surface text-text-muted flex items-center justify-center shrink-0">
+                <QrCode className="w-3.5 h-3.5" />
+              </span>
+              <div className="flex-1 min-w-0">
+                <label className="block text-[9.5px] font-bold uppercase tracking-wider text-text-muted">
+                  QR Image URL (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={offlineUpiQrUrl}
+                  onChange={(e) => setOfflineUpiQrUrl(e.target.value)}
+                  placeholder="https://.../qr.png"
+                  className="w-full bg-transparent text-xs font-medium text-foreground outline-none mt-0.5 placeholder:text-text-muted/50"
+                />
+              </div>
+            </div>
+
+            {/* Bank Details */}
+            <div className="p-3.5 space-y-2.5 bg-surface/30">
+              <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-foreground">
+                <Landmark className="w-3.5 h-3.5 text-primary" />
+                <span>Bank Details (Optional)</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={offlineAccountHolder}
+                  onChange={(e) => setOfflineAccountHolder(e.target.value)}
+                  placeholder="Account Holder"
+                  className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground outline-none focus:border-primary"
+                />
+                <input
+                  type="text"
+                  value={offlineAccountNumber}
+                  onChange={(e) => setOfflineAccountNumber(e.target.value)}
+                  placeholder="Account Number"
+                  className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-mono font-medium text-foreground outline-none focus:border-primary"
+                />
+                <input
+                  type="text"
+                  value={offlineIfscCode}
+                  onChange={(e) => setOfflineIfscCode(e.target.value.toUpperCase())}
+                  placeholder="IFSC Code"
+                  className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-mono uppercase font-medium text-foreground outline-none focus:border-primary"
+                />
+                <input
+                  type="text"
+                  value={offlineBankName}
+                  onChange={(e) => setOfflineBankName(e.target.value)}
+                  placeholder="Bank Name"
+                  className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground outline-none focus:border-primary"
+                />
+              </div>
+
+              <textarea
+                rows={2}
+                value={offlineInstructions}
+                onChange={(e) => setOfflineInstructions(e.target.value)}
+                placeholder="Checkout instructions for players (optional)..."
+                className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-medium text-foreground outline-none focus:border-primary resize-none"
+              />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Razorpay Online Gateway */}
+      {(paymentMode === 'ONLINE_ONLY' || paymentMode === 'BOTH') && (
+        <div className="rounded-2xl bg-card border border-border/80 p-3.5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                <Zap className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="text-xs font-extrabold text-foreground">Razorpay Gateway</div>
+                <div className="text-[10.5px] text-text-muted">
+                  {isOnlineActive ? 'Connected for online payouts' : 'Not connected yet'}
+                </div>
+              </div>
+            </div>
+            <span
+              className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase ${
+                isOnlineActive
+                  ? 'bg-primary/12 text-primary'
+                  : 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
+              }`}
+            >
+              {isOnlineActive ? 'Active' : 'Setup'}
+            </span>
+          </div>
+
+          {!isOnlineActive ? (
+            <button
+              type="button"
+              onClick={handleEnableOnlinePayments}
+              disabled={enabling}
+              className="w-full py-2.5 rounded-xl bg-primary text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50"
+            >
+              {enabling ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Zap className="w-3.5 h-3.5" />}
+              <span>{enabling ? 'Connecting...' : 'Connect Razorpay'}</span>
+            </button>
+          ) : (
+            <div className="pt-2.5 border-t border-border/60 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-foreground">Accept Online Orders</div>
+                <div className="text-[10.5px] text-text-muted font-mono">
+                  {config?.maskedBankAccount || 'acc_connected'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleTogglePayments}
+                disabled={toggling}
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors flex items-center shrink-0 ${
+                  config?.paymentsEnabled ? 'bg-primary justify-end' : 'bg-surface border border-border justify-start'
+                }`}
+              >
+                <div className="w-5 h-5 rounded-full bg-white shadow-sm flex items-center justify-center">
+                  {toggling && <Loader2 className="w-2.5 h-2.5 text-primary animate-spin" />}
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Bottom Save CTA */}
+      <button
+        type="button"
+        onClick={handleSaveConfig}
+        disabled={saving}
+        className="w-full py-3 rounded-2xl bg-primary text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
+      >
+        {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+        <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+      </button>
+    </div>
+
+    {/* ── DESKTOP VIEW (UNTOUCHED, md+) ── */}
+    <div className="hidden md:block space-y-4 sm:space-y-5 w-full pb-20 sm:pb-6 animate-in fade-in duration-300">
       {/* ── 1. Top Header Card ── */}
       <div className="rounded-2xl p-4 sm:p-5 bg-card border border-border/80 shadow-xs transition-all">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
@@ -979,6 +1286,7 @@ export const OrganizationPaymentsSettings: React.FC<OrganizationPaymentsSettings
         </div>
       )}
     </div>
+    </>
   );
 };
 

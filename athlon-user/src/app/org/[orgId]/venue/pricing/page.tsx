@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Tag,
@@ -43,6 +43,7 @@ import { Athlon3DFAB } from '@/components/common/Athlon3DFAB';
 
 export default function VenuePricingPage() {
   const params = useParams();
+  const router = useRouter();
   const orgId = params?.orgId as string;
 
   const { loadEntitlements, hasFeature, openFeaturePaywall } = useVenueEntitlementsStore();
@@ -107,12 +108,8 @@ export default function VenuePricingPage() {
       );
       return;
     }
-    setPricingType('PEAK');
-    setStartTime('18:00');
-    setEndTime('22:00');
-    setPrice(750);
-    setPriority(5);
-    setIsModalOpen(true);
+    const qs = selectedFacility ? `?facilityId=${selectedFacility.facilityId}` : '';
+    router.push(`/org/${orgId}/venue/pricing/new${qs}`);
   };
 
   const handleRefresh = async () => {
@@ -1050,144 +1047,248 @@ export default function VenuePricingPage() {
       {/* 3. ADD PRICING RULE MODAL                                                 */}
       {/* ========================================================================= */}
       {isModalOpen && selectedFacility && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-card border border-border w-full max-w-lg rounded-3xl p-6 lg:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-border pb-3">
-              <div>
-                <h3 className="text-lg font-black text-foreground">Add Slot Rate Rule</h3>
-                <p className="text-xs text-muted-foreground">Configuring tariffs for {selectedFacility.name}</p>
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="bg-card border border-border/80 w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-border/70">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-primary/12 text-primary flex items-center justify-center shrink-0">
+                  <Tag className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground leading-tight">
+                    Add Slot Rate Rule
+                  </h3>
+                  <p className="text-xs text-text-muted mt-0.5 truncate">
+                    Tariff rule for <strong className="text-foreground font-semibold">{selectedFacility.name}</strong>
+                  </p>
+                </div>
               </div>
-              <button onClick={() => setIsModalOpen(false)} className="text-muted-foreground hover:text-foreground">
-                <XCircle className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover border border-border/70 flex items-center justify-center text-text-muted hover:text-foreground transition-colors shrink-0 cursor-pointer"
+                aria-label="Close modal"
+              >
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Quick Presets */}
-            <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">Quick Presets</label>
-              <div className="flex flex-wrap gap-1.5">
+            {/* Quick Presets (3-Column Compact Cards) */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted">
+                  Quick Presets
+                </span>
+                <span className="text-[10.5px] text-text-muted">1-tap autofill</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => applyPreset('PRIME_EVENING')}
-                  className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-amber-400 border border-amber-500/20 transition-all"
+                  className="p-2.5 rounded-2xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/40 text-left transition-all cursor-pointer space-y-1"
                 >
-                  ⚡ Prime Evening (18:00 - 22:00)
+                  <div className="flex items-center gap-1.5 text-primary">
+                    <Zap className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px] font-extrabold text-foreground truncate">Prime</span>
+                  </div>
+                  <p className="text-[10px] font-semibold text-text-muted tabular-nums">18:00 – 22:00</p>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => applyPreset('WEEKEND_PRIME')}
-                  className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-purple-400 border border-purple-500/20 transition-all"
+                  className="p-2.5 rounded-2xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/40 text-left transition-all cursor-pointer space-y-1"
                 >
-                  🌟 Weekend Surge (Saturday)
+                  <div className="flex items-center gap-1.5 text-primary">
+                    <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px] font-extrabold text-foreground truncate">Weekend</span>
+                  </div>
+                  <p className="text-[10px] font-semibold text-text-muted">Saturday surge</p>
                 </button>
+
                 <button
                   type="button"
                   onClick={() => applyPreset('AFTERNOON_OFFPEAK')}
-                  className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-blue-400 border border-blue-500/20 transition-all"
+                  className="p-2.5 rounded-2xl bg-surface/70 hover:bg-surface border border-border/80 hover:border-primary/40 text-left transition-all cursor-pointer space-y-1"
                 >
-                  ☀️ Afternoon Discount (11:00 - 16:00)
+                  <div className="flex items-center gap-1.5 text-primary">
+                    <Sun className="w-3.5 h-3.5 shrink-0" />
+                    <span className="text-[11px] font-extrabold text-foreground truncate">Off-Peak</span>
+                  </div>
+                  <p className="text-[10px] font-semibold text-text-muted tabular-nums">11:00 – 16:00</p>
                 </button>
               </div>
             </div>
 
             <form onSubmit={handleAddPricingRule} className="space-y-4">
-              <div className="space-y-1">
+              {/* Tier Type Pill Selector */}
+              <div className="space-y-1.5">
                 <label className="text-xs font-bold text-foreground">Tier Type</label>
-                <select
-                  value={pricingType}
-                  onChange={(e) => {
-                    const t = e.target.value as PricingType;
-                    setPricingType(t);
-                    if (t === 'PEAK') setPriority(5);
-                    if (t === 'WEEKEND') setPriority(4);
-                    if (t === 'OFF_PEAK') setPriority(3);
-                  }}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                >
-                  <option value="PEAK">Peak Hours (Evening/Prime Multiplier)</option>
-                  <option value="WEEKEND">Weekend Rate (Sat/Sun Premium)</option>
-                  <option value="OFF_PEAK">Off-Peak (Afternoon Discount)</option>
-                  <option value="STANDARD">Standard Rate (Baseline)</option>
-                  <option value="CUSTOM">Custom Override</option>
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Start Time</label>
-                  <input
-                    type="time"
-                    required
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">End Time</label>
-                  <input
-                    type="time"
-                    required
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                  />
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { value: 'PEAK', label: 'Peak Hours', defaultPrio: 5 },
+                      { value: 'WEEKEND', label: 'Weekend', defaultPrio: 4 },
+                      { value: 'OFF_PEAK', label: 'Off-Peak', defaultPrio: 3 },
+                      { value: 'STANDARD', label: 'Standard', defaultPrio: 1 },
+                      { value: 'CUSTOM', label: 'Custom', defaultPrio: 5 },
+                    ] as const
+                  ).map((tier) => {
+                    const active = pricingType === tier.value;
+                    return (
+                      <button
+                        key={tier.value}
+                        type="button"
+                        onClick={() => {
+                          setPricingType(tier.value);
+                          setPriority(tier.defaultPrio);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-primary/12 border-primary text-primary ring-1 ring-primary/25'
+                            : 'bg-surface/60 border-border/80 text-text-muted hover:text-foreground'
+                        }`}
+                      >
+                        {tier.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Price Rate (₹ / Slot)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    required
-                    value={price}
-                    onChange={(e) => setPrice(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-black font-mono text-emerald-400 outline-none focus:border-primary"
-                  />
+              {/* Time Window + Price Group */}
+              <div className="rounded-2xl bg-surface/50 border border-border/70 p-3.5 space-y-3">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-text-muted flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-primary" />
+                      Start Time
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={startTime}
+                      onChange={(e) => setStartTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-bold text-foreground tabular-nums outline-none focus:border-primary"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-text-muted flex items-center gap-1">
+                      <Clock className="w-3 h-3 text-primary" />
+                      End Time
+                    </label>
+                    <input
+                      type="time"
+                      required
+                      value={endTime}
+                      onChange={(e) => setEndTime(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl bg-card border border-border/80 text-xs font-bold text-foreground tabular-nums outline-none focus:border-primary"
+                    />
+                  </div>
                 </div>
 
+                {/* Price Rate */}
                 <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Specific Day (Optional)</label>
-                  <select
-                    value={dayOfWeek}
-                    onChange={(e) => setDayOfWeek(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                  <label className="text-[11px] font-bold text-text-muted">Rate per Slot</label>
+                  <div className="flex items-center rounded-xl bg-card border border-border/80 focus-within:border-primary overflow-hidden">
+                    <span className="pl-3.5 text-sm font-extrabold text-primary">₹</span>
+                    <input
+                      type="number"
+                      min={0}
+                      required
+                      value={price}
+                      onChange={(e) => setPrice(Number(e.target.value))}
+                      className="w-full px-2 py-2.5 bg-transparent text-sm font-black text-foreground tabular-nums outline-none"
+                    />
+                    <span className="pr-3.5 text-[11px] font-semibold text-text-muted shrink-0">/ slot</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Specific Day Chips */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-bold text-foreground">Applies On</label>
+                  <span className="text-[10.5px] text-text-muted">Optional day filter</span>
+                </div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {(
+                    [
+                      { value: '', label: 'All Days' },
+                      { value: 'MONDAY', label: 'Mon' },
+                      { value: 'FRIDAY', label: 'Fri' },
+                      { value: 'SATURDAY', label: 'Sat' },
+                      { value: 'SUNDAY', label: 'Sun' },
+                    ] as const
+                  ).map((d) => {
+                    const active = dayOfWeek === d.value;
+                    return (
+                      <button
+                        key={d.value || 'ALL'}
+                        type="button"
+                        onClick={() => setDayOfWeek(d.value)}
+                        className={`py-2 px-1 rounded-xl text-[11px] font-bold border text-center transition-all cursor-pointer ${
+                          active
+                            ? 'bg-primary/12 border-primary text-primary'
+                            : 'bg-surface/60 border-border/80 text-text-muted hover:text-foreground'
+                        }`}
+                      >
+                        {d.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Rule Priority Stepper */}
+              <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl bg-surface/50 border border-border/70">
+                <div>
+                  <div className="text-xs font-bold text-foreground">Rule Priority</div>
+                  <div className="text-[10.5px] text-text-muted">Higher number overrides lower (1–10)</div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPriority((p) => Math.max(1, p - 1))}
+                    className="w-7 h-7 rounded-lg bg-card border border-border/80 hover:border-primary/50 text-foreground font-extrabold text-sm flex items-center justify-center cursor-pointer"
+                    aria-label="Decrease priority"
                   >
-                    <option value="">All Applicable Days</option>
-                    <option value="SATURDAY">Saturday Only</option>
-                    <option value="SUNDAY">Sunday Only</option>
-                    <option value="MONDAY">Monday Only</option>
-                    <option value="FRIDAY">Friday Only</option>
-                  </select>
+                    −
+                  </button>
+                  <span className="w-6 text-center text-sm font-black text-foreground tabular-nums">
+                    {priority}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPriority((p) => Math.min(10, p + 1))}
+                    className="w-7 h-7 rounded-lg bg-card border border-border/80 hover:border-primary/50 text-foreground font-extrabold text-sm flex items-center justify-center cursor-pointer"
+                    aria-label="Increase priority"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Rule Priority (Higher overrides lower)</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={priority}
-                  onChange={(e) => setPriority(Number(e.target.value))}
-                  className="w-full px-3.5 py-2 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 pt-3 border-t border-border">
+              {/* Footer Actions */}
+              <div className="flex items-center gap-2.5 pt-3 border-t border-border/70">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-border font-bold text-xs text-foreground hover:bg-white/5"
+                  className="flex-1 py-2.5 rounded-xl border border-border/80 bg-surface/60 hover:bg-surface font-bold text-xs text-foreground transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 disabled:opacity-50 transition-all shadow-lg shadow-primary/20"
+                  className="flex-[1.4] py-2.5 rounded-xl bg-primary text-white font-extrabold text-xs hover:brightness-105 disabled:opacity-50 transition-all shadow-sm cursor-pointer"
                 >
                   {saving ? 'Saving...' : 'Add Pricing Rule'}
                 </button>

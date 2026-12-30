@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   Wallet,
   RefreshCw,
@@ -87,6 +88,8 @@ const formatShortDate = (dateStr?: string) => {
 };
 
 export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesViewProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [venue, setVenue] = useState<VenueDto | null>(null);
   const [bookings, setBookings] = useState<BookingDto[]>([]);
   const [ledgerEntries, setLedgerEntries] = useState<ClubFinance[]>([]);
@@ -164,15 +167,8 @@ export default function VenueFinancesView({ orgUuid, orgName }: VenueFinancesVie
   }, [orgUuid]);
 
   const openEntryModal = (type: 'EXPENSE' | 'INCOME') => {
-    setEntryType(type);
-    setTitle('');
-    setCategory(type === 'EXPENSE' ? VENUE_EXPENSE_CATEGORIES[0].id : VENUE_INCOME_CATEGORIES[0].id);
-    setAmount('');
-    setPaymentMethod('UPI');
-    setTransactionDate(getLocalDateString());
-    setNotes('');
-    setFormError(null);
-    setIsModalOpen(true);
+    const returnTo = pathname ? `&returnTo=${encodeURIComponent(pathname)}` : '';
+    router.push(`/org/${orgUuid}/venue/finances/new?type=${type}${returnTo}`);
   };
 
   const handleSaveEntry = async (e: React.FormEvent) => {
