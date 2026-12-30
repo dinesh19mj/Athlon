@@ -6,7 +6,10 @@ import com.athlon.identityservice.community.enums.CommunityMemberStatus;
 import com.athlon.identityservice.community.enums.CommunityPlanType;
 import com.athlon.identityservice.community.enums.CommunityRole;
 import com.athlon.identityservice.community.repository.CommunityDetailsRepository;
+import com.athlon.identityservice.community.repository.CommunityMatchRepository;
 import com.athlon.identityservice.community.repository.CommunityMemberRepository;
+import com.athlon.identityservice.community.repository.CommunityPostRepository;
+import com.athlon.identityservice.community.repository.CommunitySessionRepository;
 import com.athlon.identityservice.exception.ResourceNotFoundException;
 import com.athlon.identityservice.exception.SubscriptionEntitlementException;
 import com.athlon.identityservice.oganizationsubscription.entity.OrganizationSubscription;
@@ -47,6 +50,9 @@ public class CommunityEntitlementService {
     private final OrganizationRepository organizationRepository;
     private final CommunityDetailsRepository communityDetailsRepository;
     private final CommunityMemberRepository communityMemberRepository;
+    private final CommunitySessionRepository communitySessionRepository;
+    private final CommunityMatchRepository communityMatchRepository;
+    private final CommunityPostRepository communityPostRepository;
     private final PlatformSubscriptionRequestRepository requestRepository;
     private final AdminSubscriptionRequestService adminSubscriptionRequestService;
 
@@ -60,6 +66,9 @@ public class CommunityEntitlementService {
             OrganizationRepository organizationRepository,
             CommunityDetailsRepository communityDetailsRepository,
             CommunityMemberRepository communityMemberRepository,
+            CommunitySessionRepository communitySessionRepository,
+            CommunityMatchRepository communityMatchRepository,
+            CommunityPostRepository communityPostRepository,
             PlatformSubscriptionRequestRepository requestRepository,
             @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
     ) {
@@ -72,6 +81,9 @@ public class CommunityEntitlementService {
         this.organizationRepository = organizationRepository;
         this.communityDetailsRepository = communityDetailsRepository;
         this.communityMemberRepository = communityMemberRepository;
+        this.communitySessionRepository = communitySessionRepository;
+        this.communityMatchRepository = communityMatchRepository;
+        this.communityPostRepository = communityPostRepository;
         this.requestRepository = requestRepository;
         this.adminSubscriptionRequestService = adminSubscriptionRequestService;
     }
@@ -84,101 +96,192 @@ public class CommunityEntitlementService {
 
     @Transactional
     public void seedDefaultCommunityPlans() {
-        if (planRepository.findByPlanCode("COMMUNITY_FREE").isEmpty()) {
-            log.info("Seeding Default Community Free (₹0 Forever Free, 50 Members) Plan...");
+        List<SubscriptionPlan> existingPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("COMMUNITY");
 
-            SubscriptionPlan freePlan = new SubscriptionPlan(
-                    "COMMUNITY_FREE",
-                    "Community Free",
-                    "Forever free for neighborhood groups & local meetups. Up to 50 members, session RSVPs, community feed & polls.",
-                    "COMMUNITY",
-                    0
-            );
-            freePlan.setIsActive(1);
-            freePlan = planRepository.save(freePlan);
-
-            SubscriptionPlanVersion freeVer = new SubscriptionPlanVersion();
-            freeVer.setPlanId(freePlan.getPlanId());
-            freeVer.setVersionNumber(1);
-            freeVer.setIsPublished(true);
-            freeVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
-            freeVer = versionRepository.save(freeVer);
-
-            priceRepository.save(new SubscriptionPlanPrice(freeVer.getVersionId(), "MONTHLY", BigDecimal.ZERO, "INR"));
-            priceRepository.save(new SubscriptionPlanPrice(freeVer.getVersionId(), "YEARLY", BigDecimal.ZERO, "INR"));
-
-            Map<String, Integer> freeLimits = Map.of(
-                    "MAX_MEMBERS", 50,
-                    "MAX_COORDINATORS", 2,
-                    "MAX_SESSIONS", 9999
-            );
-            for (Map.Entry<String, Integer> entry : freeLimits.entrySet()) {
-                limitRepository.save(new SubscriptionPlanLimit(freeVer.getVersionId(), entry.getKey(), entry.getValue()));
-            }
-
-            Map<String, Boolean> freeFeatures = Map.of(
-                    "COMMUNITY_SESSIONS", true,
-                    "COMMUNITY_RSVP", true,
-                    "COMMUNITY_FEED", true,
-                    "COMMUNITY_POLLS", true,
-                    "COMMUNITY_EXPENSE_KITTY", false,
-                    "COMMUNITY_LEADERBOARD", false,
-                    "COMMUNITY_MATCH_SCORING", false,
-                    "COMMUNITY_AUTO_ALERTS", false
-            );
-            for (Map.Entry<String, Boolean> entry : freeFeatures.entrySet()) {
-                featureRepository.save(new SubscriptionPlanFeature(freeVer.getVersionId(), entry.getKey(), entry.getValue()));
+        boolean alreadyRestructured = false;
+        if (existingPlans.size() == 3) {
+            Optional<SubscriptionPlan> freeOpt = planRepository.findByPlanCode("COMMUNITY_FREE");
+            Optional<SubscriptionPlan> starterOpt = planRepository.findByPlanCode("COMMUNITY_STARTER");
+            Optional<SubscriptionPlan> proOpt = planRepository.findByPlanCode("COMMUNITY_PRO");
+            if (freeOpt.isPresent() && starterOpt.isPresent() && proOpt.isPresent()) {
+                Optional<SubscriptionPlanVersion> freeVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(freeOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> starterVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(starterOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> proVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(proOpt.get().getPlanId());
+                if (freeVer.isPresent() && starterVer.isPresent() && proVer.isPresent()) {
+                    boolean freeMatches = limitRepository
+                            .findByVersionIdAndLimitCode(freeVer.get().getVersionId(), "MAX_SESSIONS")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() == 5)
+                            .orElse(false)
+                            && limitRepository
+                                    .findByVersionIdAndLimitCode(freeVer.get().getVersionId(), "MAX_MATCHES")
+                                    .map(l -> l.getLimitValue() != null && l.getLimitValue() == 20)
+                                    .orElse(false);
+                    boolean starterPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(starterVer.get().getVersionId(), "MONTHLY")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(399)) == 0)
+                            .orElse(false);
+                    boolean proPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(proVer.get().getVersionId(), "MONTHLY")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(799)) == 0)
+                            .orElse(false);
+                    alreadyRestructured = freeMatches && starterPriceMatches && proPriceMatches;
+                }
             }
         }
 
-        if (planRepository.findByPlanCode("COMMUNITY_PRO").isEmpty()) {
-            log.info("Seeding Default Community Pro (₹199/mo, 250 Members, Shared Kitty) Plan...");
-
-            SubscriptionPlan proPlan = new SubscriptionPlan(
-                    "COMMUNITY_PRO",
-                    "Community Pro",
-                    "Up to 250 members, shared expense kitty & treasury splitter, friendly match scoring, live leaderboards & 5 coordinators.",
-                    "COMMUNITY",
-                    1
-            );
-            proPlan.setIsActive(1);
-            proPlan = planRepository.save(proPlan);
-
-            SubscriptionPlanVersion proVer = new SubscriptionPlanVersion();
-            proVer.setPlanId(proPlan.getPlanId());
-            proVer.setVersionNumber(1);
-            proVer.setIsPublished(true);
-            proVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
-            proVer = versionRepository.save(proVer);
-
-            priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "MONTHLY", BigDecimal.valueOf(199), "INR"));
-            priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "YEARLY", BigDecimal.valueOf(1990), "INR"));
-
-            Map<String, Integer> proLimits = Map.of(
-                    "MAX_MEMBERS", 250,
-                    "MAX_COORDINATORS", 5,
-                    "MAX_SESSIONS", 9999
-            );
-            for (Map.Entry<String, Integer> entry : proLimits.entrySet()) {
-                limitRepository.save(new SubscriptionPlanLimit(proVer.getVersionId(), entry.getKey(), entry.getValue()));
-            }
-
-            Map<String, Boolean> proFeatures = Map.of(
-                    "COMMUNITY_SESSIONS", true,
-                    "COMMUNITY_RSVP", true,
-                    "COMMUNITY_FEED", true,
-                    "COMMUNITY_POLLS", true,
-                    "COMMUNITY_EXPENSE_KITTY", true,
-                    "COMMUNITY_LEADERBOARD", true,
-                    "COMMUNITY_MATCH_SCORING", true,
-                    "COMMUNITY_AUTO_ALERTS", true
-            );
-            for (Map.Entry<String, Boolean> entry : proFeatures.entrySet()) {
-                featureRepository.save(new SubscriptionPlanFeature(proVer.getVersionId(), entry.getKey(), entry.getValue()));
-            }
+        if (alreadyRestructured) {
+            return;
         }
 
-        log.info("Community subscription plans seeded successfully: COMMUNITY_FREE, COMMUNITY_PRO.");
+        // Remove all legacy COMMUNITY plans and their child rows before seeding the 3 new plans
+        if (!existingPlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingPlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
+            }
+            planRepository.deleteAll(existingPlans);
+            planRepository.flush();
+        }
+
+        log.info("Seeding Restructured 3-Tier Community Subscription Plans (Free ₹0, Starter ₹399, Pro ₹799)...");
+
+        // 1. FREE PLAN — Single sport, unlimited members, max 5 sessions, max 20 matches, all modules except Tournament & Feed
+        Map<String, Integer> freeLimits = new LinkedHashMap<>();
+        freeLimits.put("MAX_SPORTS", 1);
+        freeLimits.put("MAX_MEMBERS", -1);
+        freeLimits.put("MAX_COORDINATORS", -1);
+        freeLimits.put("MAX_SESSIONS", 5);
+        freeLimits.put("MAX_MATCHES", 20);
+        freeLimits.put("MAX_FEEDS", 0);
+        freeLimits.put("MAX_TOURNAMENTS", 0);
+
+        Map<String, Boolean> freeFeatures = new LinkedHashMap<>();
+        freeFeatures.put("COMMUNITY_SESSIONS", true);
+        freeFeatures.put("COMMUNITY_RSVP", true);
+        freeFeatures.put("COMMUNITY_POLLS", true);
+        freeFeatures.put("COMMUNITY_EXPENSE_KITTY", true);
+        freeFeatures.put("COMMUNITY_LEADERBOARD", true);
+        freeFeatures.put("COMMUNITY_MATCH_SCORING", true);
+        freeFeatures.put("COMMUNITY_AUTO_ALERTS", true);
+        freeFeatures.put("COMMUNITY_FEED", false);
+        freeFeatures.put("COMMUNITY_TOURNAMENT", false);
+
+        createCommunityPlanHierarchy(
+                "COMMUNITY_FREE",
+                "Free Plan",
+                "Single sport community with unlimited members, up to 5 sessions, 20 matches, and all modules except Tournament & Feed.",
+                0,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                freeLimits,
+                freeFeatures
+        );
+
+        // 2. STARTER PLAN — Single sport, unlimited members, max 20 sessions, unlimited matches, 50 feeds, all modules except Tournament, ₹399/mo (₹3,999/yr)
+        Map<String, Integer> starterLimits = new LinkedHashMap<>();
+        starterLimits.put("MAX_SPORTS", 1);
+        starterLimits.put("MAX_MEMBERS", -1);
+        starterLimits.put("MAX_COORDINATORS", -1);
+        starterLimits.put("MAX_SESSIONS", 20);
+        starterLimits.put("MAX_MATCHES", -1);
+        starterLimits.put("MAX_FEEDS", 50);
+        starterLimits.put("MAX_TOURNAMENTS", 0);
+
+        Map<String, Boolean> starterFeatures = new LinkedHashMap<>();
+        starterFeatures.put("COMMUNITY_SESSIONS", true);
+        starterFeatures.put("COMMUNITY_RSVP", true);
+        starterFeatures.put("COMMUNITY_POLLS", true);
+        starterFeatures.put("COMMUNITY_EXPENSE_KITTY", true);
+        starterFeatures.put("COMMUNITY_LEADERBOARD", true);
+        starterFeatures.put("COMMUNITY_MATCH_SCORING", true);
+        starterFeatures.put("COMMUNITY_AUTO_ALERTS", true);
+        starterFeatures.put("COMMUNITY_FEED", true);
+        starterFeatures.put("COMMUNITY_TOURNAMENT", false);
+
+        createCommunityPlanHierarchy(
+                "COMMUNITY_STARTER",
+                "Starter Plan",
+                "Single sport community with unlimited members, up to 20 sessions, unlimited matches, 50 feeds, and all modules except Tournament.",
+                1,
+                BigDecimal.valueOf(399),
+                BigDecimal.valueOf(3999),
+                starterLimits,
+                starterFeatures
+        );
+
+        // 3. PRO PLAN — Single sport, unlimited members/sessions/matches/feeds, 1 tournament, all modules, ₹799/mo (₹7,999/yr)
+        Map<String, Integer> proLimits = new LinkedHashMap<>();
+        proLimits.put("MAX_SPORTS", 1);
+        proLimits.put("MAX_MEMBERS", -1);
+        proLimits.put("MAX_COORDINATORS", -1);
+        proLimits.put("MAX_SESSIONS", -1);
+        proLimits.put("MAX_MATCHES", -1);
+        proLimits.put("MAX_FEEDS", -1);
+        proLimits.put("MAX_TOURNAMENTS", 1);
+
+        Map<String, Boolean> proFeatures = new LinkedHashMap<>();
+        proFeatures.put("COMMUNITY_SESSIONS", true);
+        proFeatures.put("COMMUNITY_RSVP", true);
+        proFeatures.put("COMMUNITY_POLLS", true);
+        proFeatures.put("COMMUNITY_EXPENSE_KITTY", true);
+        proFeatures.put("COMMUNITY_LEADERBOARD", true);
+        proFeatures.put("COMMUNITY_MATCH_SCORING", true);
+        proFeatures.put("COMMUNITY_AUTO_ALERTS", true);
+        proFeatures.put("COMMUNITY_FEED", true);
+        proFeatures.put("COMMUNITY_TOURNAMENT", true);
+
+        createCommunityPlanHierarchy(
+                "COMMUNITY_PRO",
+                "Pro Plan",
+                "Single sport community with unlimited members, sessions, matches & feeds, 1 tournament, and full access to all modules.",
+                2,
+                BigDecimal.valueOf(799),
+                BigDecimal.valueOf(7999),
+                proLimits,
+                proFeatures
+        );
+
+        log.info("Community subscription plans seeded successfully: COMMUNITY_FREE, COMMUNITY_STARTER, COMMUNITY_PRO.");
+    }
+
+    private void createCommunityPlanHierarchy(
+            String planCode,
+            String name,
+            String description,
+            int displayOrder,
+            BigDecimal monthlyPrice,
+            BigDecimal yearlyPrice,
+            Map<String, Integer> limits,
+            Map<String, Boolean> features
+    ) {
+        SubscriptionPlan plan = new SubscriptionPlan(planCode, name, description, "COMMUNITY", displayOrder);
+        plan.setIsActive(1);
+        plan = planRepository.save(plan);
+
+        SubscriptionPlanVersion ver = new SubscriptionPlanVersion();
+        ver.setPlanId(plan.getPlanId());
+        ver.setVersionNumber(1);
+        ver.setIsPublished(true);
+        ver.setMarketplaceCommissionRate(BigDecimal.ZERO);
+        ver = versionRepository.save(ver);
+
+        priceRepository.save(new SubscriptionPlanPrice(ver.getVersionId(), "MONTHLY", monthlyPrice, "INR"));
+        priceRepository.save(new SubscriptionPlanPrice(ver.getVersionId(), "YEARLY", yearlyPrice, "INR"));
+
+        for (Map.Entry<String, Integer> entry : limits.entrySet()) {
+            limitRepository.save(new SubscriptionPlanLimit(ver.getVersionId(), entry.getKey(), entry.getValue()));
+        }
+        for (Map.Entry<String, Boolean> entry : features.entrySet()) {
+            featureRepository.save(new SubscriptionPlanFeature(ver.getVersionId(), entry.getKey(), entry.getValue()));
+        }
     }
 
     @Transactional(readOnly = true)
@@ -221,8 +324,8 @@ public class CommunityEntitlementService {
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
             dto.setLimits(limitMap);
 
-            dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", "COMMUNITY_PRO".equalsIgnoreCase(plan.getPlanCode()) ? 250 : 50));
-            dto.setMaxCoordinators(limitMap.getOrDefault("MAX_COORDINATORS", "COMMUNITY_PRO".equalsIgnoreCase(plan.getPlanCode()) ? 5 : 2));
+            dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", -1));
+            dto.setMaxCoordinators(limitMap.getOrDefault("MAX_COORDINATORS", -1));
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
             Map<String, Boolean> featMap = new HashMap<>();
@@ -304,8 +407,9 @@ public class CommunityEntitlementService {
                 List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(activeVersion.getVersionId());
                 Map<String, Integer> limitMap = new HashMap<>();
                 limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-                dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", "COMMUNITY_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 250 : 50));
-                dto.setMaxCoordinators(limitMap.getOrDefault("MAX_COORDINATORS", "COMMUNITY_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 5 : 2));
+                dto.setLimits(limitMap);
+                dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", -1));
+                dto.setMaxCoordinators(limitMap.getOrDefault("MAX_COORDINATORS", -1));
 
                 List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(activeVersion.getVersionId());
                 Map<String, Boolean> featMap = new HashMap<>();
@@ -314,29 +418,46 @@ public class CommunityEntitlementService {
             }
         } else {
             dto.setActivePlanCode("COMMUNITY_FREE");
-            dto.setActivePlanName("Community Free");
-            dto.setMaxMembers(50);
-            dto.setMaxCoordinators(2);
+            dto.setActivePlanName("Free Plan");
+            dto.setMaxMembers(-1);
+            dto.setMaxCoordinators(-1);
+            dto.setLimits(Map.of(
+                    "MAX_SPORTS", 1,
+                    "MAX_MEMBERS", -1,
+                    "MAX_COORDINATORS", -1,
+                    "MAX_SESSIONS", 5,
+                    "MAX_MATCHES", 20,
+                    "MAX_FEEDS", 0,
+                    "MAX_TOURNAMENTS", 0
+            ));
             dto.setFeatures(Map.of(
                     "COMMUNITY_SESSIONS", true,
                     "COMMUNITY_RSVP", true,
-                    "COMMUNITY_FEED", true,
-                    "COMMUNITY_POLLS", true
+                    "COMMUNITY_POLLS", true,
+                    "COMMUNITY_EXPENSE_KITTY", true,
+                    "COMMUNITY_LEADERBOARD", true,
+                    "COMMUNITY_MATCH_SCORING", true,
+                    "COMMUNITY_AUTO_ALERTS", true,
+                    "COMMUNITY_FEED", false,
+                    "COMMUNITY_TOURNAMENT", false
             ));
         }
 
-        // Active Members Count
+        // Active Members, Coordinators, Sessions, Matches & Feeds Count
         long currentMembers = communityMemberRepository.countByCommunityUuidAndStatus(org.getOrganizationUuid(), CommunityMemberStatus.ACTIVE);
         dto.setCurrentMembers(currentMembers);
-        int maxM = dto.getMaxMembers() != null ? dto.getMaxMembers() : 50;
-        dto.setMembersRemaining(Math.max(0, (long) maxM - currentMembers));
+        int maxM = dto.getMaxMembers() != null ? dto.getMaxMembers() : -1;
+        dto.setMembersRemaining(maxM < 0 ? -1L : Math.max(0L, (long) maxM - currentMembers));
 
-        // Coordinators Count
         List<CommunityMember> activeList = communityMemberRepository.findByCommunityUuidAndStatus(org.getOrganizationUuid(), CommunityMemberStatus.ACTIVE);
         long currentCoordinators = activeList.stream()
                 .filter(m -> m.getRole() != null && m.getRole() != CommunityRole.MEMBER)
                 .count();
         dto.setCurrentCoordinators(currentCoordinators);
+
+        dto.setCurrentSessions(communitySessionRepository.countByCommunityUuid(org.getOrganizationUuid()));
+        dto.setCurrentMatches(communityMatchRepository.countByCommunityUuid(org.getOrganizationUuid()));
+        dto.setCurrentFeeds(communityPostRepository.countByCommunityUuid(org.getOrganizationUuid()));
 
         // Check for pending admin approval requests
         requestRepository.findFirstByOrganizationIdAndRequestStatusOrderByCreatedAtDesc(org.getOrganizationId(), "PENDING")
@@ -364,10 +485,10 @@ public class CommunityEntitlementService {
             );
         }
 
-        if (entitlements.getMaxMembers() != null && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
+        if (entitlements.getMaxMembers() != null && entitlements.getMaxMembers() > 0 && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
             throw new SubscriptionEntitlementException(
-                    "Community member limit reached (" + entitlements.getMaxMembers() + " members). Please upgrade to Community Pro for up to 250 members.",
-                    entitlements.getActivePlanCode(),
+                    "Community member limit reached (" + entitlements.getMaxMembers() + " members).",
+                    "COMMUNITY_PRO",
                     "MAX_MEMBERS"
             );
         }
@@ -376,11 +497,63 @@ public class CommunityEntitlementService {
     @Transactional(readOnly = true)
     public void validateCoordinatorCapacity(UUID communityUuid) {
         CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
-        if (entitlements.getMaxCoordinators() != null && entitlements.getCurrentCoordinators() >= entitlements.getMaxCoordinators()) {
+        if (entitlements.getMaxCoordinators() != null && entitlements.getMaxCoordinators() > 0 && entitlements.getCurrentCoordinators() >= entitlements.getMaxCoordinators()) {
             throw new SubscriptionEntitlementException(
-                    "Community coordinator limit reached (" + entitlements.getMaxCoordinators() + " coordinators). Please upgrade to Community Pro for up to 5 coordinators.",
-                    entitlements.getActivePlanCode(),
+                    "Community coordinator limit reached (" + entitlements.getMaxCoordinators() + " coordinators).",
+                    "COMMUNITY_PRO",
                     "MAX_COORDINATORS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateSessionCapacity(UUID communityUuid) {
+        CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
+        int maxSessions = entitlements.getLimits() != null ? entitlements.getLimits().getOrDefault("MAX_SESSIONS", -1) : -1;
+        long currentSessions = entitlements.getCurrentSessions() != null ? entitlements.getCurrentSessions() : 0L;
+        if (maxSessions >= 0 && currentSessions >= maxSessions) {
+            String recCode = maxSessions <= 5 ? "COMMUNITY_STARTER" : "COMMUNITY_PRO";
+            String recName = maxSessions <= 5 ? "Starter Plan (₹399/month)" : "Pro Plan (₹799/month)";
+            throw new SubscriptionEntitlementException(
+                    "Session limit reached (" + currentSessions + "/" + maxSessions + " sessions on " + entitlements.getActivePlanName() + "). Upgrade to " + recName + " for more sessions.",
+                    recCode,
+                    "MAX_SESSIONS"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateMatchCapacity(UUID communityUuid) {
+        CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
+        int maxMatches = entitlements.getLimits() != null ? entitlements.getLimits().getOrDefault("MAX_MATCHES", -1) : -1;
+        long currentMatches = entitlements.getCurrentMatches() != null ? entitlements.getCurrentMatches() : 0L;
+        if (maxMatches >= 0 && currentMatches >= maxMatches) {
+            throw new SubscriptionEntitlementException(
+                    "Match limit reached (" + currentMatches + "/" + maxMatches + " matches on " + entitlements.getActivePlanName() + "). Upgrade to Starter Plan (₹399/month) for unlimited matches.",
+                    "COMMUNITY_STARTER",
+                    "MAX_MATCHES"
+            );
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public void validateFeedCapacity(UUID communityUuid) {
+        CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
+        boolean feedEnabled = entitlements.getFeatures() != null && Boolean.TRUE.equals(entitlements.getFeatures().get("COMMUNITY_FEED"));
+        if (!feedEnabled) {
+            throw new SubscriptionEntitlementException(
+                    "Community Feed is not included in the Free Plan. Upgrade to Starter Plan (₹399/month) to unlock up to 50 feed posts.",
+                    "COMMUNITY_STARTER",
+                    "COMMUNITY_FEED"
+            );
+        }
+        int maxFeeds = entitlements.getLimits() != null ? entitlements.getLimits().getOrDefault("MAX_FEEDS", -1) : -1;
+        long currentFeeds = entitlements.getCurrentFeeds() != null ? entitlements.getCurrentFeeds() : 0L;
+        if (maxFeeds >= 0 && currentFeeds >= maxFeeds) {
+            throw new SubscriptionEntitlementException(
+                    "Feed post limit reached (" + currentFeeds + "/" + maxFeeds + " posts on " + entitlements.getActivePlanName() + "). Upgrade to Pro Plan (₹799/month) for unlimited feeds.",
+                    "COMMUNITY_PRO",
+                    "MAX_FEEDS"
             );
         }
     }
@@ -390,9 +563,11 @@ public class CommunityEntitlementService {
         CommunityEntitlementSummaryDto entitlements = getCommunityEntitlements(communityUuid);
         boolean enabled = entitlements.getFeatures() != null && Boolean.TRUE.equals(entitlements.getFeatures().get(featureCode));
         if (!enabled) {
+            String recCode = "COMMUNITY_FEED".equalsIgnoreCase(featureCode) ? "COMMUNITY_STARTER" : "COMMUNITY_PRO";
+            String recName = "COMMUNITY_FEED".equalsIgnoreCase(featureCode) ? "Starter Plan (₹399/month)" : "Pro Plan (₹799/month)";
             throw new SubscriptionEntitlementException(
-                    "Feature '" + featureCode + "' requires Community Pro (₹199/month). Please upgrade your community plan to unlock it.",
-                    entitlements.getActivePlanCode(),
+                    "Feature '" + featureCode + "' requires " + recName + ". Please upgrade your community plan to unlock it.",
+                    recCode,
                     featureCode
             );
         }
@@ -423,7 +598,12 @@ public class CommunityEntitlementService {
         if (!isFree) {
             String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
             int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
-            BigDecimal amount = "YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(1990) : BigDecimal.valueOf(199);
+            BigDecimal fallbackAmount = "COMMUNITY_STARTER".equalsIgnoreCase(targetCode)
+                    ? ("YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(3999) : BigDecimal.valueOf(399))
+                    : ("YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(7999) : BigDecimal.valueOf(799));
+            BigDecimal amount = priceRepository.findByVersionIdAndBillingCycle(version.getVersionId(), cycle)
+                    .map(SubscriptionPlanPrice::getAmount)
+                    .orElse(fallbackAmount);
 
             // Submit PENDING PlatformSubscriptionRequest for Admin verification
             adminSubscriptionRequestService.submitSubscriptionRequest(

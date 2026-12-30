@@ -101,143 +101,103 @@ export default function VenueSubscriptionPage() {
           setBillingCycle(extractedEnt.billingCycle.toLowerCase() as 'monthly' | 'yearly');
         }
       } else {
-        // Fallback: Check if operator previously selected a plan in localStorage, otherwise default to VENUE_FREE
-        const activeCode = savedPlanCode || 'VENUE_FREE';
-        const isFree = activeCode === 'VENUE_FREE';
-        const isStarter = activeCode === 'VENUE_STARTER';
-        const isPro = activeCode === 'VENUE_PRO';
-        const isBusiness = activeCode === 'VENUE_BUSINESS';
-
         setEntitlements({
-          planCode: activeCode,
-          planName: isFree ? 'Venue Free' : isStarter ? 'Venue Starter' : isPro ? 'Venue Professional' : isBusiness ? 'Venue Business' : 'Venue Free',
+          planCode: 'NONE',
+          planName: 'No Active Plan',
           billingCycle: 'MONTHLY',
-          status: 'ACTIVE',
-          startDate: new Date().toISOString(),
-          endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-          daysRemaining: isFree ? 3650 : 30,
-          marketplaceCommissionRate: isFree ? 8.0 : isStarter ? 5.0 : isPro ? 3.0 : 1.5,
+          status: 'INACTIVE',
+          startDate: null,
+          endDate: null,
+          daysRemaining: 0,
+          marketplaceCommissionRate: 0,
           limits: {
-            MAX_VENUES: isBusiness ? 3 : 1,
-            MAX_FACILITIES: isFree ? 1 : isStarter ? 3 : isPro ? 10 : 25,
-            MAX_STAFF: isFree ? 1 : isStarter ? 2 : isPro ? 5 : 15,
+            MAX_SPORTS: 0,
+            MAX_FACILITIES_PER_SPORT: 0,
+            MAX_FACILITIES: 0,
+            MAX_VENUES: 0,
+            MAX_STAFF: 0,
           },
-          usage: { VENUES_USED: 1, FACILITIES_USED: 1, STAFF_USED: 1 },
-          features: {
-            VENUE_FACILITY_MANAGEMENT: true,
-            VENUE_DYNAMIC_PRICING: !isFree,
-            VENUE_RECURRING_BOOKINGS: !isFree,
-            VENUE_ADVANCED_CRM: isPro || isBusiness,
-            VENUE_MEMBERSHIPS: isPro || isBusiness,
-            VENUE_POS: isPro || isBusiness,
-            VENUE_COUPONS: isPro || isBusiness,
-            VENUE_MULTI_BRANCH: isBusiness,
-          },
-          isExpired: false,
-          canAddFacility: true,
-          canAddStaff: true,
+          usage: { VENUES_USED: 0, FACILITIES_USED: 0, STAFF_USED: 0, SPORTS_USED: 0 },
+          facilitiesBySport: {},
+          features: {},
+          isExpired: true,
+          canAddFacility: false,
+          canAddStaff: false,
           canAddVenue: false,
         });
       }
 
       if (extractedPlans.length === 0) {
-        // Fallback plans matching SubscriptionEntitlementService default hierarchy
+        const allFeatures = {
+          VENUE_FACILITY_MANAGEMENT: true,
+          VENUE_DYNAMIC_PRICING: true,
+          VENUE_RECURRING_BOOKINGS: true,
+          VENUE_ADVANCED_CRM: true,
+          VENUE_MEMBERSHIPS: true,
+          VENUE_POS: true,
+          VENUE_COUPONS: true,
+          VENUE_MULTI_BRANCH: true,
+        };
         setPlans([
           {
             planId: 1,
-            planUuid: 'venue-free-plan',
-            planCode: 'VENUE_FREE',
-            name: 'Venue Free',
-            description: 'Basic public listing and 1 bookable court for grassroots venue operators',
-            displayOrder: 0,
-            versionId: 1,
-            versionNumber: 1,
-            marketplaceCommissionRate: 8.0,
-            monthlyPrice: 0,
-            yearlyPrice: 0,
-            limits: { MAX_VENUES: 1, MAX_FACILITIES: 1, MAX_STAFF: 1 },
-            features: {
-              VENUE_FACILITY_MANAGEMENT: true,
-              VENUE_DYNAMIC_PRICING: false,
-              VENUE_RECURRING_BOOKINGS: false,
-              VENUE_ADVANCED_CRM: false,
-              VENUE_MEMBERSHIPS: false,
-              VENUE_POS: false,
-              VENUE_COUPONS: false,
-              VENUE_MULTI_BRANCH: false,
-            },
-          },
-          {
-            planId: 2,
             planUuid: 'venue-starter-plan',
             planCode: 'VENUE_STARTER',
-            name: 'Venue Starter',
-            description: 'Full operational suite with dynamic pricing and recurring series for single facilities',
+            name: 'Starter Plan',
+            description: 'Single sport venue with up to 5 courts and full access to all modules',
             displayOrder: 1,
             versionId: 1,
             versionNumber: 1,
-            marketplaceCommissionRate: 5.0,
+            marketplaceCommissionRate: 0,
             monthlyPrice: 499,
             yearlyPrice: 4999,
-            limits: { MAX_VENUES: 1, MAX_FACILITIES: 3, MAX_STAFF: 2 },
-            features: {
-              VENUE_FACILITY_MANAGEMENT: true,
-              VENUE_DYNAMIC_PRICING: true,
-              VENUE_RECURRING_BOOKINGS: true,
-              VENUE_ADVANCED_CRM: false,
-              VENUE_MEMBERSHIPS: false,
-              VENUE_POS: false,
-              VENUE_COUPONS: false,
-              VENUE_MULTI_BRANCH: false,
-            },
+            limits: { MAX_SPORTS: 1, MAX_FACILITIES_PER_SPORT: 5, MAX_FACILITIES: 5, MAX_VENUES: -1, MAX_STAFF: -1 },
+            features: allFeatures,
           },
           {
-            planId: 3,
+            planId: 2,
             planUuid: 'venue-pro-plan',
             planCode: 'VENUE_PRO',
-            name: 'Venue Professional',
-            description: 'Advanced player CRM, membership passes, POS kiosk, equipment rentals, and promotional coupons',
+            name: 'Pro Plan',
+            description: 'Single sport venue with unlimited courts (>5) and full access to all modules',
             displayOrder: 2,
             versionId: 1,
             versionNumber: 1,
-            marketplaceCommissionRate: 3.0,
+            marketplaceCommissionRate: 0,
             monthlyPrice: 999,
             yearlyPrice: 9999,
-            limits: { MAX_VENUES: 1, MAX_FACILITIES: 10, MAX_STAFF: 5 },
-            features: {
-              VENUE_FACILITY_MANAGEMENT: true,
-              VENUE_DYNAMIC_PRICING: true,
-              VENUE_RECURRING_BOOKINGS: true,
-              VENUE_ADVANCED_CRM: true,
-              VENUE_MEMBERSHIPS: true,
-              VENUE_POS: true,
-              VENUE_COUPONS: true,
-              VENUE_MULTI_BRANCH: false,
-            },
+            limits: { MAX_SPORTS: 1, MAX_FACILITIES_PER_SPORT: -1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+            features: allFeatures,
           },
           {
-            planId: 4,
+            planId: 3,
             planUuid: 'venue-business-plan',
             planCode: 'VENUE_BUSINESS',
-            name: 'Venue Business',
-            description: 'Multi-branch operations, staff shifts, attendance & payroll, and inter-branch transfers',
+            name: 'Business Plan',
+            description: 'Multi-sport venue handling up to 5 courts per sport with full access to all modules',
             displayOrder: 3,
             versionId: 1,
             versionNumber: 1,
-            marketplaceCommissionRate: 1.5,
+            marketplaceCommissionRate: 0,
+            monthlyPrice: 1499,
+            yearlyPrice: 14999,
+            limits: { MAX_SPORTS: -1, MAX_FACILITIES_PER_SPORT: 5, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+            features: allFeatures,
+          },
+          {
+            planId: 4,
+            planUuid: 'venue-enterprise-plan',
+            planCode: 'VENUE_ENTERPRISE',
+            name: 'Enterprise Plan',
+            description: 'Multi-sport enterprise with unlimited courts per sport and full access to all modules',
+            displayOrder: 4,
+            versionId: 1,
+            versionNumber: 1,
+            marketplaceCommissionRate: 0,
             monthlyPrice: 2499,
             yearlyPrice: 24999,
-            limits: { MAX_VENUES: 3, MAX_FACILITIES: 25, MAX_STAFF: 15 },
-            features: {
-              VENUE_FACILITY_MANAGEMENT: true,
-              VENUE_DYNAMIC_PRICING: true,
-              VENUE_RECURRING_BOOKINGS: true,
-              VENUE_ADVANCED_CRM: true,
-              VENUE_MEMBERSHIPS: true,
-              VENUE_POS: true,
-              VENUE_COUPONS: true,
-              VENUE_MULTI_BRANCH: true,
-            },
+            limits: { MAX_SPORTS: -1, MAX_FACILITIES_PER_SPORT: -1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+            features: allFeatures,
           },
         ]);
       }
@@ -449,10 +409,10 @@ export default function VenueSubscriptionPage() {
       {/* ── Quotas & Capacity Overview Cards ───────────────────────────────── */}
       {entitlements && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Facilities Quota */}
+          {/* Facilities / Courts Quota */}
           <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
             <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Facilities / Courts</span>
+              <span className="text-xs font-bold uppercase tracking-wider">Courts / Facilities</span>
               <Building2 className="w-4 h-4 text-rose-500 dark:text-rose-400" />
             </div>
             <div className="flex items-baseline gap-2">
@@ -460,122 +420,91 @@ export default function VenueSubscriptionPage() {
                 {entitlements.usage?.FACILITIES_USED ?? 0}
               </span>
               <span className="text-xs text-muted-foreground font-mono">
-                / {entitlements.limits?.MAX_FACILITIES ?? 1} Max
+                / {(entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) < 0
+                  ? 'Unlimited'
+                  : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) === 0
+                  ? 'Plan Required'
+                  : `${entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES} per Sport`}
               </span>
             </div>
-            <div className="space-y-1">
-              <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${getCapacityColor(
-                    entitlements.usage?.FACILITIES_USED ?? 0,
-                    entitlements.limits?.MAX_FACILITIES ?? 1
-                  )}`}
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      ((entitlements.usage?.FACILITIES_USED ?? 0) /
-                        Math.max(entitlements.limits?.MAX_FACILITIES ?? 1, 1)) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
-                <span>
-                  {entitlements.canAddFacility ? 'Capacity Available' : 'Quota Cap Reached'}
-                </span>
-                <span>
-                  {Math.round(
-                    ((entitlements.usage?.FACILITIES_USED ?? 0) /
-                      Math.max(entitlements.limits?.MAX_FACILITIES ?? 1, 1)) *
-                      100
-                  )}
-                  %
-                </span>
-              </div>
+            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
+              <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+              <span>
+                {entitlements.isExpired || entitlements.planCode === 'NONE'
+                  ? 'Subscribe to add courts'
+                  : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? -1) < 0
+                  ? 'Unlimited courts active'
+                  : `Up to ${entitlements.limits?.MAX_FACILITIES_PER_SPORT} courts per sport`}
+              </span>
             </div>
           </div>
 
-          {/* Staff Accounts Quota */}
+          {/* Sports Scope Quota */}
+          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-xs font-bold uppercase tracking-wider">Sports Scope</span>
+              <Layers className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-black font-mono text-foreground">
+                {entitlements.usage?.SPORTS_USED ?? 0}
+              </span>
+              <span className="text-xs text-muted-foreground font-mono">
+                / {(entitlements.limits?.MAX_SPORTS ?? 0) < 0
+                  ? 'Multi-Sport'
+                  : (entitlements.limits?.MAX_SPORTS ?? 0) === 1
+                  ? '1 Sport'
+                  : 'Plan Required'}
+              </span>
+            </div>
+            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
+              <Sparkles className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
+              <span>
+                {(entitlements.limits?.MAX_SPORTS ?? 0) < 0
+                  ? 'Multiple sports unlocked'
+                  : 'Multi-sport unlocked on Business'}
+              </span>
+            </div>
+          </div>
+
+          {/* Staff Accounts */}
           <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
             <div className="flex items-center justify-between text-muted-foreground">
               <span className="text-xs font-bold uppercase tracking-wider">Staff Accounts</span>
-              <Users className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+              <Users className="w-4 h-4 text-amber-500 dark:text-amber-400" />
             </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black font-mono text-foreground">
                 {entitlements.usage?.STAFF_USED ?? 0}
               </span>
               <span className="text-xs text-muted-foreground font-mono">
-                / {entitlements.limits?.MAX_STAFF ?? 1} Max
+                / {(entitlements.limits?.MAX_STAFF ?? 0) < 0 ? 'Unlimited' : entitlements.limits?.MAX_STAFF ?? 0}
               </span>
             </div>
-            <div className="space-y-1">
-              <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${getCapacityColor(
-                    entitlements.usage?.STAFF_USED ?? 0,
-                    entitlements.limits?.MAX_STAFF ?? 1
-                  )}`}
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      ((entitlements.usage?.STAFF_USED ?? 0) /
-                        Math.max(entitlements.limits?.MAX_STAFF ?? 1, 1)) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-              <div className="flex justify-between text-[10px] font-mono text-muted-foreground">
-                <span>{entitlements.canAddStaff ? 'Can Add Staff' : 'Staff Limit Reached'}</span>
-                <span>
-                  {Math.round(
-                    ((entitlements.usage?.STAFF_USED ?? 0) /
-                      Math.max(entitlements.limits?.MAX_STAFF ?? 1, 1)) *
-                      100
-                  )}
-                  %
-                </span>
-              </div>
+            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
+              <Check className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+              <span>Included across all paid plans</span>
             </div>
           </div>
 
-          {/* Venues / Branches */}
+          {/* Module Access */}
           <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
             <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Venues / Branches</span>
-              <MapPin className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <span className="text-xs font-bold uppercase tracking-wider">Module Access</span>
+              <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black font-mono text-foreground">
-                {entitlements.usage?.VENUES_USED ?? 1}
-              </span>
-              <span className="text-xs text-muted-foreground font-mono">
-                / {entitlements.limits?.MAX_VENUES ?? 1} Branch
+              <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                {entitlements.isExpired || entitlements.planCode === 'NONE' ? 'Locked' : 'All Modules'}
               </span>
             </div>
-            <div className="text-[11px] text-muted-foreground pt-2 flex items-center gap-1.5 font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-              <span>Multi-branch unlocked on Business</span>
-            </div>
-          </div>
-
-          {/* Marketplace Commission */}
-          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">App Commission</span>
-              <Percent className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-                {entitlements.marketplaceCommissionRate ?? 5.0}%
-              </span>
-              <span className="text-[10px] text-muted-foreground font-mono">App Bookings</span>
-            </div>
-            <div className="text-[11px] text-muted-foreground pt-2 flex items-center gap-1.5 font-medium">
+            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
               <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>0% Commission on Direct Walk-ins</span>
+              <span>
+                {entitlements.isExpired || entitlements.planCode === 'NONE'
+                  ? 'Select a plan below to activate'
+                  : 'Full ERP suite unlocked'}
+              </span>
             </div>
           </div>
         </div>
@@ -677,21 +606,25 @@ export default function VenueSubscriptionPage() {
                 {/* Quotas */}
                 <div className="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-muted/40 dark:bg-white/[0.03] border border-border text-center">
                   <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Facilities</div>
+                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Sports</div>
                     <div className="text-sm font-black font-mono text-foreground">
-                      {pkg.limits?.MAX_FACILITIES ?? 1}
+                      {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? '1 Sport' : 'Multi'}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Staff</div>
+                    <div className="text-[10px] text-muted-foreground font-mono uppercase">
+                      {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? 'Courts' : 'Per Sport'}
+                    </div>
                     <div className="text-sm font-black font-mono text-foreground">
-                      {pkg.limits?.MAX_STAFF ?? 1}
+                      {(pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
+                        ? 'Unlimited'
+                        : `Max ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES}`}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Commission</div>
+                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Modules</div>
                     <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400">
-                      {pkg.marketplaceCommissionRate ?? 5}%
+                      All
                     </div>
                   </div>
                 </div>
@@ -699,28 +632,35 @@ export default function VenueSubscriptionPage() {
                 {/* Feature Checklist */}
                 <ul className="space-y-2 pt-2 text-xs">
                   {[
-                    { label: 'Real-time 15m Visual Calendar', active: true },
-                    { label: 'Dynamic Tariffs (Peak/Off-peak)', active: pkg.features?.VENUE_DYNAMIC_PRICING },
-                    { label: 'Recurring Series with Conflict Checks', active: pkg.features?.VENUE_RECURRING_BOOKINGS },
-                    { label: 'Player CRM & Visit Roster', active: pkg.features?.VENUE_ADVANCED_CRM },
-                    { label: 'Prepaid Hour Passes & Memberships', active: pkg.features?.VENUE_MEMBERSHIPS },
-                    { label: 'Front-desk POS & Equipment Rentals', active: pkg.features?.VENUE_POS },
-                    { label: 'Promotional Coupons & Loyalty', active: pkg.features?.VENUE_COUPONS },
-                    { label: 'Multi-Branch Hub & Transfers', active: pkg.features?.VENUE_MULTI_BRANCH },
+                    {
+                      label:
+                        (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                          ? 'Single sport venue management'
+                          : 'Multiple sports supported',
+                      active: true,
+                    },
+                    {
+                      label:
+                        (pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
+                          ? (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                            ? 'Unlimited courts / venues (>5)'
+                            : 'Unlimited courts / venues per sport'
+                          : (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                          ? `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts / venues`
+                          : `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts per sport`,
+                      active: true,
+                    },
+                    { label: 'Full access to all venue modules', active: true },
+                    { label: 'Real-time Visual Calendar & Bookings', active: true },
+                    { label: 'Dynamic Tariffs & Recurring Series', active: true },
+                    { label: 'Player CRM, Memberships & Reports', active: true },
+                    { label: 'Finances, Staff & Role Permissions', active: true },
                   ].map((feat, i) => (
                     <li
                       key={i}
-                      className={`flex items-center gap-2 ${
-                        feat.active ? 'text-foreground font-medium' : 'text-muted-foreground/50 line-through'
-                      }`}
+                      className="flex items-center gap-2 text-foreground font-medium"
                     >
-                      <div
-                        className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 border ${
-                          feat.active
-                            ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-muted border-border text-muted-foreground/40'
-                        }`}
-                      >
+                      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                         <Check className="w-2.5 h-2.5" />
                       </div>
                       <span>{feat.label}</span>
@@ -839,103 +779,89 @@ export default function VenueSubscriptionPage() {
         {/* 2. Sculpted 4-Card Quota & Capacity Strip */}
         {entitlements && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-text-muted">Facilities / Courts</span>
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
-                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
-                >
-                  <Building2 className="w-4 h-4" />
-                </div>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold tabular-nums text-foreground">
-                  {entitlements.usage?.FACILITIES_USED ?? 0}
-                </span>
-                <span className="text-xs text-text-muted tabular-nums">
-                  / {entitlements.limits?.MAX_FACILITIES ?? 1} max
-                </span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-500"
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      ((entitlements.usage?.FACILITIES_USED ?? 0) /
-                        Math.max(entitlements.limits?.MAX_FACILITIES ?? 1, 1)) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-text-muted">Staff Accounts</span>
-                <div
-                  className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0"
-                  style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
-                >
-                  <Users className="w-4 h-4" />
-                </div>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-2xl font-extrabold tabular-nums text-foreground">
-                  {entitlements.usage?.STAFF_USED ?? 0}
-                </span>
-                <span className="text-xs text-text-muted tabular-nums">
-                  / {entitlements.limits?.MAX_STAFF ?? 1} max
-                </span>
-              </div>
-              <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-500"
-                  style={{
-                    width: `${Math.min(
-                      100,
-                      ((entitlements.usage?.STAFF_USED ?? 0) /
-                        Math.max(entitlements.limits?.MAX_STAFF ?? 1, 1)) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-            </div>
-
             <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <div className="text-[11px] font-semibold text-text-muted">Venues / Branches</div>
+                <div className="text-[11px] font-semibold text-text-muted">Sports Scope</div>
                 <div className="flex items-baseline gap-1.5">
                   <span className="text-2xl font-extrabold tabular-nums text-foreground">
-                    {entitlements.usage?.VENUES_USED ?? 1}
+                    {entitlements.usage?.SPORTS_USED ?? 0}
                   </span>
                   <span className="text-xs text-text-muted tabular-nums">
-                    / {entitlements.limits?.MAX_VENUES ?? 1}
+                    / {(entitlements.limits?.MAX_SPORTS ?? 0) < 0 ? 'Multi-Sport' : (entitlements.limits?.MAX_SPORTS ?? 0) === 1 ? '1 Sport' : 'Locked'}
                   </span>
                 </div>
-                <div className="text-[11px] text-text-muted truncate">Multi-branch on Business</div>
+                <div className="text-[11px] text-text-muted truncate">
+                  {(entitlements.limits?.MAX_SPORTS ?? 0) < 0 ? 'Multiple sports active' : 'Multi-sport on Business'}
+                </div>
               </div>
               <div
                 className="w-10 h-10 rounded-xl flex items-center justify-center text-primary shrink-0"
                 style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
               >
-                <MapPin className="w-4 h-4" />
+                <Layers className="w-4 h-4" />
               </div>
             </div>
 
             <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
-                <div className="text-[11px] font-semibold text-text-muted">App Commission</div>
-                <div className="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-                  {entitlements.marketplaceCommissionRate ?? 5.0}%
+                <div className="text-[11px] font-semibold text-text-muted">Courts / Facilities</div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                    {entitlements.usage?.FACILITIES_USED ?? 0}
+                  </span>
+                  <span className="text-xs text-text-muted tabular-nums">
+                    / {(entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) < 0
+                      ? 'Unlimited'
+                      : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) === 0
+                      ? 'Locked'
+                      : `Max ${entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES} / sport`}
+                  </span>
                 </div>
-                <div className="text-[11px] text-text-muted truncate">0% on direct walk-ins</div>
+                <div className="text-[11px] text-text-muted truncate">
+                  {(entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? -1) < 0 ? 'Unlimited courts active' : 'Per-sport court cap'}
+                </div>
+              </div>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <Building2 className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[11px] font-semibold text-text-muted">Staff Accounts</div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-2xl font-extrabold tabular-nums text-foreground">
+                    {entitlements.usage?.STAFF_USED ?? 0}
+                  </span>
+                  <span className="text-xs text-text-muted tabular-nums">
+                    / {(entitlements.limits?.MAX_STAFF ?? 0) < 0 ? 'Unlimited' : entitlements.limits?.MAX_STAFF ?? 0}
+                  </span>
+                </div>
+                <div className="text-[11px] text-text-muted truncate">Included on all plans</div>
+              </div>
+              <div
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-primary shrink-0"
+                style={{ backgroundColor: 'var(--athlon-primary-soft)' }}
+              >
+                <Users className="w-4 h-4" />
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl border border-border/80 bg-card shadow-xs flex items-center justify-between gap-3">
+              <div className="space-y-0.5 min-w-0">
+                <div className="text-[11px] font-semibold text-text-muted">Module Access</div>
+                <div className="text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                  {entitlements.isExpired || entitlements.planCode === 'NONE' ? 'Inactive' : 'All'}
+                </div>
+                <div className="text-[11px] text-text-muted truncate">
+                  {entitlements.isExpired || entitlements.planCode === 'NONE' ? 'Select a plan below' : 'Full venue suite unlocked'}
+                </div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Percent className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4" />
               </div>
             </div>
           </div>
@@ -1004,21 +930,25 @@ export default function VenueSubscriptionPage() {
                   {/* Quotas Inset */}
                   <div className="grid grid-cols-3 gap-1.5 p-2.5 rounded-xl bg-surface/60 border border-border/70 text-center">
                     <div>
-                      <div className="text-[10px] text-text-muted font-semibold">Courts</div>
+                      <div className="text-[10px] text-text-muted font-semibold">Sports</div>
                       <div className="text-sm font-extrabold tabular-nums text-foreground">
-                        {pkg.limits?.MAX_FACILITIES ?? 1}
+                        {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? 'Single' : 'Multi'}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-text-muted font-semibold">Staff</div>
+                      <div className="text-[10px] text-text-muted font-semibold">
+                        {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? 'Courts' : 'Per Sport'}
+                      </div>
                       <div className="text-sm font-extrabold tabular-nums text-foreground">
-                        {pkg.limits?.MAX_STAFF ?? 1}
+                        {(pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
+                          ? 'Unlimited'
+                          : `Max ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES}`}
                       </div>
                     </div>
                     <div>
-                      <div className="text-[10px] text-text-muted font-semibold">Fee</div>
+                      <div className="text-[10px] text-text-muted font-semibold">Modules</div>
                       <div className="text-sm font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
-                        {pkg.marketplaceCommissionRate ?? 5}%
+                        All
                       </div>
                     </div>
                   </div>
@@ -1026,27 +956,25 @@ export default function VenueSubscriptionPage() {
                   {/* Feature Checklist */}
                   <ul className="space-y-2 text-xs">
                     {[
-                      { label: 'Real-time Visual Calendar', active: true },
-                      { label: 'Dynamic Peak / Off-Peak Pricing', active: pkg.features?.VENUE_DYNAMIC_PRICING },
-                      { label: 'Recurring Series & Conflict Check', active: pkg.features?.VENUE_RECURRING_BOOKINGS },
-                      { label: 'Player CRM & Visit Roster', active: pkg.features?.VENUE_ADVANCED_CRM },
-                      { label: 'Memberships & Hour Passes', active: pkg.features?.VENUE_MEMBERSHIPS },
-                      { label: 'POS & Equipment Rentals', active: pkg.features?.VENUE_POS },
-                      { label: 'Coupons & Loyalty', active: pkg.features?.VENUE_COUPONS },
-                      { label: 'Multi-Branch Management', active: pkg.features?.VENUE_MULTI_BRANCH },
-                    ].map((feat, i) => (
-                      <li
-                        key={i}
-                        className={`flex items-center gap-2 ${
-                          feat.active ? 'text-foreground font-medium' : 'text-text-muted/45 line-through'
-                        }`}
-                      >
-                        <Check
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            feat.active ? 'text-primary' : 'text-text-muted/35'
-                          }`}
-                        />
-                        <span className="truncate">{feat.label}</span>
+                      (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                        ? 'Single sport venue management'
+                        : 'Multiple sports supported',
+                      (pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
+                        ? (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                          ? 'Unlimited courts / venues (>5)'
+                          : 'Unlimited courts / venues per sport'
+                        : (pkg.limits?.MAX_SPORTS ?? -1) === 1
+                        ? `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts / venues`
+                        : `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts per sport`,
+                      'Full access to all venue modules',
+                      'Visual Calendar & Walk-in Bookings',
+                      'Dynamic Pricing & Recurring Series',
+                      'Player CRM, Memberships & Reports',
+                      'Finances, Staff & Role Permissions',
+                    ].map((label, i) => (
+                      <li key={i} className="flex items-center gap-2 text-foreground font-medium">
+                        <Check className="w-3.5 h-3.5 shrink-0 text-primary" />
+                        <span className="truncate">{label}</span>
                       </li>
                     ))}
                   </ul>
@@ -1121,15 +1049,27 @@ export default function VenueSubscriptionPage() {
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">New Facility Limit:</span>
+                <span className="text-muted-foreground">Sport Scope:</span>
                 <span className="font-mono font-bold text-foreground">
-                  {selectedPlanForUpgrade.limits?.MAX_FACILITIES ?? 1} Courts
+                  {(selectedPlanForUpgrade.limits?.MAX_SPORTS ?? -1) === 1 ? 'Single Sport' : 'Multiple Sports'}
                 </span>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Marketplace Commission:</span>
+                <span className="text-muted-foreground">Court Limit:</span>
+                <span className="font-mono font-bold text-foreground">
+                  {(selectedPlanForUpgrade.limits?.MAX_FACILITIES_PER_SPORT ?? selectedPlanForUpgrade.limits?.MAX_FACILITIES ?? -1) < 0
+                    ? (selectedPlanForUpgrade.limits?.MAX_SPORTS ?? -1) === 1
+                      ? 'Unlimited Courts (>5)'
+                      : 'Unlimited Courts / Sport'
+                    : (selectedPlanForUpgrade.limits?.MAX_SPORTS ?? -1) === 1
+                    ? `Max ${selectedPlanForUpgrade.limits?.MAX_FACILITIES_PER_SPORT ?? 5} Courts`
+                    : `Max ${selectedPlanForUpgrade.limits?.MAX_FACILITIES_PER_SPORT ?? 5} Courts / Sport`}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Modules Included:</span>
                 <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                  {selectedPlanForUpgrade.marketplaceCommissionRate ?? 5}%
+                  All Venue Modules
                 </span>
               </div>
             </div>

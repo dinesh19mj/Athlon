@@ -86,29 +86,24 @@ export default function OrganizerSubscriptionPage() {
       setPurchasingPlanCode(plan.planCode);
       setNotification(null);
 
-      const isFree = (plan.packagePrice || 0) === 0 || plan.planCode?.toUpperCase().includes('FREE');
+      const isAuctionPlan = plan.planCode?.toUpperCase() === 'TOURNAMENT_AUCTION';
+      const creditType = isAuctionPlan ? 'AUCTION_ACTIVATION_CREDIT' : 'TOURNAMENT_CREDIT';
+      const qty = isAuctionPlan ? (plan.includedAuctionCredits || 1) : (plan.tournamentCredits || 1);
 
       await OrganizerSubscriptionService.topupCredits({
         organizationId: wallet.organizationId,
-        creditType: 'TOURNAMENT_CREDIT',
-        quantity: plan.tournamentCredits || 1,
+        creditType,
+        quantity: qty,
         sourceType: 'PACKAGE_PURCHASE',
         targetTierCode: plan.planCode,
-        validityDays: plan.validityDays || 365,
-        notes: `Purchased ${plan.name} (${plan.tournamentCredits} credits)`
+        validityDays: plan.validityDays ?? -1,
+        notes: `Purchased ${plan.name} (₹${plan.packagePrice?.toLocaleString('en-IN')}, No Month Limit)`
       });
 
-      if (isFree) {
-        setNotification({
-          type: 'success',
-          message: `Successfully activated ${plan.name}! ${plan.tournamentCredits} Tournament Credits added to your wallet.`
-        });
-      } else {
-        setNotification({
-          type: 'success',
-          message: `Purchase request for ${plan.name} submitted for Admin Approval! Credits will be added once approved by administrator.`
-        });
-      }
+      setNotification({
+        type: 'success',
+        message: `Purchase request for ${plan.name} (₹${plan.packagePrice?.toLocaleString('en-IN')}) submitted for Admin Approval! Your pass will activate once verified.`
+      });
 
       // Refresh wallet & transactions + global entitlements store
       await Promise.all([loadSubscriptionData(), refreshWallet(orgUuid)]);
@@ -132,9 +127,10 @@ export default function OrganizerSubscriptionPage() {
         organizationId: wallet.organizationId,
         creditType: 'AUCTION_ACTIVATION_CREDIT',
         quantity: 1,
-        sourceType: 'TOPUP',
-        validityDays: 365,
-        notes: 'Purchased 1 Live Auction Activation Pass (₹499)'
+        sourceType: 'PACKAGE_PURCHASE',
+        targetTierCode: 'TOURNAMENT_AUCTION',
+        validityDays: -1,
+        notes: 'Purchased Auction Plan — Standalone Player Auction (₹499, No Month Limit)'
       });
 
       setNotification({
@@ -331,16 +327,16 @@ export default function OrganizerSubscriptionPage() {
               </span>
             </div>
             <div className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
-              {wallet?.activeTierName || 'Tournament Starter'}
+              {wallet?.activeTierName || 'No Active Plan'}
             </div>
             <div className="text-xs font-bold text-foreground/70 mt-1">
-              Limits per tournament:
+              Single Sport · No Month Limit
             </div>
             <div className="text-[11px] text-foreground/60 mt-3 pt-3 border-t border-border/40 grid grid-cols-2 gap-1.5">
-              <span>Max Players: <strong>{wallet?.tierLimits?.MAX_PARTICIPANTS ?? 128}</strong></span>
-              <span>Max Categories: <strong>{wallet?.tierLimits?.MAX_CATEGORIES ?? 8}</strong></span>
-              <span>Courts: <strong>{wallet?.tierLimits?.MAX_COURTS ?? 5}</strong></span>
-              <span>Officials: <strong>{wallet?.tierLimits?.MAX_OFFICIALS ?? 5}</strong></span>
+              <span>Players: <strong>{(wallet?.tierLimits?.MAX_PARTICIPANTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_PARTICIPANTS}</strong></span>
+              <span>Categories: <strong>{(wallet?.tierLimits?.MAX_CATEGORIES ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_CATEGORIES}</strong></span>
+              <span>Courts: <strong>{(wallet?.tierLimits?.MAX_COURTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_COURTS}</strong></span>
+              <span>Officials: <strong>{(wallet?.tierLimits?.MAX_OFFICIALS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_OFFICIALS}</strong></span>
             </div>
           </div>
 
@@ -381,7 +377,7 @@ export default function OrganizerSubscriptionPage() {
               {plans.map((plan) => {
                 const isCurrentTier = wallet?.activeTierCode === plan.planCode;
                 const isPro = plan.planCode === 'TOURNAMENT_PRO';
-                const isBusiness = plan.planCode === 'TOURNAMENT_BUSINESS';
+                const isAuctionOnly = plan.planCode === 'TOURNAMENT_AUCTION';
 
                 return (
                   <div
@@ -389,6 +385,8 @@ export default function OrganizerSubscriptionPage() {
                     className={`rounded-3xl p-6 border transition-all duration-300 relative flex flex-col justify-between ${
                       isPro
                         ? 'border-primary/50 shadow-[0_0_30px_rgba(var(--primary-rgb),0.15)] ring-1 ring-primary/40'
+                        : isAuctionOnly
+                        ? 'border-amber-500/40 hover:border-amber-500/60'
                         : 'border-border/60 hover:border-primary/30'
                     }`}
                     style={{ backgroundColor: 'var(--athlon-card)' }}
@@ -406,7 +404,7 @@ export default function OrganizerSubscriptionPage() {
                         </span>
                         {isCurrentTier && (
                           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            Current Tier
+                            Current Plan
                           </span>
                         )}
                       </div>
@@ -419,54 +417,60 @@ export default function OrganizerSubscriptionPage() {
                           ₹{plan.packagePrice?.toLocaleString('en-IN') ?? '0'}
                         </span>
                         <span className="text-xs text-foreground/50 font-bold">
-                          / {plan.tournamentCredits} Tournament Credits
+                          · One-Time · No Month Limit
                         </span>
                       </div>
 
                       {/* Highlights */}
                       <div className="p-3.5 rounded-2xl bg-surface border border-border/50 mb-4 space-y-2">
-                        <div className="text-xs font-bold text-primary flex items-center gap-1.5">
-                          <Trophy className="w-3.5 h-3.5 flex-shrink-0" />
-                          <span>{plan.tournamentCredits} Tournament Publications</span>
-                        </div>
-                        {plan.includedAuctionCredits > 0 ? (
+                        {!isAuctionOnly && (
+                          <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                            <Trophy className="w-3.5 h-3.5 flex-shrink-0" />
+                            <span>{isPro ? '1 Tournament or Championship' : '1 Complete Tournament'}</span>
+                          </div>
+                        )}
+                        {plan.includedAuctionCredits > 0 && (
                           <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
                             <Zap className="w-3.5 h-3.5 flex-shrink-0" />
-                            <span>{plan.includedAuctionCredits} Free Live Auction Activations</span>
+                            <span>{isAuctionOnly ? 'Dedicated Standalone Player Auction Module' : 'Live Player Auction Included'}</span>
                           </div>
-                        ) : isPro ? (
-                          <div className="text-xs font-bold text-foreground/70 flex items-center gap-1.5">
-                            <Zap className="w-3.5 h-3.5 flex-shrink-0 text-amber-500" />
-                            <span>Live Auction Eligible (₹499/event)</span>
-                          </div>
-                        ) : null}
+                        )}
                       </div>
 
                       {/* Limit Ceilings */}
                       <div className="space-y-2 mb-6 text-xs text-foreground/80">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                          <span>Max <strong>{plan.limits?.MAX_PARTICIPANTS ?? 128}</strong> participants per event</span>
+                          <span><strong>Single Sport</strong> · No Expiry / No Month Limit</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                          <span>Up to <strong>{plan.limits?.MAX_CATEGORIES ?? 8}</strong> categories</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                          <span><strong>{plan.limits?.MAX_COURTS ?? 5}</strong> court resources & <strong>{plan.limits?.MAX_OFFICIALS ?? 5}</strong> officials</span>
-                        </div>
-                        {isPro && (
-                          <div className="flex items-center gap-2 text-primary font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                            <span>OBS Stream Overlays & Team Championship</span>
-                          </div>
-                        )}
-                        {isBusiness && (
-                          <div className="flex items-center gap-2 text-primary font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                            <span>Full Organizer ERP, Stock & Payroll</span>
-                          </div>
+                        {isAuctionOnly ? (
+                          <>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                              <span>Separate Player Auction Module Only</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
+                              <span>Team Purses, Live Bidding &amp; CSV Squad Export</span>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                              <span>Full access to <strong>all tournament modules</strong></span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                              <span>Unlimited players, categories, courts &amp; officials</span>
+                            </div>
+                            {isPro && (
+                              <div className="flex items-center gap-2 text-primary font-semibold">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                <span>Team Championship &amp; Live Player Auction</span>
+                              </div>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -477,6 +481,8 @@ export default function OrganizerSubscriptionPage() {
                       className={`w-full py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
                         isPro
                           ? 'bg-primary text-primary-foreground hover:scale-[1.02] shadow-[0_0_20px_var(--athlon-glow)]'
+                          : isAuctionOnly
+                          ? 'bg-amber-500 text-black hover:opacity-90'
                           : 'bg-surface border border-border hover:border-primary/50 text-foreground hover:bg-surface/80'
                       }`}
                     >
@@ -488,7 +494,7 @@ export default function OrganizerSubscriptionPage() {
                       ) : (
                         <>
                           <CreditCard className="w-4 h-4" />
-                          <span>Purchase {plan.tournamentCredits} Credits (₹{plan.packagePrice?.toLocaleString('en-IN')})</span>
+                          <span>Buy {plan.name} (₹{plan.packagePrice?.toLocaleString('en-IN')})</span>
                         </>
                       )}
                     </button>
@@ -624,7 +630,7 @@ export default function OrganizerSubscriptionPage() {
                   Subscription &amp; Credit Wallet
                 </h1>
                 <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                  {wallet?.activeTierName || 'Free'} Tier
+                  {wallet?.activeTierName || 'No Active Plan'}
                 </span>
               </div>
               <p className="text-xs text-text-muted leading-relaxed">
@@ -633,6 +639,13 @@ export default function OrganizerSubscriptionPage() {
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href={`/org/${orgIdParam}/organizer/auction`}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold hover:bg-amber-500/25 active:scale-95 transition-all"
+              >
+                <Zap className="w-4 h-4" />
+                <span>Player Auction Module</span>
+              </Link>
               <Link
                 href={`/org/${orgIdParam}/tournaments/create`}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-semibold shadow-xs hover:opacity-90 active:scale-95 transition-all"
@@ -708,10 +721,10 @@ export default function OrganizerSubscriptionPage() {
                     Active Tier
                   </span>
                   <div className="text-2xl font-extrabold text-foreground">
-                    {wallet?.activeTierName || 'Free'}
+                    {wallet?.activeTierName || 'No Active Plan'}
                   </div>
                   <span className="text-[11px] text-text-muted block">
-                    Per-tournament limits
+                    Single sport · No month limit
                   </span>
                 </div>
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -719,10 +732,10 @@ export default function OrganizerSubscriptionPage() {
                 </div>
               </div>
               <div className="pt-2.5 border-t border-border/60 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-text-muted">
-                <span>Players: <strong className="text-foreground">{wallet?.tierLimits?.MAX_PARTICIPANTS ?? 32}</strong></span>
-                <span>Categories: <strong className="text-foreground">{wallet?.tierLimits?.MAX_CATEGORIES ?? 2}</strong></span>
-                <span>Courts: <strong className="text-foreground">{wallet?.tierLimits?.MAX_COURTS ?? 2}</strong></span>
-                <span>Officials: <strong className="text-foreground">{wallet?.tierLimits?.MAX_OFFICIALS ?? 2}</strong></span>
+                <span>Players: <strong className="text-foreground">{(wallet?.tierLimits?.MAX_PARTICIPANTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_PARTICIPANTS}</strong></span>
+                <span>Categories: <strong className="text-foreground">{(wallet?.tierLimits?.MAX_CATEGORIES ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_CATEGORIES}</strong></span>
+                <span>Courts: <strong className="text-foreground">{(wallet?.tierLimits?.MAX_COURTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_COURTS}</strong></span>
+                <span>Officials: <strong className="text-foreground">{(wallet?.tierLimits?.MAX_OFFICIALS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_OFFICIALS}</strong></span>
               </div>
             </div>
           </div>
@@ -808,8 +821,7 @@ export default function OrganizerSubscriptionPage() {
               {plans.map((plan) => {
                 const isCurrentTier = wallet?.activeTierCode === plan.planCode;
                 const isPro = plan.planCode === 'TOURNAMENT_PRO';
-                const isBusiness = plan.planCode === 'TOURNAMENT_BUSINESS';
-                const creditCount = plan.tournamentCredits || 1;
+                const isAuctionOnly = plan.planCode === 'TOURNAMENT_AUCTION';
 
                 return (
                   <div
@@ -817,6 +829,8 @@ export default function OrganizerSubscriptionPage() {
                     className={`rounded-2xl p-5 bg-card border transition-all flex flex-col justify-between shadow-xs ${
                       isPro
                         ? 'border-primary/45 ring-1 ring-primary/20'
+                        : isAuctionOnly
+                        ? 'border-amber-500/40 hover:border-amber-500/60'
                         : 'border-border/80 hover:border-primary/35'
                     }`}
                   >
@@ -829,6 +843,11 @@ export default function OrganizerSubscriptionPage() {
                           {isPro && (
                             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-primary/12 text-primary border border-primary/25">
                               Popular
+                            </span>
+                          )}
+                          {isAuctionOnly && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+                              Auction Only
                             </span>
                           )}
                           {isCurrentTier && (
@@ -849,54 +868,60 @@ export default function OrganizerSubscriptionPage() {
                           ₹{plan.packagePrice?.toLocaleString('en-IN') ?? '0'}
                         </span>
                         <span className="text-xs text-text-muted font-medium">
-                          / {creditCount} {creditCount === 1 ? 'Credit' : 'Credits'}
+                          · One-Time · No Month Limit
                         </span>
                       </div>
 
                       {/* Highlights */}
                       <div className="p-3 rounded-xl bg-surface/60 border border-border/70 mb-4 space-y-1.5">
-                        <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
-                          <Trophy className="w-3.5 h-3.5 shrink-0" />
-                          <span>{creditCount} Tournament {creditCount === 1 ? 'Publication' : 'Publications'}</span>
-                        </div>
-                        {plan.includedAuctionCredits > 0 ? (
+                        {!isAuctionOnly && (
+                          <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
+                            <Trophy className="w-3.5 h-3.5 shrink-0" />
+                            <span>{isPro ? '1 Tournament or Championship' : '1 Complete Tournament'}</span>
+                          </div>
+                        )}
+                        {plan.includedAuctionCredits > 0 && (
                           <div className="text-xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                             <Zap className="w-3.5 h-3.5 shrink-0" />
-                            <span>{plan.includedAuctionCredits} Free Auction {plan.includedAuctionCredits === 1 ? 'Pass' : 'Passes'}</span>
+                            <span>{isAuctionOnly ? 'Standalone Player Auction Module' : 'Live Player Auction Included'}</span>
                           </div>
-                        ) : isPro ? (
-                          <div className="text-xs font-medium text-text-muted flex items-center gap-1.5">
-                            <Zap className="w-3.5 h-3.5 shrink-0 text-amber-500" />
-                            <span>Live Auction Eligible (₹499/event)</span>
-                          </div>
-                        ) : null}
+                        )}
                       </div>
 
                       {/* Limit Ceilings */}
                       <div className="space-y-2 mb-5 text-xs text-foreground/80">
                         <div className="flex items-center gap-2">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>Max <strong>{plan.limits?.MAX_PARTICIPANTS ?? 128}</strong> participants / event</span>
+                          <span><strong>Single Sport</strong> · No Expiry</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>Up to <strong>{plan.limits?.MAX_CATEGORIES ?? 8}</strong> categories</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span><strong>{plan.limits?.MAX_COURTS ?? 5}</strong> courts &amp; <strong>{plan.limits?.MAX_OFFICIALS ?? 5}</strong> officials</span>
-                        </div>
-                        {isPro && (
-                          <div className="flex items-center gap-2 text-primary font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                            <span>OBS Overlays &amp; Team Championship</span>
-                          </div>
-                        )}
-                        {isBusiness && (
-                          <div className="flex items-center gap-2 text-primary font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
-                            <span>Full Organizer ERP, Stock &amp; Payroll</span>
-                          </div>
+                        {isAuctionOnly ? (
+                          <>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                              <span>Dedicated Player Auction Module Only</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                              <span>Team Purses, Live Bidding &amp; CSV Squad Export</span>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span>Full access to <strong>all tournament modules</strong></span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span>Unlimited participants, categories &amp; officials</span>
+                            </div>
+                            {isPro && (
+                              <div className="flex items-center gap-2 text-primary font-medium">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0" />
+                                <span>Team Championship &amp; Live Player Auction</span>
+                              </div>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -908,6 +933,8 @@ export default function OrganizerSubscriptionPage() {
                       className={`w-full py-2.5 px-4 rounded-xl font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 ${
                         isPro
                           ? 'bg-primary text-primary-foreground shadow-xs hover:opacity-90'
+                          : isAuctionOnly
+                          ? 'bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/25'
                           : 'bg-surface border border-border/80 hover:border-primary/40 hover:text-primary text-foreground'
                       }`}
                     >
@@ -919,11 +946,7 @@ export default function OrganizerSubscriptionPage() {
                       ) : (
                         <>
                           <CreditCard className="w-3.5 h-3.5" />
-                          <span>
-                            {plan.packagePrice
-                              ? `Buy ${creditCount} ${creditCount === 1 ? 'Credit' : 'Credits'} · ₹${plan.packagePrice.toLocaleString('en-IN')}`
-                              : `Activate ${plan.name}`}
-                          </span>
+                          <span>Buy {plan.name} · ₹{plan.packagePrice?.toLocaleString('en-IN')}</span>
                         </>
                       )}
                     </button>

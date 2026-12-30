@@ -13,7 +13,10 @@ import com.athlon.identityservice.subscription.dto.VenueSubscriptionPlanDto;
 import com.athlon.identityservice.subscription.entity.*;
 import com.athlon.identityservice.subscription.enums.VenueFeatureCode;
 import com.athlon.identityservice.subscription.repository.*;
+import com.athlon.identityservice.venue.entity.FacilitySport;
 import com.athlon.identityservice.venue.entity.Venue;
+import com.athlon.identityservice.venue.entity.VenueFacility;
+import com.athlon.identityservice.venue.repository.FacilitySportRepository;
 import com.athlon.identityservice.venue.repository.VenueFacilityRepository;
 import com.athlon.identityservice.venue.repository.VenueRepository;
 import jakarta.annotation.PostConstruct;
@@ -42,6 +45,7 @@ public class SubscriptionEntitlementService {
     private final OrganizationRepository organizationRepository;
     private final VenueRepository venueRepository;
     private final VenueFacilityRepository facilityRepository;
+    private final FacilitySportRepository facilitySportRepository;
     private final VenueStaffRepository staffRepository;
     private final PlatformSubscriptionRequestRepository requestRepository;
     private final AdminSubscriptionRequestService adminSubscriptionRequestService;
@@ -57,6 +61,7 @@ public class SubscriptionEntitlementService {
             OrganizationRepository organizationRepository,
             VenueRepository venueRepository,
             VenueFacilityRepository facilityRepository,
+            FacilitySportRepository facilitySportRepository,
             VenueStaffRepository staffRepository,
             PlatformSubscriptionRequestRepository requestRepository,
             @Lazy AdminSubscriptionRequestService adminSubscriptionRequestService
@@ -71,6 +76,7 @@ public class SubscriptionEntitlementService {
         this.organizationRepository = organizationRepository;
         this.venueRepository = venueRepository;
         this.facilityRepository = facilityRepository;
+        this.facilitySportRepository = facilitySportRepository;
         this.staffRepository = staffRepository;
         this.requestRepository = requestRepository;
         this.adminSubscriptionRequestService = adminSubscriptionRequestService;
@@ -84,113 +90,130 @@ public class SubscriptionEntitlementService {
 
     @Transactional
     public void seedDefaultVenuePlans() {
-        if (planRepository.findByPlanCode("VENUE_STARTER").isPresent()) {
-            return; // Already initialized
+        // Check if already migrated to the 4-tier paid Venue plan structure (no VENUE_FREE, MAX_SPORTS & MAX_FACILITIES_PER_SPORT present)
+        boolean hasFreePlan = planRepository.findByPlanCode("VENUE_FREE").isPresent();
+        List<SubscriptionPlan> existingVenuePlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("VENUE");
+
+        boolean alreadyRestructured = false;
+        if (!hasFreePlan && existingVenuePlans.size() == 4) {
+            Optional<SubscriptionPlan> starterOpt = planRepository.findByPlanCode("VENUE_STARTER");
+            Optional<SubscriptionPlan> businessOpt = planRepository.findByPlanCode("VENUE_BUSINESS");
+            if (starterOpt.isPresent() && businessOpt.isPresent()) {
+                Optional<SubscriptionPlanVersion> starterVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(starterOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> businessVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(businessOpt.get().getPlanId());
+                if (starterVer.isPresent() && businessVer.isPresent()) {
+                    boolean hasMaxSports = limitRepository
+                            .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_SPORTS")
+                            .isPresent();
+                    boolean hasPerSportLimit = limitRepository
+                            .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_FACILITIES_PER_SPORT")
+                            .isPresent();
+                    boolean businessPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(businessVer.get().getVersionId(), "MONTHLY")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(1499)) == 0)
+                            .orElse(false);
+                    alreadyRestructured = hasMaxSports && hasPerSportLimit && businessPriceMatches;
+                }
+            }
         }
 
-        // 1. FREE PLAN
-        createPlanHierarchy(
-                "VENUE_FREE",
-                "Venue Free",
-                "Basic public listing and 1 bookable court for grassroots venue operators",
-                0,
-                BigDecimal.valueOf(8.00),
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                Map.of("MAX_VENUES", 1, "MAX_FACILITIES", 1, "MAX_STAFF", 1),
-                Set.of(VenueFeatureCode.VENUE_FACILITY_MANAGEMENT)
-        );
+        if (alreadyRestructured) {
+            return;
+        }
 
-        // 2. STARTER PLAN
+        // Remove all legacy VENUE plans and their child rows before seeding the 4 new plans
+        if (!existingVenuePlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingVenuePlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
+            }
+            planRepository.deleteAll(existingVenuePlans);
+            planRepository.flush();
+        }
+
+        Set<VenueFeatureCode> allModules = Arrays.stream(VenueFeatureCode.values()).collect(Collectors.toSet());
+
+        // 1. STARTER PLAN — Single sport, max 5 venues/courts, all modules, ₹499/mo (₹4,999/yr)
+        Map<String, Integer> starterLimits = new LinkedHashMap<>();
+        starterLimits.put("MAX_SPORTS", 1);
+        starterLimits.put("MAX_FACILITIES_PER_SPORT", 5);
+        starterLimits.put("MAX_FACILITIES", 5);
+        starterLimits.put("MAX_VENUES", -1);
+        starterLimits.put("MAX_STAFF", -1);
         createPlanHierarchy(
                 "VENUE_STARTER",
-                "Venue Starter",
-                "Full operational suite with dynamic pricing and recurring series for single facilities",
+                "Starter Plan",
+                "Single sport venue with up to 5 courts and full access to all modules",
                 1,
-                BigDecimal.valueOf(5.00),
+                BigDecimal.ZERO,
                 BigDecimal.valueOf(499),
                 BigDecimal.valueOf(4999),
-                Map.of("MAX_VENUES", 1, "MAX_FACILITIES", 3, "MAX_STAFF", 2),
-                Set.of(
-                        VenueFeatureCode.VENUE_FACILITY_MANAGEMENT,
-                        VenueFeatureCode.VENUE_DYNAMIC_PRICING,
-                        VenueFeatureCode.VENUE_RECURRING_BOOKINGS
-                )
+                starterLimits,
+                allModules
         );
 
-        // 3. PROFESSIONAL PLAN
+        // 2. PRO PLAN — Single sport, >5 (unlimited) venues/courts, all modules, ₹999/mo (₹9,999/yr)
+        Map<String, Integer> proLimits = new LinkedHashMap<>();
+        proLimits.put("MAX_SPORTS", 1);
+        proLimits.put("MAX_FACILITIES_PER_SPORT", -1);
+        proLimits.put("MAX_FACILITIES", -1);
+        proLimits.put("MAX_VENUES", -1);
+        proLimits.put("MAX_STAFF", -1);
         createPlanHierarchy(
                 "VENUE_PRO",
-                "Venue Professional",
-                "Advanced player CRM, membership passes, POS kiosk, equipment rentals, and promotional coupons",
+                "Pro Plan",
+                "Single sport venue with unlimited courts (>5) and full access to all modules",
                 2,
-                BigDecimal.valueOf(3.00),
+                BigDecimal.ZERO,
                 BigDecimal.valueOf(999),
                 BigDecimal.valueOf(9999),
-                Map.of("MAX_VENUES", 1, "MAX_FACILITIES", 10, "MAX_STAFF", 5),
-                Set.of(
-                        VenueFeatureCode.VENUE_FACILITY_MANAGEMENT,
-                        VenueFeatureCode.VENUE_DYNAMIC_PRICING,
-                        VenueFeatureCode.VENUE_RECURRING_BOOKINGS,
-                        VenueFeatureCode.VENUE_ADVANCED_CRM,
-                        VenueFeatureCode.VENUE_MEMBERSHIPS,
-                        VenueFeatureCode.VENUE_PREPAID_PACKAGES,
-                        VenueFeatureCode.VENUE_COUPONS,
-                        VenueFeatureCode.VENUE_LOYALTY,
-                        VenueFeatureCode.VENUE_QR_CHECKIN,
-                        VenueFeatureCode.VENUE_POS,
-                        VenueFeatureCode.VENUE_EQUIPMENT_RENTAL,
-                        VenueFeatureCode.VENUE_INVENTORY,
-                        VenueFeatureCode.VENUE_EXPENSES,
-                        VenueFeatureCode.VENUE_ADVANCED_ANALYTICS
-                )
+                proLimits,
+                allModules
         );
 
-        // 4. BUSINESS PLAN
+        // 3. BUSINESS PLAN — Multiple sports, max 5 venues/courts per sport, all modules, ₹1,499/mo (₹14,999/yr)
+        Map<String, Integer> businessLimits = new LinkedHashMap<>();
+        businessLimits.put("MAX_SPORTS", -1);
+        businessLimits.put("MAX_FACILITIES_PER_SPORT", 5);
+        businessLimits.put("MAX_FACILITIES", -1);
+        businessLimits.put("MAX_VENUES", -1);
+        businessLimits.put("MAX_STAFF", -1);
         createPlanHierarchy(
                 "VENUE_BUSINESS",
-                "Venue Business",
-                "Multi-branch operations, staff shifts, attendance & payroll, and inter-branch inventory transfers",
+                "Business Plan",
+                "Multi-sport venue handling up to 5 courts per sport with full access to all modules",
                 3,
-                BigDecimal.valueOf(1.50),
-                BigDecimal.valueOf(2499),
-                BigDecimal.valueOf(24999),
-                Map.of("MAX_VENUES", 3, "MAX_FACILITIES", 25, "MAX_STAFF", 15),
-                Set.of(
-                        VenueFeatureCode.VENUE_FACILITY_MANAGEMENT,
-                        VenueFeatureCode.VENUE_DYNAMIC_PRICING,
-                        VenueFeatureCode.VENUE_RECURRING_BOOKINGS,
-                        VenueFeatureCode.VENUE_ADVANCED_CRM,
-                        VenueFeatureCode.VENUE_MEMBERSHIPS,
-                        VenueFeatureCode.VENUE_PREPAID_PACKAGES,
-                        VenueFeatureCode.VENUE_COUPONS,
-                        VenueFeatureCode.VENUE_LOYALTY,
-                        VenueFeatureCode.VENUE_QR_CHECKIN,
-                        VenueFeatureCode.VENUE_POS,
-                        VenueFeatureCode.VENUE_EQUIPMENT_RENTAL,
-                        VenueFeatureCode.VENUE_INVENTORY,
-                        VenueFeatureCode.VENUE_ADVANCED_INVENTORY,
-                        VenueFeatureCode.VENUE_EXPENSES,
-                        VenueFeatureCode.VENUE_ADVANCED_ANALYTICS,
-                        VenueFeatureCode.VENUE_STAFF_ATTENDANCE,
-                        VenueFeatureCode.VENUE_PAYROLL,
-                        VenueFeatureCode.VENUE_ASSET_MANAGEMENT,
-                        VenueFeatureCode.VENUE_CLEANING,
-                        VenueFeatureCode.VENUE_MULTI_BRANCH
-                )
+                BigDecimal.ZERO,
+                BigDecimal.valueOf(1499),
+                BigDecimal.valueOf(14999),
+                businessLimits,
+                allModules
         );
 
-        // 5. ENTERPRISE PLAN
+        // 4. ENTERPRISE PLAN — Multiple sports, unlimited venues/courts per sport, all modules, ₹2,499/mo (₹24,999/yr)
+        Map<String, Integer> enterpriseLimits = new LinkedHashMap<>();
+        enterpriseLimits.put("MAX_SPORTS", -1);
+        enterpriseLimits.put("MAX_FACILITIES_PER_SPORT", -1);
+        enterpriseLimits.put("MAX_FACILITIES", -1);
+        enterpriseLimits.put("MAX_VENUES", -1);
+        enterpriseLimits.put("MAX_STAFF", -1);
         createPlanHierarchy(
                 "VENUE_ENTERPRISE",
-                "Venue Enterprise",
-                "Custom capacity, external booking channel sync, dedicated APIs, SSO, and negotiated SLA",
+                "Enterprise Plan",
+                "Multi-sport enterprise with unlimited courts per sport and full access to all modules",
                 4,
                 BigDecimal.ZERO,
-                BigDecimal.valueOf(9999),
-                BigDecimal.valueOf(99999),
-                Map.of("MAX_VENUES", 10, "MAX_FACILITIES", 100, "MAX_STAFF", 50),
-                Arrays.stream(VenueFeatureCode.values()).collect(Collectors.toSet())
+                BigDecimal.valueOf(2499),
+                BigDecimal.valueOf(24999),
+                enterpriseLimits,
+                allModules
         );
     }
 
@@ -267,87 +290,51 @@ public class SubscriptionEntitlementService {
         return dtos;
     }
 
-    @Transactional
-    public VenueEntitlementSummaryDto getVenueEntitlements(UUID organizationUuid) {
-        Organization organization = organizationRepository.findByOrganizationUuid(organizationUuid)
-                .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + organizationUuid));
+    private Map<String, Integer> computeFacilitiesBySport(List<Long> venueIds, Long excludingFacilityId) {
+        Map<String, Integer> bySport = new LinkedHashMap<>();
+        if (venueIds == null || venueIds.isEmpty()) {
+            return bySport;
+        }
+        List<VenueFacility> facilities = facilityRepository.findByVenueIdIn(venueIds);
+        if (excludingFacilityId != null) {
+            facilities = facilities.stream()
+                    .filter(f -> !excludingFacilityId.equals(f.getFacilityId()))
+                    .collect(Collectors.toList());
+        }
+        if (facilities.isEmpty()) {
+            return bySport;
+        }
+        List<Long> facIds = facilities.stream().map(VenueFacility::getFacilityId).collect(Collectors.toList());
+        List<FacilitySport> allSports = facilitySportRepository.findByFacilityIdIn(facIds);
+        Map<Long, List<FacilitySport>> sportsByFac = allSports.stream()
+                .collect(Collectors.groupingBy(FacilitySport::getFacilityId));
 
-        // Find active subscription
-        Optional<OrganizationSubscription> optSub = orgSubRepository.findByOrganizationIdAndStatus(organization.getOrganizationId(), "ACTIVE");
-        OrganizationSubscription sub;
-
-        if (optSub.isEmpty()) {
-            // Auto-assign Free plan for new organizations
-            sub = assignDefaultSubscription(organization);
-        } else {
-            sub = optSub.get();
-            // If the subscription was automatically grandfathered to PRO without an actual payment, or if a paid plan has expired, reset to default free tier
-            if ("LEGACY_GRANDFATHERED".equals(sub.getPaymentReference())
-                    || (sub.getEndDate() != null && sub.getEndDate().isBefore(LocalDateTime.now()))) {
-                sub.setStatus("EXPIRED");
-                orgSubRepository.save(sub);
-                sub = assignDefaultSubscription(organization);
+        for (VenueFacility f : facilities) {
+            List<FacilitySport> fsList = sportsByFac.getOrDefault(f.getFacilityId(), Collections.emptyList());
+            if (fsList.isEmpty()) {
+                bySport.merge("General", 1, Integer::sum);
+            } else {
+                Set<String> seenOnFacility = new HashSet<>();
+                for (FacilitySport fs : fsList) {
+                    String name = (fs.getSportName() != null && !fs.getSportName().trim().isEmpty())
+                            ? fs.getSportName().trim()
+                            : "General";
+                    String key = name.toLowerCase(Locale.ROOT);
+                    if (seenOnFacility.add(key)) {
+                        // Preserve readable casing if already present
+                        String displayKey = bySport.keySet().stream()
+                                .filter(k -> k.equalsIgnoreCase(name))
+                                .findFirst()
+                                .orElse(name);
+                        bySport.merge(displayKey, 1, Integer::sum);
+                    }
+                }
             }
         }
+        return bySport;
+    }
 
-        // Resolve version
-        SubscriptionPlanVersion version = resolveSubscriptionVersion(sub);
-        SubscriptionPlan plan = planRepository.findById(version.getPlanId())
-                .orElseThrow(() -> new IllegalStateException("Plan not found for version: " + version.getVersionId()));
-
-        VenueEntitlementSummaryDto summary = new VenueEntitlementSummaryDto();
-        summary.setPlanCode(plan.getPlanCode());
-        summary.setPlanName(plan.getName());
-        summary.setBillingCycle(sub.getBillingCycle() != null ? sub.getBillingCycle() : "MONTHLY");
-        summary.setStatus(sub.getStatus());
-        summary.setStartDate(sub.getStartDate());
-        summary.setEndDate(sub.getEndDate());
-        summary.setMarketplaceCommissionRate(version.getMarketplaceCommissionRate());
-
-        LocalDateTime now = LocalDateTime.now();
-        boolean isExpired = sub.getEndDate() != null && sub.getEndDate().isBefore(now);
-        summary.setExpired(isExpired);
-        summary.setDaysRemaining(sub.getEndDate() != null ? ChronoUnit.DAYS.between(now, sub.getEndDate()) : 0L);
-
-        // Limits + active add-ons
-        Map<String, Integer> limits = new HashMap<>();
-        for (SubscriptionPlanLimit lim : limitRepository.findByVersionId(version.getVersionId())) {
-            limits.put(lim.getLimitCode(), lim.getLimitValue());
-        }
-
-        List<OrganizationSubscriptionAddon> addons = addonRepository.findBySubscriptionIdAndStatus(sub.getOrganizationSubscriptionId(), "ACTIVE");
-        for (OrganizationSubscriptionAddon addon : addons) {
-            String targetLimitKey = "MAX_" + addon.getAddonType().toUpperCase() + "S";
-            limits.put(targetLimitKey, limits.getOrDefault(targetLimitKey, 0) + addon.getQuantity());
-        }
-        summary.setLimits(limits);
-
-        // Actual Resource Usage
-        Map<String, Integer> usage = new HashMap<>();
-        List<Venue> venues = venueRepository.findByOrganizationUuid(organizationUuid);
-        usage.put("VENUES_USED", venues.size());
-
-        List<Long> venueIds = venues.stream().map(Venue::getVenueId).collect(Collectors.toList());
-        long facilitiesCount = venueIds.isEmpty() ? 0 : facilityRepository.countByVenueIdIn(venueIds);
-        usage.put("FACILITIES_USED", (int) facilitiesCount);
-
-        int staffCount = staffRepository.findByOrganizationUuidAndIsActiveOrderByCreatedAtDesc(organizationUuid, 1).size();
-        usage.put("STAFF_USED", staffCount);
-        summary.setUsage(usage);
-
-        // Feature flags
-        Map<String, Boolean> features = new HashMap<>();
-        for (SubscriptionPlanFeature f : featureRepository.findByVersionId(version.getVersionId())) {
-            features.put(f.getFeatureCode(), f.getIsEnabled());
-        }
-        summary.setFeatures(features);
-
-        // Quota headroom indicators
-        summary.setCanAddFacility((int) facilitiesCount < limits.getOrDefault("MAX_FACILITIES", 1));
-        summary.setCanAddStaff(staffCount < limits.getOrDefault("MAX_STAFF", 1));
-        summary.setCanAddVenue(venues.size() < limits.getOrDefault("MAX_VENUES", 1));
-
-        // Check for pending admin approval requests
+    private void populatePendingRequest(UUID organizationUuid, VenueEntitlementSummaryDto summary) {
         requestRepository.findFirstByOrganizationUuidAndRequestStatusOrderByCreatedAtDesc(organizationUuid, "PENDING")
                 .ifPresent(req -> {
                     adminSubscriptionRequestService.enrichRequestTransientFields(req);
@@ -358,7 +345,143 @@ public class SubscriptionEntitlementService {
                     summary.setPendingPlanName(req.getPlanName());
                     summary.setPendingBillingCycle(req.getBillingPeriodMonths() != null && req.getBillingPeriodMonths() >= 12 ? "YEARLY" : "MONTHLY");
                 });
+    }
 
+    @Transactional
+    public VenueEntitlementSummaryDto getVenueEntitlements(UUID organizationUuid) {
+        Organization organization = organizationRepository.findByOrganizationUuid(organizationUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found with UUID: " + organizationUuid));
+
+        // Actual Resource Usage (computed regardless of subscription state)
+        Map<String, Integer> usage = new HashMap<>();
+        List<Venue> venues = venueRepository.findByOrganizationUuid(organizationUuid);
+        usage.put("VENUES_USED", venues.size());
+
+        List<Long> venueIds = venues.stream().map(Venue::getVenueId).collect(Collectors.toList());
+        long facilitiesCount = venueIds.isEmpty() ? 0 : facilityRepository.countByVenueIdIn(venueIds);
+        usage.put("FACILITIES_USED", (int) facilitiesCount);
+
+        Map<String, Integer> facilitiesBySport = computeFacilitiesBySport(venueIds, null);
+        usage.put("SPORTS_USED", facilitiesBySport.size());
+
+        int staffCount = staffRepository.findByOrganizationUuidAndIsActiveOrderByCreatedAtDesc(organizationUuid, 1).size();
+        usage.put("STAFF_USED", staffCount);
+
+        // Find active paid subscription (No Free plan)
+        Optional<OrganizationSubscription> optSub = orgSubRepository.findByOrganizationIdAndStatus(organization.getOrganizationId(), "ACTIVE");
+        OrganizationSubscription activeSub = null;
+        boolean hadPriorExpiredSub = false;
+
+        if (optSub.isPresent()) {
+            OrganizationSubscription sub = optSub.get();
+            boolean isLegacyOrFree = "LEGACY_GRANDFATHERED".equals(sub.getPaymentReference())
+                    || "FREE_TIER_INIT".equals(sub.getPaymentReference())
+                    || "FREE_PLAN_ACTIVATION".equals(sub.getPaymentReference());
+            boolean isTimeExpired = sub.getEndDate() != null && sub.getEndDate().isBefore(LocalDateTime.now());
+
+            SubscriptionPlanVersion resolvedVer = resolveSubscriptionVersionOrNull(sub);
+            SubscriptionPlan resolvedPlan = resolvedVer != null
+                    ? planRepository.findById(resolvedVer.getPlanId()).orElse(null)
+                    : null;
+
+            if (isLegacyOrFree || isTimeExpired || resolvedPlan == null) {
+                sub.setStatus("EXPIRED");
+                orgSubRepository.save(sub);
+                hadPriorExpiredSub = !isLegacyOrFree;
+            } else {
+                activeSub = sub;
+            }
+        }
+
+        // No active paid plan → return INACTIVE / EXPIRED summary (no auto-assigned free plan)
+        if (activeSub == null) {
+            VenueEntitlementSummaryDto summary = new VenueEntitlementSummaryDto();
+            summary.setPlanCode("NONE");
+            summary.setPlanName("No Active Plan");
+            summary.setBillingCycle("MONTHLY");
+            summary.setStatus(hadPriorExpiredSub ? "EXPIRED" : "INACTIVE");
+            summary.setStartDate(null);
+            summary.setEndDate(null);
+            summary.setMarketplaceCommissionRate(BigDecimal.ZERO);
+            summary.setExpired(true);
+            summary.setDaysRemaining(0L);
+
+            Map<String, Integer> zeroLimits = new LinkedHashMap<>();
+            zeroLimits.put("MAX_SPORTS", 0);
+            zeroLimits.put("MAX_FACILITIES_PER_SPORT", 0);
+            zeroLimits.put("MAX_FACILITIES", 0);
+            zeroLimits.put("MAX_VENUES", 0);
+            zeroLimits.put("MAX_STAFF", 0);
+            summary.setLimits(zeroLimits);
+            summary.setUsage(usage);
+            summary.setFacilitiesBySport(facilitiesBySport);
+
+            Map<String, Boolean> disabledFeatures = new HashMap<>();
+            for (VenueFeatureCode feat : VenueFeatureCode.values()) {
+                disabledFeatures.put(feat.name(), false);
+            }
+            summary.setFeatures(disabledFeatures);
+            summary.setCanAddFacility(false);
+            summary.setCanAddStaff(false);
+            summary.setCanAddVenue(false);
+
+            populatePendingRequest(organizationUuid, summary);
+            return summary;
+        }
+
+        // Resolve version & plan for active subscription
+        SubscriptionPlanVersion version = resolveSubscriptionVersionOrNull(activeSub);
+        SubscriptionPlan plan = planRepository.findById(version.getPlanId())
+                .orElseThrow(() -> new IllegalStateException("Plan not found for version: " + version.getVersionId()));
+
+        VenueEntitlementSummaryDto summary = new VenueEntitlementSummaryDto();
+        summary.setPlanCode(plan.getPlanCode());
+        summary.setPlanName(plan.getName());
+        summary.setBillingCycle(activeSub.getBillingCycle() != null ? activeSub.getBillingCycle() : "MONTHLY");
+        summary.setStatus(activeSub.getStatus());
+        summary.setStartDate(activeSub.getStartDate());
+        summary.setEndDate(activeSub.getEndDate());
+        summary.setMarketplaceCommissionRate(version.getMarketplaceCommissionRate());
+
+        LocalDateTime now = LocalDateTime.now();
+        boolean isExpired = activeSub.getEndDate() != null && activeSub.getEndDate().isBefore(now);
+        summary.setExpired(isExpired);
+        summary.setDaysRemaining(activeSub.getEndDate() != null ? ChronoUnit.DAYS.between(now, activeSub.getEndDate()) : 0L);
+
+        // Limits + active add-ons
+        Map<String, Integer> limits = new HashMap<>();
+        for (SubscriptionPlanLimit lim : limitRepository.findByVersionId(version.getVersionId())) {
+            limits.put(lim.getLimitCode(), lim.getLimitValue());
+        }
+
+        List<OrganizationSubscriptionAddon> addons = addonRepository.findBySubscriptionIdAndStatus(activeSub.getOrganizationSubscriptionId(), "ACTIVE");
+        for (OrganizationSubscriptionAddon addon : addons) {
+            String targetLimitKey = "MAX_" + addon.getAddonType().toUpperCase() + "S";
+            int base = limits.getOrDefault(targetLimitKey, 0);
+            if (base >= 0) {
+                limits.put(targetLimitKey, base + addon.getQuantity());
+            }
+        }
+        summary.setLimits(limits);
+        summary.setUsage(usage);
+        summary.setFacilitiesBySport(facilitiesBySport);
+
+        // Feature flags
+        Map<String, Boolean> features = new HashMap<>();
+        for (SubscriptionPlanFeature f : featureRepository.findByVersionId(version.getVersionId())) {
+            features.put(f.getFeatureCode(), f.getIsEnabled());
+        }
+        summary.setFeatures(features);
+
+        // Quota headroom indicators (-1 means unlimited)
+        int maxFacilities = limits.getOrDefault("MAX_FACILITIES", -1);
+        int maxStaff = limits.getOrDefault("MAX_STAFF", -1);
+        int maxVenues = limits.getOrDefault("MAX_VENUES", -1);
+        summary.setCanAddFacility(maxFacilities < 0 || (int) facilitiesCount < maxFacilities);
+        summary.setCanAddStaff(maxStaff < 0 || staffCount < maxStaff);
+        summary.setCanAddVenue(maxVenues < 0 || venues.size() < maxVenues);
+
+        populatePendingRequest(organizationUuid, summary);
         return summary;
     }
 
@@ -371,49 +494,21 @@ public class SubscriptionEntitlementService {
             throw new IllegalStateException("No subscription plans found in database");
         }
         return venuePlans.stream()
-                .filter(p -> p.getDisplayOrder() == 0 || (p.getPlanCode() != null && p.getPlanCode().toUpperCase().contains("FREE")))
+                .filter(p -> "VENUE_STARTER".equalsIgnoreCase(p.getPlanCode()))
                 .findFirst()
                 .orElse(venuePlans.get(0));
     }
 
-    private OrganizationSubscription assignDefaultSubscription(Organization organization) {
-        SubscriptionPlan plan = findDefaultVenuePlan();
-        SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
-                .orElseThrow(() -> new IllegalStateException("No published version for plan: " + plan.getName()));
-
-        LocalDateTime start = LocalDateTime.now();
-        LocalDateTime end = start.plusYears(10); // Perpetual for base free tier
-
-        OrganizationSubscription sub = new OrganizationSubscription(
-                organization.getOrganizationId(),
-                plan.getPlanId(),
-                start,
-                end,
-                "FREE_TIER_INIT"
-        );
-        sub.setVersionId(version.getVersionId());
-        sub.setBillingCycle("MONTHLY");
-        sub.setStatus("ACTIVE");
-
-        return orgSubRepository.save(sub);
-    }
-
-    private SubscriptionPlanVersion resolveSubscriptionVersion(OrganizationSubscription sub) {
+    private SubscriptionPlanVersion resolveSubscriptionVersionOrNull(OrganizationSubscription sub) {
         if (sub.getVersionId() != null) {
             Optional<SubscriptionPlanVersion> opt = versionRepository.findById(sub.getVersionId());
             if (opt.isPresent()) return opt.get();
         }
-
-        // Fallback to latest published version of the package/plan
         if (sub.getPackageId() != null) {
             Optional<SubscriptionPlanVersion> opt = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(sub.getPackageId());
             if (opt.isPresent()) return opt.get();
         }
-
-        // Dynamic fallback to the default base tier plan
-        SubscriptionPlan defaultPlan = findDefaultVenuePlan();
-        return versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(defaultPlan.getPlanId())
-                .orElseThrow(() -> new IllegalStateException("No published version available for plan: " + defaultPlan.getName()));
+        return null;
     }
 
     @Transactional
@@ -441,7 +536,6 @@ public class SubscriptionEntitlementService {
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(targetPlan.getPlanId())
                 .orElseThrow(() -> new IllegalStateException("No published version for plan: " + targetPlan.getName()));
 
-        LocalDateTime start = LocalDateTime.now();
         String cycle = (billingCycle != null && "YEARLY".equalsIgnoreCase(billingCycle)) ? "YEARLY" : "MONTHLY";
 
         List<SubscriptionPlanPrice> prices = priceRepository.findByVersionId(version.getVersionId());
@@ -452,70 +546,47 @@ public class SubscriptionEntitlementService {
             }
         }
 
-        boolean isFree = planPrice.compareTo(BigDecimal.ZERO) == 0 || (plan.getPlanCode() != null && plan.getPlanCode().toUpperCase().contains("FREE"));
-
-        if (!isFree) {
-            // Paid plan upgrade: route to PENDING PlatformSubscriptionRequest for Admin verification
-            int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
-            adminSubscriptionRequestService.submitSubscriptionRequest(
-                    organization.getOrganizationId(),
-                    organization.getOrganizationUuid(),
-                    organization.getUserId(),
-                    organization.getUserUuid(),
-                    plan.getPlanId(),
-                    plan.getPlanUuid(),
-                    "PLAN_SUBSCRIPTION",
-                    plan.getPlanCode(),
-                    plan.getName(),
-                    "VENUE",
-                    cycle,
-                    months,
-                    planPrice,
-                    "MANUAL_VERIFICATION",
-                    paymentReference != null ? paymentReference : "VENUE_SUB_" + System.currentTimeMillis(),
-                    null,
-                    null
-            );
-            return getVenueEntitlements(organizationUuid);
-        }
-
-        // Free tier plan: directly activate immediately
-        // Mark previous active subscriptions as EXPIRED in organization_subscriptions table
-        List<OrganizationSubscription> activeSubs = orgSubRepository.findByOrganizationId(organization.getOrganizationId());
-        for (OrganizationSubscription s : activeSubs) {
-            if ("ACTIVE".equalsIgnoreCase(s.getStatus())) {
-                s.setStatus("EXPIRED");
-                orgSubRepository.save(s);
-            }
-        }
-
-        LocalDateTime end = start.plusYears(10);
-
-        OrganizationSubscription newSub = new OrganizationSubscription(
+        // All Venue plans are paid plans → route to PENDING PlatformSubscriptionRequest for verification
+        int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
+        adminSubscriptionRequestService.submitSubscriptionRequest(
                 organization.getOrganizationId(),
+                organization.getOrganizationUuid(),
+                organization.getUserId(),
+                organization.getUserUuid(),
                 plan.getPlanId(),
-                start,
-                end,
-                paymentReference != null ? paymentReference : "FREE_PLAN_ACTIVATION"
+                plan.getPlanUuid(),
+                "PLAN_SUBSCRIPTION",
+                plan.getPlanCode(),
+                plan.getName(),
+                "VENUE",
+                cycle,
+                months,
+                planPrice,
+                "MANUAL_VERIFICATION",
+                paymentReference != null ? paymentReference : "VENUE_SUB_" + System.currentTimeMillis(),
+                null,
+                null
         );
-        newSub.setVersionId(version.getVersionId());
-        newSub.setBillingCycle(cycle);
-        newSub.setStatus("ACTIVE");
-        orgSubRepository.save(newSub);
-
         return getVenueEntitlements(organizationUuid);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public void assertFeature(UUID organizationUuid, VenueFeatureCode feature) {
         if (organizationUuid == null) return;
         VenueEntitlementSummaryDto summary = getVenueEntitlements(organizationUuid);
+        if (summary.isExpired() || "NONE".equalsIgnoreCase(summary.getPlanCode())) {
+            throw new SubscriptionEntitlementException(
+                    "An active Venue subscription plan is required to access this module. Subscribe to Starter Plan (₹499/month) to unlock all modules.",
+                    "VENUE_STARTER",
+                    feature.name()
+            );
+        }
         Boolean isEnabled = summary.getFeatures().getOrDefault(feature.name(), false);
 
         if (!Boolean.TRUE.equals(isEnabled)) {
             VenueSubscriptionPlanDto recommended = resolveRecommendedPlanForFeature(feature.name());
-            String recCode = recommended != null ? recommended.getPlanCode() : "VENUE_PRO";
-            String recName = recommended != null ? recommended.getName() : "Venue Professional";
+            String recCode = recommended != null ? recommended.getPlanCode() : "VENUE_STARTER";
+            String recName = recommended != null ? recommended.getName() : "Starter Plan";
             throw new SubscriptionEntitlementException(
                     "Feature '" + feature.name() + "' is not included in your current " + summary.getPlanName() + " plan. Upgrade to " + recName + " to unlock.",
                     recCode,
@@ -524,14 +595,25 @@ public class SubscriptionEntitlementService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public void assertQuota(UUID organizationUuid, String limitCode, int increment) {
         if (organizationUuid == null) return;
         VenueEntitlementSummaryDto summary = getVenueEntitlements(organizationUuid);
 
-        int maxLimit = summary.getLimits().getOrDefault(limitCode, 1);
-        int currentUsage = 0;
+        if (summary.isExpired() || "NONE".equalsIgnoreCase(summary.getPlanCode())) {
+            throw new SubscriptionEntitlementException(
+                    "An active Venue subscription plan is required. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "VENUE_STARTER",
+                    limitCode
+            );
+        }
 
+        int maxLimit = summary.getLimits().getOrDefault(limitCode, -1);
+        if (maxLimit < 0) {
+            return; // Unlimited
+        }
+
+        int currentUsage = 0;
         if ("MAX_FACILITIES".equals(limitCode)) {
             currentUsage = summary.getUsage().getOrDefault("FACILITIES_USED", 0);
         } else if ("MAX_STAFF".equals(limitCode)) {
@@ -543,12 +625,95 @@ public class SubscriptionEntitlementService {
         if (currentUsage + increment > maxLimit) {
             VenueSubscriptionPlanDto recommended = resolveRecommendedPlanForLimit(limitCode, currentUsage + increment);
             String recCode = recommended != null ? recommended.getPlanCode() : "VENUE_PRO";
-            String recName = recommended != null ? recommended.getName() : "Venue Professional";
+            String recName = recommended != null ? recommended.getName() : "Pro Plan";
             throw new SubscriptionEntitlementException(
-                    "Quota limit reached for " + limitCode + ". Current usage: " + currentUsage + ", Limit: " + maxLimit + ". Upgrade to " + recName + " or add capacity.",
+                    "Quota limit reached for " + limitCode + ". Current usage: " + currentUsage + ", Limit: " + maxLimit + ". Upgrade to " + recName + ".",
                     recCode,
                     limitCode
             );
+        }
+    }
+
+    /**
+     * Enforces single-sport vs multi-sport and per-sport court/facility limits:
+     * - Starter (₹499): 1 sport, max 5 courts
+     * - Pro (₹999): 1 sport, unlimited courts
+     * - Business (₹1,499): multiple sports, max 5 courts per sport
+     * - Enterprise (₹2,499): multiple sports, unlimited courts per sport
+     */
+    @Transactional
+    public void assertFacilitySportQuota(UUID organizationUuid, List<String> requestedSportNames, Long excludingFacilityId) {
+        if (organizationUuid == null) return;
+        VenueEntitlementSummaryDto summary = getVenueEntitlements(organizationUuid);
+
+        if (summary.isExpired() || "NONE".equalsIgnoreCase(summary.getPlanCode())) {
+            throw new SubscriptionEntitlementException(
+                    "An active Venue subscription is required to add or configure courts. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "VENUE_STARTER",
+                    "MAX_FACILITIES_PER_SPORT"
+            );
+        }
+
+        int maxSports = summary.getLimits().getOrDefault("MAX_SPORTS", -1);
+        int maxPerSport = summary.getLimits().getOrDefault("MAX_FACILITIES_PER_SPORT", -1);
+
+        List<Venue> venues = venueRepository.findByOrganizationUuid(organizationUuid);
+        List<Long> venueIds = venues.stream().map(Venue::getVenueId).collect(Collectors.toList());
+        Map<String, Integer> existingBySport = computeFacilitiesBySport(venueIds, excludingFacilityId);
+
+        // Normalize requested sports (default to "General" if none provided)
+        List<String> normalizedRequested = new ArrayList<>();
+        Set<String> requestedLower = new LinkedHashSet<>();
+        if (requestedSportNames != null) {
+            for (String s : requestedSportNames) {
+                if (s != null && !s.trim().isEmpty()) {
+                    String trimmed = s.trim();
+                    if (requestedLower.add(trimmed.toLowerCase(Locale.ROOT))) {
+                        normalizedRequested.add(trimmed);
+                    }
+                }
+            }
+        }
+        if (normalizedRequested.isEmpty()) {
+            normalizedRequested.add("General");
+            requestedLower.add("general");
+        }
+
+        // 1. Check MAX_SPORTS (Single-sport vs Multi-sport)
+        if (maxSports > 0) {
+            Set<String> combinedSports = new HashSet<>();
+            for (String existing : existingBySport.keySet()) {
+                combinedSports.add(existing.toLowerCase(Locale.ROOT));
+            }
+            combinedSports.addAll(requestedLower);
+
+            if (combinedSports.size() > maxSports) {
+                throw new SubscriptionEntitlementException(
+                        "Your " + summary.getPlanName() + " supports a single sport only. Upgrade to Business Plan (₹1,499/month) for multi-sport venues.",
+                        "VENUE_BUSINESS",
+                        "MAX_SPORTS"
+                );
+            }
+        }
+
+        // 2. Check MAX_FACILITIES_PER_SPORT (5 courts per sport vs unlimited)
+        if (maxPerSport > 0) {
+            for (String sport : normalizedRequested) {
+                int currentForSport = existingBySport.entrySet().stream()
+                        .filter(e -> e.getKey().equalsIgnoreCase(sport))
+                        .mapToInt(Map.Entry::getValue)
+                        .sum();
+                if (currentForSport + 1 > maxPerSport) {
+                    boolean isSingleSportPlan = maxSports == 1;
+                    String recCode = isSingleSportPlan ? "VENUE_PRO" : "VENUE_ENTERPRISE";
+                    String recName = isSingleSportPlan ? "Pro Plan (₹999/month)" : "Enterprise Plan (₹2,499/month)";
+                    throw new SubscriptionEntitlementException(
+                            "Your " + summary.getPlanName() + " allows up to " + maxPerSport + " courts for " + sport + ". Upgrade to " + recName + " for unlimited courts.",
+                            recCode,
+                            "MAX_FACILITIES_PER_SPORT"
+                    );
+                }
+            }
         }
     }
 
@@ -565,8 +730,11 @@ public class SubscriptionEntitlementService {
     private VenueSubscriptionPlanDto resolveRecommendedPlanForLimit(String limitCode, int neededValue) {
         List<VenueSubscriptionPlanDto> plans = getAllVenuePlans();
         for (VenueSubscriptionPlanDto p : plans) {
-            if (p.getLimits() != null && p.getLimits().getOrDefault(limitCode, 0) >= neededValue) {
-                return p;
+            if (p.getLimits() != null) {
+                int val = p.getLimits().getOrDefault(limitCode, 0);
+                if (val < 0 || val >= neededValue) {
+                    return p;
+                }
             }
         }
         return plans.isEmpty() ? null : plans.get(plans.size() - 1);

@@ -34,6 +34,7 @@ import {
   Tag,
   Boxes,
   Lock,
+  Gavel,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
@@ -241,6 +242,7 @@ export default function OrganizationLayout({ children }: { children: React.React
       return [
         ...base,
         { name: 'Tournaments', href: `/org/${orgId}/tournaments`, icon: Trophy },
+        { name: 'Player Auction', href: `/org/${orgId}/organizer/auction`, icon: Gavel },
         { name: 'Registrations', href: `/org/${orgId}/registrations`, icon: Users },
         { name: 'Inventory & Gear', href: `/org/${orgId}/inventory`, icon: Boxes },
         { name: 'Finances', href: `/org/${orgId}/finances`, icon: CreditCard },
@@ -589,6 +591,10 @@ export default function OrganizationLayout({ children }: { children: React.React
     if (activeOrg.type === 'ORGANIZER') {
       const hasTeamChamp = hasFeature(orgId, 'TEAM_CHAMPIONSHIP');
       const hasInventory = hasFeature(orgId, 'TOURNAMENT_INVENTORY');
+      const hasStandaloneAuction =
+        hasFeature(orgId, 'STANDALONE_AUCTION_MODULE') ||
+        hasFeature(orgId, 'LIVE_AUCTION_ELIGIBLE') ||
+        (organizerWallet?.auctionCreditsAvailable ?? 0) > 0;
       const tierBadge = organizerWallet?.activeTierName
         ? organizerWallet.activeTierName.replace(/^Tournament\s+/i, '').toUpperCase()
         : 'PLAN';
@@ -610,6 +616,18 @@ export default function OrganizationLayout({ children }: { children: React.React
               badge: hasTeamChamp ? null : 'PRO',
               isLive: false,
               lockedFeature: hasTeamChamp ? undefined : 'TEAM_CHAMPIONSHIP',
+            },
+            {
+              name: 'Player Auction',
+              href: `/org/${orgId}/organizer/auction`,
+              icon: Gavel,
+              badge: hasStandaloneAuction
+                ? organizerWallet?.auctionCreditsAvailable
+                  ? `${organizerWallet.auctionCreditsAvailable} Pass`
+                  : 'LIVE'
+                : 'AUCTION',
+              isLive: hasStandaloneAuction,
+              lockedFeature: hasStandaloneAuction ? undefined : 'STANDALONE_AUCTION_MODULE',
             },
             { name: 'Registrations', href: `/org/${orgId}/registrations`, icon: Users, badge: null, isLive: false },
             { name: 'Results', href: `/org/${orgId}/results`, icon: Activity, badge: null, isLive: false },

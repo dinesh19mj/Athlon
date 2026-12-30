@@ -9,5 +9,6 @@ import java.util.List;
 @Repository
 public interface FacilitySportRepository extends JpaRepository<FacilitySport, Long> {
     List<FacilitySport> findByFacilityId(Long facilityId);
+    List<FacilitySport> findByFacilityIdIn(List<Long> facilityIds);
     void deleteByFacilityId(Long facilityId);
 }

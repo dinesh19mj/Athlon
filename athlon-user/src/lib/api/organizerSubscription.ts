@@ -138,42 +138,27 @@ export const OrganizerSubscriptionService = {
       const pkgUuid = activeSub?.subscriptionPackage?.uuid || activeSub?.planUuid;
       const pkgName = activeSub?.subscriptionPackage?.name || activeSub?.planName;
 
-      const matchedPlan =
-        plans.find(
-          (p) =>
-            (pkgUuid && p.planUuid === pkgUuid) ||
-            (pkgName && p.name.toLowerCase() === String(pkgName).toLowerCase())
-        ) ||
-        plans.find((p) => p.planCode === 'TOURNAMENT_FREE') ||
-        plans[0];
+      const matchedPlan = plans.find(
+        (p) =>
+          (pkgUuid && p.planUuid === pkgUuid) ||
+          (pkgName && p.name.toLowerCase() === String(pkgName).toLowerCase())
+      );
 
       const fallbackWallet: OrganizerCreditWallet = {
         accountId: 0,
         organizationId: activeSub?.organizationId || 0,
         organizationUuid: orgUuid,
         organizationName: '',
-        activeTierCode: matchedPlan?.planCode || 'TOURNAMENT_FREE',
-        activeTierName: matchedPlan?.name || 'Tournament Free',
+        activeTierCode: matchedPlan?.planCode || 'NONE',
+        activeTierName: matchedPlan?.name || 'No Active Plan',
         tournamentCreditsAvailable:
-          matchedPlan?.tournamentCredits ?? matchedPlan?.limits?.TOURNAMENT_CREDITS ?? 1,
+          matchedPlan ? (matchedPlan.tournamentCredits ?? matchedPlan.limits?.TOURNAMENT_CREDITS ?? 0) : 0,
         tournamentCreditsReserved: 0,
         auctionCreditsAvailable:
-          matchedPlan?.includedAuctionCredits ?? matchedPlan?.limits?.INCLUDED_AUCTION_CREDITS ?? 0,
+          matchedPlan ? (matchedPlan.includedAuctionCredits ?? matchedPlan.limits?.INCLUDED_AUCTION_CREDITS ?? 0) : 0,
         auctionCreditsReserved: 0,
-        tierLimits: matchedPlan?.limits || {
-          MAX_PARTICIPANTS: 32,
-          MAX_CATEGORIES: 2,
-          MAX_OFFICIALS: 2,
-          MAX_COURTS: 2,
-          AUCTION_ALLOWED: 0,
-        },
-        tierFeatures: matchedPlan?.features || {
-          BASIC_SETUP: true,
-          ONLINE_REGISTRATION: true,
-          PAYMENT_VERIFICATION: true,
-          KNOCKOUT_AND_LEAGUE_DRAWS: true,
-          LIVE_SCORING: true,
-        },
+        tierLimits: matchedPlan?.limits || {},
+        tierFeatures: matchedPlan?.features || {},
         activeGrants: [],
         updatedAt: new Date().toISOString(),
       };

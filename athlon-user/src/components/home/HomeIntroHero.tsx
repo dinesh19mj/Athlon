@@ -264,8 +264,8 @@ export default function HomeIntroHero({
             <div className="relative z-10 w-full h-full grid grid-cols-12 items-center px-4 py-3 gap-1">
               {/* Left Top Logo & Athletic Display Copy */}
               <div className="col-span-5 h-full flex flex-col justify-center gap-2.5 min-w-0 py-1">
-                <div className="flex items-center overflow-visible">
-                  <AthlonLogo height={90} className="-my-5 -ml-2 max-w-none shrink-0" />
+                <div className="flex items-center justify-start overflow-visible">
+                  <AthlonLogo height={90} className="-mt-8 -mb-3 -ml-5 max-w-none shrink-0" />
                 </div>
 
                 <div className="space-y-1.5 pl-0.5">

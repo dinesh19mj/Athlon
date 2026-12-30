@@ -62,47 +62,48 @@ export default function ClubSubscriptionHubPage() {
       }
     } catch (err: any) {
       console.warn('Failed to load club entitlements, falling back:', err);
-      // Optimistic 30-day free trial fallback for clean UI
+      // Fallback when entitlements API is unavailable: No Active Plan (no free trial)
       setEntitlements({
-        organizationId: 101,
+        organizationId: 0,
         organizationUuid: orgId,
         organizationName: currentOrganization?.name || 'Club Organization',
-        activePlanCode: 'CLUB_ACCESS_PASS',
-        activePlanName: 'Club Batch Pass',
-        subscriptionStatus: 'TRIAL',
+        activePlanCode: 'NONE',
+        activePlanName: 'No Active Plan',
+        subscriptionStatus: 'INACTIVE',
         billingCycle: 'MONTHLY',
-        startDate: new Date().toISOString(),
-        endDate: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
-        daysRemaining: 30,
-        isTrialActive: true,
-        isExpired: false,
-        maxMembers: 100,
-        currentMembers: 42,
-        maxManagers: 3,
-        currentManagers: 1,
+        startDate: null,
+        endDate: null,
+        daysRemaining: 0,
+        isTrialActive: false,
+        isExpired: true,
+        maxMembers: 0,
+        currentMembers: 0,
+        maxManagers: 0,
+        currentManagers: 0,
         features: {
-          CLUB_BATCH_MANAGEMENT: true,
-          CLUB_ATTENDANCE: true,
-          CLUB_FEE_TRACKING: true,
-          CLUB_EXPENSE_KITTY: true,
-          CLUB_LEADERBOARD: true,
-          CLUB_MATCH_SCORING: true,
-          CLUB_INVENTORY: true,
+          CLUB_BATCH_MANAGEMENT: false,
+          CLUB_ATTENDANCE: false,
+          CLUB_FEE_TRACKING: false,
+          CLUB_EXPENSE_KITTY: false,
+          CLUB_LEADERBOARD: false,
+          CLUB_MATCH_SCORING: false,
+          CLUB_INVENTORY: false,
         },
       });
       setPlans([
         {
           planId: 101,
-          planUuid: 'club-access-pass-uuid',
-          planCode: 'CLUB_ACCESS_PASS',
-          name: 'Club Batch Pass',
-          description: 'Single all-inclusive pass for court batch management, attendance, kitty & leaderboards. First 30 days free, then ₹249/mo.',
+          planUuid: 'club-plan-uuid',
+          planCode: 'CLUB_PLAN',
+          name: 'Club Plan',
+          description: 'Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances & inventory.',
           displayOrder: 1,
-          monthlyPrice: 249,
-          yearlyPrice: 2490,
-          trialDays: 30,
-          maxMembers: 100,
-          maxManagers: 3,
+          monthlyPrice: 299,
+          yearlyPrice: 2999,
+          trialDays: 0,
+          maxMembers: -1,
+          maxManagers: -1,
+          limits: { MAX_SPORTS: 1, MAX_MEMBERS: -1, MAX_MANAGERS: -1, MAX_BATCHES: -1, TRIAL_DAYS: 0 },
           features: {
             CLUB_BATCH_MANAGEMENT: true,
             CLUB_ATTENDANCE: true,
@@ -111,6 +112,7 @@ export default function ClubSubscriptionHubPage() {
             CLUB_LEADERBOARD: true,
             CLUB_MATCH_SCORING: true,
             CLUB_INVENTORY: true,
+            CLUB_PRIORITY_COURT: true,
           },
         },
       ]);
@@ -152,18 +154,19 @@ export default function ClubSubscriptionHubPage() {
   };
 
   const activePlan = plans[0];
-  const monthlyPrice = activePlan?.monthlyPrice ?? 249;
-  const yearlyPrice = activePlan?.yearlyPrice ?? 2490;
+  const monthlyPrice = activePlan?.monthlyPrice ?? 299;
+  const yearlyPrice = activePlan?.yearlyPrice ?? 2999;
   const currentPrice = billingCycle === 'YEARLY' ? yearlyPrice : monthlyPrice;
 
   const currentMembers = entitlements?.currentMembers ?? 0;
-  const maxMembers = entitlements?.maxMembers ?? 100;
-  const memberUsagePercent = Math.min(100, Math.round((currentMembers / maxMembers) * 100));
+  const maxMembers = entitlements?.maxMembers ?? -1;
+  const isUnlimitedMembers = maxMembers < 0;
+  const memberUsagePercent = isUnlimitedMembers || maxMembers === 0 ? 0 : Math.min(100, Math.round((currentMembers / maxMembers) * 100));
 
-  const daysRemaining = entitlements?.daysRemaining ?? 30;
-  const isTrialActive = Boolean(entitlements?.isTrialActive);
+  const daysRemaining = entitlements?.daysRemaining ?? 0;
+  const isTrialActive = false;
   const isExpired = Boolean(entitlements?.isExpired);
-  const isActivePaid = entitlements?.subscriptionStatus === 'ACTIVE';
+  const isActivePaid = entitlements?.subscriptionStatus === 'ACTIVE' && !isExpired;
 
   return (
     <>
@@ -260,7 +263,7 @@ export default function ClubSubscriptionHubPage() {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                  {isTrialActive ? '30-Day Free Trial Active' : isExpired ? 'Free Trial Expired' : 'Active Pass'}
+                  {isActivePaid ? 'Active Club Plan' : 'Subscription Required'}
                 </span>
                 <span className="text-xs font-mono text-text-muted">
                   Organization: {currentOrganization?.name || 'Club'}
@@ -268,23 +271,19 @@ export default function ClubSubscriptionHubPage() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {isTrialActive
-                  ? `${daysRemaining} Days Remaining in Your Free Trial`
-                  : isExpired
-                  ? 'Your 30-Day Free Trial Has Ended'
-                  : 'Club Access Pass Active'}
+                {isActivePaid
+                  ? `Club Plan Active · ${daysRemaining} Days Remaining`
+                  : 'Activate Your Club Plan'}
               </h2>
 
               <p className="text-sm text-text-muted leading-relaxed">
-                {isTrialActive
-                  ? 'Your club currently enjoys 100% full access to court batch scheduling, member RSVP check-in, shared kitty expenses, and intra-club leaderboards with zero upfront payment.'
-                  : isExpired
-                  ? 'Subscribe for only ₹249/month to continue scheduling court batches, adding new members, and tracking kitty balances.'
-                  : `Your subscription is active and renews in ${daysRemaining} days. All club batch operations are running with full capacity.`}
+                {isActivePaid
+                  ? `Your Club Plan is active and renews in ${daysRemaining} days. Full access to all club modules is unlocked for your sport.`
+                  : `Subscribe to the Club Plan for ₹${monthlyPrice}/month (or ₹${yearlyPrice.toLocaleString('en-IN')}/year) to unlock single-sport club management and all modules.`}
               </p>
             </div>
 
-            {/* Trial Countdown Ring / Metric */}
+            {/* Subscription Metric */}
             <div className="shrink-0 flex items-center gap-4 bg-surface/80 border border-border/80 backdrop-blur-md p-4 rounded-2xl">
               <div className="relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-emerald-500/20">
                 <div
@@ -298,13 +297,13 @@ export default function ClubSubscriptionHubPage() {
               </div>
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-muted block">
-                  {isTrialActive ? 'Trial Period' : 'Subscription'}
+                  Club Plan
                 </span>
                 <span className="text-sm font-bold text-foreground">
-                  {isTrialActive ? 'First Month Free' : '₹249 / Month'}
+                  ₹{monthlyPrice} / Month
                 </span>
                 <span className="text-[11px] text-emerald-500 font-semibold block">
-                  {isExpired ? 'Action Required' : 'All Features Unlocked'}
+                  {isActivePaid ? 'All Modules Unlocked' : 'Activation Required'}
                 </span>
               </div>
             </div>
@@ -327,18 +326,14 @@ export default function ClubSubscriptionHubPage() {
               </div>
               <div className="flex items-baseline gap-2 mb-3">
                 <span className="text-3xl font-black text-foreground">{currentMembers}</span>
-                <span className="text-sm font-semibold text-text-muted">/ {maxMembers} Max</span>
+                <span className="text-sm font-semibold text-text-muted">
+                  / {isUnlimitedMembers ? 'Unlimited' : maxMembers === 0 ? 'Plan Required' : `${maxMembers} Max`}
+                </span>
               </div>
             </div>
             <div>
-              <div className="w-full h-2 rounded-full bg-surface border border-border overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500 rounded-full"
-                  style={{ width: `${memberUsagePercent}%` }}
-                />
-              </div>
-              <span className="text-[11px] text-text-muted mt-2 block">
-                {maxMembers - currentMembers} member slots available
+              <span className="text-[11px] text-text-muted block">
+                {isActivePaid ? 'Unlimited club members supported' : 'Subscribe to add & manage members'}
               </span>
             </div>
           </div>
@@ -349,23 +344,19 @@ export default function ClubSubscriptionHubPage() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-text-muted uppercase tracking-wider flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-cyan-500" />
-                  Club Admins & Captains
+                  Sport Scope
                 </span>
                 <span className="text-xs font-bold font-mono text-cyan-600 dark:text-cyan-400">
-                  {entitlements?.currentManagers ?? 1} / {entitlements?.maxManagers ?? 3}
+                  SINGLE SPORT
                 </span>
               </div>
               <div className="flex items-baseline gap-2 mb-3">
-                <span className="text-3xl font-black text-foreground">
-                  {entitlements?.currentManagers ?? 1}
-                </span>
-                <span className="text-sm font-semibold text-text-muted">
-                  / {entitlements?.maxManagers ?? 3} Logins
-                </span>
+                <span className="text-3xl font-black text-foreground">1</span>
+                <span className="text-sm font-semibold text-text-muted">Sport</span>
               </div>
             </div>
             <span className="text-[11px] text-text-muted block">
-              Batch coordinators with admin & scorekeeping permissions
+              Dedicated single-sport club workspace with all modules
             </span>
           </div>
 
@@ -405,10 +396,10 @@ export default function ClubSubscriptionHubPage() {
 
               <div>
                 <h3 className="text-2xl font-black text-foreground">
-                  Club Batch Operations Pass
+                  Club Plan
                 </h3>
                 <p className="text-sm text-text-muted mt-1 leading-relaxed">
-                  Tailored exclusively for badminton and sports club batches to track attendance, monitor fees, split expenses via kitty, and maintain live player leaderboards.
+                  Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances &amp; inventory.
                 </p>
               </div>
 
@@ -423,7 +414,7 @@ export default function ClubSubscriptionHubPage() {
                       : 'text-text-muted hover:text-foreground'
                   }`}
                 >
-                  Monthly (₹249/mo)
+                  Monthly (₹{monthlyPrice}/mo)
                 </button>
                 <button
                   type="button"
@@ -434,7 +425,7 @@ export default function ClubSubscriptionHubPage() {
                       : 'text-text-muted hover:text-foreground'
                   }`}
                 >
-                  <span>Annual (₹2,490/yr)</span>
+                  <span>Annual (₹{yearlyPrice.toLocaleString('en-IN')}/yr)</span>
                   <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
                     SAVE ~17%
                   </span>
@@ -443,9 +434,9 @@ export default function ClubSubscriptionHubPage() {
 
               {/* Price display */}
               <div className="flex items-baseline gap-2 pt-2">
-                <span className="text-4xl font-black text-foreground">₹{currentPrice}</span>
+                <span className="text-4xl font-black text-foreground">₹{currentPrice.toLocaleString('en-IN')}</span>
                 <span className="text-sm font-semibold text-text-muted">
-                  {billingCycle === 'YEARLY' ? '/ year (after 30D trial)' : '/ month (after 30D trial)'}
+                  {billingCycle === 'YEARLY' ? '/ year' : '/ month'}
                 </span>
               </div>
             </div>
@@ -453,20 +444,20 @@ export default function ClubSubscriptionHubPage() {
             {/* Features Checklist + Subscribe CTA */}
             <div className="lg:w-96 space-y-5 bg-surface/50 border border-border/80 p-6 rounded-2xl">
               <h4 className="text-xs font-black uppercase tracking-wider text-text-muted">
-                What's Included in Your Pass:
+                What&apos;s Included in Club Plan:
               </h4>
 
               <ul className="space-y-2.5 text-xs text-foreground/90 font-medium">
                 {[
-                  '30-Day Full Access Free Trial',
-                  'Up to 100 Active Club Members',
-                  '3 Batch Admins & Captain Logins',
+                  'Single Sport Club Management',
+                  'Full Access to All Club Modules',
+                  'Unlimited Members & Coordinators',
                   'Court Batch Slot Scheduling & Calendar',
                   'Member RSVP & Live Check-in Attendance',
                   'Shared Kitty & Expense Splitter',
                   'Member Fee Dues & Payment Tracking',
-                  'Intra-Club Match Scoring & ELO Leaderboard',
-                  'Shuttlecock & Equipment Inventory Tracking',
+                  'Intra-Club Match Scoring & Leaderboard',
+                  'Equipment Inventory & Feed Gallery',
                 ].map((feat) => (
                   <li key={feat} className="flex items-center gap-2">
                     <Check className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -512,16 +503,16 @@ export default function ClubSubscriptionHubPage() {
           <div className="space-y-3">
             {[
               {
-                q: 'How does the 30-day free trial work?',
-                a: 'Every newly created Club organization immediately receives 30 days of full access to batch scheduling, attendance, shared kitty, and leaderboards. No credit card or upfront payment is required.',
+                q: 'What is included in the Club Plan?',
+                a: `For ₹${monthlyPrice}/month (or ₹${yearlyPrice.toLocaleString('en-IN')}/year), your single-sport club gets full access to every module — members, attendance, matches, leaderboards, finances, inventory, and permissions.`,
               },
               {
-                q: 'What happens after the 30-day trial expires?',
-                a: 'After 30 days, your club pass can be renewed for ₹249/month (or ₹2,490/year) to continue adding members and scheduling court batches.',
+                q: 'How many sports does the Club Plan cover?',
+                a: 'The Club Plan is designed for a single sport per club organization with no hidden tiers or module locks.',
               },
               {
-                q: 'How many members and batch admins can we add?',
-                a: 'The Club Access Pass includes capacity for up to 100 members and 3 admin/captain accounts, easily accommodating regular weekly court batch groups.',
+                q: 'Are there any limits on members or admins?',
+                a: 'No — the Club Plan includes unlimited active club members and coordinators.',
               },
               {
                 q: 'Can members check attendance and expense splits on their phones?',
@@ -600,14 +591,12 @@ export default function ClubSubscriptionHubPage() {
               </h1>
               <span
                 className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                  isExpired
-                    ? 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
-                    : isTrialActive
-                    ? 'bg-amber-500/12 text-amber-600 dark:text-amber-400'
-                    : 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                  isActivePaid
+                    ? 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
                 }`}
               >
-                {isTrialActive ? `Trial · ${daysRemaining}d Left` : isExpired ? 'Trial Expired' : 'Active Pass'}
+                {isActivePaid ? `Active · ${daysRemaining}d Left` : 'Subscription Required'}
               </span>
             </div>
             <p className="text-sm text-text-muted mt-1">
@@ -654,25 +643,26 @@ export default function ClubSubscriptionHubPage() {
           <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-text-muted">Member Roster</span>
-              <span className="text-xs font-semibold text-primary tabular-nums">{memberUsagePercent}%</span>
+              <span className="text-xs font-semibold text-primary tabular-nums">
+                {isUnlimitedMembers ? 'Unlimited' : `${memberUsagePercent}%`}
+              </span>
             </div>
             <div className="flex items-baseline gap-1.5 tabular-nums">
               <span className="text-2xl font-bold text-foreground">{currentMembers}</span>
-              <span className="text-xs text-text-muted">/ {maxMembers} members</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
-              <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: `${memberUsagePercent}%` }} />
+              <span className="text-xs text-text-muted">
+                / {isUnlimitedMembers ? 'Unlimited' : maxMembers === 0 ? 'Plan Required' : `${maxMembers} members`}
+              </span>
             </div>
           </div>
 
           <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-text-muted">Admins &amp; Captains</p>
+              <p className="text-xs font-medium text-text-muted">Sport Scope</p>
               <div className="flex items-baseline gap-1.5 tabular-nums mt-0.5">
-                <span className="text-2xl font-bold text-foreground">{entitlements?.currentManagers ?? 1}</span>
-                <span className="text-xs text-text-muted">/ {entitlements?.maxManagers ?? 3} logins</span>
+                <span className="text-2xl font-bold text-foreground">1</span>
+                <span className="text-xs text-text-muted">Single Sport</span>
               </div>
-              <p className="text-[11px] text-text-muted mt-1">Scorekeeping &amp; batch permissions</p>
+              <p className="text-[11px] text-text-muted mt-1">All club modules unlocked</p>
             </div>
             <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
@@ -681,15 +671,13 @@ export default function ClubSubscriptionHubPage() {
 
           <div className="bg-surface/60 border border-border/70 rounded-xl px-4 py-3.5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-text-muted">
-                {isTrialActive ? 'Trial Remaining' : 'Pass Status'}
-              </p>
+              <p className="text-xs font-medium text-text-muted">Plan Status</p>
               <div className="flex items-baseline gap-1.5 tabular-nums mt-0.5">
                 <span className="text-2xl font-bold text-foreground">{daysRemaining}</span>
                 <span className="text-xs text-text-muted">days left</span>
               </div>
               <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-                {isExpired ? 'Renewal required' : 'All features unlocked'}
+                {isActivePaid ? 'All modules unlocked' : 'Subscription required'}
               </p>
             </div>
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -710,16 +698,16 @@ export default function ClubSubscriptionHubPage() {
           </div>
 
           <div>
-            <h2 className="text-xl font-bold text-foreground">Club Batch Operations Pass</h2>
+            <h2 className="text-xl font-bold text-foreground">Club Plan</h2>
             <p className="text-sm text-text-muted mt-1 leading-relaxed max-w-xl">
-              Everything your sports club needs to manage members, daily attendance, match scoring, shared kitty expenses, and live leaderboards.
+              Single sport club management with full access to all modules — members, daily attendance, match scoring, shared kitty expenses, finances, and live leaderboards.
             </p>
           </div>
 
           <div className="flex items-baseline gap-2 pt-1">
-            <span className="text-4xl font-bold text-foreground tabular-nums">₹{currentPrice}</span>
+            <span className="text-4xl font-bold text-foreground tabular-nums">₹{currentPrice.toLocaleString('en-IN')}</span>
             <span className="text-sm text-text-muted">
-              {billingCycle === 'YEARLY' ? '/ year (after 30-day free trial)' : '/ month (after 30-day free trial)'}
+              {billingCycle === 'YEARLY' ? '/ year' : '/ month'}
             </span>
           </div>
 
@@ -751,18 +739,18 @@ export default function ClubSubscriptionHubPage() {
 
         <div className="col-span-5 bg-surface/60 border border-border/70 rounded-xl p-5 space-y-3">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-            Included in Club Pass
+            Included in Club Plan
           </h3>
           <ul className="space-y-2.5 text-xs text-foreground">
             {[
-              '30-Day Full Access Free Trial',
-              'Up to 100 Active Club Members',
-              '3 Batch Admins & Captain Logins',
+              'Single Sport Club Management',
+              'Full Access to All Club Modules',
+              'Unlimited Members & Coordinators',
               'Court Batch Scheduling & Daily Attendance',
               'Shared Kitty & Expense Splitter',
               'Member Fee Dues & Payment Tracking',
-              'Intra-Club Match Scoring & ELO Leaderboard',
-              'Shuttlecock & Equipment Inventory Tracking',
+              'Intra-Club Match Scoring & Leaderboard',
+              'Equipment Inventory & Feed Gallery',
             ].map((feat) => (
               <li key={feat} className="flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -783,16 +771,16 @@ export default function ClubSubscriptionHubPage() {
         <div className="grid grid-cols-2 gap-3">
           {[
             {
-              q: 'How does the 30-day free trial work?',
-              a: 'Every newly created Club immediately receives 30 days of full access to batch scheduling, attendance, shared kitty, and leaderboards with no upfront payment.',
+              q: 'What is included in the Club Plan?',
+              a: `For ₹${monthlyPrice}/month (or ₹${yearlyPrice.toLocaleString('en-IN')}/year), your single-sport club gets full access to all modules including members, attendance, matches, leaderboards, finances, and inventory.`,
             },
             {
-              q: 'What happens after the 30-day trial expires?',
-              a: 'Renew your Club Pass for ₹249/month (or ₹2,490/year) to continue adding members and managing club operations.',
+              q: 'How many sports does the Club Plan cover?',
+              a: 'The Club Plan covers a single sport per club organization with no hidden tiers.',
             },
             {
-              q: 'How many members and admins can we add?',
-              a: 'Includes capacity for up to 100 active members and 3 admin/captain accounts.',
+              q: 'Are there any limits on members or admins?',
+              a: 'No — the Club Plan includes unlimited active club members and coordinators.',
             },
             {
               q: 'Can members check attendance and expenses on mobile?',

@@ -20,6 +20,8 @@ public interface VenueFacilityRepository extends JpaRepository<VenueFacility, Lo
 
     List<VenueFacility> findByVenueIdAndStatus(Long venueId, FacilityStatus status);
 
+    List<VenueFacility> findByVenueIdIn(List<Long> venueIds);
+
     long countByVenueIdIn(List<Long> venueIds);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

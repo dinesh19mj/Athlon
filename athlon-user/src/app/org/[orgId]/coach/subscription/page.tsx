@@ -65,68 +65,63 @@ export default function CoachSubscriptionHubPage() {
       }
     } catch (err: any) {
       console.warn('Failed to load coach entitlements, falling back:', err);
-      // Optimistic 30-day free trial fallback for clean UI
+      // Fallback when entitlements API is unavailable: No Active Plan (no free/trial plan)
       setEntitlements({
-        organizationId: 201,
+        organizationId: 0,
         organizationUuid: orgId,
         organizationName: currentOrganization?.name || 'Coach Workspace',
-        activePlanCode: 'COACH_STARTER',
-        activePlanName: 'Coach Starter',
-        subscriptionStatus: 'TRIAL',
+        activePlanCode: 'NONE',
+        activePlanName: 'No Active Plan',
+        subscriptionStatus: 'INACTIVE',
         billingCycle: 'MONTHLY',
-        startDate: new Date().toISOString(),
-        endDate: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
-        daysRemaining: 30,
-        isTrialActive: true,
-        isExpired: false,
-        maxTrainees: 15,
-        currentTrainees: 6,
-        traineesRemaining: 9,
-        features: {
-          COACH_CALENDAR: true,
-          COACH_ATTENDANCE: true,
-          COACH_FEE_TRACKING: true,
-          COACH_PROFILE: true,
-          COACH_DRILL_CARDS: false,
-          COACH_AUTO_REMINDERS: false,
-          COACH_VERIFIED_BADGE: false,
-        },
+        startDate: null,
+        endDate: null,
+        daysRemaining: 0,
+        isTrialActive: false,
+        isExpired: true,
+        maxTrainees: 0,
+        currentTrainees: 0,
+        traineesRemaining: 0,
+        maxPackages: 0,
+        currentPackages: 0,
+        features: {},
       });
       setPlans([
         {
           planId: 201,
           planUuid: 'coach-starter-uuid',
           planCode: 'COACH_STARTER',
-          name: 'Coach Starter',
-          description: 'Manage personal coaching calendar, slot bookings, student roster & cash/digital fee logging. First 30 days free, then ₹299/mo.',
-          displayOrder: 0,
+          name: 'Starter Plan',
+          description: 'Single sport coach plan with up to 50 students, 3 package rate cards, and full access to all modules.',
+          displayOrder: 1,
           monthlyPrice: 299,
-          yearlyPrice: 2990,
-          trialDays: 30,
-          maxTrainees: 15,
-          limits: { MAX_TRAINEES: 15, TRIAL_DAYS: 30, MAX_PACKAGES: 3 },
+          yearlyPrice: 2999,
+          trialDays: 0,
+          maxTrainees: 50,
+          limits: { MAX_SPORTS: 1, MAX_TRAINEES: 50, MAX_PACKAGES: 3, TRIAL_DAYS: 0 },
           features: {
             COACH_CALENDAR: true,
             COACH_ATTENDANCE: true,
             COACH_FEE_TRACKING: true,
             COACH_PROFILE: true,
-            COACH_DRILL_CARDS: false,
-            COACH_AUTO_REMINDERS: false,
-            COACH_VERIFIED_BADGE: false,
+            COACH_DRILL_CARDS: true,
+            COACH_AUTO_REMINDERS: true,
+            COACH_VERIFIED_BADGE: true,
+            COACH_VIDEO_ANALYSIS: true,
           },
         },
         {
           planId: 202,
           planUuid: 'coach-pro-uuid',
           planCode: 'COACH_PRO',
-          name: 'Coach Professional',
-          description: 'Up to 50 trainees, trainee drill cards, fitness test benchmarks, automated fee payment reminders & verified discovery badge.',
-          displayOrder: 1,
-          monthlyPrice: 499,
-          yearlyPrice: 4990,
+          name: 'Pro Plan',
+          description: 'Single sport coach plan with unlimited students, unlimited package rate cards, and full access to all modules.',
+          displayOrder: 2,
+          monthlyPrice: 999,
+          yearlyPrice: 9999,
           trialDays: 0,
-          maxTrainees: 50,
-          limits: { MAX_TRAINEES: 50, TRIAL_DAYS: 0, MAX_PACKAGES: 9999 },
+          maxTrainees: -1,
+          limits: { MAX_SPORTS: 1, MAX_TRAINEES: -1, MAX_PACKAGES: -1, TRIAL_DAYS: 0 },
           features: {
             COACH_CALENDAR: true,
             COACH_ATTENDANCE: true,
@@ -178,13 +173,16 @@ export default function CoachSubscriptionHubPage() {
   };
 
   const currentTrainees = entitlements?.currentTrainees ?? 0;
-  const maxTrainees = entitlements?.maxTrainees ?? 15;
-  const traineeUsagePercent = Math.min(100, Math.round((currentTrainees / maxTrainees) * 100));
+  const maxTrainees = entitlements?.maxTrainees ?? 0;
+  const isUnlimitedTrainees = maxTrainees < 0;
+  const traineeUsagePercent = isUnlimitedTrainees || maxTrainees === 0
+    ? 0
+    : Math.min(100, Math.round((currentTrainees / maxTrainees) * 100));
 
-  const daysRemaining = entitlements?.daysRemaining ?? 30;
-  const isTrialActive = Boolean(entitlements?.isTrialActive);
+  const daysRemaining = entitlements?.daysRemaining ?? 0;
   const isExpired = Boolean(entitlements?.isExpired);
-  const activePlanCode = entitlements?.activePlanCode || 'COACH_STARTER';
+  const activePlanCode = entitlements?.activePlanCode || 'NONE';
+  const isActivePaid = entitlements?.subscriptionStatus === 'ACTIVE' && !isExpired && activePlanCode !== 'NONE';
 
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
@@ -201,9 +199,9 @@ export default function CoachSubscriptionHubPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base sm:text-lg font-black tracking-tight flex items-center gap-2">
-                  <span>Coach Pass & Trainee Capacity</span>
+                  <span>Coach Pass &amp; Trainee Capacity</span>
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/30">
-                    2 TIERS • 30D TRIAL
+                    2 PAID TIERS
                   </span>
                 </h1>
               </div>
@@ -279,7 +277,7 @@ export default function CoachSubscriptionHubPage() {
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  {isTrialActive ? '30-Day Free Trial Active' : isExpired ? 'Starter Trial Expired' : 'Active Pass'}
+                  {isActivePaid ? 'Active Plan' : 'Subscription Required'}
                 </span>
                 <span className="text-xs font-mono text-text-muted">
                   Coach: {currentOrganization?.name || 'Private Coach'}
@@ -287,23 +285,19 @@ export default function CoachSubscriptionHubPage() {
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
-                {isTrialActive
-                  ? `${daysRemaining} Days Left in Coach Starter Free Trial`
-                  : isExpired
-                  ? 'Your 30-Day Free Trial Has Ended'
-                  : `${entitlements?.activePlanName || 'Coach Pass'} Active`}
+                {isActivePaid
+                  ? `${entitlements?.activePlanName || 'Coach Plan'} Active`
+                  : 'Activate Your Coach Plan'}
               </h2>
 
               <p className="text-sm text-text-muted leading-relaxed">
-                {isTrialActive
-                  ? 'You are on the Coach Starter tier with full access to trainee enrollment, session calendars, and rate card billing with zero upfront cost. From month 2 onwards, continue for only ₹299/mo or upgrade to Pro.'
-                  : isExpired
-                  ? 'Subscribe for ₹299/month (Coach Starter) or ₹499/month (Coach Pro) to continue adding new trainees and scheduling sessions.'
-                  : `Your plan is fully active and renews in ${daysRemaining} days. All coaching features and trainee capacity quotas are unlocked.`}
+                {isActivePaid
+                  ? `Your plan is active and renews in ${daysRemaining} days. Full access to all coaching modules is unlocked for your sport.`
+                  : 'Subscribe to Starter Plan (₹299/month · up to 50 students & 3 rate cards) or Pro Plan (₹999/month · unlimited students & rate cards) to unlock all modules.'}
               </p>
             </div>
 
-            {/* Trial Countdown Ring / Metric */}
+            {/* Subscription Metric */}
             <div className="shrink-0 flex items-center gap-4 bg-surface/80 border border-border/80 backdrop-blur-md p-4 rounded-2xl">
               <div className="relative w-16 h-16 rounded-full flex items-center justify-center border-4 border-amber-500/20">
                 <div
@@ -317,13 +311,13 @@ export default function CoachSubscriptionHubPage() {
               </div>
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-muted block">
-                  {isTrialActive ? 'Starter Trial' : 'Active Tier'}
+                  {isActivePaid ? 'Active Tier' : 'Plan Status'}
                 </span>
                 <span className="text-sm font-bold text-foreground">
-                  {isTrialActive ? 'First Month Free' : activePlanCode === 'COACH_PRO' ? 'Coach Pro (₹499/mo)' : 'Coach Starter (₹299/mo)'}
+                  {!isActivePaid ? 'No Active Plan' : activePlanCode === 'COACH_PRO' ? 'Pro Plan (₹999/mo)' : 'Starter Plan (₹299/mo)'}
                 </span>
                 <span className="text-[11px] text-amber-500 font-semibold block">
-                  {isExpired ? 'Subscription Required' : `${maxTrainees} Trainees Ceiling`}
+                  {!isActivePaid ? 'Subscription Required' : isUnlimitedTrainees ? 'Unlimited Students' : `Up to ${maxTrainees} Students`}
                 </span>
               </div>
             </div>
@@ -346,18 +340,26 @@ export default function CoachSubscriptionHubPage() {
               </div>
               <div className="flex items-baseline gap-2 mb-3">
                 <span className="text-3xl font-black text-foreground">{currentTrainees}</span>
-                <span className="text-sm font-semibold text-text-muted">/ {maxTrainees} Max</span>
+                <span className="text-sm font-semibold text-text-muted">
+                  / {isUnlimitedTrainees ? 'Unlimited' : maxTrainees === 0 ? 'Plan Required' : `${maxTrainees} Max`}
+                </span>
               </div>
             </div>
             <div>
-              <div className="w-full h-2 rounded-full bg-surface border border-border overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500 rounded-full"
-                  style={{ width: `${traineeUsagePercent}%` }}
-                />
-              </div>
+              {!isUnlimitedTrainees && maxTrainees > 0 && (
+                <div className="w-full h-2 rounded-full bg-surface border border-border overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-500 rounded-full"
+                    style={{ width: `${traineeUsagePercent}%` }}
+                  />
+                </div>
+              )}
               <span className="text-[11px] text-text-muted mt-2 block">
-                {Math.max(0, maxTrainees - currentTrainees)} trainee slots remaining in current plan
+                {isUnlimitedTrainees
+                  ? 'Unlimited student roster unlocked'
+                  : maxTrainees === 0
+                  ? 'Subscribe to enroll students'
+                  : `${Math.max(0, maxTrainees - currentTrainees)} student slots remaining`}
               </span>
             </div>
           </div>
@@ -451,29 +453,29 @@ export default function CoachSubscriptionHubPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* TIER 1: COACH STARTER */}
+            {/* TIER 1: STARTER PLAN */}
             <div className="p-6 sm:p-8 rounded-3xl bg-card border-2 border-border hover:border-amber-500/40 transition-all flex flex-col justify-between shadow-md relative overflow-hidden">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                    30-DAY FREE TRIAL
+                    SINGLE SPORT • 50 STUDENTS
                   </span>
-                  <span className="text-xs font-bold text-text-muted">15 TRAINEES</span>
+                  <span className="text-xs font-bold text-text-muted">3 RATE CARDS</span>
                 </div>
 
                 <div>
-                  <h4 className="text-2xl font-black text-foreground">Coach Starter</h4>
+                  <h4 className="text-2xl font-black text-foreground">Starter Plan</h4>
                   <p className="text-xs text-text-muted mt-1">
-                    First 30 days free, then ₹299/mo. Ideal for solo coaches and personal trainers.
+                    Single sport coach plan with up to 50 students, 3 package rate cards, and full access to all modules.
                   </p>
                 </div>
 
                 <div className="flex items-baseline gap-2 pt-2">
                   <span className="text-4xl font-black text-foreground">
-                    ₹{billingCycle === 'YEARLY' ? '2,990' : '299'}
+                    ₹{billingCycle === 'YEARLY' ? '2,999' : '299'}
                   </span>
                   <span className="text-xs font-semibold text-text-muted">
-                    {billingCycle === 'YEARLY' ? '/ year (after 30D trial)' : '/ month (after 30D trial)'}
+                    {billingCycle === 'YEARLY' ? '/ year' : '/ month'}
                   </span>
                 </div>
 
@@ -483,13 +485,12 @@ export default function CoachSubscriptionHubPage() {
                   </span>
                   <ul className="space-y-2.5 text-xs text-foreground/90">
                     {[
-                      'First 30 Days 100% Free Trial',
-                      'Up to 15 Active Trainees Roster',
-                      'Personal Coaching Calendar & Slot Scheduling',
-                      'Daily Check-in & Session Attendance',
-                      'Up to 3 Fee Packages & Rate Cards',
-                      'Cash & Digital UPI Payment Receipts',
-                      'Coach Public Discovery Profile',
+                      'Single Sport Coach Workspace',
+                      'Maximum 50 Active Students',
+                      '3 Package Rate Cards',
+                      'Full Access to All Coach Modules',
+                      'Coaching Calendar, Attendance & Fee Tracking',
+                      'Drill Cards, Reminders & Verified Profile',
                     ].map((f) => (
                       <li key={f} className="flex items-center gap-2">
                         <Check className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -516,36 +517,36 @@ export default function CoachSubscriptionHubPage() {
                   ) : activePlanCode === 'COACH_STARTER' && !isExpired ? (
                     'Current Active Plan'
                   ) : (
-                    `Subscribe Starter (₹${billingCycle === 'YEARLY' ? '2,990/yr' : '299/mo'})`
+                    `Select Starter Plan (₹${billingCycle === 'YEARLY' ? '2,999/yr' : '299/mo'})`
                   )}
                 </button>
               </div>
             </div>
 
-            {/* TIER 2: COACH PRO */}
+            {/* TIER 2: PRO PLAN */}
             <div className="p-6 sm:p-8 rounded-3xl bg-card border-2 border-orange-500/50 shadow-xl relative overflow-hidden flex flex-col justify-between">
               <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl pointer-events-none" />
 
               <div className="space-y-4 relative z-10">
                 <div className="flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950">
-                    👑 MOST POPULAR • 50 TRAINEES
+                    👑 UNLIMITED STUDENTS
                   </span>
                   <span className="text-xs font-bold text-orange-500 uppercase tracking-wider">
-                    Full Pro Suite
+                    Unlimited Rate Cards
                   </span>
                 </div>
 
                 <div>
-                  <h4 className="text-2xl font-black text-foreground">Coach Professional</h4>
+                  <h4 className="text-2xl font-black text-foreground">Pro Plan</h4>
                   <p className="text-xs text-text-muted mt-1">
-                    Up to 50 trainees, drill cards, automated WhatsApp reminders, and verified coach badge.
+                    Single sport coach plan with unlimited students, unlimited package rate cards, and full access to all modules.
                   </p>
                 </div>
 
                 <div className="flex items-baseline gap-2 pt-2">
                   <span className="text-4xl font-black text-foreground">
-                    ₹{billingCycle === 'YEARLY' ? '4,990' : '499'}
+                    ₹{billingCycle === 'YEARLY' ? '9,999' : '999'}
                   </span>
                   <span className="text-xs font-semibold text-text-muted">
                     {billingCycle === 'YEARLY' ? '/ year' : '/ month'}
@@ -554,17 +555,16 @@ export default function CoachSubscriptionHubPage() {
 
                 <div className="pt-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-text-muted block mb-3">
-                    Everything in Starter, plus:
+                    Features Included:
                   </span>
                   <ul className="space-y-2.5 text-xs text-foreground/90">
                     {[
-                      'Up to 50 Active Trainees with Full Profiles',
-                      'Unlimited 1-on-1 & Small Group Booking Slots',
-                      'Trainee Drill Cards & Fitness Test Benchmarks',
-                      'Automated Monthly Fee WhatsApp Reminders',
-                      'Unlimited Coaching Rate Cards & Packages',
-                      'Trainee Video Review & Performance Feedback',
-                      'Verified Coach Badge on Athlon Marketplace',
+                      'Single Sport Coach Workspace',
+                      'Unlimited Active Students',
+                      'Unlimited Package Rate Cards',
+                      'Full Access to All Coach Modules',
+                      'Coaching Calendar, Attendance & Fee Tracking',
+                      'Drill Cards, Reminders & Verified Profile',
                     ].map((f) => (
                       <li key={f} className="flex items-center gap-2">
                         <Check className="w-4 h-4 text-orange-500 shrink-0" />
@@ -579,21 +579,21 @@ export default function CoachSubscriptionHubPage() {
                 <button
                   type="button"
                   onClick={() => handleSubscribe('COACH_PRO')}
-                  disabled={actionLoading !== null || activePlanCode === 'COACH_PRO'}
+                  disabled={actionLoading !== null || (activePlanCode === 'COACH_PRO' && !isExpired)}
                   className={`w-full py-3.5 px-4 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-2 ${
-                    activePlanCode === 'COACH_PRO'
+                    activePlanCode === 'COACH_PRO' && !isExpired
                       ? 'bg-surface border border-border text-text-muted cursor-default'
                       : 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 hover:brightness-110 active:scale-[0.98] shadow-lg'
                   }`}
                 >
                   {actionLoading === 'COACH_PRO' ? (
                     <span className="inline-block w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                  ) : activePlanCode === 'COACH_PRO' ? (
+                  ) : activePlanCode === 'COACH_PRO' && !isExpired ? (
                     'Current Active Plan'
                   ) : (
                     <>
                       <Zap className="w-4 h-4" />
-                      <span>Upgrade to Pro (₹{billingCycle === 'YEARLY' ? '4,990/yr' : '499/mo'})</span>
+                      <span>Select Pro Plan (₹{billingCycle === 'YEARLY' ? '9,999/yr' : '999/mo'})</span>
                     </>
                   )}
                 </button>
@@ -612,16 +612,12 @@ export default function CoachSubscriptionHubPage() {
           <div className="space-y-3">
             {[
               {
-                q: 'How does the Coach Starter 30-day free trial work?',
-                a: 'Every newly registered Coach workspace receives 30 days of full free access to the Coach Starter tier. You can schedule sessions, enrol up to 15 trainees, and manage rate cards. From the second month onwards, you can continue for ₹299/month.',
+                q: 'What is the difference between Starter Plan and Pro Plan?',
+                a: 'Both plans cover a single sport with full access to every Coach module. Starter Plan (₹299/month) supports up to 50 students and 3 package rate cards, while Pro Plan (₹999/month) unlocks unlimited students and unlimited package rate cards.',
               },
               {
-                q: 'What is the difference between Coach Starter and Coach Professional?',
-                a: 'Coach Starter (₹299/mo) supports up to 15 trainees and basic session scheduling. Coach Professional (₹499/mo) expands capacity to 50 trainees, adds customizable drill cards, fitness benchmarks, automated WhatsApp fee payment reminders, and the Verified Coach badge on Athlon.',
-              },
-              {
-                q: 'How are active trainee limits counted?',
-                a: 'Only currently enrolled, active trainee clients count toward your quota. Inactive, past, or graduated student profiles do not consume your capacity.',
+                q: 'How are active student limits counted?',
+                a: 'Only currently enrolled, active student clients count toward your quota. Inactive, past, or graduated student profiles do not consume your capacity.',
               },
               {
                 q: 'Can parents and trainees book 1-on-1 slots directly?',

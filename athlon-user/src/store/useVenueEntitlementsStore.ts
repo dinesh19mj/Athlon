@@ -59,154 +59,90 @@ const initialPaywallState: VenuePaywallState = {
   description: '',
 };
 
+const ALL_VENUE_FEATURES: Record<string, boolean> = {
+  VENUE_FACILITY_MANAGEMENT: true,
+  VENUE_DYNAMIC_PRICING: true,
+  VENUE_RECURRING_BOOKINGS: true,
+  VENUE_ADVANCED_CRM: true,
+  VENUE_MEMBERSHIPS: true,
+  VENUE_PREPAID_PACKAGES: true,
+  VENUE_COUPONS: true,
+  VENUE_LOYALTY: true,
+  VENUE_QR_CHECKIN: true,
+  VENUE_POS: true,
+  VENUE_EQUIPMENT_RENTAL: true,
+  VENUE_INVENTORY: true,
+  VENUE_ADVANCED_INVENTORY: true,
+  VENUE_EXPENSES: true,
+  VENUE_ADVANCED_ANALYTICS: true,
+  VENUE_STAFF_ATTENDANCE: true,
+  VENUE_PAYROLL: true,
+  VENUE_ASSET_MANAGEMENT: true,
+  VENUE_CLEANING: true,
+  VENUE_MULTI_BRANCH: true,
+  VENUE_API_ACCESS: true,
+};
+
 const DEFAULT_FALLBACK_PLANS: VenueSubscriptionPlan[] = [
   {
     planId: 1,
-    planUuid: 'venue-free-plan',
-    planCode: 'VENUE_FREE',
-    name: 'Venue Free',
-    description: 'Basic public listing and 1 bookable court for grassroots venue operators',
-    displayOrder: 0,
-    versionId: 1,
-    versionNumber: 1,
-    marketplaceCommissionRate: 8.0,
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    limits: { MAX_VENUES: 1, MAX_FACILITIES: 1, MAX_STAFF: 1 },
-    features: {
-      VENUE_FACILITY_MANAGEMENT: true,
-      VENUE_DYNAMIC_PRICING: false,
-      VENUE_RECURRING_BOOKINGS: false,
-      VENUE_ADVANCED_CRM: false,
-      VENUE_MEMBERSHIPS: false,
-      VENUE_PREPAID_PACKAGES: false,
-      VENUE_COUPONS: false,
-      VENUE_LOYALTY: false,
-      VENUE_QR_CHECKIN: false,
-      VENUE_POS: false,
-      VENUE_EQUIPMENT_RENTAL: false,
-      VENUE_INVENTORY: false,
-      VENUE_ADVANCED_INVENTORY: false,
-      VENUE_EXPENSES: false,
-      VENUE_ADVANCED_ANALYTICS: false,
-      VENUE_STAFF_ATTENDANCE: false,
-      VENUE_PAYROLL: false,
-      VENUE_ASSET_MANAGEMENT: false,
-      VENUE_CLEANING: false,
-      VENUE_MULTI_BRANCH: false,
-      VENUE_API_ACCESS: false,
-    },
-  },
-  {
-    planId: 2,
     planUuid: 'venue-starter-plan',
     planCode: 'VENUE_STARTER',
-    name: 'Venue Starter',
-    description: 'Full operational suite with dynamic pricing and recurring series for single facilities',
+    name: 'Starter Plan',
+    description: 'Single sport venue with up to 5 courts and full access to all modules',
     displayOrder: 1,
     versionId: 1,
     versionNumber: 1,
-    marketplaceCommissionRate: 5.0,
+    marketplaceCommissionRate: 0,
     monthlyPrice: 499,
     yearlyPrice: 4999,
-    limits: { MAX_VENUES: 1, MAX_FACILITIES: 3, MAX_STAFF: 2 },
-    features: {
-      VENUE_FACILITY_MANAGEMENT: true,
-      VENUE_DYNAMIC_PRICING: true,
-      VENUE_RECURRING_BOOKINGS: true,
-      VENUE_ADVANCED_CRM: false,
-      VENUE_MEMBERSHIPS: false,
-      VENUE_PREPAID_PACKAGES: false,
-      VENUE_COUPONS: false,
-      VENUE_LOYALTY: false,
-      VENUE_QR_CHECKIN: false,
-      VENUE_POS: false,
-      VENUE_EQUIPMENT_RENTAL: false,
-      VENUE_INVENTORY: false,
-      VENUE_ADVANCED_INVENTORY: false,
-      VENUE_EXPENSES: false,
-      VENUE_ADVANCED_ANALYTICS: false,
-      VENUE_STAFF_ATTENDANCE: false,
-      VENUE_PAYROLL: false,
-      VENUE_ASSET_MANAGEMENT: false,
-      VENUE_CLEANING: false,
-      VENUE_MULTI_BRANCH: false,
-      VENUE_API_ACCESS: false,
-    },
+    limits: { MAX_SPORTS: 1, MAX_FACILITIES_PER_SPORT: 5, MAX_FACILITIES: 5, MAX_VENUES: -1, MAX_STAFF: -1 },
+    features: ALL_VENUE_FEATURES,
   },
   {
-    planId: 3,
+    planId: 2,
     planUuid: 'venue-pro-plan',
     planCode: 'VENUE_PRO',
-    name: 'Venue Professional',
-    description: 'Advanced player CRM, membership passes, POS kiosk, equipment rentals, and promotional coupons',
+    name: 'Pro Plan',
+    description: 'Single sport venue with unlimited courts (>5) and full access to all modules',
     displayOrder: 2,
     versionId: 1,
     versionNumber: 1,
-    marketplaceCommissionRate: 3.0,
+    marketplaceCommissionRate: 0,
     monthlyPrice: 999,
     yearlyPrice: 9999,
-    limits: { MAX_VENUES: 1, MAX_FACILITIES: 10, MAX_STAFF: 5 },
-    features: {
-      VENUE_FACILITY_MANAGEMENT: true,
-      VENUE_DYNAMIC_PRICING: true,
-      VENUE_RECURRING_BOOKINGS: true,
-      VENUE_ADVANCED_CRM: true,
-      VENUE_MEMBERSHIPS: true,
-      VENUE_PREPAID_PACKAGES: true,
-      VENUE_COUPONS: true,
-      VENUE_LOYALTY: true,
-      VENUE_QR_CHECKIN: true,
-      VENUE_POS: true,
-      VENUE_EQUIPMENT_RENTAL: true,
-      VENUE_INVENTORY: true,
-      VENUE_ADVANCED_INVENTORY: false,
-      VENUE_EXPENSES: true,
-      VENUE_ADVANCED_ANALYTICS: true,
-      VENUE_STAFF_ATTENDANCE: false,
-      VENUE_PAYROLL: false,
-      VENUE_ASSET_MANAGEMENT: false,
-      VENUE_CLEANING: false,
-      VENUE_MULTI_BRANCH: false,
-      VENUE_API_ACCESS: false,
-    },
+    limits: { MAX_SPORTS: 1, MAX_FACILITIES_PER_SPORT: -1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+    features: ALL_VENUE_FEATURES,
   },
   {
-    planId: 4,
+    planId: 3,
     planUuid: 'venue-business-plan',
     planCode: 'VENUE_BUSINESS',
-    name: 'Venue Business',
-    description: 'Multi-branch operations, staff shifts, attendance & payroll, and inter-branch transfers',
+    name: 'Business Plan',
+    description: 'Multi-sport venue handling up to 5 courts per sport with full access to all modules',
     displayOrder: 3,
     versionId: 1,
     versionNumber: 1,
-    marketplaceCommissionRate: 1.5,
+    marketplaceCommissionRate: 0,
+    monthlyPrice: 1499,
+    yearlyPrice: 14999,
+    limits: { MAX_SPORTS: -1, MAX_FACILITIES_PER_SPORT: 5, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+    features: ALL_VENUE_FEATURES,
+  },
+  {
+    planId: 4,
+    planUuid: 'venue-enterprise-plan',
+    planCode: 'VENUE_ENTERPRISE',
+    name: 'Enterprise Plan',
+    description: 'Multi-sport enterprise with unlimited courts per sport and full access to all modules',
+    displayOrder: 4,
+    versionId: 1,
+    versionNumber: 1,
+    marketplaceCommissionRate: 0,
     monthlyPrice: 2499,
     yearlyPrice: 24999,
-    limits: { MAX_VENUES: 3, MAX_FACILITIES: 25, MAX_STAFF: 15 },
-    features: {
-      VENUE_FACILITY_MANAGEMENT: true,
-      VENUE_DYNAMIC_PRICING: true,
-      VENUE_RECURRING_BOOKINGS: true,
-      VENUE_ADVANCED_CRM: true,
-      VENUE_MEMBERSHIPS: true,
-      VENUE_PREPAID_PACKAGES: true,
-      VENUE_COUPONS: true,
-      VENUE_LOYALTY: true,
-      VENUE_QR_CHECKIN: true,
-      VENUE_POS: true,
-      VENUE_EQUIPMENT_RENTAL: true,
-      VENUE_INVENTORY: true,
-      VENUE_ADVANCED_INVENTORY: true,
-      VENUE_EXPENSES: true,
-      VENUE_ADVANCED_ANALYTICS: true,
-      VENUE_STAFF_ATTENDANCE: true,
-      VENUE_PAYROLL: true,
-      VENUE_ASSET_MANAGEMENT: true,
-      VENUE_CLEANING: true,
-      VENUE_MULTI_BRANCH: true,
-      VENUE_API_ACCESS: false,
-    },
+    limits: { MAX_SPORTS: -1, MAX_FACILITIES_PER_SPORT: -1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+    features: ALL_VENUE_FEATURES,
   },
 ];
 
@@ -267,22 +203,22 @@ export const useVenueEntitlementsStore = create<VenueEntitlementsStore>((set, ge
           : null;
 
       if (!extractedEnt) {
-        const defaultPlan = sortedPlans[0] || DEFAULT_FALLBACK_PLANS[0];
         extractedEnt = {
-          planCode: defaultPlan.planCode,
-          planName: defaultPlan.name,
+          planCode: 'NONE',
+          planName: 'No Active Plan',
           billingCycle: 'MONTHLY',
-          status: 'ACTIVE',
-          startDate: new Date().toISOString(),
-          endDate: new Date(Date.now() + 3650 * 24 * 60 * 60 * 1000).toISOString(),
-          daysRemaining: 3650,
-          marketplaceCommissionRate: defaultPlan.marketplaceCommissionRate,
-          limits: defaultPlan.limits,
-          usage: { VENUES_USED: 1, FACILITIES_USED: 1, STAFF_USED: 1 },
-          features: defaultPlan.features,
-          isExpired: false,
-          canAddFacility: true,
-          canAddStaff: true,
+          status: 'INACTIVE',
+          startDate: null,
+          endDate: null,
+          daysRemaining: 0,
+          marketplaceCommissionRate: 0,
+          limits: { MAX_SPORTS: 0, MAX_FACILITIES_PER_SPORT: 0, MAX_FACILITIES: 0, MAX_VENUES: 0, MAX_STAFF: 0 },
+          usage: { VENUES_USED: 0, FACILITIES_USED: 0, STAFF_USED: 0, SPORTS_USED: 0 },
+          facilitiesBySport: {},
+          features: Object.fromEntries(Object.keys(ALL_VENUE_FEATURES).map((k) => [k, false])),
+          isExpired: true,
+          canAddFacility: false,
+          canAddStaff: false,
           canAddVenue: false,
         };
       }
@@ -345,19 +281,28 @@ export const useVenueEntitlementsStore = create<VenueEntitlementsStore>((set, ge
   },
 
   canAddFacility: (orgId: string, currentCount?: number) => {
-    const max = get().getLimit(orgId, 'MAX_FACILITIES', 1);
+    const ent = get().entitlementsByOrg[orgId];
+    if (ent && (ent.isExpired || ent.planCode === 'NONE')) return false;
+    const max = get().getLimit(orgId, 'MAX_FACILITIES', -1);
+    if (max < 0) return true;
     const used = typeof currentCount === 'number' ? currentCount : get().getUsage(orgId, 'FACILITIES_USED');
     return used < max;
   },
 
   canAddStaff: (orgId: string, currentCount?: number) => {
-    const max = get().getLimit(orgId, 'MAX_STAFF', 1);
+    const ent = get().entitlementsByOrg[orgId];
+    if (ent && (ent.isExpired || ent.planCode === 'NONE')) return false;
+    const max = get().getLimit(orgId, 'MAX_STAFF', -1);
+    if (max < 0) return true;
     const used = typeof currentCount === 'number' ? currentCount : get().getUsage(orgId, 'STAFF_USED');
     return used < max;
   },
 
   canAddVenue: (orgId: string, currentCount?: number) => {
-    const max = get().getLimit(orgId, 'MAX_VENUES', 1);
+    const ent = get().entitlementsByOrg[orgId];
+    if (ent && (ent.isExpired || ent.planCode === 'NONE')) return false;
+    const max = get().getLimit(orgId, 'MAX_VENUES', -1);
+    if (max < 0) return true;
     const used = typeof currentCount === 'number' ? currentCount : get().getUsage(orgId, 'VENUES_USED');
     return used < max;
   },
@@ -367,7 +312,7 @@ export const useVenueEntitlementsStore = create<VenueEntitlementsStore>((set, ge
     if (!plans.length) return null;
     return (
       plans.find((p) => p.features && p.features[featureCode] === true) ||
-      plans[plans.length - 1] ||
+      plans[0] ||
       null
     );
   },
@@ -376,7 +321,10 @@ export const useVenueEntitlementsStore = create<VenueEntitlementsStore>((set, ge
     const { plans } = get();
     if (!plans.length) return null;
     return (
-      plans.find((p) => p.limits && (p.limits[limitCode] ?? 0) >= neededValue) ||
+      plans.find((p) => {
+        const val = p.limits?.[limitCode];
+        return typeof val === 'number' && (val < 0 || val >= neededValue);
+      }) ||
       plans[plans.length - 1] ||
       null
     );

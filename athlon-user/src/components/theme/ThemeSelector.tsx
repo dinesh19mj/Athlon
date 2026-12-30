@@ -34,7 +34,7 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
     setIconStyle('2d');
     try {
       localStorage.removeItem('athlon-theme-mode-mobile');
-    } catch {}
+    } catch { }
   };
 
   const isDefaultMobile = themeKey === 'algae' && mode === 'light' && iconStyle === '2d';
@@ -45,7 +45,7 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
     try {
       localStorage.removeItem('athlon-theme-mode-desktop');
       localStorage.removeItem('athlon-theme-mode');
-    } catch {}
+    } catch { }
   };
 
   const isDefaultDesktop = themeKey === 'algae' && mode === 'dark' && iconStyle === '2d';
@@ -126,9 +126,8 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
             <button
               type="button"
               onClick={() => setMode('dark')}
-              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${
-                mode === 'dark' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
-              }`}
+              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${mode === 'dark' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
+                }`}
               style={{
                 backgroundColor: mode === 'dark' ? c.card : 'transparent',
                 color: mode === 'dark' ? c.primary : c.textSecondary,
@@ -142,9 +141,8 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
             <button
               type="button"
               onClick={() => setMode('light')}
-              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${
-                mode === 'light' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
-              }`}
+              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${mode === 'light' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
+                }`}
               style={{
                 backgroundColor: mode === 'light' ? c.card : 'transparent',
                 color: mode === 'light' ? (currentTheme.key === 'algae' ? '#059669' : c.primary) : c.textSecondary,
@@ -164,9 +162,8 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
             <button
               type="button"
               onClick={() => setIconStyle('2d')}
-              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${
-                iconStyle === '2d' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
-              }`}
+              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${iconStyle === '2d' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
+                }`}
               style={{
                 backgroundColor: iconStyle === '2d' ? c.card : 'transparent',
                 color: iconStyle === '2d' ? c.primary : c.textSecondary,
@@ -179,9 +176,8 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
             <button
               type="button"
               onClick={() => setIconStyle('3d')}
-              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${
-                iconStyle === '3d' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
-              }`}
+              className={`flex-1 py-1.5 px-1.5 rounded-lg flex items-center justify-center gap-1 text-xs font-black transition-all cursor-pointer ${iconStyle === '3d' ? 'shadow-xs' : 'opacity-60 hover:opacity-100'
+                }`}
               style={{
                 backgroundColor: iconStyle === '3d' ? c.card : 'transparent',
                 color: iconStyle === '3d' ? c.primary : c.textSecondary,
@@ -221,9 +217,8 @@ export function ThemeSelector({ className = '' }: ThemeSelectorProps) {
                   key={t.key}
                   type="button"
                   onClick={() => setTheme(t.key)}
-                  className={`p-1.5 rounded-xl border text-center transition-all duration-150 relative overflow-hidden active:scale-95 cursor-pointer flex flex-col items-center justify-center gap-1 ${
-                    isSelected ? 'shadow-sm ring-1' : 'hover:opacity-90'
-                  }`}
+                  className={`p-1.5 rounded-xl border text-center transition-all duration-150 relative overflow-hidden active:scale-95 cursor-pointer flex flex-col items-center justify-center gap-1 ${isSelected ? 'shadow-sm ring-1' : 'hover:opacity-90'
+                    }`}
                   style={{
                     backgroundColor: isSelected ? tc.surface : c.card,
                     borderColor: isSelected ? tc.primary : c.border,

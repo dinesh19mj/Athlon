@@ -53,8 +53,8 @@ export function FeaturePaywallModal(props: FeaturePaywallModalProps = {}) {
   const ent = entitlementsByOrg[targetOrgId];
   const isQuota = isGlobalOpen ? Boolean(paywall.isQuotaLimit) : Boolean(props.isQuotaLimit);
 
-  const currentPlanName = ent?.planName || props.currentPlan || 'Venue Free';
-  const currentCommission = ent?.marketplaceCommissionRate ?? 8.0;
+  const currentPlanName = ent?.planName || props.currentPlan || 'No Active Plan';
+  const currentCommission = ent?.marketplaceCommissionRate ?? 0;
 
   // Resolve recommended plan dynamically from DB catalog
   const recommended =
@@ -66,11 +66,10 @@ export function FeaturePaywallModal(props: FeaturePaywallModalProps = {}) {
           p.planCode.toLowerCase().includes(props.requiredPlan.toLowerCase()))
     ) ||
     plans.find((p) => (p.monthlyPrice ?? 0) > 0 && p.planCode !== ent?.planCode) ||
-    plans[2] ||
-    plans[1] ||
+    plans[0] ||
     null;
 
-  const recommendedPlanName = recommended?.name || props.requiredPlan || 'Venue Professional';
+  const recommendedPlanName = recommended?.name || props.requiredPlan || 'Starter Plan';
   const titleText = isGlobalOpen
     ? paywall.title
     : isQuota
@@ -136,25 +135,23 @@ export function FeaturePaywallModal(props: FeaturePaywallModalProps = {}) {
   const dynamicHighlights: string[] = [];
   if (recommended) {
     const lim = recommended.limits || {};
-    const feat = recommended.features || {};
-    if (lim['MAX_FACILITIES']) {
-      dynamicHighlights.push(
-        `Up to ${lim['MAX_FACILITIES']} Bookable Courts / Turfs & ${lim['MAX_STAFF'] || 5} Staff Accounts`
-      );
-    }
-    if ((recommended.marketplaceCommissionRate ?? 8) < currentCommission) {
-      dynamicHighlights.push(
-        `Lower Marketplace Commission (from ${currentCommission}% down to ${recommended.marketplaceCommissionRate}%)`
-      );
-    }
-    if (feat['VENUE_DYNAMIC_PRICING'] && feat['VENUE_RECURRING_BOOKINGS']) {
-      dynamicHighlights.push('Peak/Weekend Dynamic Slot Pricing & Recurring Batch Reservations');
-    }
-    if (feat['VENUE_ADVANCED_CRM'] || feat['VENUE_MEMBERSHIPS']) {
-      dynamicHighlights.push('Player CRM, VIP Tiers, Membership Passes & Prepaid Hour Wallets');
-    }
-    if (feat['VENUE_MULTI_BRANCH']) {
-      dynamicHighlights.push(`Multi-Branch Venue Operations (up to ${lim['MAX_VENUES'] || 3} Branches)`);
+    const maxSports = lim['MAX_SPORTS'] ?? -1;
+    const maxPerSport = lim['MAX_FACILITIES_PER_SPORT'] ?? lim['MAX_FACILITIES'] ?? -1;
+    dynamicHighlights.push(
+      maxSports === 1 ? 'Single Sport Venue Operations' : 'Multiple Sports Supported'
+    );
+    dynamicHighlights.push(
+      maxPerSport < 0
+        ? maxSports === 1
+          ? 'Unlimited Venues / Courts (>5)'
+          : 'Unlimited Venues / Courts per Sport'
+        : maxSports === 1
+        ? `Up to ${maxPerSport} Venues / Courts`
+        : `Up to ${maxPerSport} Venues / Courts per Sport`
+    );
+    dynamicHighlights.push('Full Access to All Venue Modules (Bookings, Pricing, CRM, Memberships, Finances & Reports)');
+    if (recommended.yearlyPrice && recommended.yearlyPrice > 0) {
+      dynamicHighlights.push(`Save with Annual Billing (₹${recommended.yearlyPrice.toLocaleString('en-IN')}/year)`);
     }
   }
 

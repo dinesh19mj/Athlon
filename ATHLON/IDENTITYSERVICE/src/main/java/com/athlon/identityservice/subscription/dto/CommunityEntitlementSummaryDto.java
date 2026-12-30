@@ -27,7 +27,13 @@ public class CommunityEntitlementSummaryDto {
     private Integer maxCoordinators;
     private Long currentCoordinators;
 
-    // Features Map
+    // Session, Match & Feed Usage
+    private Long currentSessions;
+    private Long currentMatches;
+    private Long currentFeeds;
+
+    // Limits & Features Map
+    private Map<String, Integer> limits;
     private Map<String, Boolean> features;
 
     // Pending Admin Approval Request Details
@@ -173,6 +179,38 @@ public class CommunityEntitlementSummaryDto {
 
     public void setCurrentCoordinators(Long currentCoordinators) {
         this.currentCoordinators = currentCoordinators;
+    }
+
+    public Long getCurrentSessions() {
+        return currentSessions;
+    }
+
+    public void setCurrentSessions(Long currentSessions) {
+        this.currentSessions = currentSessions;
+    }
+
+    public Long getCurrentMatches() {
+        return currentMatches;
+    }
+
+    public void setCurrentMatches(Long currentMatches) {
+        this.currentMatches = currentMatches;
+    }
+
+    public Long getCurrentFeeds() {
+        return currentFeeds;
+    }
+
+    public void setCurrentFeeds(Long currentFeeds) {
+        this.currentFeeds = currentFeeds;
+    }
+
+    public Map<String, Integer> getLimits() {
+        return limits;
+    }
+
+    public void setLimits(Map<String, Integer> limits) {
+        this.limits = limits;
     }
 
     public Map<String, Boolean> getFeatures() {

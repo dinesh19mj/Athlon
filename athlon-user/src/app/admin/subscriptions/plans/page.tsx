@@ -58,29 +58,29 @@ type PriceFilter = 'ALL' | 'FREE' | 'PAID';
 
 // Friendly names mapping to prevent raw DB plan codes from showing
 const PLAN_FRIENDLY_META: Record<string, { title: string; categoryLabel: string; badge?: string; icon: string }> = {
-  VENUE_FREE: { title: 'Venue Grassroots', categoryLabel: 'Sports Venue Tier', badge: 'Forever Free', icon: '🏟️' },
-  VENUE_STARTER: { title: 'Venue Starter', categoryLabel: 'Sports Venue Tier', badge: 'Single Facility', icon: '🏟️' },
-  VENUE_PRO: { title: 'Venue Pro Manager', categoryLabel: 'Sports Venue Tier', badge: '⭐ Most Popular', icon: '🏟️' },
-  VENUE_BUSINESS: { title: 'Venue Business ERP', categoryLabel: 'Sports Venue Tier', badge: 'Multi-Branch', icon: '🏟️' },
-  VENUE_ENTERPRISE: { title: 'Venue Enterprise', categoryLabel: 'Sports Venue Tier', badge: 'Custom SLA', icon: '🏟️' },
+  VENUE_STARTER: { title: 'Starter Plan', categoryLabel: 'Sports Venue Tier', badge: 'Single Sport · 5 Courts', icon: '🏟️' },
+  VENUE_PRO: { title: 'Pro Plan', categoryLabel: 'Sports Venue Tier', badge: 'Single Sport · Unlimited', icon: '🏟️' },
+  VENUE_BUSINESS: { title: 'Business Plan', categoryLabel: 'Sports Venue Tier', badge: 'Multi-Sport · 5/Sport', icon: '🏟️' },
+  VENUE_ENTERPRISE: { title: 'Enterprise Plan', categoryLabel: 'Sports Venue Tier', badge: 'Multi-Sport · Unlimited', icon: '🏟️' },
 
-  TOURNAMENT_FREE: { title: 'Organizer Trial Pass', categoryLabel: 'Tournament Organizer Pack', badge: 'Free Trial', icon: '🏆' },
-  TOURNAMENT_STARTER: { title: 'Single Tournament Pass', categoryLabel: 'Tournament Organizer Pack', badge: 'Single Event', icon: '🏆' },
-  TOURNAMENT_PRO: { title: '5 Tournament Pro Pack', categoryLabel: 'Tournament Organizer Pack', badge: '⭐ Most Popular', icon: '🏆' },
-  TOURNAMENT_BUSINESS: { title: '15 Tournament Enterprise Pack', categoryLabel: 'Tournament Organizer Pack', badge: 'Complete ERP', icon: '🏆' },
+  TOURNAMENT_STARTER: { title: 'Starter Plan', categoryLabel: 'Tournament Plan', badge: 'Single Sport · 1 Event · ₹499', icon: '🏆' },
+  TOURNAMENT_PRO: { title: 'Pro Plan', categoryLabel: 'Tournament Plan', badge: '⭐ 1 Event + Auction · ₹999', icon: '🏆' },
+  TOURNAMENT_AUCTION: { title: 'Auction Plan', categoryLabel: 'Tournament Plan', badge: 'Standalone Auction · ₹499', icon: '🔨' },
 
-  ACADEMY_FREE: { title: 'Academy Grassroots', categoryLabel: 'Sports Academy Tier', badge: 'Forever Free', icon: '🎓' },
-  ACADEMY_STARTER: { title: 'Academy Starter Hub', categoryLabel: 'Sports Academy Tier', badge: 'Single Campus', icon: '🎓' },
-  ACADEMY_PRO: { title: 'Academy Pro Institute', categoryLabel: 'Sports Academy Tier', badge: '⭐ Most Popular', icon: '🎓' },
-  ACADEMY_BUSINESS: { title: 'Academy Enterprise School', categoryLabel: 'Sports Academy Tier', badge: 'Multi-Campus', icon: '🎓' },
+  ACADEMY_STARTER: { title: 'Starter Plan', categoryLabel: 'Sports Academy Tier', badge: '50 Students · 1 Centre', icon: '🎓' },
+  ACADEMY_PRO: { title: 'Pro Plan', categoryLabel: 'Sports Academy Tier', badge: '150 Students · 2 Centres', icon: '🎓' },
+  ACADEMY_BUSINESS: { title: 'Business Plan', categoryLabel: 'Sports Academy Tier', badge: '250 Students · 5 Centres', icon: '🎓' },
+  ACADEMY_ENTERPRISE: { title: 'Enterprise Plan', categoryLabel: 'Sports Academy Tier', badge: 'Unlimited · All Centres', icon: '🎓' },
 
-  CLUB_ACCESS_PASS: { title: 'Club Batch Access Pass', categoryLabel: 'Recreational Club Pass', badge: '🎁 30-Day Free Trial', icon: '👥' },
+  CLUB_PLAN: { title: 'Club Plan', categoryLabel: 'Sports Club Plan', badge: 'Single Sport · ₹299/mo', icon: '👥' },
+  CLUB_ACCESS_PASS: { title: 'Club Plan', categoryLabel: 'Sports Club Plan', badge: 'Single Sport · ₹299/mo', icon: '👥' },
 
-  COACH_STARTER: { title: 'Solo Coach Starter', categoryLabel: 'Freelance Trainer Plan', badge: '🎁 30-Day Free Trial', icon: '🏋️‍♂️' },
-  COACH_PRO: { title: 'Pro Coach & Trainer', categoryLabel: 'Freelance Trainer Plan', badge: '⭐ Pro Tier', icon: '🏋️‍♂️' },
+  COACH_STARTER: { title: 'Starter Plan', categoryLabel: 'Coach Plan', badge: '50 Students · 3 Rate Cards', icon: '🏋️‍♂️' },
+  COACH_PRO: { title: 'Pro Plan', categoryLabel: 'Coach Plan', badge: 'Unlimited · ₹999/mo', icon: '🏋️‍♂️' },
 
-  COMMUNITY_FREE: { title: 'Community Social Free', categoryLabel: 'Sports Community Group', badge: 'Forever Free', icon: '🌐' },
-  COMMUNITY_PRO: { title: 'Community Pro Society', categoryLabel: 'Sports Community Group', badge: 'Active Meetups', icon: '🌐' },
+  COMMUNITY_FREE: { title: 'Free Plan', categoryLabel: 'Sports Community Tier', badge: '5 Sessions · 20 Matches', icon: '🌐' },
+  COMMUNITY_STARTER: { title: 'Starter Plan', categoryLabel: 'Sports Community Tier', badge: '20 Sessions · 50 Feeds', icon: '🌐' },
+  COMMUNITY_PRO: { title: 'Pro Plan', categoryLabel: 'Sports Community Tier', badge: 'Unlimited · 1 Tournament', icon: '🌐' },
 };
 
 const MODULE_DEFAULT_FEATURES: Record<string, string[]> = {
@@ -172,6 +172,8 @@ const MODULE_DEFAULT_FEATURES: Record<string, string[]> = {
 };
 
 const LIMIT_FRIENDLY_LABELS: Record<string, string> = {
+  MAX_SPORTS: 'Sports Allowed',
+  MAX_FACILITIES_PER_SPORT: 'Courts per Sport',
   MAX_FACILITIES: 'Courts / Arenas',
   MAX_STAFF: 'Staff Accounts',
   MAX_VENUES: 'Venue Locations',
@@ -193,6 +195,9 @@ const LIMIT_FRIENDLY_LABELS: Record<string, string> = {
   TRIAL_DAYS: 'Free Trial Duration',
   MAX_TRAINEES: 'Trainees Capacity',
   MAX_SESSIONS: 'Session Limit',
+  MAX_MATCHES: 'Match Limit',
+  MAX_FEEDS: 'Feed Post Limit',
+  MAX_TOURNAMENTS: 'Tournaments Limit',
   MAX_PACKAGES: 'Packages Limit',
   MAX_COORDINATORS: 'Community Coordinators',
 };

@@ -15,4 +15,6 @@ public interface CommunityPostRepository extends JpaRepository<CommunityPost, Lo
     List<CommunityPost> findByCommunityUuidOrderByIsPinnedDescCreatedAtDesc(UUID communityUuid);
 
     Optional<CommunityPost> findByPostUuid(UUID postUuid);
+
+    long countByCommunityUuid(UUID communityUuid);
 }

@@ -106,102 +106,82 @@ interface OrgEntitlementsState {
   closePaywall: () => void;
 }
 
+const ALL_ACADEMY_FEATURES: Record<string, boolean> = {
+  ACADEMY_BASIC_ROSTER: true,
+  ACADEMY_ATTENDANCE: true,
+  ACADEMY_FEE_TRACKING: true,
+  ACADEMY_DIGITAL_ID: true,
+  ACADEMY_FEE_REMINDERS: true,
+  ACADEMY_PARENT_NOTICES: true,
+  ACADEMY_SKILL_ASSESSMENT: true,
+  ACADEMY_INTERNAL_MATCHES: true,
+  ACADEMY_MULTI_CENTRE: true,
+  ACADEMY_EQUIPMENT_INVENTORY: true,
+  ACADEMY_COACH_PAYROLL: true,
+  ACADEMY_PARENT_PORTAL: true,
+  ACADEMY_CUSTOM_BRANDING: true,
+};
+
 const DEFAULT_ACADEMY_PLANS: AcademySubscriptionPlan[] = [
   {
     planId: 1,
-    planUuid: 'academy-free',
-    planCode: 'ACADEMY_FREE',
-    name: 'Grassroots Free',
-    description: 'Grassroots coaching for individual trainers with up to 15 students and 1 batch',
-    displayOrder: 0,
-    monthlyPrice: 0,
-    yearlyPrice: 0,
-    maxStudents: 15,
-    maxCoaches: 1,
+    planUuid: 'academy-starter',
+    planCode: 'ACADEMY_STARTER',
+    name: 'Starter Plan',
+    description: 'Single sport academy with up to 50 students, 1 centre, and full access to all modules',
+    displayOrder: 1,
+    monthlyPrice: 499,
+    yearlyPrice: 4999,
+    maxStudents: 50,
+    maxCoaches: -1,
     maxCentres: 1,
-    limits: { MAX_STUDENTS: 15, MAX_COACHES: 1, MAX_CENTRES: 1, MAX_BATCHES: 1 },
-    features: {
-      ACADEMY_BASIC_ROSTER: true,
-      ACADEMY_ATTENDANCE: true,
-      ACADEMY_FEE_TRACKING: true,
-    },
+    limits: { MAX_SPORTS: 1, MAX_STUDENTS: 50, MAX_CENTRES: 1, MAX_COACHES: -1, MAX_BATCHES: -1 },
+    features: ALL_ACADEMY_FEATURES,
   },
   {
     planId: 2,
-    planUuid: 'academy-starter',
-    planCode: 'ACADEMY_STARTER',
-    name: 'Academy Starter',
-    description: 'Single-campus academy with up to 60 students, 3 coaches, unlimited batches and fee reminders',
-    displayOrder: 1,
+    planUuid: 'academy-pro',
+    planCode: 'ACADEMY_PRO',
+    name: 'Pro Plan',
+    description: 'Single sport academy with up to 150 students, 2 centres, and full access to all modules',
+    displayOrder: 2,
     monthlyPrice: 999,
     yearlyPrice: 9999,
-    maxStudents: 60,
-    maxCoaches: 3,
-    maxCentres: 1,
-    limits: { MAX_STUDENTS: 60, MAX_COACHES: 3, MAX_CENTRES: 1, MAX_BATCHES: 999999 },
-    features: {
-      ACADEMY_BASIC_ROSTER: true,
-      ACADEMY_ATTENDANCE: true,
-      ACADEMY_FEE_TRACKING: true,
-      ACADEMY_DIGITAL_ID: true,
-      ACADEMY_FEE_REMINDERS: true,
-      ACADEMY_PARENT_NOTICES: true,
-    },
+    maxStudents: 150,
+    maxCoaches: -1,
+    maxCentres: 2,
+    limits: { MAX_SPORTS: 1, MAX_STUDENTS: 150, MAX_CENTRES: 2, MAX_COACHES: -1, MAX_BATCHES: -1 },
+    features: ALL_ACADEMY_FEATURES,
   },
   {
     planId: 3,
-    planUuid: 'academy-pro',
-    planCode: 'ACADEMY_PRO',
-    name: 'Academy Professional',
-    description: 'Multi-campus coaching institute with up to 250 students, 10 coaches, skill evaluations, and internal matches',
-    displayOrder: 2,
-    monthlyPrice: 2499,
-    yearlyPrice: 24999,
+    planUuid: 'academy-business',
+    planCode: 'ACADEMY_BUSINESS',
+    name: 'Business Plan',
+    description: 'Single sport academy with up to 250 students, up to 5 centres, and full access to all modules',
+    displayOrder: 3,
+    monthlyPrice: 1499,
+    yearlyPrice: 14999,
     maxStudents: 250,
-    maxCoaches: 10,
-    maxCentres: 3,
-    limits: { MAX_STUDENTS: 250, MAX_COACHES: 10, MAX_CENTRES: 3, MAX_BATCHES: 999999 },
-    features: {
-      ACADEMY_BASIC_ROSTER: true,
-      ACADEMY_ATTENDANCE: true,
-      ACADEMY_FEE_TRACKING: true,
-      ACADEMY_DIGITAL_ID: true,
-      ACADEMY_FEE_REMINDERS: true,
-      ACADEMY_PARENT_NOTICES: true,
-      ACADEMY_SKILL_ASSESSMENT: true,
-      ACADEMY_INTERNAL_MATCHES: true,
-      ACADEMY_MULTI_CENTRE: true,
-      ACADEMY_EQUIPMENT_INVENTORY: true,
-    },
+    maxCoaches: -1,
+    maxCentres: 5,
+    limits: { MAX_SPORTS: 1, MAX_STUDENTS: 250, MAX_CENTRES: 5, MAX_COACHES: -1, MAX_BATCHES: -1 },
+    features: ALL_ACADEMY_FEATURES,
   },
   {
     planId: 4,
-    planUuid: 'academy-business',
-    planCode: 'ACADEMY_BUSINESS',
-    name: 'Elite High-Performance',
-    description: 'Large-scale sports school with up to 750 students, 30 coaches, 10 campuses, coach payroll, and parent app',
-    displayOrder: 3,
-    monthlyPrice: 4999,
-    yearlyPrice: 49999,
-    maxStudents: 750,
-    maxCoaches: 30,
-    maxCentres: 10,
-    limits: { MAX_STUDENTS: 750, MAX_COACHES: 30, MAX_CENTRES: 10, MAX_BATCHES: 999999 },
-    features: {
-      ACADEMY_BASIC_ROSTER: true,
-      ACADEMY_ATTENDANCE: true,
-      ACADEMY_FEE_TRACKING: true,
-      ACADEMY_DIGITAL_ID: true,
-      ACADEMY_FEE_REMINDERS: true,
-      ACADEMY_PARENT_NOTICES: true,
-      ACADEMY_SKILL_ASSESSMENT: true,
-      ACADEMY_INTERNAL_MATCHES: true,
-      ACADEMY_MULTI_CENTRE: true,
-      ACADEMY_EQUIPMENT_INVENTORY: true,
-      ACADEMY_COACH_PAYROLL: true,
-      ACADEMY_PARENT_PORTAL: true,
-      ACADEMY_CUSTOM_BRANDING: true,
-    },
+    planUuid: 'academy-enterprise',
+    planCode: 'ACADEMY_ENTERPRISE',
+    name: 'Enterprise Plan',
+    description: 'Single sport academy with unlimited students, unlimited centres, and full access to all modules',
+    displayOrder: 4,
+    monthlyPrice: 2499,
+    yearlyPrice: 24999,
+    maxStudents: -1,
+    maxCoaches: -1,
+    maxCentres: -1,
+    limits: { MAX_SPORTS: 1, MAX_STUDENTS: -1, MAX_CENTRES: -1, MAX_COACHES: -1, MAX_BATCHES: -1 },
+    features: ALL_ACADEMY_FEATURES,
   },
 ];
 
@@ -294,27 +274,28 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
                   organizationId: 0,
                   organizationUuid: orgId,
                   organizationName: 'Sports Club',
-                  activePlanCode: 'CLUB_ACCESS_PASS',
-                  activePlanName: 'Club Batch Pass',
-                  subscriptionStatus: 'TRIAL',
+                  activePlanCode: 'NONE',
+                  activePlanName: 'No Active Plan',
+                  subscriptionStatus: 'INACTIVE',
                   billingCycle: 'MONTHLY',
-                  startDate: new Date().toISOString(),
-                  endDate: new Date(Date.now() + 30 * 86400000).toISOString(),
-                  daysRemaining: 30,
-                  isTrialActive: true,
-                  isExpired: false,
-                  maxMembers: 100,
+                  startDate: null,
+                  endDate: null,
+                  daysRemaining: 0,
+                  isTrialActive: false,
+                  isExpired: true,
+                  maxMembers: 0,
                   currentMembers: 0,
-                  maxManagers: 3,
-                  currentManagers: 1,
+                  maxManagers: 0,
+                  currentManagers: 0,
                   features: {
-                    CLUB_BATCH_MANAGEMENT: true,
-                    CLUB_ATTENDANCE: true,
-                    CLUB_FEE_TRACKING: true,
-                    CLUB_EXPENSE_KITTY: true,
-                    CLUB_LEADERBOARD: true,
-                    CLUB_MATCH_SCORING: true,
-                    CLUB_INVENTORY: true,
+                    CLUB_BATCH_MANAGEMENT: false,
+                    CLUB_ATTENDANCE: false,
+                    CLUB_FEE_TRACKING: false,
+                    CLUB_EXPENSE_KITTY: false,
+                    CLUB_LEADERBOARD: false,
+                    CLUB_MATCH_SCORING: false,
+                    CLUB_INVENTORY: false,
+                    CLUB_PRIORITY_COURT: false,
                   },
                 },
               },
@@ -334,30 +315,22 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
                   organizationId: 0,
                   organizationUuid: orgId,
                   organizationName: 'Coach Workspace',
-                  activePlanCode: 'COACH_STARTER',
-                  activePlanName: 'Coach Starter',
-                  subscriptionStatus: 'TRIAL',
+                  activePlanCode: 'NONE',
+                  activePlanName: 'No Active Plan',
+                  subscriptionStatus: 'INACTIVE',
                   billingCycle: 'MONTHLY',
-                  startDate: new Date().toISOString(),
-                  endDate: new Date(Date.now() + 30 * 86400000).toISOString(),
-                  daysRemaining: 30,
-                  isTrialActive: true,
-                  isExpired: false,
-                  maxTrainees: 15,
+                  startDate: null,
+                  endDate: null,
+                  daysRemaining: 0,
+                  isTrialActive: false,
+                  isExpired: true,
+                  maxTrainees: 0,
                   currentTrainees: 0,
-                  traineesRemaining: 15,
-                  maxPackages: 3,
+                  traineesRemaining: 0,
+                  maxPackages: 0,
                   currentPackages: 0,
-                  limits: { MAX_TRAINEES: 15, MAX_PACKAGES: 3, TRIAL_DAYS: 30 },
-                  features: {
-                    COACH_CALENDAR: true,
-                    COACH_ATTENDANCE: true,
-                    COACH_FEE_TRACKING: true,
-                    COACH_PROFILE: true,
-                    COACH_DRILL_CARDS: false,
-                    COACH_AUTO_REMINDERS: false,
-                    COACH_VERIFIED_BADGE: false,
-                  },
+                  limits: { MAX_SPORTS: 0, MAX_TRAINEES: 0, MAX_PACKAGES: 0, TRIAL_DAYS: 0 },
+                  features: {},
                 },
               },
         }));
@@ -377,7 +350,7 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
                   organizationUuid: orgId,
                   organizationName: 'Community',
                   activePlanCode: 'COMMUNITY_FREE',
-                  activePlanName: 'Community Free',
+                  activePlanName: 'Free Plan',
                   subscriptionStatus: 'ACTIVE',
                   billingCycle: 'MONTHLY',
                   startDate: new Date().toISOString(),
@@ -385,20 +358,25 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
                   daysRemaining: null,
                   isTrialActive: false,
                   isExpired: false,
-                  maxMembers: 50,
+                  maxMembers: -1,
                   currentMembers: 1,
-                  membersRemaining: 49,
-                  maxCoordinators: 2,
+                  membersRemaining: -1,
+                  maxCoordinators: -1,
                   currentCoordinators: 1,
+                  currentSessions: 0,
+                  currentMatches: 0,
+                  currentFeeds: 0,
+                  limits: { MAX_SPORTS: 1, MAX_MEMBERS: -1, MAX_COORDINATORS: -1, MAX_SESSIONS: 5, MAX_MATCHES: 20, MAX_FEEDS: 0, MAX_TOURNAMENTS: 0 },
                   features: {
                     COMMUNITY_SESSIONS: true,
                     COMMUNITY_RSVP: true,
-                    COMMUNITY_FEED: true,
                     COMMUNITY_POLLS: true,
-                    COMMUNITY_EXPENSE_KITTY: false,
-                    COMMUNITY_LEADERBOARD: false,
-                    COMMUNITY_MATCH_SCORING: false,
-                    COMMUNITY_AUTO_ALERTS: false,
+                    COMMUNITY_EXPENSE_KITTY: true,
+                    COMMUNITY_LEADERBOARD: true,
+                    COMMUNITY_MATCH_SCORING: true,
+                    COMMUNITY_AUTO_ALERTS: true,
+                    COMMUNITY_FEED: false,
+                    COMMUNITY_TOURNAMENT: false,
                   },
                 },
               },
@@ -487,8 +465,9 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
     const ent = get().clubByOrg[orgId];
     if (!ent) return true;
     if (ent.isExpired) return false;
+    const max = ent.maxMembers ?? -1;
+    if (max < 0) return true;
     const used = currentCountOverride ?? ent.currentMembers ?? 0;
-    const max = ent.maxMembers ?? 100;
     return used < max;
   },
 
@@ -496,8 +475,9 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
     const ent = get().clubByOrg[orgId];
     if (!ent) return true;
     if (ent.isExpired) return false;
+    const max = ent.maxManagers ?? -1;
+    if (max < 0) return true;
     const used = currentCountOverride ?? ent.currentManagers ?? 1;
-    const max = ent.maxManagers ?? 3;
     return used < max;
   },
 
@@ -505,8 +485,9 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
     const ent = get().coachByOrg[orgId];
     if (!ent) return true;
     if (ent.isExpired) return false;
+    const max = ent.maxTrainees ?? 50;
+    if (max < 0) return true;
     const used = currentCountOverride ?? ent.currentTrainees ?? 0;
-    const max = ent.maxTrainees ?? 15;
     return used < max;
   },
 
@@ -555,10 +536,10 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
         recYearly = Number(match.yearlyPrice || 0);
       }
     } else if (orgType === 'CLUB') {
-      recCode = 'CLUB_ACCESS_PASS';
-      recName = 'Club Batch Pass';
-      recMonthly = 249;
-      recYearly = 2490;
+      recCode = 'CLUB_PLAN';
+      recName = 'Club Plan';
+      recMonthly = 299;
+      recYearly = 2999;
     } else if (orgType === 'COACH') {
       recCode = 'COACH_PRO';
       recName = 'Coach Professional';
@@ -654,11 +635,11 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
       }
     } else if (orgType === 'CLUB') {
       const ent = state.clubByOrg[orgId];
-      maxAllowed = maxAllowed ?? (limitCode === 'MAX_MANAGERS' ? ent?.maxManagers ?? 3 : ent?.maxMembers ?? 100);
-      recCode = 'CLUB_ACCESS_PASS';
-      recName = 'Club Batch Pass';
-      recMonthly = 249;
-      recYearly = 2490;
+      maxAllowed = maxAllowed ?? (limitCode === 'MAX_MANAGERS' ? ent?.maxManagers ?? -1 : ent?.maxMembers ?? -1);
+      recCode = 'CLUB_PLAN';
+      recName = 'Club Plan';
+      recMonthly = 299;
+      recYearly = 2999;
     } else if (orgType === 'COACH') {
       const ent = state.coachByOrg[orgId];
       maxAllowed = maxAllowed ?? (limitCode === 'MAX_PACKAGES' ? ent?.maxPackages ?? 3 : ent?.maxTrainees ?? 15);
@@ -701,10 +682,10 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
   },
 
   openTrialExpiredPaywall: (orgId, orgType, title, description) => {
-    let recCode = 'CLUB_ACCESS_PASS';
-    let recName = 'Club Batch Pass';
-    let recMonthly = 249;
-    let recYearly = 2490;
+    let recCode = 'CLUB_PLAN';
+    let recName = 'Club Plan';
+    let recMonthly = 299;
+    let recYearly = 2999;
 
     if (orgType === 'COACH') {
       recCode = 'COACH_STARTER';
@@ -729,10 +710,12 @@ export const useOrgEntitlementsStore = create<OrgEntitlementsState>((set, get) =
         orgId,
         orgType,
         reason: 'TRIAL_EXPIRED',
-        title: title || '30-Day Free Trial Expired',
+        title: title || (orgType === 'CLUB' || orgType === 'COACH' ? 'Subscription Required' : '30-Day Free Trial Expired'),
         description:
           description ||
-          `Your 30-day free trial has ended. Activate ${recName} (₹${recMonthly}/month) to unlock all operations immediately.`,
+          (orgType === 'CLUB' || orgType === 'COACH'
+            ? `An active ${recName} (₹${recMonthly}/month) is required to unlock all operations immediately.`
+            : `Your 30-day free trial has ended. Activate ${recName} (₹${recMonthly}/month) to unlock all operations immediately.`),
         recommendedPlanCode: recCode,
         recommendedPlanName: recName,
         recommendedMonthlyPrice: recMonthly,

@@ -88,7 +88,7 @@ export default function ClubDashboardPage() {
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[10px] font-bold text-emerald-400 hover:bg-emerald-500/30 transition-all backdrop-blur-md"
             >
               <Sparkles className="w-3 h-3 text-emerald-400" />
-              <span>30-Day Free Trial • Manage Pass</span>
+              <span>Club Plan • Manage Subscription</span>
             </Link>
           </div>
 

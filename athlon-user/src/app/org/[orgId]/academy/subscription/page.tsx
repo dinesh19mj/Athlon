@@ -65,34 +65,30 @@ export default function AcademySubscriptionHubPage() {
       }
     } catch (err: any) {
       console.error('Failed to load academy entitlements:', err);
-      // Fallback optimistic entitlements
+      // Fallback when entitlements API is unavailable: No Active Plan (no free/trial plan)
       setEntitlements({
-        organizationId: 1,
+        organizationId: 0,
         organizationUuid: orgId,
         organizationName: currentOrganization?.name || 'Academy Hub',
-        activePlanCode: 'ACADEMY_STARTER',
-        activePlanName: 'Starter Academy',
-        subscriptionStatus: 'ACTIVE',
+        activePlanCode: 'NONE',
+        activePlanName: 'No Active Plan',
+        subscriptionStatus: 'INACTIVE',
         billingCycle: 'MONTHLY',
-        startDate: new Date().toISOString(),
-        endDate: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString(),
-        daysRemaining: 30,
-        maxStudents: 60,
-        currentStudents: 24,
-        studentsRemaining: 36,
-        maxCoaches: 3,
-        currentCoaches: 2,
-        coachesRemaining: 1,
-        maxCentres: 1,
-        currentCentres: 1,
+        startDate: null,
+        endDate: null,
+        daysRemaining: 0,
+        isExpired: true,
+        maxStudents: 0,
+        currentStudents: 0,
+        studentsRemaining: 0,
+        maxCoaches: 0,
+        currentCoaches: 0,
+        coachesRemaining: 0,
+        maxCentres: 0,
+        currentCentres: 0,
         centresRemaining: 0,
         activeAddons: [],
-        features: {
-          ONLINE_ADMISSIONS: true,
-          ATTENDANCE_TRACKING: true,
-          FEE_INVOICING: true,
-          PERFORMANCE_REPORTS: true,
-        },
+        features: {},
       });
     } finally {
       setIsLoading(false);
@@ -166,13 +162,18 @@ export default function AcademySubscriptionHubPage() {
     );
   }
 
-  const studentPct = entitlements?.maxStudents
+  const isUnlimitedStudents = (entitlements?.maxStudents ?? 0) < 0;
+  const isUnlimitedCoaches = (entitlements?.maxCoaches ?? 0) < 0;
+  const isUnlimitedCentres = (entitlements?.maxCentres ?? 0) < 0;
+  const isInactive = !entitlements || entitlements.isExpired || entitlements.activePlanCode === 'NONE';
+
+  const studentPct = !isUnlimitedStudents && entitlements?.maxStudents && entitlements.maxStudents > 0
     ? Math.min(100, Math.round((entitlements.currentStudents / entitlements.maxStudents) * 100))
     : 0;
-  const coachPct = entitlements?.maxCoaches
+  const coachPct = !isUnlimitedCoaches && entitlements?.maxCoaches && entitlements.maxCoaches > 0
     ? Math.min(100, Math.round((entitlements.currentCoaches / entitlements.maxCoaches) * 100))
     : 0;
-  const centrePct = entitlements?.maxCentres
+  const centrePct = !isUnlimitedCentres && entitlements?.maxCentres && entitlements.maxCentres > 0
     ? Math.min(100, Math.round((entitlements.currentCentres / entitlements.maxCentres) * 100))
     : 0;
 
@@ -278,10 +279,10 @@ export default function AcademySubscriptionHubPage() {
             </div>
             <div className="flex items-baseline gap-3">
               <h2 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
-                {entitlements?.activePlanName || 'Grassroots Free Tier'}
+                {entitlements?.activePlanName || 'No Active Plan'}
               </h2>
               <span className="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-primary/10 text-primary border border-primary/20">
-                {entitlements?.daysRemaining !== undefined ? `${entitlements.daysRemaining} Days Left` : 'Active'}
+                {isInactive ? 'Subscription Required' : `${entitlements?.daysRemaining ?? 0} Days Left`}
               </span>
             </div>
             <p className="text-xs text-text-secondary max-w-xl leading-relaxed">
@@ -339,7 +340,7 @@ export default function AcademySubscriptionHubPage() {
                       {entitlements?.currentStudents ?? 0}
                     </span>
                     <span className="text-xs font-bold text-text-muted font-mono">
-                      / {entitlements?.maxStudents ?? 15} Max
+                      / {isUnlimitedStudents ? 'Unlimited' : (entitlements?.maxStudents ?? 0) === 0 ? 'Plan Required' : `${entitlements?.maxStudents} Max`}
                     </span>
                   </div>
                 </div>
@@ -386,7 +387,7 @@ export default function AcademySubscriptionHubPage() {
                       {entitlements?.currentCoaches ?? 0}
                     </span>
                     <span className="text-xs font-bold text-text-muted font-mono">
-                      / {entitlements?.maxCoaches ?? 1} Max
+                      / {isUnlimitedCoaches ? 'Unlimited' : (entitlements?.maxCoaches ?? 0) === 0 ? 'Plan Required' : `${entitlements?.maxCoaches} Max`}
                     </span>
                   </div>
                 </div>
@@ -433,7 +434,7 @@ export default function AcademySubscriptionHubPage() {
                       {entitlements?.currentCentres ?? 0}
                     </span>
                     <span className="text-xs font-bold text-text-muted font-mono">
-                      / {entitlements?.maxCentres ?? 1} Max
+                      / {isUnlimitedCentres ? 'Unlimited' : (entitlements?.maxCentres ?? 0) === 0 ? 'Plan Required' : `${entitlements?.maxCentres} Max`}
                     </span>
                   </div>
                 </div>
@@ -588,191 +589,94 @@ export default function AcademySubscriptionHubPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card: Starter */}
-          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-primary/40 transition">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-blue-500/15 text-blue-500">
-                  60 STUDENTS
-                </span>
-                <span className="text-xs text-text-muted font-bold">Small Academies</span>
-              </div>
-              <div>
-                <h4 className="text-base font-black text-foreground">Starter Academy</h4>
-                <div className="flex items-baseline gap-1 mt-1 font-mono">
-                  <span className="text-xl font-black text-foreground">
-                    {billingCycle === 'YEARLY' ? '₹9,999' : '₹999'}
+          {[
+            {
+              code: 'ACADEMY_STARTER',
+              tag: '50 STUDENTS · 1 CENTRE',
+              name: 'Starter Plan',
+              price: billingCycle === 'YEARLY' ? '₹4,999' : '₹499',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Single Sport Academy', 'Maximum 50 Students', '1 Centre', 'Full access to all modules'],
+              cta: 'Select Starter',
+            },
+            {
+              code: 'ACADEMY_PRO',
+              tag: '150 STUDENTS · 2 CENTRES',
+              name: 'Pro Plan',
+              price: billingCycle === 'YEARLY' ? '₹9,999' : '₹999',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              popular: true,
+              features: ['Single Sport Academy', 'Maximum 150 Students', '2 Centres', 'Full access to all modules'],
+              cta: 'Select Pro',
+            },
+            {
+              code: 'ACADEMY_BUSINESS',
+              tag: '250 STUDENTS · 5 CENTRES',
+              name: 'Business Plan',
+              price: billingCycle === 'YEARLY' ? '₹14,999' : '₹1,499',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Single Sport Academy', 'Maximum 250 Students', 'Maximum 5 Centres', 'Full access to all modules'],
+              cta: 'Select Business',
+            },
+            {
+              code: 'ACADEMY_ENTERPRISE',
+              tag: 'UNLIMITED · ALL CENTRES',
+              name: 'Enterprise Plan',
+              price: billingCycle === 'YEARLY' ? '₹24,999' : '₹2,499',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Single Sport Academy', 'Unlimited Students', 'Unlimited Centres', 'Full access to all modules'],
+              cta: 'Select Enterprise',
+            },
+          ].map((tier) => {
+            const isCurrent = entitlements?.activePlanCode === tier.code;
+            return (
+              <div
+                key={tier.code}
+                className={`rounded-2xl border bg-card p-5 flex flex-col justify-between space-y-4 shadow-sm relative overflow-hidden transition ${
+                  tier.popular ? 'border-2 border-primary/50 shadow-md' : 'border-border hover:border-primary/40'
+                }`}
+              >
+                {tier.popular && (
+                  <div className="absolute top-2 right-2">
+                    <span className="px-2 py-0.5 rounded text-[8.5px] font-black uppercase bg-primary text-primary-foreground">
+                      POPULAR
+                    </span>
+                  </div>
+                )}
+                <div className="space-y-3">
+                  <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-primary/10 text-primary">
+                    {tier.tag}
                   </span>
-                  <span className="text-xs text-text-muted">
-                    /{billingCycle === 'YEARLY' ? 'yr' : 'mo'}
-                  </span>
+                  <div>
+                    <h4 className="text-base font-black text-foreground">{tier.name}</h4>
+                    <div className="flex items-baseline gap-1 mt-1 font-mono">
+                      <span className="text-xl font-black text-foreground">{tier.price}</span>
+                      <span className="text-xs text-text-muted">{tier.period}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 text-xs text-text-secondary pt-2 border-t border-border/60">
+                    {tier.features.map((f) => (
+                      <div key={f} className="flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span>{f}</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
+                <button
+                  onClick={() => handleSubscribe(tier.code)}
+                  disabled={actionLoading === `plan-${tier.code}` || isCurrent}
+                  className={`w-full py-2.5 rounded-xl text-xs font-bold transition disabled:opacity-50 ${
+                    tier.popular
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'border border-primary text-primary hover:bg-primary hover:text-primary-foreground'
+                  }`}
+                >
+                  {isCurrent ? 'Current Plan' : actionLoading === `plan-${tier.code}` ? 'Processing...' : tier.cta}
+                </button>
               </div>
-              <div className="space-y-1.5 text-xs text-text-secondary pt-2 border-t border-border/60">
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>Up to 60 Active Trainees</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>3 Coach Staff Logins</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>Online Student Admissions</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-primary shrink-0" />
-                  <span>WhatsApp Fee Reminders</span>
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => handleSubscribe('ACADEMY_STARTER')}
-              disabled={actionLoading === 'plan-ACADEMY_STARTER' || entitlements?.activePlanCode === 'ACADEMY_STARTER'}
-              className="w-full py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-primary-foreground text-xs font-bold transition disabled:opacity-50"
-            >
-              {entitlements?.activePlanCode === 'ACADEMY_STARTER' ? 'Current Tier' : 'Select Starter'}
-            </button>
-          </div>
-
-          {/* Card: Professional */}
-          <div className="rounded-2xl border-2 border-indigo-500/50 bg-card p-5 flex flex-col justify-between space-y-4 shadow-md relative overflow-hidden">
-            <div className="absolute top-2 right-2">
-              <span className="px-2 py-0.5 rounded text-[8.5px] font-black uppercase bg-gradient-to-r from-indigo-500 to-emerald-400 text-black">
-                MOST POPULAR
-              </span>
-            </div>
-            <div className="space-y-3">
-              <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-indigo-500/15 text-indigo-500">
-                250 STUDENTS • 3 CAMPUSES
-              </span>
-              <div>
-                <h4 className="text-base font-black text-foreground">Professional Hub</h4>
-                <div className="flex items-baseline gap-1 mt-1 font-mono">
-                  <span className="text-xl font-black text-foreground">
-                    {billingCycle === 'YEARLY' ? '₹24,999' : '₹2,499'}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    /{billingCycle === 'YEARLY' ? 'yr' : 'mo'}
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-text-secondary pt-2 border-t border-border/60">
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Up to 250 Trainees across 3 Centres</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>10 Coach Staff Accounts</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Coach Payroll & Session Shifts</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Automated Fee Auto-Debit Links</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Video Reviews & Skill Benchmarks</span>
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => handleSubscribe('ACADEMY_PRO')}
-              disabled={actionLoading === 'plan-ACADEMY_PRO' || entitlements?.activePlanCode === 'ACADEMY_PRO'}
-              className="w-full py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black uppercase tracking-wider transition shadow-md disabled:opacity-50"
-            >
-              {entitlements?.activePlanCode === 'ACADEMY_PRO' ? 'Current Tier' : 'Upgrade to Pro'}
-            </button>
-          </div>
-
-          {/* Card: Elite */}
-          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-emerald-500/40 transition">
-            <div className="space-y-3">
-              <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500/15 text-emerald-500">
-                750 STUDENTS • 10 CAMPUSES
-              </span>
-              <div>
-                <h4 className="text-base font-black text-foreground">Elite Academy</h4>
-                <div className="flex items-baseline gap-1 mt-1 font-mono">
-                  <span className="text-xl font-black text-foreground">
-                    {billingCycle === 'YEARLY' ? '₹49,999' : '₹4,999'}
-                  </span>
-                  <span className="text-xs text-text-muted">
-                    /{billingCycle === 'YEARLY' ? 'yr' : 'mo'}
-                  </span>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-text-secondary pt-2 border-t border-border/60">
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Up to 750 Trainees across 10 Centres</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>30 Staff Coach Accounts</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Geo-fenced Coach Attendance</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>Centralized Treasury & P&L</span>
-                </div>
-              </div>
-            </div>
-            <button
-              onClick={() => handleSubscribe('ACADEMY_BUSINESS')}
-              disabled={actionLoading === 'plan-ACADEMY_BUSINESS' || entitlements?.activePlanCode === 'ACADEMY_BUSINESS'}
-              className="w-full py-2.5 rounded-xl border border-border bg-surface hover:bg-surface-hover text-foreground text-xs font-bold transition disabled:opacity-50"
-            >
-              {entitlements?.activePlanCode === 'ACADEMY_BUSINESS' ? 'Current Tier' : 'Select Elite'}
-            </button>
-          </div>
-
-          {/* Card: Enterprise */}
-          <div className="rounded-2xl border border-border bg-card p-5 flex flex-col justify-between space-y-4 shadow-sm hover:border-purple-500/40 transition">
-            <div className="space-y-3">
-              <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-purple-500/15 text-purple-500">
-                FRANCHISE CHAIN
-              </span>
-              <div>
-                <h4 className="text-base font-black text-foreground">Franchise Enterprise</h4>
-                <div className="flex items-baseline gap-1 mt-1 font-mono">
-                  <span className="text-xl font-black text-purple-600 dark:text-purple-400">Custom SLA</span>
-                </div>
-              </div>
-              <div className="space-y-1.5 text-xs text-text-secondary pt-2 border-t border-border/60">
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                  <span>Unlimited Students, Coaches & Campuses</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                  <span>White-label Custom Student App</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                  <span>Multi-State Franchise Royalty Sync</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-purple-500 shrink-0" />
-                  <span>Dedicated SLA & Account Manager</span>
-                </div>
-              </div>
-            </div>
-            <a
-              href="mailto:enterprise@athlonsports.in?subject=Athlon%20Academy%20Enterprise%20Inquiry"
-              className="w-full py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 text-xs font-bold text-center transition block"
-            >
-              Contact Enterprise
-            </a>
-          </div>
+            );
+          })}
         </div>
       </section>
     </div>
@@ -788,10 +692,10 @@ export default function AcademySubscriptionHubPage() {
                 Subscription &amp; Quotas
               </h1>
               <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                {entitlements?.activePlanName || 'Starter Academy'}
+                {entitlements?.activePlanName || 'No Active Plan'}
               </span>
               <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted">
-                {entitlements?.daysRemaining !== undefined ? `${entitlements.daysRemaining} days left` : 'Active'}
+                {isInactive ? 'Subscription Required' : `${entitlements?.daysRemaining ?? 0} days left`}
               </span>
             </div>
             <p className="text-xs text-text-muted leading-relaxed">
@@ -839,7 +743,9 @@ export default function AcademySubscriptionHubPage() {
                 <span className="text-[11px] font-semibold text-text-muted block">Active Trainees</span>
                 <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
                   <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentStudents ?? 0}</span>
-                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxStudents ?? 15}</span>
+                  <span className="text-xs font-medium text-text-muted">
+                    / {isUnlimitedStudents ? 'Unlimited' : (entitlements?.maxStudents ?? 0) === 0 ? 'Plan Required' : entitlements?.maxStudents}
+                  </span>
                 </div>
               </div>
               <div className="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
@@ -872,7 +778,9 @@ export default function AcademySubscriptionHubPage() {
                 <span className="text-[11px] font-semibold text-text-muted block">Coach Staff Logins</span>
                 <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
                   <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentCoaches ?? 0}</span>
-                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxCoaches ?? 1}</span>
+                  <span className="text-xs font-medium text-text-muted">
+                    / {isUnlimitedCoaches ? 'Unlimited' : (entitlements?.maxCoaches ?? 0) === 0 ? 'Plan Required' : entitlements?.maxCoaches}
+                  </span>
                 </div>
               </div>
               <div className="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
@@ -905,7 +813,9 @@ export default function AcademySubscriptionHubPage() {
                 <span className="text-[11px] font-semibold text-text-muted block">Campuses &amp; Centres</span>
                 <div className="flex items-baseline gap-1 mt-0.5 tabular-nums">
                   <span className="text-2xl font-extrabold text-foreground">{entitlements?.currentCentres ?? 0}</span>
-                  <span className="text-xs font-medium text-text-muted">/ {entitlements?.maxCentres ?? 1}</span>
+                  <span className="text-xs font-medium text-text-muted">
+                    / {isUnlimitedCentres ? 'Unlimited' : (entitlements?.maxCentres ?? 0) === 0 ? 'Plan Required' : entitlements?.maxCentres}
+                  </span>
                 </div>
               </div>
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -974,31 +884,40 @@ export default function AcademySubscriptionHubPage() {
           {[
             {
               code: 'ACADEMY_STARTER',
-              tag: '60 Students',
-              name: 'Starter Academy',
-              price: billingCycle === 'YEARLY' ? '₹9,999' : '₹999',
+              tag: '50 Students · 1 Centre',
+              name: 'Starter Plan',
+              price: billingCycle === 'YEARLY' ? '₹4,999' : '₹499',
               period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
-              features: ['Up to 60 active trainees', '3 coach staff logins', 'Online student admissions', 'WhatsApp fee reminders'],
+              features: ['Single Sport Academy', 'Maximum 50 students', '1 centre', 'Full access to all modules'],
               cta: 'Select Starter',
             },
             {
               code: 'ACADEMY_PRO',
-              tag: '250 Students · 3 Campuses',
-              name: 'Professional Hub',
-              price: billingCycle === 'YEARLY' ? '₹24,999' : '₹2,499',
+              tag: '150 Students · 2 Centres',
+              name: 'Pro Plan',
+              price: billingCycle === 'YEARLY' ? '₹9,999' : '₹999',
               period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
               popular: true,
-              features: ['Up to 250 trainees across 3 centres', '10 coach staff accounts', 'Coach payroll & shifts', 'Automated fee links', 'Skill benchmarks & reviews'],
-              cta: 'Upgrade to Pro',
+              features: ['Single Sport Academy', 'Maximum 150 students', '2 centres', 'Full access to all modules'],
+              cta: 'Select Pro',
             },
             {
               code: 'ACADEMY_BUSINESS',
-              tag: '750 Students · 10 Campuses',
-              name: 'Elite Academy',
-              price: billingCycle === 'YEARLY' ? '₹49,999' : '₹4,999',
+              tag: '250 Students · 5 Centres',
+              name: 'Business Plan',
+              price: billingCycle === 'YEARLY' ? '₹14,999' : '₹1,499',
               period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
-              features: ['Up to 750 trainees across 10 centres', '30 staff coach accounts', 'Geo-fenced coach attendance', 'Centralized treasury & P&L'],
-              cta: 'Select Elite',
+              features: ['Single Sport Academy', 'Maximum 250 students', 'Maximum 5 centres', 'Full access to all modules'],
+              cta: 'Select Business',
+            },
+            {
+              code: 'ACADEMY_ENTERPRISE',
+              tag: 'Unlimited · All Centres',
+              name: 'Enterprise Plan',
+              price: billingCycle === 'YEARLY' ? '₹24,999' : '₹2,499',
+              period: billingCycle === 'YEARLY' ? '/yr' : '/mo',
+              features: ['Single Sport Academy', 'Unlimited students', 'Unlimited centres', 'Full access to all modules'],
+              cta: 'Select Enterprise',
             },
           ].map((tier) => {
             const isCurrent = entitlements?.activePlanCode === tier.code;
@@ -1056,38 +975,6 @@ export default function AcademySubscriptionHubPage() {
               </div>
             );
           })}
-
-          {/* Enterprise */}
-          <div className="rounded-2xl p-5 bg-card border border-border/80 flex flex-col justify-between space-y-4 shadow-xs">
-            <div className="space-y-3">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                Franchise Chain
-              </span>
-              <div>
-                <h3 className="text-base font-bold text-foreground">Franchise Enterprise</h3>
-                <div className="text-2xl font-extrabold text-foreground mt-1">Custom SLA</div>
-              </div>
-              <div className="space-y-2 pt-3 border-t border-border/60 text-xs text-foreground/80">
-                {[
-                  'Unlimited students, coaches & campuses',
-                  'White-label student app',
-                  'Multi-state franchise royalty sync',
-                  'Dedicated account manager',
-                ].map((f) => (
-                  <div key={f} className="flex items-start gap-2">
-                    <Check className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
-                    <span>{f}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <a
-              href="mailto:enterprise@athlonsports.in?subject=Athlon%20Academy%20Enterprise%20Inquiry"
-              className="w-full py-2.5 rounded-xl bg-surface border border-border/80 hover:border-purple-500/40 text-foreground hover:text-purple-600 dark:hover:text-purple-400 text-xs font-semibold text-center transition block"
-            >
-              Contact Enterprise
-            </a>
-          </div>
         </div>
       </section>
 

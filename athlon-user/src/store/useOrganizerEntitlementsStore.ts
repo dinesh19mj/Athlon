@@ -100,33 +100,28 @@ export const useOrganizerEntitlementsStore = create<OrganizerEntitlementsStore>(
         const pkgUuid = activeSub?.subscriptionPackage?.uuid || activeSub?.planUuid;
         const pkgName = activeSub?.subscriptionPackage?.name || activeSub?.planName;
 
-        const matchedPlan =
-          sortedPlans.find(
-            (p) =>
-              (pkgUuid && p.planUuid === pkgUuid) ||
-              (pkgName && p.name.toLowerCase() === String(pkgName).toLowerCase())
-          ) ||
-          sortedPlans.find((p) => p.planCode === 'TOURNAMENT_FREE') ||
-          sortedPlans[0];
+        const matchedPlan = sortedPlans.find(
+          (p) =>
+            (pkgUuid && p.planUuid === pkgUuid) ||
+            (pkgName && p.name.toLowerCase() === String(pkgName).toLowerCase())
+        );
 
-        if (matchedPlan) {
-          wallet = {
-            accountId: 0,
-            organizationId: activeSub?.organizationId || 0,
-            organizationUuid: orgId,
-            organizationName: '',
-            activeTierCode: matchedPlan.planCode,
-            activeTierName: matchedPlan.name,
-            tournamentCreditsAvailable: matchedPlan.tournamentCredits ?? matchedPlan.limits?.TOURNAMENT_CREDITS ?? 1,
-            tournamentCreditsReserved: 0,
-            auctionCreditsAvailable: matchedPlan.includedAuctionCredits ?? matchedPlan.limits?.INCLUDED_AUCTION_CREDITS ?? 0,
-            auctionCreditsReserved: 0,
-            tierLimits: matchedPlan.limits || {},
-            tierFeatures: matchedPlan.features || {},
-            activeGrants: [],
-            updatedAt: new Date().toISOString(),
-          };
-        }
+        wallet = {
+          accountId: 0,
+          organizationId: activeSub?.organizationId || 0,
+          organizationUuid: orgId,
+          organizationName: '',
+          activeTierCode: matchedPlan?.planCode || 'NONE',
+          activeTierName: matchedPlan?.name || 'No Active Plan',
+          tournamentCreditsAvailable: matchedPlan ? (matchedPlan.tournamentCredits ?? matchedPlan.limits?.TOURNAMENT_CREDITS ?? 0) : 0,
+          tournamentCreditsReserved: 0,
+          auctionCreditsAvailable: matchedPlan ? (matchedPlan.includedAuctionCredits ?? matchedPlan.limits?.INCLUDED_AUCTION_CREDITS ?? 0) : 0,
+          auctionCreditsReserved: 0,
+          tierLimits: matchedPlan?.limits || {},
+          tierFeatures: matchedPlan?.features || {},
+          activeGrants: [],
+          updatedAt: new Date().toISOString(),
+        };
       }
 
       set((s) => ({
@@ -181,7 +176,8 @@ export const useOrganizerEntitlementsStore = create<OrganizerEntitlementsStore>(
   },
 
   isWithinLimit: (orgId: string, limitCode: string, currentCount: number) => {
-    const max = get().getLimit(orgId, limitCode, 999999);
+    const max = get().getLimit(orgId, limitCode, -1);
+    if (max < 0) return true; // -1 means unlimited
     return currentCount < max;
   },
 
@@ -287,10 +283,10 @@ export const useOrganizerEntitlementsStore = create<OrganizerEntitlementsStore>(
         orgId,
         title: isAuction ? 'Live Auction Credit Required' : '0 Tournament Credits Remaining',
         description: isAuction
-          ? 'Activating the real-time Franchise Bidding Console requires 1 Live Auction Activation Credit (₹499/event) on a Professional or Business tier.'
-          : `You have exhausted your available Tournament Publication Credits on ${
-              wallet?.activeTierName || 'your current plan'
-            }. Top up or upgrade your pack to launch new tournaments.`,
+          ? 'Unlock the live Player Auction module with Pro Plan (₹999 · tournament/championship + auction) or Auction Plan (₹499 · standalone player auction) with no month limit.'
+          : `You have 0 Tournament Credits available on ${
+              wallet?.activeTierName || 'your workspace'
+            }. Purchase Starter Plan (₹499) or Pro Plan (₹999) with no month limit to host a tournament.`,
         isQuotaLimit: false,
         isCreditExhausted: true,
         creditType,

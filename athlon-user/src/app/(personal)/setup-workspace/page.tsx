@@ -221,50 +221,14 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     };
   }
 
-  if (pCode === 'ACADEMY_FREE' || (orgType === 'ACADEMY' && pCode === '')) {
-    return {
-      id: 'plan-academy-free',
-      type: 'ACADEMY',
-      title: 'Grassroots Free Academy',
-      subtitle: 'Free Coaching Roster & Daily Attendance',
-      description: 'Student roster up to 15 trainees, daily attendance register, cash fee logging, and public academy profile.',
-      badge: '15 STUDENTS',
-      icon: GraduationCap,
-      colorScheme: {
-        accent: 'from-slate-700 to-slate-900',
-        text: 'text-slate-300',
-        bg: 'bg-slate-800/40',
-        border: 'border-slate-700',
-        badgeBg: 'bg-slate-800',
-        badgeText: 'text-slate-200 font-bold',
-      },
-      quotas: [
-        { label: 'Students', value: '15 Max' },
-        { label: 'Coaches', value: '1 Login' },
-        { label: 'Campuses', value: '1 Centre' },
-      ],
-      features: [
-        'Active Trainee Roster for up to 15 Students',
-        '1 Head Coach / Owner Login',
-        'Daily Student Attendance Register',
-        'Cash & Offline Fee Collection Ledger',
-        'Public Academy Profile on Athlon Discovery',
-      ],
-      pricingOptions: [
-        { label: 'Free Forever', value: 'monthly', price: 0, formattedPrice: '₹0', description: 'Forever free tier for individual trainers' },
-        { label: 'Annual Free', value: 'yearly', price: 0, formattedPrice: '₹0', description: 'Forever free tier for individual trainers' },
-      ],
-    };
-  }
-
-  if (pCode === 'ACADEMY_STARTER') {
+  if (pCode === 'ACADEMY_STARTER' || (orgType === 'ACADEMY' && (pCode === '' || pCode === 'ACADEMY_FREE'))) {
     return {
       id: 'plan-academy-starter',
       type: 'ACADEMY',
-      title: 'Starter Academy License',
-      subtitle: 'Batch Schedules & Online Admissions',
-      description: 'Up to 60 students, 3 coaches, multi-batch timetable scheduling, and digital fee payment reminders.',
-      badge: '60 STUDENTS',
+      title: 'Starter Plan',
+      subtitle: 'Single Sport · Up to 50 Students & 1 Centre',
+      description: 'Single sport academy with up to 50 students, 1 centre, and full access to all modules.',
+      badge: '50 STUDENTS · 1 CENTRE',
       icon: GraduationCap,
       colorScheme: {
         accent: 'from-blue-500 to-cyan-500',
@@ -275,21 +239,20 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-blue-300 font-bold',
       },
       quotas: [
-        { label: 'Students', value: '60 Max' },
-        { label: 'Coaches', value: '3 Logins' },
-        { label: 'Campuses', value: '1 Centre' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Max 50' },
+        { label: 'Centres', value: '1 Centre' },
       ],
       features: [
-        'Up to 60 Active Trainees with Digital Profiles',
-        '3 Coach Staff Logins with Batch Allocation',
-        'Online Student Admissions & Registration Forms',
-        'Multi-Batch Scheduling, Timetables & Rosters',
-        'Automated Monthly Fee Reminders via WhatsApp',
-        'Downloadable Student Performance & Skill Cards',
+        'Single Sport Academy Management',
+        'Maximum 50 Active Students',
+        '1 Centre / Campus',
+        'Full Access to All Academy Modules',
+        'Online Admissions, Attendance & Fee Tracking',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 999, formattedPrice: '₹999', description: 'Billed monthly' },
-        { label: 'Annual License Plan', value: 'yearly', price: 9999, formattedPrice: '₹9,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹1,989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 499, formattedPrice: '₹499 / Month', description: 'Billed monthly' },
+        { label: 'Annual Plan', value: 'yearly', price: 4999, formattedPrice: '₹4,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹989' },
       ],
     };
   }
@@ -298,9 +261,9 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-academy-pro',
       type: 'ACADEMY',
-      title: 'Professional Academy License',
-      subtitle: 'Multi-Coach Competitive Training Centers',
-      description: 'Up to 250 students, 3 campuses, coach payroll, fitness benchmarks & automated fee auto-debit.',
+      title: 'Pro Plan',
+      subtitle: 'Single Sport · Up to 150 Students & 2 Centres',
+      description: 'Single sport academy with up to 150 students, 2 centres, and full access to all modules.',
       badge: 'MOST POPULAR',
       icon: GraduationCap,
       colorScheme: {
@@ -312,21 +275,20 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-white font-bold',
       },
       quotas: [
-        { label: 'Students', value: '250 Max' },
-        { label: 'Coaches', value: '10 Logins' },
-        { label: 'Campuses', value: '3 Centres' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Max 150' },
+        { label: 'Centres', value: '2 Centres' },
       ],
       features: [
-        'Up to 250 Active Trainees across 3 Campuses',
-        '10 Coach Staff Accounts with Check-in Logs',
-        'Multi-Campus Branch Switcher & Unified Management',
-        'Coach Payroll Calculation & Session Shift Logs',
-        'Custom Fitness, Agility & Skill Benchmarks',
-        'Automated UPI Fee Payment Collection Links',
+        'Single Sport Academy Management',
+        'Maximum 150 Active Students',
+        '2 Centres / Campuses',
+        'Full Access to All Academy Modules',
+        'Coach Payroll, Skill Benchmarks & Fee Tracking',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 2499, formattedPrice: '₹2,499', description: 'Billed monthly' },
-        { label: 'Annual License Plan', value: 'yearly', price: 24999, formattedPrice: '₹24,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹4,989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 999, formattedPrice: '₹999 / Month', description: 'Billed monthly' },
+        { label: 'Annual Plan', value: 'yearly', price: 9999, formattedPrice: '₹9,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹1,989' },
       ],
     };
   }
@@ -335,10 +297,10 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-academy-business',
       type: 'ACADEMY',
-      title: 'Elite Academy License',
-      subtitle: 'Multi-Sport High-Performance Academies',
-      description: 'Up to 750 students, 10 campuses, 30 coaches, shift rostering, geo-fenced attendance & centralized treasury.',
-      badge: 'MULTI-CAMPUS',
+      title: 'Business Plan',
+      subtitle: 'Single Sport · Up to 250 Students & 5 Centres',
+      description: 'Single sport academy with up to 250 students, up to 5 centres, and full access to all modules.',
+      badge: '250 STUDENTS · 5 CENTRES',
       icon: GraduationCap,
       colorScheme: {
         accent: 'from-emerald-500 to-teal-500',
@@ -349,97 +311,55 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-emerald-300 font-bold',
       },
       quotas: [
-        { label: 'Students', value: '750 Max' },
-        { label: 'Coaches', value: '30 Logins' },
-        { label: 'Campuses', value: '10 Centres' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Max 250' },
+        { label: 'Centres', value: 'Max 5 Centres' },
       ],
       features: [
-        'Up to 750 Active Trainees across 10 Campuses',
-        '30 Staff Coach Accounts with Shift Rostering',
-        'Multi-Sport Academy Support',
-        'Centralized Headquarter Financials & Revenue P&L',
-        'Geo-Fenced Mobile Coach Attendance Check-in',
-        'Priority Listing & Verified Badge on Athlon',
+        'Single Sport Academy Management',
+        'Maximum 250 Active Students',
+        'Up to 5 Centres / Campuses',
+        'Full Access to All Academy Modules',
+        'Centralized Financials, Attendance & Reports',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 4999, formattedPrice: '₹4,999', description: 'Billed monthly' },
-        { label: 'Annual License Plan', value: 'yearly', price: 49999, formattedPrice: '₹49,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹9,989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 1499, formattedPrice: '₹1,499 / Month', description: 'Billed monthly' },
+        { label: 'Annual Plan', value: 'yearly', price: 14999, formattedPrice: '₹14,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹2,989' },
       ],
     };
   }
 
-  if (pCode === 'TOURNAMENT_FREE' || pCode === 'TOURNAMENT_TRIAL' || (orgType === 'ORGANIZER' && (pCode === '' || pCode === 'FREE' || pCode === 'TOURNAMENT_FREE'))) {
+  if (pCode === 'ACADEMY_ENTERPRISE') {
     return {
-      id: 'plan-tournament-free',
-      type: 'ORGANIZER',
-      title: 'Free Tournament Organizer',
-      subtitle: 'Host 1 Trial Tournament',
-      description: 'Host 1 trial tournament with up to 32 players, single knockout and round-robin draws.',
-      badge: '1 TRIAL EVENT',
-      icon: Trophy,
-      isSingleEvent: true,
+      id: 'plan-academy-enterprise',
+      type: 'ACADEMY',
+      title: 'Enterprise Plan',
+      subtitle: 'Single Sport · Unlimited Students & Centres',
+      description: 'Single sport academy with unlimited students, unlimited centres, and full access to all modules.',
+      badge: 'UNLIMITED',
+      icon: GraduationCap,
       colorScheme: {
-        accent: 'from-slate-700 to-slate-900',
-        text: 'text-slate-300',
-        bg: 'bg-slate-800/40',
-        border: 'border-slate-700',
-        badgeBg: 'bg-slate-800',
-        badgeText: 'text-slate-200 font-bold',
+        accent: 'from-purple-500 to-pink-500',
+        text: 'text-purple-400',
+        bg: 'bg-purple-500/10',
+        border: 'border-purple-500/40',
+        badgeBg: 'bg-purple-500/20',
+        badgeText: 'text-purple-300 font-bold',
       },
       quotas: [
-        { label: 'Credits', value: '1 Event' },
-        { label: 'Players', value: 'Max 32' },
-        { label: 'Categories', value: 'Up to 2' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Unlimited' },
+        { label: 'Centres', value: 'Unlimited' },
       ],
       features: [
-        '1 Trial Tournament Publication Credit',
-        'Up to 32 Unique Participants',
-        'Single Knockout & Round-Robin Draws',
-        'Up to 2 Categories & 2 Courts',
-        'Basic Schedule & Match Sheet Printing',
-        'Free Forever Organizer Trial',
+        'Single Sport Academy Management',
+        'Unlimited Active Students',
+        'Unlimited Centres / Campuses',
+        'Full Access to All Academy Modules',
       ],
       pricingOptions: [
-        { label: 'Free Trial Pass', value: 'monthly', price: 0, formattedPrice: '₹0', description: 'Host 1 trial tournament with up to 32 players' },
-        { label: 'Free Trial Pass (Annual)', value: 'yearly', price: 0, formattedPrice: '₹0', description: 'Host 1 trial tournament with up to 32 players' },
-      ],
-    };
-  }
-
-  if (pCode === 'TOURNAMENT_STARTER') {
-    return {
-      id: 'plan-tournament-starter',
-      type: 'ORGANIZER',
-      title: 'Tournament Starter Pass',
-      subtitle: '1 Complete Tournament Credit',
-      description: 'Publish 1 tournament with online registrations, UPI payment verification, and doubles partner linking.',
-      badge: '1 CREDIT',
-      icon: Trophy,
-      isSingleEvent: true,
-      colorScheme: {
-        accent: 'from-cyan-500 to-blue-500',
-        text: 'text-cyan-400',
-        bg: 'bg-cyan-500/10',
-        border: 'border-cyan-500/30',
-        badgeBg: 'bg-cyan-500/15',
-        badgeText: 'text-cyan-300 font-bold',
-      },
-      quotas: [
-        { label: 'Credits', value: '1 Event' },
-        { label: 'Players', value: 'Max 128' },
-        { label: 'Categories', value: 'Up to 8' },
-      ],
-      features: [
-        '1 Tournament Publication Credit (12 Months Validity)',
-        'Up to 128 Unique Participants per Tournament',
-        'Up to 8 Categories & 5 Court Resources',
-        'Online Registration & UPI Payment Verification',
-        'Doubles Partner Linking & Automated Draws',
-        'Live Scoring & Basic OBS Broadcast Overlays',
-      ],
-      pricingOptions: [
-        { label: '1 Complete Event Pass', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'One-time publication pass (valid 12 months)' },
-        { label: '1 Complete Event Pass (Annual)', value: 'yearly', price: 499, formattedPrice: '₹499', description: 'One-time publication pass (valid 12 months)' },
+        { label: 'Monthly Plan', value: 'monthly', price: 2499, formattedPrice: '₹2,499 / Month', description: 'Billed monthly' },
+        { label: 'Annual Plan', value: 'yearly', price: 24999, formattedPrice: '₹24,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹4,989' },
       ],
     };
   }
@@ -448,10 +368,10 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-tournament-pro',
       type: 'ORGANIZER',
-      title: 'Tournament Professional Pack',
-      subtitle: '5 Tournaments + Live Auction Eligible',
-      description: '5 tournament publication credits with advanced seeding, OBS broadcast overlays, team championships, and live auction eligibility.',
-      badge: '5 CREDITS',
+      title: 'Pro Plan',
+      subtitle: 'Single Sport · 1 Tournament or Championship + Auction',
+      description: 'Host 1 tournament or team championship with live player auction, full access to all modules, and no month limit.',
+      badge: '1 EVENT + AUCTION',
       icon: Trophy,
       isSingleEvent: true,
       colorScheme: {
@@ -463,71 +383,32 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-slate-950 font-black',
       },
       quotas: [
-        { label: 'Credits', value: '5 Events' },
-        { label: 'Players', value: 'Max 512' },
-        { label: 'Categories', value: 'Up to 30' },
+        { label: 'Sport', value: 'Single Sport' },
+        { label: 'Event', value: '1 + Auction' },
+        { label: 'Validity', value: 'No Limit' },
       ],
       features: [
-        '5 Tournament Publication Credits (12 Months Validity)',
-        'Up to 512 Unique Participants per Tournament',
-        'Up to 30 Categories, 20 Courts & 20 Officials',
-        'Advanced Seeding & Rest Interval Enforcement',
-        'Team Championship & Rubber Tie Scoring Matrix',
-        'Live Auction Eligible (Full, Partial & No Auction)',
+        'Single Sport · 1 Tournament or Team Championship',
+        'Live Player Auction & Bidding Console Included',
+        'Full Access to All Tournament & Championship Modules',
+        'Unlimited Players, Categories, Courts & Officials',
+        'No Month Limit / No Expiry',
       ],
       pricingOptions: [
-        { label: '5 Tournament Credits Pack', value: 'monthly', price: 1999, formattedPrice: '₹1,999', description: '5 tournament credits package (valid 12 months)' },
-        { label: '5 Tournament Credits Pack (Annual)', value: 'yearly', price: 1999, formattedPrice: '₹1,999', description: '5 tournament credits package (valid 12 months)' },
+        { label: 'Pro Plan (One-Time)', value: 'monthly', price: 999, formattedPrice: '₹999', description: 'One-time pass — no month limit' },
+        { label: 'Pro Plan (One-Time)', value: 'yearly', price: 999, formattedPrice: '₹999', description: 'One-time pass — no month limit' },
       ],
     };
   }
 
-  if (pCode === 'TOURNAMENT_BUSINESS' || pCode === 'TOURNAMENT_ENTERPRISE') {
+  if (pCode === 'TOURNAMENT_AUCTION' || pCode === 'TOURNAMENT_AUCTION_PASS' || pCode === 'LIVE_AUCTION_PASS' || pCode === 'AUCTION_PASS_PLAN' || pCode.includes('AUCTION')) {
     return {
-      id: 'plan-tournament-business',
+      id: 'plan-tournament-auction',
       type: 'ORGANIZER',
-      title: 'Tournament Enterprise Pack',
-      subtitle: '15 Events + 2 Auction Passes + ERP',
-      description: 'High-volume organizers with 2 free included live auction activations, complete organizer ERP, and inventory stock tracking.',
-      badge: '15 CREDITS • ERP',
-      icon: Trophy,
-      isSingleEvent: true,
-      colorScheme: {
-        accent: 'from-purple-500 to-indigo-500',
-        text: 'text-purple-400',
-        bg: 'bg-purple-500/10',
-        border: 'border-purple-500/40',
-        badgeBg: 'bg-gradient-to-r from-purple-500 to-indigo-500',
-        badgeText: 'text-white font-black',
-      },
-      quotas: [
-        { label: 'Credits', value: '15 Events' },
-        { label: 'Players', value: 'Max 1,500' },
-        { label: 'Auctions', value: '2 Included' },
-      ],
-      features: [
-        '15 Tournament Publication Credits (12 Months Validity)',
-        '2 Free Included Live Player Auction Activations',
-        'Up to 1,500 Participants Across 75 Categories',
-        'Complete Organizer ERP & Equipment Inventory Stock Tracking',
-        'Advanced Seeding, Draw Generator & OBS Live Overlays',
-        'Multi-Court Scheduling & Staff Permission Matrix',
-      ],
-      pricingOptions: [
-        { label: '15 Tournaments Enterprise Pack', value: 'monthly', price: 4999, formattedPrice: '₹4,999', description: '15 tournament credits package (valid 12 months)' },
-        { label: '15 Tournaments Enterprise Pack (Annual)', value: 'yearly', price: 4999, formattedPrice: '₹4,999', description: '15 tournament credits package (valid 12 months)' },
-      ],
-    };
-  }
-
-  if (pCode === 'TOURNAMENT_AUCTION_PASS' || pCode === 'LIVE_AUCTION_PASS' || pCode === 'AUCTION_PASS_PLAN' || pCode.includes('AUCTION')) {
-    return {
-      id: 'plan-auction-activation',
-      type: 'ORGANIZER',
-      title: 'Live Auction Pass',
-      subtitle: 'Real-Time Player Bidding Console',
-      description: 'Activate real-time live auction bidding room for your franchise tournament or team championship.',
-      badge: 'SPECIAL PASS',
+      title: 'Auction Plan',
+      subtitle: 'Single Sport · Standalone Player Auction Module',
+      description: 'Dedicated standalone player auction module for any single-sport match — team purses, live bidding console, and squad rosters with no month limit.',
+      badge: 'AUCTION ONLY',
       icon: Trophy,
       isSingleEvent: true,
       colorScheme: {
@@ -539,32 +420,32 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-amber-300 font-bold',
       },
       quotas: [
-        { label: 'Auctions', value: '1 Live Room' },
-        { label: 'Players', value: 'Unlimited' },
-        { label: 'Franchises', value: 'Unlimited' },
+        { label: 'Sport', value: 'Single Sport' },
+        { label: 'Module', value: 'Player Auction' },
+        { label: 'Validity', value: 'No Limit' },
       ],
       features: [
-        '1 Real-Time Live Player Auction Activation Pass',
-        'Franchise Owner Virtual Bidding Console & Purse Management',
-        'Spectator Live Big-Screen Board & Projector Mode',
-        'Unsold / Sold / RTM Rules Engine & Category Player Draft',
-        'OBS Live Broadcast Overlay for Streaming Auctions',
+        'Dedicated Standalone Player Auction Module Only',
+        'Single Sport Match Team Purses & Live Bidding Console',
+        'Bulk Player Import, Sold / Unsold Tracking & Undo Bid',
+        'Squad Rosters & One-Click CSV Export',
+        'No Month Limit / No Expiry',
       ],
       pricingOptions: [
-        { label: '1 Live Auction Pass', value: 'monthly', price: 1499, formattedPrice: '₹1,499', description: 'One-time activation pass per tournament auction' },
-        { label: '1 Live Auction Pass (Annual)', value: 'yearly', price: 1499, formattedPrice: '₹1,499', description: 'One-time activation pass per tournament auction' },
+        { label: 'Auction Plan (One-Time)', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'One-time pass — no month limit' },
+        { label: 'Auction Plan (One-Time)', value: 'yearly', price: 499, formattedPrice: '₹499', description: 'One-time pass — no month limit' },
       ],
     };
   }
 
-  if (orgType === 'ORGANIZER') {
+  if (pCode === 'TOURNAMENT_STARTER' || orgType === 'ORGANIZER') {
     return {
       id: 'plan-tournament-starter',
       type: 'ORGANIZER',
-      title: 'Tournament Starter Pass',
-      subtitle: '1 Complete Tournament Credit',
-      description: 'Publish 1 tournament with online registrations, UPI payment verification, and doubles partner linking.',
-      badge: '1 CREDIT',
+      title: 'Starter Plan',
+      subtitle: 'Single Sport · 1 Complete Tournament · All Modules',
+      description: 'Host 1 complete single-sport tournament with full access to all modules and no month limit.',
+      badge: '1 TOURNAMENT',
       icon: Trophy,
       isSingleEvent: true,
       colorScheme: {
@@ -576,33 +457,32 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-cyan-300 font-bold',
       },
       quotas: [
-        { label: 'Credits', value: '1 Event' },
-        { label: 'Players', value: 'Max 128' },
-        { label: 'Categories', value: 'Up to 8' },
+        { label: 'Sport', value: 'Single Sport' },
+        { label: 'Event', value: '1 Tournament' },
+        { label: 'Validity', value: 'No Limit' },
       ],
       features: [
-        '1 Tournament Publication Credit (12 Months Validity)',
-        'Up to 128 Unique Participants per Tournament',
-        'Up to 8 Categories & 5 Court Resources',
-        'Online Registration & UPI Payment Verification',
-        'Doubles Partner Linking & Automated Draws',
-        'Live Scoring & Basic OBS Broadcast Overlays',
+        'Single Sport · 1 Complete Tournament Publication',
+        'Full Access to All Tournament Modules',
+        'Online Registrations, Draws, Live Scoring & Finances',
+        'Unlimited Participants, Categories, Courts & Officials',
+        'No Month Limit / No Expiry',
       ],
       pricingOptions: [
-        { label: '1 Complete Event Pass', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'One-time publication pass (valid 12 months)' },
-        { label: '1 Complete Event Pass (Annual)', value: 'yearly', price: 499, formattedPrice: '₹499', description: 'One-time publication pass (valid 12 months)' },
+        { label: 'Starter Plan (One-Time)', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'One-time pass — no month limit' },
+        { label: 'Starter Plan (One-Time)', value: 'yearly', price: 499, formattedPrice: '₹499', description: 'One-time pass — no month limit' },
       ],
     };
   }
 
   if (pCode.startsWith('CLUB') || orgType === 'CLUB') {
     return {
-      id: 'plan-club-access-pass',
+      id: 'plan-club-plan',
       type: 'CLUB',
-      title: 'Club Batch Pass',
-      subtitle: 'Court Batch & Member Operations Pass',
-      description: 'First 30 days free, then ₹249/mo. Manage court batches, member attendance, shared kitty, fees & leaderboards.',
-      badge: '30 DAYS FREE TRIAL',
+      title: 'Club Plan',
+      subtitle: 'Single Sport · All Club Modules',
+      description: 'Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances & inventory.',
+      badge: 'SINGLE SPORT • ALL MODULES',
       icon: Users,
       colorScheme: {
         accent: 'from-emerald-500 to-teal-500',
@@ -613,22 +493,24 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-slate-950 font-black',
       },
       quotas: [
-        { label: 'Members', value: 'Max 100' },
-        { label: 'Managers', value: '3 Admins' },
-        { label: 'Free Trial', value: '30 Days' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Members', value: 'Unlimited' },
+        { label: 'Modules', value: 'All Included' },
       ],
       features: [
-        '30-Day All-Inclusive Free Trial (No Upfront Payment)',
+        'Single Sport Club Management',
+        'Full Access to All Club Modules',
+        'Unlimited Members & Coordinators',
         'Court Batch & Slot Scheduling Calendar',
         'Member RSVP & Live Check-in Attendance',
         'Shared Kitty & Expense Splitter',
         'Member Fee Dues & Payment Tracking',
-        'Intra-Club Match Scoring & ELO Leaderboard',
-        'Shuttlecock & Equipment Inventory Tracking',
+        'Intra-Club Match Scoring & Leaderboard',
+        'Equipment Inventory & Feed Gallery',
       ],
       pricingOptions: [
-        { label: 'Monthly Pass (30-Day Trial Included)', value: 'monthly', price: 0, formattedPrice: '₹0 for 30 Days', description: 'Then ₹249/month recurring with flexible cancellation' },
-        { label: 'Annual Pass (30-Day Trial Included)', value: 'yearly', price: 2490, formattedPrice: '₹2,490 / Year', description: 'Billed annually after 30-day trial (~17% savings)', savingsBadge: 'Save ₹498' },
+        { label: 'Monthly Plan', value: 'monthly', price: 299, formattedPrice: '₹299 / Month', description: 'Billed monthly with full access to all club modules' },
+        { label: 'Annual Plan', value: 'yearly', price: 2999, formattedPrice: '₹2,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹589' },
       ],
     };
   }
@@ -637,10 +519,10 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-coach-pro',
       type: 'COACH',
-      title: 'Coach Professional Pass',
-      subtitle: 'Competitive & High-Volume Trainers',
-      description: 'Up to 50 trainees, trainee drill cards, fitness test benchmarks, automated fee payment reminders & verified discovery badge.',
-      badge: '50 TRAINEES • PRO',
+      title: 'Pro Plan',
+      subtitle: 'Single Sport · Unlimited Students & Rate Cards',
+      description: 'Single sport coach plan with unlimited students, unlimited package rate cards, and full access to all modules.',
+      badge: 'UNLIMITED STUDENTS',
       icon: UserCheck,
       colorScheme: {
         accent: 'from-orange-500 to-amber-500',
@@ -651,22 +533,20 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-slate-950 font-black',
       },
       quotas: [
-        { label: 'Trainees', value: '50 Max' },
-        { label: 'Packages', value: 'Unlimited' },
-        { label: 'Profile', value: 'Verified' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Unlimited' },
+        { label: 'Rate Cards', value: 'Unlimited' },
       ],
       features: [
-        'Up to 50 Active Trainees with Full Profiles',
-        'Unlimited 1-on-1 & Small Group Booking Slots',
-        'Trainee Drill Cards & Fitness Test Benchmarks',
-        'Automated Monthly Fee WhatsApp Reminders',
-        'Unlimited Coaching Rate Cards & Packages',
-        'Trainee Video Review & Performance Feedback',
-        'Verified Coach Badge on Athlon Marketplace',
+        'Single Sport Coach Workspace',
+        'Unlimited Active Students',
+        'Unlimited Package Rate Cards',
+        'Full Access to All Coach Modules',
+        'Calendar, Attendance, Fee Tracking & Drill Cards',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'Billed monthly with flexible cancellation' },
-        { label: 'Annual License Plan', value: 'yearly', price: 4990, formattedPrice: '₹4,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹998' },
+        { label: 'Monthly Plan', value: 'monthly', price: 999, formattedPrice: '₹999 / Month', description: 'Billed monthly with full access to all modules' },
+        { label: 'Annual Plan', value: 'yearly', price: 9999, formattedPrice: '₹9,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹1,989' },
       ],
     };
   }
@@ -675,10 +555,10 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-coach-starter',
       type: 'COACH',
-      title: 'Coach Starter Pass',
-      subtitle: 'Solo Coaches & Personal Trainers',
-      description: 'First 30 days free, then ₹299/mo. Manage personal coaching calendar, slot bookings, student roster & cash/digital fee logging.',
-      badge: '30 DAYS FREE TRIAL',
+      title: 'Starter Plan',
+      subtitle: 'Single Sport · Up to 50 Students & 3 Rate Cards',
+      description: 'Single sport coach plan with up to 50 students, 3 package rate cards, and full access to all modules.',
+      badge: '50 STUDENTS · 3 RATE CARDS',
       icon: UserCheck,
       colorScheme: {
         accent: 'from-amber-500 to-orange-500',
@@ -689,22 +569,20 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-amber-300 font-bold',
       },
       quotas: [
-        { label: 'Trainees', value: '15 Max' },
-        { label: 'Packages', value: '3 Cards' },
-        { label: 'Free Trial', value: '30 Days' },
+        { label: 'Sports', value: 'Single Sport' },
+        { label: 'Students', value: 'Max 50' },
+        { label: 'Rate Cards', value: '3 Cards' },
       ],
       features: [
-        'First 30 Days 100% Free Trial',
-        'Up to 15 Active Trainees with Profiles',
-        'Personal Coaching Calendar & Slot Scheduling',
-        'Daily Check-in & Session Attendance',
-        'Up to 3 Coaching Fee Packages & Rate Cards',
-        'Cash & Digital UPI Payment Receipts',
-        'Coach Public Discovery Profile',
+        'Single Sport Coach Workspace',
+        'Maximum 50 Active Students',
+        '3 Package Rate Cards',
+        'Full Access to All Coach Modules',
+        'Calendar, Attendance, Fee Tracking & Drill Cards',
       ],
       pricingOptions: [
-        { label: 'Monthly Pass (30-Day Trial Included)', value: 'monthly', price: 0, formattedPrice: '₹0 for 30 Days', description: 'Then ₹299/month recurring with flexible cancellation' },
-        { label: 'Annual Pass (30-Day Trial Included)', value: 'yearly', price: 2990, formattedPrice: '₹2,990 / Year', description: 'Billed annually after 30-day trial (~17% savings)', savingsBadge: 'Save ₹598' },
+        { label: 'Monthly Plan', value: 'monthly', price: 299, formattedPrice: '₹299 / Month', description: 'Billed monthly with full access to all modules' },
+        { label: 'Annual Plan', value: 'yearly', price: 2999, formattedPrice: '₹2,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹589' },
       ],
     };
   }
@@ -713,10 +591,45 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-community-pro',
       type: 'COMMUNITY',
-      title: 'Community Pro Pass',
-      subtitle: 'Active Sports Clubs & Growing Societies',
-      description: 'Up to 250 members, shared kitty & expense splitter, friendly match scoreboards, leaderboards, WhatsApp alerts, and 5 coordinators.',
-      badge: '250 MEMBERS • PRO',
+      title: 'Pro Plan',
+      subtitle: 'Single Sport · Unlimited & 1 Tournament',
+      description: 'Single sport community with unlimited members, sessions, matches & feeds, 1 tournament, and full access to all modules.',
+      badge: 'ALL MODULES · 1 TOURNAMENT',
+      icon: Users,
+      colorScheme: {
+        accent: 'from-indigo-500 to-purple-500',
+        text: 'text-indigo-400',
+        bg: 'bg-indigo-500/10',
+        border: 'border-indigo-500/40',
+        badgeBg: 'bg-gradient-to-r from-indigo-500 to-purple-600',
+        badgeText: 'text-white font-black',
+      },
+      quotas: [
+        { label: 'Sessions', value: 'Unlimited' },
+        { label: 'Feeds', value: 'Unlimited' },
+        { label: 'Tournament', value: '1 Included' },
+      ],
+      features: [
+        'Single Sport Community',
+        'Unlimited Members, Sessions, Matches & Feeds',
+        '1 Community Tournament Included',
+        'Full Access to All Modules',
+      ],
+      pricingOptions: [
+        { label: 'Monthly Plan', value: 'monthly', price: 799, formattedPrice: '₹799 / Month', description: 'Billed monthly with full access to all modules' },
+        { label: 'Annual Plan', value: 'yearly', price: 7999, formattedPrice: '₹7,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹1,589' },
+      ],
+    };
+  }
+
+  if (pCode === 'COMMUNITY_STARTER') {
+    return {
+      id: 'plan-community-starter',
+      type: 'COMMUNITY',
+      title: 'Starter Plan',
+      subtitle: 'Single Sport · 20 Sessions & 50 Feeds',
+      description: 'Single sport community with unlimited members, up to 20 sessions, unlimited matches, 50 feeds, and all modules except Tournament.',
+      badge: 'POPULAR · 50 FEEDS',
       icon: Users,
       colorScheme: {
         accent: 'from-blue-500 to-sky-500',
@@ -727,22 +640,19 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-white font-black',
       },
       quotas: [
-        { label: 'Members', value: '250 Max' },
-        { label: 'Admins', value: '5 Coordinators' },
-        { label: 'Kitty', value: 'Expense Splitter' },
+        { label: 'Sessions', value: 'Max 20' },
+        { label: 'Matches', value: 'Unlimited' },
+        { label: 'Feeds', value: 'Max 50' },
       ],
       features: [
-        'Up to 250 Active Community Members Roster',
-        'Shared Expense Kitty & Treasury Splitter',
-        'Friendly Match Scoring & Live Season Leaderboard',
-        'Automated WhatsApp Event Reminder Broadcasts',
-        'Up to 5 Community Coordinators & Admins',
-        'Member Attendance History & Activity Analytics',
-        'Priority Community Discovery & Verified Badge',
+        'Single Sport Community',
+        'Unlimited Members & Matches',
+        'Maximum 20 Sessions & 50 Feed Posts',
+        'All Modules Except Tournament',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 199, formattedPrice: '₹199', description: 'Billed monthly with flexible cancellation' },
-        { label: 'Annual License Plan', value: 'yearly', price: 1990, formattedPrice: '₹1,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹398' },
+        { label: 'Monthly Plan', value: 'monthly', price: 399, formattedPrice: '₹399 / Month', description: 'Billed monthly' },
+        { label: 'Annual Plan', value: 'yearly', price: 3999, formattedPrice: '₹3,999 / Year', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹789' },
       ],
     };
   }
@@ -751,9 +661,9 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-community-free',
       type: 'COMMUNITY',
-      title: 'Community Free Pass',
-      subtitle: 'Social Groups & Apartment Societies',
-      description: '₹0 forever free for up to 50 active members. Organize unlimited pickup sessions, RSVP check-ins, social announcements, photos, and polls.',
+      title: 'Free Plan',
+      subtitle: 'Single Sport · Unlimited Members',
+      description: 'Single sport community with unlimited members, up to 5 sessions, 20 matches, and all modules except Tournament & Feed.',
       badge: 'FOREVER FREE',
       icon: Users,
       colorScheme: {
@@ -765,18 +675,15 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
         badgeText: 'text-sky-300 font-bold',
       },
       quotas: [
-        { label: 'Members', value: '50 Members' },
-        { label: 'Admins', value: '2 Coordinators' },
-        { label: 'Sessions', value: 'Unlimited RSVPs' },
+        { label: 'Members', value: 'Unlimited' },
+        { label: 'Sessions', value: 'Max 5' },
+        { label: 'Matches', value: 'Max 20' },
       ],
       features: [
-        '₹0 Forever Free (No Credit Card or Expiry)',
-        'Up to 50 Active Community Members Roster',
-        'Unlimited Pickup Games & Social Play Sessions',
-        'Real-Time RSVP & Interactive Check-in Tracking',
-        'Community Feed, Pinned Notices & Photo Gallery',
-        'Interactive Member Polls & Vote Counters',
-        '2 Community Admins & Event Coordinators',
+        'Single Sport Community',
+        'Unlimited Members & Coordinators',
+        'Maximum 5 Sessions & 20 Matches',
+        'All Modules Except Tournament & Feed',
       ],
       pricingOptions: [
         { label: 'Forever Free Plan', value: 'monthly', price: 0, formattedPrice: '₹0 / Month', description: 'No expiry date and no credit card required' },

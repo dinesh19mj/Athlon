@@ -500,6 +500,7 @@ public class CommunityService {
     public SessionResponse createSession(UUID communityUuid, CreateSessionRequest request, UUID userUuid, Long userId,
             String userName) {
         validateMember(communityUuid, userUuid);
+        communityEntitlementService.validateSessionCapacity(communityUuid);
 
         CommunitySession session = new CommunitySession();
         session.setCommunityUuid(communityUuid);
@@ -773,6 +774,7 @@ public class CommunityService {
     public CommunityPost createPost(UUID communityUuid, CreatePostRequest request, UUID userUuid, String userName,
             String userAvatar) {
         validateMember(communityUuid, userUuid);
+        communityEntitlementService.validateFeedCapacity(communityUuid);
 
         CommunityPost post = new CommunityPost();
         post.setCommunityUuid(communityUuid);
@@ -888,6 +890,7 @@ public class CommunityService {
     public CommunityMatch recordMatch(UUID communityUuid, RecordMatchRequest request, UUID userUuid, String userName) {
         validateMember(communityUuid, userUuid);
         communityEntitlementService.assertFeature(communityUuid, "COMMUNITY_MATCH_SCORING");
+        communityEntitlementService.validateMatchCapacity(communityUuid);
 
         CommunityMatch match = new CommunityMatch();
         match.setCommunityUuid(communityUuid);

@@ -75,18 +75,52 @@ public class ClubEntitlementService {
 
     @Transactional
     public void seedDefaultClubPlan() {
-        if (planRepository.findByPlanCode("CLUB_ACCESS_PASS").isPresent()) {
+        List<SubscriptionPlan> existingClubPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("CLUB");
+
+        boolean alreadyRestructured = false;
+        if (existingClubPlans.size() == 1 && "CLUB_PLAN".equalsIgnoreCase(existingClubPlans.get(0).getPlanCode())) {
+            Optional<SubscriptionPlanVersion> verOpt = versionRepository
+                    .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(existingClubPlans.get(0).getPlanId());
+            if (verOpt.isPresent()) {
+                Long verId = verOpt.get().getVersionId();
+                boolean priceMatches = priceRepository.findByVersionIdAndBillingCycle(verId, "MONTHLY")
+                        .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(299)) == 0)
+                        .orElse(false);
+                boolean hasMaxSports = limitRepository.findByVersionIdAndLimitCode(verId, "MAX_SPORTS").isPresent();
+                boolean noTrial = limitRepository.findByVersionIdAndLimitCode(verId, "TRIAL_DAYS")
+                        .map(l -> l.getLimitValue() != null && l.getLimitValue() == 0)
+                        .orElse(false);
+                alreadyRestructured = priceMatches && hasMaxSports && noTrial;
+            }
+        }
+
+        if (alreadyRestructured) {
             return;
         }
 
-        log.info("Seeding Default Sports Club 30-Day Free Pass + ₹249 Subscription Plan...");
+        // Remove all legacy CLUB plans and their child rows before seeding the single new Club Plan
+        if (!existingClubPlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingClubPlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
+            }
+            planRepository.deleteAll(existingClubPlans);
+            planRepository.flush();
+        }
+
+        log.info("Seeding Restructured Single Sports Club Plan (₹299/month, ₹2,999/year, Single Sport, All Modules)...");
 
         SubscriptionPlan plan = new SubscriptionPlan(
-                "CLUB_ACCESS_PASS",
-                "Club Batch Pass",
-                "Court batch club management: monitor member performance, batch sessions, fees, expenses, attendance, and leaderboards. 30 days free trial, then ₹249/month.",
+                "CLUB_PLAN",
+                "Club Plan",
+                "Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances & inventory.",
                 "CLUB",
-                0
+                1
         );
         plan.setIsActive(1);
         plan = planRepository.save(plan);
@@ -98,22 +132,22 @@ public class ClubEntitlementService {
         version.setMarketplaceCommissionRate(BigDecimal.ZERO);
         version = versionRepository.save(version);
 
-        // Prices: ₹249 / month, ₹2,490 / year
-        priceRepository.save(new SubscriptionPlanPrice(version.getVersionId(), "MONTHLY", BigDecimal.valueOf(249), "INR"));
-        priceRepository.save(new SubscriptionPlanPrice(version.getVersionId(), "YEARLY", BigDecimal.valueOf(2490), "INR"));
+        // Prices: ₹299 / month, ₹2,999 / year
+        priceRepository.save(new SubscriptionPlanPrice(version.getVersionId(), "MONTHLY", BigDecimal.valueOf(299), "INR"));
+        priceRepository.save(new SubscriptionPlanPrice(version.getVersionId(), "YEARLY", BigDecimal.valueOf(2999), "INR"));
 
-        // Limits: 100 members, 3 managers, 30 days free trial
-        Map<String, Integer> limits = Map.of(
-                "MAX_MEMBERS", 100,
-                "MAX_MANAGERS", 3,
-                "TRIAL_DAYS", 30,
-                "MAX_BATCHES", 9999
-        );
+        // Limits: Single Sport (1), Unlimited Members/Managers/Batches (-1), No Free Trial (0)
+        Map<String, Integer> limits = new LinkedHashMap<>();
+        limits.put("MAX_SPORTS", 1);
+        limits.put("MAX_MEMBERS", -1);
+        limits.put("MAX_MANAGERS", -1);
+        limits.put("MAX_BATCHES", -1);
+        limits.put("TRIAL_DAYS", 0);
         for (Map.Entry<String, Integer> entry : limits.entrySet()) {
             limitRepository.save(new SubscriptionPlanLimit(version.getVersionId(), entry.getKey(), entry.getValue()));
         }
 
-        // Features
+        // All Club Modules Enabled
         Set<String> features = Set.of(
                 "CLUB_BATCH_MANAGEMENT",
                 "CLUB_ATTENDANCE",
@@ -128,7 +162,7 @@ public class ClubEntitlementService {
             featureRepository.save(new SubscriptionPlanFeature(version.getVersionId(), feat, true));
         }
 
-        log.info("Sports Club subscription plan seeded successfully: CLUB_ACCESS_PASS.");
+        log.info("Sports Club subscription plan seeded successfully: CLUB_PLAN.");
     }
 
     @Transactional(readOnly = true)
@@ -172,9 +206,9 @@ public class ClubEntitlementService {
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
             dto.setLimits(limitMap);
 
-            dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", 100));
-            dto.setMaxManagers(limitMap.getOrDefault("MAX_MANAGERS", 3));
-            dto.setTrialDays(limitMap.getOrDefault("TRIAL_DAYS", 30));
+            dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", -1));
+            dto.setMaxManagers(limitMap.getOrDefault("MAX_MANAGERS", -1));
+            dto.setTrialDays(limitMap.getOrDefault("TRIAL_DAYS", 0));
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
             Map<String, Boolean> featMap = new HashMap<>();
@@ -202,52 +236,44 @@ public class ClubEntitlementService {
         dto.setOrganizationUuid(org.getOrganizationUuid().toString());
         dto.setOrganizationName(org.getName());
 
-        SubscriptionPlan plan = planRepository.findByPlanCode("CLUB_ACCESS_PASS")
-                .orElseGet(() -> planRepository.findAll().stream().filter(p -> "CLUB".equalsIgnoreCase(p.getTargetModule())).findFirst().orElse(null));
+        SubscriptionPlan plan = planRepository.findByPlanCode("CLUB_PLAN")
+                .orElseGet(() -> planRepository.findByTargetModuleOrderByDisplayOrderAsc("CLUB").stream().findFirst().orElse(null));
 
         Optional<OrganizationSubscription> subOpt = orgSubRepository.findByOrganizationIdAndStatus(orgId, "ACTIVE");
 
         LocalDateTime now = LocalDateTime.now();
+        boolean hasValidActiveSub = false;
 
         if (subOpt.isPresent()) {
             OrganizationSubscription sub = subOpt.get();
-            dto.setSubscriptionStatus(sub.getStatus());
-            dto.setBillingCycle(sub.getBillingCycle());
+            boolean isTimeExpired = sub.getEndDate() != null && sub.getEndDate().isBefore(now);
+            dto.setBillingCycle(sub.getBillingCycle() != null ? sub.getBillingCycle() : "MONTHLY");
             dto.setStartDate(sub.getStartDate());
             dto.setEndDate(sub.getEndDate());
             dto.setIsTrialActive(false);
 
-            if (sub.getEndDate() != null) {
-                long remaining = ChronoUnit.DAYS.between(now, sub.getEndDate());
-                dto.setDaysRemaining(Math.max(0, remaining));
-                dto.setIsExpired(remaining < 0);
+            if (isTimeExpired) {
+                dto.setSubscriptionStatus("EXPIRED");
+                dto.setDaysRemaining(0L);
+                dto.setIsExpired(true);
             } else {
-                dto.setDaysRemaining(30L);
+                hasValidActiveSub = true;
+                dto.setSubscriptionStatus("ACTIVE");
+                dto.setDaysRemaining(sub.getEndDate() != null ? Math.max(0, ChronoUnit.DAYS.between(now, sub.getEndDate())) : 30L);
                 dto.setIsExpired(false);
             }
         } else {
-            // Check 30-Day Free Trial based on organization creation date
-            LocalDateTime createdAt = org.getCreatedAt() != null ? org.getCreatedAt() : now;
-            long daysSinceCreation = ChronoUnit.DAYS.between(createdAt, now);
-            long trialRemaining = Math.max(0, 30L - daysSinceCreation);
-
-            dto.setStartDate(createdAt);
-            dto.setEndDate(createdAt.plusDays(30));
-            dto.setDaysRemaining(trialRemaining);
+            // No Free Plan / No Auto-Trial
+            dto.setSubscriptionStatus("INACTIVE");
             dto.setBillingCycle("MONTHLY");
-
-            if (trialRemaining > 0) {
-                dto.setSubscriptionStatus("TRIAL");
-                dto.setIsTrialActive(true);
-                dto.setIsExpired(false);
-            } else {
-                dto.setSubscriptionStatus("EXPIRED");
-                dto.setIsTrialActive(false);
-                dto.setIsExpired(true);
-            }
+            dto.setStartDate(null);
+            dto.setEndDate(null);
+            dto.setDaysRemaining(0L);
+            dto.setIsTrialActive(false);
+            dto.setIsExpired(true);
         }
 
-        if (plan != null) {
+        if (hasValidActiveSub && plan != null) {
             dto.setActivePlanCode(plan.getPlanCode());
             dto.setActivePlanName(plan.getName());
 
@@ -262,22 +288,23 @@ public class ClubEntitlementService {
                 List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(version.getVersionId());
                 Map<String, Integer> limitMap = new HashMap<>();
                 limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-                dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", 100));
-                dto.setMaxManagers(limitMap.getOrDefault("MAX_MANAGERS", 3));
+                dto.setMaxMembers(limitMap.getOrDefault("MAX_MEMBERS", -1));
+                dto.setMaxManagers(limitMap.getOrDefault("MAX_MANAGERS", -1));
             }
         } else {
-            dto.setActivePlanCode("CLUB_ACCESS_PASS");
-            dto.setActivePlanName("Club Batch Pass");
-            dto.setMaxMembers(100);
-            dto.setMaxManagers(3);
+            dto.setActivePlanCode("NONE");
+            dto.setActivePlanName("No Active Plan");
+            dto.setMaxMembers(0);
+            dto.setMaxManagers(0);
             dto.setFeatures(Map.of(
-                    "CLUB_BATCH_MANAGEMENT", true,
-                    "CLUB_ATTENDANCE", true,
-                    "CLUB_FEE_TRACKING", true,
-                    "CLUB_EXPENSE_KITTY", true,
-                    "CLUB_LEADERBOARD", true,
-                    "CLUB_MATCH_SCORING", true,
-                    "CLUB_INVENTORY", true
+                    "CLUB_BATCH_MANAGEMENT", false,
+                    "CLUB_ATTENDANCE", false,
+                    "CLUB_FEE_TRACKING", false,
+                    "CLUB_EXPENSE_KITTY", false,
+                    "CLUB_LEADERBOARD", false,
+                    "CLUB_MATCH_SCORING", false,
+                    "CLUB_INVENTORY", false,
+                    "CLUB_PRIORITY_COURT", false
             ));
         }
 
@@ -318,16 +345,16 @@ public class ClubEntitlementService {
 
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your club 30-day free trial has expired. Please subscribe for ₹249/month to continue adding members and running club batches.",
-                    entitlements.getActivePlanCode(),
-                    "TRIAL_EXPIRED"
+                    "An active Club Plan (₹299/month) is required to add members and manage club modules.",
+                    "CLUB_PLAN",
+                    "SUBSCRIPTION_REQUIRED"
             );
         }
 
-        if (entitlements.getMaxMembers() != null && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
+        if (entitlements.getMaxMembers() != null && entitlements.getMaxMembers() > 0 && entitlements.getCurrentMembers() >= entitlements.getMaxMembers()) {
             throw new SubscriptionEntitlementException(
-                    "Club member limit reached (" + entitlements.getMaxMembers() + "). Please upgrade or manage existing member roster.",
-                    entitlements.getActivePlanCode(),
+                    "Club member limit reached (" + entitlements.getMaxMembers() + ").",
+                    "CLUB_PLAN",
                     "MAX_MEMBERS"
             );
         }
@@ -350,15 +377,15 @@ public class ClubEntitlementService {
         ClubEntitlementSummaryDto entitlements = getClubEntitlements(orgId);
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your club 30-day free trial has expired. Please subscribe for ₹249/month to manage club roles.",
-                    entitlements.getActivePlanCode(),
-                    "TRIAL_EXPIRED"
+                    "An active Club Plan (₹299/month) is required to manage club roles.",
+                    "CLUB_PLAN",
+                    "SUBSCRIPTION_REQUIRED"
             );
         }
-        if (entitlements.getMaxManagers() != null && entitlements.getCurrentManagers() >= entitlements.getMaxManagers()) {
+        if (entitlements.getMaxManagers() != null && entitlements.getMaxManagers() > 0 && entitlements.getCurrentManagers() >= entitlements.getMaxManagers()) {
             throw new SubscriptionEntitlementException(
                     "Club admin/manager limit reached (" + entitlements.getMaxManagers() + " managers).",
-                    entitlements.getActivePlanCode(),
+                    "CLUB_PLAN",
                     "MAX_MANAGERS"
             );
         }
@@ -369,9 +396,9 @@ public class ClubEntitlementService {
         ClubEntitlementSummaryDto entitlements = getClubEntitlements(orgUuid);
         if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
             throw new SubscriptionEntitlementException(
-                    "Your club 30-day free trial has expired. Please activate your Club Batch Pass (₹249/month) to continue.",
-                    entitlements.getActivePlanCode(),
-                    "TRIAL_EXPIRED"
+                    "An active Club Plan (₹299/month) is required to access club modules.",
+                    "CLUB_PLAN",
+                    "SUBSCRIPTION_REQUIRED"
             );
         }
     }
@@ -389,15 +416,21 @@ public class ClubEntitlementService {
             throw new IllegalArgumentException("Organization ID or UUID must be provided.");
         }
 
-        SubscriptionPlan plan = planRepository.findByPlanCode("CLUB_ACCESS_PASS")
-                .orElseThrow(() -> new ResourceNotFoundException("Club Subscription Plan not found: CLUB_ACCESS_PASS"));
+        SubscriptionPlan plan = planRepository.findByPlanCode("CLUB_PLAN")
+                .orElseGet(() -> planRepository.findByTargetModuleOrderByDisplayOrderAsc("CLUB").stream()
+                        .findFirst()
+                        .orElseThrow(() -> new ResourceNotFoundException("Club Subscription Plan not found")));
 
         SubscriptionPlanVersion version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
-                .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: CLUB_ACCESS_PASS"));
+                .orElseThrow(() -> new ResourceNotFoundException("No published version for plan: " + plan.getPlanCode()));
 
         String cycle = request.getBillingCycle() != null ? request.getBillingCycle().toUpperCase() : "MONTHLY";
         int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
-        BigDecimal amount = "YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(2490) : BigDecimal.valueOf(249);
+
+        BigDecimal fallbackAmount = "YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(2999) : BigDecimal.valueOf(299);
+        BigDecimal amount = priceRepository.findByVersionIdAndBillingCycle(version.getVersionId(), cycle)
+                .map(SubscriptionPlanPrice::getAmount)
+                .orElse(fallbackAmount);
 
         // Submit PENDING PlatformSubscriptionRequest for Admin verification
         adminSubscriptionRequestService.submitSubscriptionRequest(

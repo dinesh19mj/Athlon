@@ -91,114 +91,142 @@ public class AcademyEntitlementService {
 
     @Transactional
     public void seedDefaultAcademyPlans() {
-        if (planRepository.findByPlanCode("ACADEMY_STARTER").isPresent()) {
+        boolean hasFreePlan = planRepository.findByPlanCode("ACADEMY_FREE").isPresent();
+        List<SubscriptionPlan> existingPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("ACADEMY");
+
+        boolean alreadyRestructured = false;
+        if (!hasFreePlan && existingPlans.size() == 4) {
+            Optional<SubscriptionPlan> starterOpt = planRepository.findByPlanCode("ACADEMY_STARTER");
+            Optional<SubscriptionPlan> enterpriseOpt = planRepository.findByPlanCode("ACADEMY_ENTERPRISE");
+            if (starterOpt.isPresent() && enterpriseOpt.isPresent()) {
+                Optional<SubscriptionPlanVersion> starterVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(starterOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> entVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(enterpriseOpt.get().getPlanId());
+                if (starterVer.isPresent() && entVer.isPresent()) {
+                    boolean starterPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(starterVer.get().getVersionId(), "MONTHLY")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(499)) == 0)
+                            .orElse(false);
+                    boolean starterStudentsMatches = limitRepository
+                            .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_STUDENTS")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() == 50)
+                            .orElse(false);
+                    boolean hasMaxSports = limitRepository
+                            .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_SPORTS")
+                            .isPresent();
+                    alreadyRestructured = starterPriceMatches && starterStudentsMatches && hasMaxSports;
+                }
+            }
+        }
+
+        if (alreadyRestructured) {
             return;
         }
 
-        log.info("Seeding Default Academy Organization Subscription Plans...");
+        // Remove all legacy ACADEMY plans and their child rows before seeding the 4 new paid plans
+        if (!existingPlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingPlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
+            }
+            planRepository.deleteAll(existingPlans);
+            planRepository.flush();
+        }
 
-        // 1. FREE PLAN
-        createAcademyPlanHierarchy(
-                "ACADEMY_FREE",
-                "Grassroots Free",
-                "Grassroots coaching for individual trainers with up to 15 students and 1 batch",
-                0,
-                BigDecimal.ZERO,
-                BigDecimal.ZERO,
-                Map.of(
-                        "MAX_STUDENTS", 15,
-                        "MAX_COACHES", 1,
-                        "MAX_CENTRES", 1,
-                        "MAX_BATCHES", 1
-                ),
-                Set.of(
-                        "ACADEMY_BASIC_ROSTER",
-                        "ACADEMY_ATTENDANCE",
-                        "ACADEMY_FEE_TRACKING"
-                )
+        log.info("Seeding Restructured 4-Tier Academy Subscription Plans (Starter ₹499, Pro ₹999, Business ₹1499, Enterprise ₹2499)...");
+
+        Set<String> allModules = Set.of(
+                "ACADEMY_BASIC_ROSTER",
+                "ACADEMY_ATTENDANCE",
+                "ACADEMY_FEE_TRACKING",
+                "ACADEMY_DIGITAL_ID",
+                "ACADEMY_FEE_REMINDERS",
+                "ACADEMY_PARENT_NOTICES",
+                "ACADEMY_SKILL_ASSESSMENT",
+                "ACADEMY_INTERNAL_MATCHES",
+                "ACADEMY_MULTI_CENTRE",
+                "ACADEMY_EQUIPMENT_INVENTORY",
+                "ACADEMY_COACH_PAYROLL",
+                "ACADEMY_PARENT_PORTAL",
+                "ACADEMY_CUSTOM_BRANDING"
         );
 
-        // 2. STARTER PLAN
+        // 1. STARTER PLAN — Single sport, max 50 students, 1 centre, all modules, ₹499/mo (₹4,999/yr)
+        Map<String, Integer> starterLimits = new LinkedHashMap<>();
+        starterLimits.put("MAX_SPORTS", 1);
+        starterLimits.put("MAX_STUDENTS", 50);
+        starterLimits.put("MAX_CENTRES", 1);
+        starterLimits.put("MAX_COACHES", -1);
+        starterLimits.put("MAX_BATCHES", -1);
         createAcademyPlanHierarchy(
                 "ACADEMY_STARTER",
-                "Academy Starter",
-                "Single-campus academy with up to 60 students, 3 coaches, unlimited batches and fee reminders",
+                "Starter Plan",
+                "Single sport academy with up to 50 students, 1 centre, and full access to all modules",
                 1,
-                BigDecimal.valueOf(999),
-                BigDecimal.valueOf(9999),
-                Map.of(
-                        "MAX_STUDENTS", 60,
-                        "MAX_COACHES", 3,
-                        "MAX_CENTRES", 1,
-                        "MAX_BATCHES", 999999
-                ),
-                Set.of(
-                        "ACADEMY_BASIC_ROSTER",
-                        "ACADEMY_ATTENDANCE",
-                        "ACADEMY_FEE_TRACKING",
-                        "ACADEMY_DIGITAL_ID",
-                        "ACADEMY_FEE_REMINDERS",
-                        "ACADEMY_PARENT_NOTICES"
-                )
+                BigDecimal.valueOf(499),
+                BigDecimal.valueOf(4999),
+                starterLimits,
+                allModules
         );
 
-        // 3. PROFESSIONAL PLAN
+        // 2. PRO PLAN — Single sport, max 150 students, 2 centres, all modules, ₹999/mo (₹9,999/yr)
+        Map<String, Integer> proLimits = new LinkedHashMap<>();
+        proLimits.put("MAX_SPORTS", 1);
+        proLimits.put("MAX_STUDENTS", 150);
+        proLimits.put("MAX_CENTRES", 2);
+        proLimits.put("MAX_COACHES", -1);
+        proLimits.put("MAX_BATCHES", -1);
         createAcademyPlanHierarchy(
                 "ACADEMY_PRO",
-                "Academy Professional",
-                "Multi-campus coaching institute with up to 250 students, 10 coaches, skill evaluations, and internal matches",
+                "Pro Plan",
+                "Single sport academy with up to 150 students, 2 centres, and full access to all modules",
                 2,
-                BigDecimal.valueOf(2499),
-                BigDecimal.valueOf(24999),
-                Map.of(
-                        "MAX_STUDENTS", 250,
-                        "MAX_COACHES", 10,
-                        "MAX_CENTRES", 3,
-                        "MAX_BATCHES", 999999
-                ),
-                Set.of(
-                        "ACADEMY_BASIC_ROSTER",
-                        "ACADEMY_ATTENDANCE",
-                        "ACADEMY_FEE_TRACKING",
-                        "ACADEMY_DIGITAL_ID",
-                        "ACADEMY_FEE_REMINDERS",
-                        "ACADEMY_PARENT_NOTICES",
-                        "ACADEMY_SKILL_ASSESSMENT",
-                        "ACADEMY_INTERNAL_MATCHES",
-                        "ACADEMY_MULTI_CENTRE",
-                        "ACADEMY_EQUIPMENT_INVENTORY"
-                )
+                BigDecimal.valueOf(999),
+                BigDecimal.valueOf(9999),
+                proLimits,
+                allModules
         );
 
-        // 4. BUSINESS PLAN
+        // 3. BUSINESS PLAN — Single sport, max 250 students, max 5 centres, all modules, ₹1,499/mo (₹14,999/yr)
+        Map<String, Integer> businessLimits = new LinkedHashMap<>();
+        businessLimits.put("MAX_SPORTS", 1);
+        businessLimits.put("MAX_STUDENTS", 250);
+        businessLimits.put("MAX_CENTRES", 5);
+        businessLimits.put("MAX_COACHES", -1);
+        businessLimits.put("MAX_BATCHES", -1);
         createAcademyPlanHierarchy(
                 "ACADEMY_BUSINESS",
-                "Elite High-Performance",
-                "Large-scale sports school with up to 750 students, 30 coaches, 10 campuses, coach payroll, and parent app",
+                "Business Plan",
+                "Single sport academy with up to 250 students, up to 5 centres, and full access to all modules",
                 3,
-                BigDecimal.valueOf(4999),
-                BigDecimal.valueOf(49999),
-                Map.of(
-                        "MAX_STUDENTS", 750,
-                        "MAX_COACHES", 30,
-                        "MAX_CENTRES", 10,
-                        "MAX_BATCHES", 999999
-                ),
-                Set.of(
-                        "ACADEMY_BASIC_ROSTER",
-                        "ACADEMY_ATTENDANCE",
-                        "ACADEMY_FEE_TRACKING",
-                        "ACADEMY_DIGITAL_ID",
-                        "ACADEMY_FEE_REMINDERS",
-                        "ACADEMY_PARENT_NOTICES",
-                        "ACADEMY_SKILL_ASSESSMENT",
-                        "ACADEMY_INTERNAL_MATCHES",
-                        "ACADEMY_MULTI_CENTRE",
-                        "ACADEMY_EQUIPMENT_INVENTORY",
-                        "ACADEMY_COACH_PAYROLL",
-                        "ACADEMY_PARENT_PORTAL",
-                        "ACADEMY_CUSTOM_BRANDING"
-                )
+                BigDecimal.valueOf(1499),
+                BigDecimal.valueOf(14999),
+                businessLimits,
+                allModules
+        );
+
+        // 4. ENTERPRISE PLAN — Single sport, unlimited students, unlimited centres, all modules, ₹2,499/mo (₹24,999/yr)
+        Map<String, Integer> enterpriseLimits = new LinkedHashMap<>();
+        enterpriseLimits.put("MAX_SPORTS", 1);
+        enterpriseLimits.put("MAX_STUDENTS", -1);
+        enterpriseLimits.put("MAX_CENTRES", -1);
+        enterpriseLimits.put("MAX_COACHES", -1);
+        enterpriseLimits.put("MAX_BATCHES", -1);
+        createAcademyPlanHierarchy(
+                "ACADEMY_ENTERPRISE",
+                "Enterprise Plan",
+                "Single sport academy with unlimited students, unlimited centres, and full access to all modules",
+                4,
+                BigDecimal.valueOf(2499),
+                BigDecimal.valueOf(24999),
+                enterpriseLimits,
+                allModules
         );
 
         log.info("Academy Organization Plans seeded successfully.");
@@ -292,8 +320,8 @@ public class AcademyEntitlementService {
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
             dto.setLimits(limitMap);
 
-            dto.setMaxStudents(limitMap.getOrDefault("MAX_STUDENTS", 15));
-            dto.setMaxCoaches(limitMap.getOrDefault("MAX_COACHES", 1));
+            dto.setMaxStudents(limitMap.getOrDefault("MAX_STUDENTS", 50));
+            dto.setMaxCoaches(limitMap.getOrDefault("MAX_COACHES", -1));
             dto.setMaxCentres(limitMap.getOrDefault("MAX_CENTRES", 1));
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
@@ -322,59 +350,66 @@ public class AcademyEntitlementService {
         dto.setOrganizationUuid(org.getOrganizationUuid().toString());
         dto.setOrganizationName(org.getName());
 
-        // 1. Resolve Active Subscription
+        // 1. Resolve Active Paid Subscription (No Free / No Trial Plan)
         Optional<OrganizationSubscription> subOpt = orgSubRepository.findByOrganizationIdAndStatus(orgId, "ACTIVE");
 
-        SubscriptionPlan plan;
-        SubscriptionPlanVersion version;
+        SubscriptionPlan plan = null;
+        SubscriptionPlanVersion version = null;
         Long subscriptionId = null;
+        boolean hasValidActiveSub = false;
 
         if (subOpt.isPresent()) {
             OrganizationSubscription sub = subOpt.get();
-            subscriptionId = sub.getOrganizationSubscriptionId();
-            dto.setSubscriptionStatus(sub.getStatus());
-            dto.setBillingCycle(sub.getBillingCycle());
-            dto.setStartDate(sub.getStartDate());
-            dto.setEndDate(sub.getEndDate());
-            if (sub.getEndDate() != null) {
-                long remaining = ChronoUnit.DAYS.between(LocalDateTime.now(), sub.getEndDate());
-                dto.setDaysRemaining(Math.max(0, remaining));
-                dto.setIsExpired(remaining < 0);
-            } else {
-                dto.setIsExpired(false);
+            boolean isFreeOrExpired = "FREE_PLAN_INIT".equals(sub.getPaymentReference())
+                    || (sub.getEndDate() != null && sub.getEndDate().isBefore(LocalDateTime.now()));
+
+            if (!isFreeOrExpired) {
+                plan = sub.getPackageId() != null ? planRepository.findById(sub.getPackageId()).orElse(null) : null;
+                version = sub.getVersionId() != null ? versionRepository.findById(sub.getVersionId()).orElse(null) : null;
+                if (version == null && plan != null) {
+                    version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId()).orElse(null);
+                }
             }
 
-            plan = planRepository.findById(sub.getPackageId())
-                    .orElseGet(() -> planRepository.findByPlanCode("ACADEMY_FREE").orElse(null));
-
-            version = sub.getVersionId() != null
-                    ? versionRepository.findById(sub.getVersionId()).orElse(null)
-                    : null;
-            if (version == null && plan != null) {
-                version = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId()).orElse(null);
+            if (plan != null && version != null && !isFreeOrExpired) {
+                hasValidActiveSub = true;
+                subscriptionId = sub.getOrganizationSubscriptionId();
+                dto.setSubscriptionStatus("ACTIVE");
+                dto.setBillingCycle(sub.getBillingCycle() != null ? sub.getBillingCycle() : "MONTHLY");
+                dto.setStartDate(sub.getStartDate());
+                dto.setEndDate(sub.getEndDate());
+                if (sub.getEndDate() != null) {
+                    long remaining = ChronoUnit.DAYS.between(LocalDateTime.now(), sub.getEndDate());
+                    dto.setDaysRemaining(Math.max(0, remaining));
+                    dto.setIsExpired(remaining < 0);
+                } else {
+                    dto.setDaysRemaining(30L);
+                    dto.setIsExpired(false);
+                }
+            } else {
+                dto.setSubscriptionStatus("EXPIRED");
+                dto.setBillingCycle("MONTHLY");
+                dto.setDaysRemaining(0L);
+                dto.setIsExpired(true);
             }
         } else {
-            // Default Grassroots Free
-            plan = planRepository.findByPlanCode("ACADEMY_FREE").orElse(null);
-            version = plan != null ? versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId()).orElse(null) : null;
-            dto.setSubscriptionStatus("FREE_TIER");
+            dto.setSubscriptionStatus("INACTIVE");
             dto.setBillingCycle("MONTHLY");
-            dto.setIsExpired(false);
+            dto.setDaysRemaining(0L);
+            dto.setIsExpired(true);
         }
 
-        if (plan != null) {
-            dto.setActivePlanCode(plan.getPlanCode());
-            dto.setActivePlanName(plan.getName());
-        }
-
-        // 2. Base Quotas
-        int baseStudents = 15;
-        int baseCoaches = 1;
-        int baseCentres = 1;
-        int baseBatches = 1;
+        // 2. Base Quotas & Features
+        int baseStudents = 0;
+        int baseCoaches = 0;
+        int baseCentres = 0;
+        int baseBatches = 0;
         Map<String, Integer> limitMap = new HashMap<>();
 
-        if (version != null) {
+        if (hasValidActiveSub && plan != null && version != null) {
+            dto.setActivePlanCode(plan.getPlanCode());
+            dto.setActivePlanName(plan.getName());
+
             List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(version.getVersionId());
             for (SubscriptionPlanLimit lim : limits) {
                 limitMap.put(lim.getLimitCode(), lim.getLimitValue());
@@ -390,11 +425,15 @@ public class AcademyEntitlementService {
             features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
             dto.setFeatures(featMap);
         } else {
-            limitMap.put("MAX_STUDENTS", baseStudents);
-            limitMap.put("MAX_COACHES", baseCoaches);
-            limitMap.put("MAX_CENTRES", baseCentres);
-            limitMap.put("MAX_BATCHES", baseBatches);
+            dto.setActivePlanCode("NONE");
+            dto.setActivePlanName("No Active Plan");
+            limitMap.put("MAX_SPORTS", 0);
+            limitMap.put("MAX_STUDENTS", 0);
+            limitMap.put("MAX_COACHES", 0);
+            limitMap.put("MAX_CENTRES", 0);
+            limitMap.put("MAX_BATCHES", 0);
             dto.setLimits(limitMap);
+            dto.setFeatures(new HashMap<>());
         }
 
         // 3. Add-on Allowances
@@ -415,7 +454,7 @@ public class AcademyEntitlementService {
                 addonDtos.add(aDto);
 
                 if ("STUDENT_PACK".equalsIgnoreCase(addon.getAddonType())) {
-                    addonStudents += (addon.getQuantity() * 50); // Each pack is +50 students
+                    addonStudents += (addon.getQuantity() * 50);
                 } else if ("COACH".equalsIgnoreCase(addon.getAddonType())) {
                     addonCoaches += addon.getQuantity();
                 } else if ("CAMPUS".equalsIgnoreCase(addon.getAddonType()) || "CENTRE".equalsIgnoreCase(addon.getAddonType())) {
@@ -429,9 +468,9 @@ public class AcademyEntitlementService {
         dto.setAddonCentres(addonCentres);
         dto.setActiveAddons(addonDtos);
 
-        int effectiveMaxStudents = baseStudents + addonStudents;
-        int effectiveMaxCoaches = baseCoaches + addonCoaches;
-        int effectiveMaxCentres = baseCentres + addonCentres;
+        int effectiveMaxStudents = baseStudents < 0 ? -1 : baseStudents + addonStudents;
+        int effectiveMaxCoaches = baseCoaches < 0 ? -1 : baseCoaches + addonCoaches;
+        int effectiveMaxCentres = baseCentres < 0 ? -1 : baseCentres + addonCentres;
 
         dto.setMaxStudents(effectiveMaxStudents);
         dto.setMaxCoaches(effectiveMaxCoaches);
@@ -445,11 +484,11 @@ public class AcademyEntitlementService {
         long currentBatches = batchRepository.findByOrganizationUuidOrderByCreatedAtDesc(org.getOrganizationUuid()).size();
 
         dto.setCurrentStudents(currentStudents);
-        dto.setStudentsRemaining(Math.max(0L, effectiveMaxStudents - currentStudents));
+        dto.setStudentsRemaining(effectiveMaxStudents < 0 ? -1L : Math.max(0L, effectiveMaxStudents - currentStudents));
         dto.setCurrentCoaches(currentCoaches);
-        dto.setCoachesRemaining(Math.max(0L, effectiveMaxCoaches - currentCoaches));
+        dto.setCoachesRemaining(effectiveMaxCoaches < 0 ? -1L : Math.max(0L, effectiveMaxCoaches - currentCoaches));
         dto.setCurrentCentres(Math.max(1L, currentCentres));
-        dto.setCentresRemaining(Math.max(0L, effectiveMaxCentres - Math.max(1L, currentCentres)));
+        dto.setCentresRemaining(effectiveMaxCentres < 0 ? -1L : Math.max(0L, effectiveMaxCentres - Math.max(1L, currentCentres)));
         dto.setCurrentBatches(currentBatches);
 
         // Check for pending admin approval requests
@@ -472,11 +511,19 @@ public class AcademyEntitlementService {
     @Transactional(readOnly = true)
     public void validateStudentCapacity(Long orgId) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgId);
-        if (summary.getCurrentStudents() >= summary.getMaxStudents()) {
+        if (Boolean.TRUE.equals(summary.getIsExpired()) || "NONE".equalsIgnoreCase(summary.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    String.format("Student capacity reached (%d/%d enrolled) on %s. Please upgrade to a higher tier or add a +50 Trainees Pack.",
+                    "An active Academy subscription is required to admit students. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "ACADEMY_STARTER",
+                    "MAX_STUDENTS"
+            );
+        }
+        if (summary.getMaxStudents() != null && summary.getMaxStudents() > 0 && summary.getCurrentStudents() >= summary.getMaxStudents()) {
+            String rec = summary.getMaxStudents() <= 50 ? "ACADEMY_PRO" : summary.getMaxStudents() <= 150 ? "ACADEMY_BUSINESS" : "ACADEMY_ENTERPRISE";
+            throw new SubscriptionEntitlementException(
+                    String.format("Student capacity reached (%d/%d enrolled) on %s. Please upgrade your Academy plan.",
                             summary.getCurrentStudents(), summary.getMaxStudents(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
+                    rec,
                     "MAX_STUDENTS"
             );
         }
@@ -485,27 +532,24 @@ public class AcademyEntitlementService {
     @Transactional(readOnly = true)
     public void validateStudentCapacity(UUID orgUuid) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
-        if (summary.getCurrentStudents() >= summary.getMaxStudents()) {
-            throw new SubscriptionEntitlementException(
-                    String.format("Student capacity reached (%d/%d enrolled) on %s. Please upgrade to a higher tier or add a +50 Trainees Pack.",
-                            summary.getCurrentStudents(), summary.getMaxStudents(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
-                    "MAX_STUDENTS"
-            );
-        }
+        validateStudentCapacity(summary.getOrganizationId());
     }
 
-    /**
-     * Validates coach invitation / account creation under active tier.
-     */
     @Transactional(readOnly = true)
     public void validateCoachCapacity(Long orgId) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgId);
-        if (summary.getCurrentCoaches() >= summary.getMaxCoaches()) {
+        if (Boolean.TRUE.equals(summary.getIsExpired()) || "NONE".equalsIgnoreCase(summary.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    String.format("Coach seat limit reached (%d/%d active coaches) on %s. Please upgrade your plan or add coach seats.",
+                    "An active Academy subscription is required to add coaches. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "ACADEMY_STARTER",
+                    "MAX_COACHES"
+            );
+        }
+        if (summary.getMaxCoaches() != null && summary.getMaxCoaches() > 0 && summary.getCurrentCoaches() >= summary.getMaxCoaches()) {
+            throw new SubscriptionEntitlementException(
+                    String.format("Coach seat limit reached (%d/%d active coaches) on %s.",
                             summary.getCurrentCoaches(), summary.getMaxCoaches(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
+                    "ACADEMY_PRO",
                     "MAX_COACHES"
             );
         }
@@ -514,27 +558,25 @@ public class AcademyEntitlementService {
     @Transactional(readOnly = true)
     public void validateCoachCapacity(UUID orgUuid) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
-        if (summary.getCurrentCoaches() >= summary.getMaxCoaches()) {
-            throw new SubscriptionEntitlementException(
-                    String.format("Coach seat limit reached (%d/%d active coaches) on %s. Please upgrade your plan or add coach seats.",
-                            summary.getCurrentCoaches(), summary.getMaxCoaches(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
-                    "MAX_COACHES"
-            );
-        }
+        validateCoachCapacity(summary.getOrganizationId());
     }
 
-    /**
-     * Validates centre / campus creation under active tier.
-     */
     @Transactional(readOnly = true)
     public void validateCentreCapacity(Long orgId) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgId);
-        if (summary.getCurrentCentres() >= summary.getMaxCentres()) {
+        if (Boolean.TRUE.equals(summary.getIsExpired()) || "NONE".equalsIgnoreCase(summary.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    String.format("Campus branch limit reached (%d/%d centres) on %s. Please upgrade to Academy Professional or Business tier.",
+                    "An active Academy subscription is required to add centres. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "ACADEMY_STARTER",
+                    "MAX_CENTRES"
+            );
+        }
+        if (summary.getMaxCentres() != null && summary.getMaxCentres() > 0 && summary.getCurrentCentres() >= summary.getMaxCentres()) {
+            String rec = summary.getMaxCentres() <= 1 ? "ACADEMY_PRO" : summary.getMaxCentres() <= 2 ? "ACADEMY_BUSINESS" : "ACADEMY_ENTERPRISE";
+            throw new SubscriptionEntitlementException(
+                    String.format("Centre limit reached (%d/%d centres) on %s. Please upgrade your Academy plan for more centres.",
                             summary.getCurrentCentres(), summary.getMaxCentres(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
+                    rec,
                     "MAX_CENTRES"
             );
         }
@@ -543,46 +585,47 @@ public class AcademyEntitlementService {
     @Transactional(readOnly = true)
     public void validateCentreCapacity(UUID orgUuid) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
-        if (summary.getCurrentCentres() >= summary.getMaxCentres()) {
-            throw new SubscriptionEntitlementException(
-                    String.format("Campus branch limit reached (%d/%d centres) on %s. Please upgrade to Academy Professional or Business tier.",
-                            summary.getCurrentCentres(), summary.getMaxCentres(), summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
-                    "MAX_CENTRES"
-            );
-        }
+        validateCentreCapacity(summary.getOrganizationId());
     }
 
-    /**
-     * Validates batch creation under active tier.
-     */
     @Transactional(readOnly = true)
     public void validateBatchCapacity(UUID orgUuid) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
-        int maxBatches = summary.getMaxBatches() != null ? summary.getMaxBatches() : 1;
-        long currentBatches = summary.getCurrentBatches() != null ? summary.getCurrentBatches() : 0L;
-        if (currentBatches >= maxBatches) {
+        if (Boolean.TRUE.equals(summary.getIsExpired()) || "NONE".equalsIgnoreCase(summary.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    String.format("Batch limit reached (%d/%d active batches) on %s. Please upgrade to Academy Starter for unlimited batches.",
+                    "An active Academy subscription is required to create batches. Subscribe to Starter Plan (₹499/month) to get started.",
+                    "ACADEMY_STARTER",
+                    "MAX_BATCHES"
+            );
+        }
+        int maxBatches = summary.getMaxBatches() != null ? summary.getMaxBatches() : -1;
+        long currentBatches = summary.getCurrentBatches() != null ? summary.getCurrentBatches() : 0L;
+        if (maxBatches > 0 && currentBatches >= maxBatches) {
+            throw new SubscriptionEntitlementException(
+                    String.format("Batch limit reached (%d/%d active batches) on %s.",
                             currentBatches, maxBatches, summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
+                    "ACADEMY_PRO",
                     "MAX_BATCHES"
             );
         }
     }
 
-    /**
-     * Asserts that a specific Academy feature flag is enabled for the organization.
-     */
     @Transactional(readOnly = true)
     public void assertFeature(UUID orgUuid, String featureCode) {
         AcademyEntitlementSummaryDto summary = getAcademyEntitlements(orgUuid);
+        if (Boolean.TRUE.equals(summary.getIsExpired()) || "NONE".equalsIgnoreCase(summary.getActivePlanCode())) {
+            throw new SubscriptionEntitlementException(
+                    "An active Academy subscription is required to access this module. Subscribe to Starter Plan (₹499/month) to unlock all modules.",
+                    "ACADEMY_STARTER",
+                    featureCode
+            );
+        }
         boolean enabled = summary.getFeatures() != null && Boolean.TRUE.equals(summary.getFeatures().get(featureCode));
         if (!enabled) {
             throw new SubscriptionEntitlementException(
                     String.format("Feature '%s' is not included in your current plan (%s). Please upgrade your Academy plan to unlock it.",
                             featureCode, summary.getActivePlanName()),
-                    summary.getActivePlanCode(),
+                    "ACADEMY_STARTER",
                     featureCode
             );
         }
@@ -627,55 +670,26 @@ public class AcademyEntitlementService {
             }
         }
 
-        boolean isFree = planPrice.compareTo(BigDecimal.ZERO) == 0 || plan.getPlanCode().toUpperCase().contains("FREE");
-
-        if (!isFree) {
-            // Paid upgrade: submit PENDING PlatformSubscriptionRequest for Admin verification
-            adminSubscriptionRequestService.submitSubscriptionRequest(
-                    org.getOrganizationId(),
-                    org.getOrganizationUuid(),
-                    org.getUserId(),
-                    org.getUserUuid(),
-                    plan.getPlanId(),
-                    plan.getPlanUuid(),
-                    "PLAN_SUBSCRIPTION",
-                    plan.getPlanCode(),
-                    plan.getName(),
-                    "ACADEMY",
-                    cycle,
-                    months,
-                    planPrice,
-                    "MANUAL_VERIFICATION",
-                    "ACADEMY_SUB_" + System.currentTimeMillis(),
-                    null,
-                    null
-            );
-            return getAcademyEntitlements(org.getOrganizationId());
-        }
-
-        // Free plan: directly activate immediately
-        orgSubRepository.findByOrganizationIdAndStatus(org.getOrganizationId(), "ACTIVE")
-                .ifPresent(oldSub -> {
-                    oldSub.setStatus("SUPERSEDED");
-                    orgSubRepository.save(oldSub);
-                });
-
-        LocalDateTime startDate = LocalDateTime.now();
-        LocalDateTime endDate = startDate.plusYears(10);
-
-        OrganizationSubscription newSub = new OrganizationSubscription();
-        newSub.setOrganizationId(org.getOrganizationId());
-        newSub.setPackageId(plan.getPlanId());
-        newSub.setVersionId(version.getVersionId());
-        newSub.setBillingCycle(cycle);
-        newSub.setStatus("ACTIVE");
-        newSub.setStartDate(startDate);
-        newSub.setEndDate(endDate);
-        newSub.setPaymentReference("FREE_PLAN_INIT");
-
-        orgSubRepository.save(newSub);
-
-        log.info("Organization {} subscribed to Academy Plan {} ({})", org.getOrganizationId(), plan.getPlanCode(), request.getBillingCycle());
+        // All Academy plans are paid plans → submit PENDING PlatformSubscriptionRequest for Admin verification
+        adminSubscriptionRequestService.submitSubscriptionRequest(
+                org.getOrganizationId(),
+                org.getOrganizationUuid(),
+                org.getUserId(),
+                org.getUserUuid(),
+                plan.getPlanId(),
+                plan.getPlanUuid(),
+                "PLAN_SUBSCRIPTION",
+                plan.getPlanCode(),
+                plan.getName(),
+                "ACADEMY",
+                cycle,
+                months,
+                planPrice,
+                "MANUAL_VERIFICATION",
+                "ACADEMY_SUB_" + System.currentTimeMillis(),
+                null,
+                null
+        );
         return getAcademyEntitlements(org.getOrganizationId());
     }
 

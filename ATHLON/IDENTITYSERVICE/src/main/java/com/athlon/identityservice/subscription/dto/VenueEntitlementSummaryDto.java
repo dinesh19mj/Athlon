@@ -15,6 +15,7 @@ public class VenueEntitlementSummaryDto {
     private BigDecimal marketplaceCommissionRate;
     private Map<String, Integer> limits;
     private Map<String, Integer> usage;
+    private Map<String, Integer> facilitiesBySport;
     private Map<String, Boolean> features;
     private boolean isExpired;
     private boolean canAddFacility;
@@ -110,6 +111,14 @@ public class VenueEntitlementSummaryDto {
 
     public void setUsage(Map<String, Integer> usage) {
         this.usage = usage;
+    }
+
+    public Map<String, Integer> getFacilitiesBySport() {
+        return facilitiesBySport;
+    }
+
+    public void setFacilitiesBySport(Map<String, Integer> facilitiesBySport) {
+        this.facilitiesBySport = facilitiesBySport;
     }
 
     public Map<String, Boolean> getFeatures() {

@@ -60,9 +60,12 @@ public class FacilityService {
             throw new IllegalArgumentException("Venue ID or UUID is required.");
         }
 
-        // Enforce Subscription Quota for facilities
+        // Enforce Subscription Quota for sport scope & courts per sport
         if (venue.getOrganizationUuid() != null) {
-            entitlementService.assertQuota(venue.getOrganizationUuid(), "MAX_FACILITIES", 1);
+            List<String> requestedSportNames = request.getSports() != null
+                    ? request.getSports().stream().map(FacilityCreateRequest.SportInput::getSportName).collect(Collectors.toList())
+                    : List.of();
+            entitlementService.assertFacilitySportQuota(venue.getOrganizationUuid(), requestedSportNames, null);
         }
 
         VenueFacility facility = new VenueFacility();
@@ -149,6 +152,14 @@ public class FacilityService {
         facilityRepository.save(facility);
 
         if (request.getSports() != null) {
+            venueRepository.findById(facility.getVenueId()).ifPresent(v -> {
+                if (v.getOrganizationUuid() != null) {
+                    List<String> requestedSportNames = request.getSports().stream()
+                            .map(FacilityCreateRequest.SportInput::getSportName)
+                            .collect(Collectors.toList());
+                    entitlementService.assertFacilitySportQuota(v.getOrganizationUuid(), requestedSportNames, facility.getFacilityId());
+                }
+            });
             sportRepository.deleteByFacilityId(facility.getFacilityId());
             for (FacilityCreateRequest.SportInput s : request.getSports()) {
                 sportRepository.save(new FacilitySport(facility.getFacilityId(), s.getSportId(), s.getSportName(), s.getIsPrimary()));

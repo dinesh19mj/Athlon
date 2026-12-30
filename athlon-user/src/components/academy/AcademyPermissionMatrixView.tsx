@@ -27,6 +27,7 @@ import {
   DollarSign,
   Settings,
   Search,
+  Loader2,
 } from 'lucide-react';
 import {
   AcademyPermissionService,
@@ -459,6 +460,131 @@ export function AcademyPermissionMatrixView({ orgUuid }: AcademyPermissionMatrix
         </div>
       )}
 
+      {/* ── MOBILE VIEW: COMPACT ROLES & ACCESS (MATCHES VENUE PERMISSIONS) ── */}
+      <div className="block md:hidden space-y-3">
+        {/* Horizontal Role Chips */}
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 hide-scrollbar">
+          {ACADEMY_ROLES.map((r) => {
+            const isSelected = selectedRole === r.id;
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setSelectedRole(r.id)}
+                className={`px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                  isSelected
+                    ? 'bg-primary/12 border-primary text-primary ring-1 ring-primary/25'
+                    : 'bg-card border-border/80 text-text-muted'
+                }`}
+              >
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Compact Module Access Card */}
+        <div className="rounded-2xl bg-card border border-border/80 overflow-hidden shadow-xs">
+          {/* Single Concise Header Bar */}
+          <div className="px-3.5 py-2.5 border-b border-border/70 bg-surface/40 flex items-center justify-between gap-2">
+            <span className="text-xs font-extrabold text-foreground truncate">
+              {activeRoleDef.label}
+            </span>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => handleBulkSet('MANAGE')}
+                className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-primary/10 text-primary"
+              >
+                All Manage
+              </button>
+              <button
+                type="button"
+                onClick={() => handleBulkSet('VIEW')}
+                className="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-text-muted"
+              >
+                All View
+              </button>
+            </div>
+          </div>
+
+          {/* Single-Line Module Permission Rows */}
+          <div className="divide-y divide-border/60">
+            {ACADEMY_MODULES.map((mod) => {
+              const currentLevel: AccessLevel = matrix[selectedRole]?.[mod.id] || 'NONE';
+
+              return (
+                <div
+                  key={mod.id}
+                  className="px-3 py-2.5 flex items-center justify-between gap-2"
+                >
+                  <span className="text-[11.5px] font-bold text-foreground truncate min-w-0">
+                    {mod.name}
+                  </span>
+
+                  <div className="inline-flex items-center p-0.5 rounded-lg bg-surface/90 border border-border/70 shrink-0">
+                    {(
+                      [
+                        { id: 'MANAGE', label: 'Manage' },
+                        { id: 'VIEW', label: 'View' },
+                        { id: 'NONE', label: 'None' },
+                      ] as const
+                    ).map((lvl) => {
+                      const active = currentLevel === lvl.id;
+                      return (
+                        <button
+                          key={lvl.id}
+                          type="button"
+                          onClick={() => handleSetPermission(selectedRole, mod.id, lvl.id)}
+                          className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all ${
+                            active
+                              ? lvl.id === 'MANAGE'
+                                ? 'bg-primary text-white shadow-xs'
+                                : lvl.id === 'VIEW'
+                                  ? 'bg-sky-500 text-white shadow-xs'
+                                  : 'bg-rose-500 text-white shadow-xs'
+                              : 'text-text-muted'
+                          }`}
+                        >
+                          {lvl.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Compact Footer Actions */}
+          <div className="px-3.5 py-3 border-t border-border/70 bg-surface/40 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleResetToDefaults}
+              disabled={loading || saving}
+              className="px-3 py-2 rounded-xl border border-border/80 bg-card text-xs font-bold text-rose-500 shrink-0 disabled:opacity-50"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveChanges}
+              disabled={!hasChanges || saving || loading}
+              className="flex-1 py-2 rounded-xl bg-primary text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5" />
+              )}
+              <span>{saving ? 'Saving...' : hasChanges ? 'Save Permissions' : 'Saved'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ── DESKTOP VIEW (UNTOUCHED, md+) ── */}
+      <div className="hidden md:block space-y-6">
       {/* Hero Header Card */}
       <div
         className="relative overflow-hidden rounded-3xl p-5 sm:p-7 border shadow-sm"
@@ -719,6 +845,7 @@ export function AcademyPermissionMatrixView({ orgUuid }: AcademyPermissionMatrix
             <p className="text-xs text-foreground/50">No modules found matching &quot;{searchQuery}&quot;</p>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -31,12 +31,13 @@ export interface VenueEntitlementSummary {
   planName: string;
   billingCycle: string;
   status: string;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
   daysRemaining: number;
   marketplaceCommissionRate: number;
   limits: Record<string, number>;
   usage: Record<string, number>;
+  facilitiesBySport?: Record<string, number>;
   features: Record<string, boolean>;
   isExpired: boolean;
   canAddFacility: boolean;

@@ -46,7 +46,11 @@ import {
   Home,
   Headphones,
   AlertCircle,
-  X
+  X,
+  LayoutGrid,
+  List,
+  GalleryHorizontalEnd,
+  Info
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthStore } from '@/lib/store/useAuthStore';
@@ -80,12 +84,12 @@ const ICON_MAP: Record<string, any> = {
 };
 
 const DEFAULT_CATEGORIES: { id: OrgCategory; label: string; icon: any; count: string }[] = [
-  { id: 'COURT', label: 'Venues & Turfs', icon: Building2, count: '5 Tiers' },
-  { id: 'ORGANIZER', label: 'Tournaments', icon: Trophy, count: '5 Tiers' },
-  { id: 'ACADEMY', label: 'Academies', icon: GraduationCap, count: '5 Tiers' },
-  { id: 'CLUB', label: 'Clubs & Teams', icon: Users, count: 'Free Trial' },
-  { id: 'COACH', label: 'Coaches', icon: Zap, count: 'Free Trial' },
-  { id: 'COMMUNITY', label: 'Community', icon: Shield, count: 'Free' },
+  { id: 'COURT', label: 'Venues & Turfs', icon: Building2, count: '4 Tiers' },
+  { id: 'ORGANIZER', label: 'Tournaments', icon: Trophy, count: '3 Plans' },
+  { id: 'ACADEMY', label: 'Academies', icon: GraduationCap, count: '4 Tiers' },
+  { id: 'CLUB', label: 'Clubs & Teams', icon: Users, count: '1 Plan' },
+  { id: 'COACH', label: 'Coaches', icon: Zap, count: '2 Tiers' },
+  { id: 'COMMUNITY', label: 'Community', icon: Shield, count: '3 Tiers' },
 ];
 
 // Generic Plan Model for multi-organization support
@@ -165,8 +169,9 @@ const TOURNAMENT_FEATURE_LABELS: Record<string, string> = {
   PARTIAL_AUCTION: 'Partial Auction Mode Support',
   NO_AUCTION: 'Standard Non-Auction Mode Support',
   FRANCHISE_SQUAD_MANAGEMENT: 'Franchise Owner Purse & Squad Management',
-  LIVE_AUCTION_ELIGIBLE: 'Live Auction Eligible (Activation Pass Available)',
+  LIVE_AUCTION_ELIGIBLE: 'Live Player Auction Console Included',
   LIVE_AUCTION_ACTIVATION: 'Real-Time Live Player Auction & Bidding Console',
+  STANDALONE_AUCTION_MODULE: 'Dedicated Standalone Player Auction Module',
   TIE_RUBBER_SCORING: 'Rubber Tie Scoring Matrix',
   ADVANCED_ORGANIZER_ERP: 'Complete Organizer ERP & Stock Movement',
   CROSS_VENUE_COORDINATION: 'Cross-Venue Coordination & Master Timetables',
@@ -256,30 +261,32 @@ const AUCTION_PASS_PLAN: GenericPlan = {
   },
 };
 
-// 4. Sports Club Plans (Single Plan: 30-Day Free Trial + ₹249/mo)
+// 4. Sports Club Plan (Single Plan: ₹299/mo, Single Sport, All Modules)
 const CLUB_PLANS: GenericPlan[] = [
   {
-    id: 'CLUB_ACCESS_PASS',
-    name: 'Club Batch Pass',
-    badge: '30 DAYS FREE TRIAL',
+    id: 'CLUB_PLAN',
+    name: 'Club Plan',
+    badge: 'SINGLE SPORT • ALL MODULES',
     isPopular: true,
-    subtitle: 'Court Batch & Member Operations Pass',
-    description: 'First 30 days free, then ₹249/month. Monitor court batches, player attendance, expenses, fees & leaderboards.',
-    monthlyPrice: 249,
-    yearlyPrice: 2490,
+    subtitle: 'All-in-One Single Sport Club Plan',
+    description: 'Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances & inventory.',
+    monthlyPrice: 299,
+    yearlyPrice: 2999,
     quotas: [
-      { label: 'Members', value: 'Up to 100 Players' },
-      { label: 'Managers', value: '3 Admins' },
-      { label: 'Free Trial', value: '30 Days Included' },
+      { label: 'Sports', value: 'Single Sport' },
+      { label: 'Members', value: 'Unlimited' },
+      { label: 'Modules', value: 'All Included' },
     ],
     highlightFeatures: [
-      '30-Day All-Inclusive Free Trial (No Upfront Payment)',
+      'Single Sport Club Management',
+      'Full Access to All Club Modules',
+      'Unlimited Members & Coordinators',
       'Court Batch Slot Scheduling & Visual Calendar',
       'Member RSVP & Live Check-in Attendance',
       'Shared Kitty & Expense Splitter',
       'Member Fee Dues & Collection Tracking',
-      'Intra-Club Match Scoring & ELO Leaderboard',
-      'Shuttlecock & Equipment Inventory Tracking',
+      'Intra-Club Match Scoring & Leaderboard',
+      'Equipment Inventory & Feed Gallery',
     ],
     disabledFeatures: [],
     theme: {
@@ -292,35 +299,30 @@ const CLUB_PLANS: GenericPlan[] = [
   },
 ];
 
-// 5. Coach Plans (2 Tiers: Starter with 30D Free Trial then ₹299/mo, and Pro ₹499/mo)
+// 5. Coach Plans (2 Paid Tiers: Starter ₹299/mo, Pro ₹999/mo — Single Sport, All Modules)
 const COACH_PLANS: GenericPlan[] = [
   {
     id: 'COACH_STARTER',
-    name: 'Starter',
-    badge: '30-DAY FREE TRIAL',
-    subtitle: 'Solo Coaches & Personal Trainers',
-    description: 'Manage personal coaching calendar, slot bookings, student roster & cash/digital fee logging. First 30 days free, then ₹299/month.',
+    name: 'Starter Plan',
+    badge: '50 STUDENTS · 3 RATE CARDS',
+    subtitle: 'Single Sport · Solo Coaches',
+    description: 'Single sport coach plan with up to 50 students, 3 package rate cards, and full access to all modules.',
     monthlyPrice: 299,
-    yearlyPrice: 2990,
+    yearlyPrice: 2999,
     quotas: [
-      { label: 'Trainees', value: '15 Max' },
-      { label: 'Packages', value: '3 Rate Cards' },
-      { label: 'Free Trial', value: '30 Days' },
+      { label: 'Sports', value: 'Single Sport' },
+      { label: 'Students', value: 'Max 50' },
+      { label: 'Rate Cards', value: '3 Packages' },
     ],
     highlightFeatures: [
-      'First 30 Days 100% Free Trial',
-      'Up to 15 Active Trainees with Profiles',
-      'Personal Coaching Calendar & Slot Scheduling',
-      'Daily Check-in & Session Attendance',
-      'Up to 3 Coaching Fee Packages & Rate Cards',
-      'Cash & Digital UPI Payment Receipts',
-      'Coach Public Discovery Profile',
+      'Single Sport Coach Workspace',
+      'Maximum 50 Active Students',
+      '3 Package Rate Cards',
+      'Full Access to All Coach Modules',
+      'Personal Coaching Calendar & Attendance',
+      'Fee Tracking, Drill Cards & Verified Profile',
     ],
-    disabledFeatures: [
-      'Trainee Drill Cards & Progress Reports',
-      'Automated Monthly Fee WhatsApp Reminders',
-      'Verified Coach Badge & Priority Placement',
-    ],
+    disabledFeatures: [],
     theme: {
       border: 'border-amber-500/40 dark:border-amber-500/50',
       gradient: 'from-amber-500/[0.08] via-card to-card dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-950',
@@ -331,26 +333,25 @@ const COACH_PLANS: GenericPlan[] = [
   },
   {
     id: 'COACH_PRO',
-    name: 'Professional',
-    badge: '👑 MOST POPULAR',
+    name: 'Pro Plan',
+    badge: '👑 UNLIMITED STUDENTS',
     isPopular: true,
-    subtitle: 'Competitive & High-Volume Trainers',
-    description: 'Up to 50 trainees, trainee drill cards, fitness test benchmarks, automated fee payment reminders & verified discovery badge.',
-    monthlyPrice: 499,
-    yearlyPrice: 4990,
+    subtitle: 'Single Sport · High-Volume Coaches',
+    description: 'Single sport coach plan with unlimited students, unlimited package rate cards, and full access to all modules.',
+    monthlyPrice: 999,
+    yearlyPrice: 9999,
     quotas: [
-      { label: 'Trainees', value: '50 Max' },
-      { label: 'Packages', value: 'Unlimited' },
-      { label: 'Profile', value: 'Verified Badge' },
+      { label: 'Sports', value: 'Single Sport' },
+      { label: 'Students', value: 'Unlimited' },
+      { label: 'Rate Cards', value: 'Unlimited' },
     ],
     highlightFeatures: [
-      'Up to 50 Active Trainees with Full Roster',
-      'Unlimited 1-on-1 & Small Group Booking Slots',
-      'Trainee Drill Cards & Fitness Test Benchmarks',
-      'Automated Monthly Fee WhatsApp Reminders',
-      'Unlimited Coaching Rate Cards & Packages',
-      'Trainee Video Review & Performance Feedback',
-      'Verified Coach Badge on Athlon Marketplace',
+      'Single Sport Coach Workspace',
+      'Unlimited Active Students',
+      'Unlimited Package Rate Cards',
+      'Full Access to All Coach Modules',
+      'Personal Coaching Calendar & Attendance',
+      'Fee Tracking, Drill Cards & Verified Profile',
     ],
     disabledFeatures: [],
     theme: {
@@ -363,36 +364,29 @@ const COACH_PLANS: GenericPlan[] = [
   },
 ];
 
-// 6. Community Plans (2 Tiers: Free ₹0 up to 50 members, Pro ₹199/mo or ₹1,990/yr up to 250 members)
+// 6. Community Plans (3 Tiers: Free ₹0, Starter ₹399/mo, Pro ₹799/mo)
 const COMMUNITY_PLANS: GenericPlan[] = [
   {
     id: 'COMMUNITY_FREE',
-    name: 'Free',
-    badge: 'FOREVER FREE',
-    subtitle: 'Social Groups & Apartment Societies',
-    description: '₹0 forever free for up to 50 active members. Organize unlimited pickup sessions, RSVP check-ins, social announcements, photos, and polls.',
+    name: 'Free Plan',
+    badge: 'FREE FOREVER',
+    subtitle: 'Single Sport · Unlimited Members',
+    description: 'Single sport community with unlimited members, up to 5 sessions, 20 matches, and all modules except Tournament & Feed.',
     monthlyPrice: 0,
     yearlyPrice: 0,
     quotas: [
-      { label: 'Members', value: '50 Members' },
-      { label: 'Admins', value: '2 Coordinators' },
-      { label: 'Sessions', value: 'Unlimited RSVPs' },
+      { label: 'Members', value: 'Unlimited' },
+      { label: 'Sessions', value: 'Max 5' },
+      { label: 'Matches', value: 'Max 20' },
     ],
     highlightFeatures: [
-      '₹0 Forever Free (No Credit Card or Expiry)',
-      'Up to 50 Active Community Members Roster',
-      'Unlimited Pickup Games & Social Play Sessions',
-      'Real-Time RSVP & Interactive Check-in Tracking',
-      'Community Feed, Pinned Notices & Photo Gallery',
-      'Interactive Member Polls & Vote Counters',
-      '2 Community Admins & Event Coordinators',
+      'Single Sport Community',
+      'Unlimited Members & Coordinators',
+      'Maximum 5 Sessions',
+      'Maximum 20 Matches',
+      'All Modules Except Tournament & Feed',
     ],
-    disabledFeatures: [
-      'Shared Kitty & Treasury Expense Splitter',
-      'Friendly Match Scoring & Live Leaderboard',
-      'Automated WhatsApp Event Broadcasts',
-      'CSV & Excel Member Data Export',
-    ],
+    disabledFeatures: ['Community Feed', 'Community Tournaments'],
     theme: {
       border: 'border-sky-500/40 dark:border-sky-500/50',
       gradient: 'from-sky-500/[0.08] via-card to-card dark:from-sky-950/40 dark:via-slate-900 dark:to-slate-950',
@@ -402,35 +396,62 @@ const COMMUNITY_PLANS: GenericPlan[] = [
     },
   },
   {
-    id: 'COMMUNITY_PRO',
-    name: 'Pro',
-    badge: '👑 MOST POPULAR',
+    id: 'COMMUNITY_STARTER',
+    name: 'Starter Plan',
+    badge: '⭐ POPULAR · 50 FEEDS',
     isPopular: true,
-    subtitle: 'Active Sports Clubs & Growing Societies',
-    description: 'Up to 250 members, shared kitty & expense splitter, friendly match scoreboards, leaderboards, WhatsApp alerts, and 5 coordinators.',
-    monthlyPrice: 199,
-    yearlyPrice: 1990,
+    subtitle: 'Single Sport · Growing Communities',
+    description: 'Single sport community with unlimited members, up to 20 sessions, unlimited matches, 50 feeds, and all modules except Tournament.',
+    monthlyPrice: 399,
+    yearlyPrice: 3999,
     quotas: [
-      { label: 'Members', value: '250 Members' },
-      { label: 'Admins', value: '5 Coordinators' },
-      { label: 'Kitty', value: 'Expense Splitter' },
+      { label: 'Sessions', value: 'Max 20' },
+      { label: 'Matches', value: 'Unlimited' },
+      { label: 'Feeds', value: 'Max 50' },
     ],
     highlightFeatures: [
-      'Up to 250 Active Community Members Roster',
-      'Shared Expense Kitty & Treasury Splitter',
-      'Friendly Match Scoring & Live Season Leaderboard',
-      'Automated WhatsApp Event Reminder Broadcasts',
-      'Up to 5 Community Coordinators & Admins',
-      'Member Attendance History & Activity Analytics',
-      'CSV / Excel Member & Treasury Roster Export',
-      'Priority Community Discovery & Verified Badge',
+      'Single Sport Community',
+      'Unlimited Members & Coordinators',
+      'Maximum 20 Sessions',
+      'Unlimited Matches',
+      'Maximum 50 Feed Posts',
+      'All Modules Except Tournament',
     ],
-    disabledFeatures: [],
+    disabledFeatures: ['Community Tournaments'],
     theme: {
       border: 'border-blue-500/50 dark:border-blue-500/70 shadow-blue-500/15 ring-1 ring-blue-500/30',
       gradient: 'from-blue-500/[0.1] via-card to-card dark:from-blue-950/70 dark:via-slate-900 dark:to-slate-950',
       accent: 'text-blue-600 dark:text-blue-400',
       badgeBg: 'bg-gradient-to-r from-sky-500 to-blue-600',
+      badgeText: 'text-white font-black',
+    },
+  },
+  {
+    id: 'COMMUNITY_PRO',
+    name: 'Pro Plan',
+    badge: '👑 ALL MODULES · 1 TOURNAMENT',
+    subtitle: 'Single Sport · Full Community Suite',
+    description: 'Single sport community with unlimited members, sessions, matches & feeds, 1 tournament, and full access to all modules.',
+    monthlyPrice: 799,
+    yearlyPrice: 7999,
+    quotas: [
+      { label: 'Sessions', value: 'Unlimited' },
+      { label: 'Feeds', value: 'Unlimited' },
+      { label: 'Tournament', value: '1 Included' },
+    ],
+    highlightFeatures: [
+      'Single Sport Community',
+      'Unlimited Members & Coordinators',
+      'Unlimited Sessions, Matches & Feeds',
+      '1 Community Tournament Included',
+      'Full Access to All Modules',
+    ],
+    disabledFeatures: [],
+    theme: {
+      border: 'border-indigo-500/50 dark:border-indigo-500/70 shadow-indigo-500/15',
+      gradient: 'from-indigo-500/[0.1] via-card to-card dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-950',
+      accent: 'text-indigo-600 dark:text-indigo-400',
+      badgeBg: 'bg-gradient-to-r from-indigo-500 to-purple-600',
       badgeText: 'text-white font-black',
     },
   },
@@ -461,20 +482,20 @@ const VENUE_FAQS = [
 
 const TOURNAMENT_FAQS = [
   {
-    question: "How do tournament publication credits work?",
-    answer: "Each tournament publication credit allows you to publish and organize 1 complete tournament event (valid for 12 months from purchase). Credits are reserved and deducted upon public tournament publication."
+    question: "Do Tournament or Auction plans expire after a month?",
+    answer: "No. Starter Plan (₹499), Pro Plan (₹999), and Auction Plan (₹499) all have no month limit and never expire until you use your event pass."
   },
   {
-    question: "How does the Live Auction Activation add-on work?",
-    answer: "The Live Auction Activation (₹499) unlocks the real-time franchise bidding floor and player auction console for your tournament. Pausing, resuming, and multi-session auctions carry ₹0 additional charge."
+    question: "What is the difference between Starter Plan and Pro Plan?",
+    answer: "Starter Plan (₹499) lets you host 1 complete single-sport tournament with access to all tournament modules. Pro Plan (₹999) lets you host 1 tournament or team championship with Live Player Auction included and access to all modules."
   },
   {
-    question: "What is the difference between Professional and Business packages?",
-    answer: "Professional includes 5 tournament credits (eligible for auction add-ons), while Business includes 15 tournament credits plus 2 free live auction activations and complete inventory/ERP management."
+    question: "How does the Auction Plan (₹499) work?",
+    answer: "The Auction Plan unlocks the dedicated standalone Player Auction module so you can run a live player auction (team purses, bidding console, squad rosters, and CSV export) for any single-sport match without setting up a full tournament."
   },
   {
-    question: "Can I run Team Championships with multi-match rubber ties?",
-    answer: "Yes, Professional and Business tiers support Team Championships with custom match orders (e.g. 2 Singles + 1 Doubles), team franchise squads, and aggregate tie scoring."
+    question: "Can I manage multiple sports on one Tournament plan?",
+    answer: "Each Tournament or Auction plan is scoped to a single sport with full access to the included modules and no time restriction."
   }
 ];
 
@@ -503,16 +524,16 @@ const ACADEMY_FAQS = [
 
 const CLUB_FAQS = [
   {
-    question: "How does the 30-day free trial work for Clubs?",
-    answer: "Every newly created Club workspace immediately receives a 30-day all-inclusive free trial with full access to court batch scheduling, member attendance, fee tracking, expense kitty, and match leaderboards. No credit card or upfront payment is required."
+    question: "What is included in the Club Plan?",
+    answer: "For ₹299/month (or ₹2,999/year), your single-sport club receives full access to every module — court batch scheduling, member attendance, fee tracking, expense kitty, match scoring, leaderboards, inventory, and role permissions."
   },
   {
-    question: "What happens when the 30-day free trial ends?",
-    answer: "After 30 days, clubs can subscribe to the all-inclusive Club Access Pass for only ₹249/month (or ₹2,490/year) to continue managing batches, adding members, and tracking treasury expenses."
+    question: "How many sports does the Club Plan cover?",
+    answer: "The Club Plan is designed for a single sport per club organization with no hidden tiers or locked modules."
   },
   {
-    question: "How many members and batch managers are included in the Club plan?",
-    answer: "The Club Access Pass supports up to 100 club members and 3 batch admins / captains, which easily accommodates standard weekly court batch communities and recreational clubs."
+    question: "Are there limits on members or managers?",
+    answer: "No — the Club Plan supports unlimited active club members and coordinators."
   },
   {
     question: "Can members view their attendance and shared kitty balance?",
@@ -621,67 +642,40 @@ function getPlanTheme(planCode: string, name: string) {
 function mapVenuePlanToGeneric(p: VenueSubscriptionPlan): GenericPlan {
   const code = (p.planCode || '').toUpperCase();
   const isPop = code.includes('PRO');
-  const maxFac = p.limits?.MAX_FACILITIES || p.limits?.MAX_COURTS || 1;
-  const maxStaff = p.limits?.MAX_STAFF || 1;
-  const maxVenues = p.limits?.MAX_VENUES || 1;
+  const maxFac = p.limits?.MAX_FACILITIES ?? p.limits?.MAX_COURTS ?? 5;
+  const maxSports = p.limits?.MAX_SPORTS ?? (code.includes('BUSINESS') || code.includes('ENTERPRISE') ? -1 : 1);
+  const maxStaff = p.limits?.MAX_STAFF ?? -1;
+  const maxVenues = p.limits?.MAX_VENUES ?? -1;
+  const isUnlimitedFac = maxFac < 0 || maxFac >= 999;
+  const isMultiSport = maxSports < 0 || maxSports > 1;
+  const isUnlimitedStaff = maxStaff < 0 || maxStaff >= 999;
+  const isUnlimitedVenues = maxVenues < 0 || maxVenues >= 999;
 
-  const highlights: string[] = [];
-  if (maxFac >= 999) {
-    highlights.push('Unlimited Bookable Facilities & Turfs');
-  } else {
-    highlights.push(`Up to ${maxFac} Bookable Facilit${maxFac > 1 ? 'ies' : 'y'}`);
-  }
-  highlights.push(`${maxStaff} Staff Login${maxStaff > 1 ? 's' : ''} (incl. Owner)`);
-  if (maxVenues > 1) {
-    highlights.push(`Multi-Branch Support across ${maxVenues} Venues`);
-  }
-
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = VENUE_FEATURE_LABELS[featKey] || VENUE_FEATURE_LABELS[`VENUE_${featKey}`];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
-  }
-
-  if (highlights.length < 5) {
-    highlights.push('Digital Automated Invoices & Receipts');
-    highlights.push('Live 15-Minute Visual Calendar');
-  }
+  const highlights: string[] = [
+    isMultiSport ? 'Multi-Sport Support (All Sports)' : 'Single Sport Support',
+    isUnlimitedFac
+      ? isMultiSport
+        ? 'Unlimited Venues / Courts per Sport'
+        : 'Unlimited Venues / Courts'
+      : isMultiSport
+      ? `Up to ${maxFac} Venues / Courts per Sport`
+      : `Up to ${maxFac} Venues / Courts`,
+    'Live Calendar, Walk-in & Online Bookings',
+    'Recurring Bookings & Maintenance Blocks',
+    'Dynamic Slot Pricing & Tariffs',
+    'Customers, Memberships & Finances',
+    'Revenue Reports & Staff Roles',
+  ];
 
   const disabled: string[] = [];
-  const importantFeatures = [
-    'VENUE_DYNAMIC_PRICING',
-    'VENUE_RECURRING_BOOKINGS',
-    'VENUE_ADVANCED_CRM',
-    'VENUE_MEMBERSHIPS',
-    'VENUE_POS',
-    'VENUE_MULTI_BRANCH',
-  ];
-  if (p.features) {
-    importantFeatures.forEach((featKey) => {
-      const isEnabled = p.features[featKey] ?? p.features[featKey.replace('VENUE_', '')];
-      if (!isEnabled) {
-        const label = VENUE_FEATURE_LABELS[featKey];
-        if (label && !disabled.includes(label)) {
-          disabled.push(label);
-        }
-      }
-    });
-  }
 
-  const badge = code.includes('FREE') ? 'STARTER VENUE' :
-    code.includes('STARTER') ? 'SMALL CLUBS' :
+  const badge = code.includes('STARTER') ? 'SINGLE SPORT' :
       code.includes('PRO') ? '👑 MOST POPULAR' :
-        code.includes('BUSINESS') ? '🚀 MULTI-BRANCH' : '💎 STADIUM SLA';
+        code.includes('BUSINESS') ? 'MULTI-SPORT' : 'UNLIMITED';
 
-  const subtitle = code.includes('FREE') ? 'Zero Setup Cost for Individual Courts' :
-    code.includes('STARTER') ? 'Automated Pricing for Growing Turfs' :
-      code.includes('PRO') ? 'Complete ERP, CRM & Prepaid Wallets' :
-        code.includes('BUSINESS') ? 'Multi-Location Commercial Complexes' : 'Franchise Chains & Sports Stadiums';
+  const subtitle = code.includes('STARTER') ? 'Single sport · Up to 5 courts' :
+      code.includes('PRO') ? 'Single sport · Unlimited courts' :
+        code.includes('BUSINESS') ? 'Multi-sport · Up to 5 courts/sport' : 'Multi-sport · Unlimited courts';
 
   return {
     id: p.planCode,
@@ -694,9 +688,8 @@ function mapVenuePlanToGeneric(p: VenueSubscriptionPlan): GenericPlan {
     yearlyPrice: Number(p.yearlyPrice) || 0,
     commissionRate: Number(p.marketplaceCommissionRate) || 0,
     quotas: [
-      { label: 'Courts', value: maxFac >= 999 ? 'Unlimited' : `${maxFac} Unit${maxFac > 1 ? 's' : ''}` },
-      { label: 'Staff', value: `${maxStaff} Login${maxStaff > 1 ? 's' : ''}` },
-      { label: 'Locations', value: `${maxVenues} Venue${maxVenues > 1 ? 's' : ''}` },
+      { label: 'Sports', value: isMultiSport ? 'Multi-Sport' : '1 Sport' },
+      { label: 'Courts', value: isUnlimitedFac ? 'Unlimited' : isMultiSport ? `${maxFac} / Sport` : `Max ${maxFac}` },
     ],
     highlightFeatures: highlights,
     disabledFeatures: disabled,
@@ -707,73 +700,60 @@ function mapVenuePlanToGeneric(p: VenueSubscriptionPlan): GenericPlan {
 function mapOrganizerPlanToGeneric(p: TournamentSubscriptionPlan): GenericPlan {
   const code = (p.planCode || '').toUpperCase();
   const isPop = code.includes('PRO');
-  const maxPart = p.limits?.MAX_PARTICIPANTS || 32;
-  const maxCat = p.limits?.MAX_CATEGORIES || 2;
-  const maxCourts = p.limits?.MAX_COURTS || 2;
-  const credits = p.tournamentCredits || p.limits?.TOURNAMENT_CREDITS || 1;
-  const auctions = p.includedAuctionCredits || p.limits?.INCLUDED_AUCTION_CREDITS || 0;
+  const isAuctionOnly = code.includes('AUCTION');
+  const credits = p.tournamentCredits ?? p.limits?.TOURNAMENT_CREDITS ?? (isAuctionOnly ? 0 : 1);
+  const auctions = p.includedAuctionCredits ?? p.limits?.INCLUDED_AUCTION_CREDITS ?? 0;
 
   const highlights: string[] = [];
-  if (code.includes('FREE')) {
-    highlights.push('1 Free Trial Tournament Publication (30 Days Validity)');
-    highlights.push(`Up to ${maxPart} Unique Participants & ${maxCat} Categories`);
-    highlights.push('Knockout & Round-Robin Draws');
-    highlights.push('Digital Umpire Console for Real-Time Scoring');
-    highlights.push('Public Results & Basic Winner Certificates');
+  if (isAuctionOnly) {
+    highlights.push('Single Sport · Player Auction Module Only');
+    highlights.push('No Month Limit / No Expiry');
+    highlights.push('Team Purses & Live Bidding Console');
+    highlights.push('Player Pool Import & Sold / Unsold Tracking');
+    highlights.push('Final Squad Rosters & CSV Export');
+  } else if (isPop) {
+    highlights.push('Single Sport · 1 Tournament or Team Championship');
+    highlights.push('No Month Limit / No Expiry');
+    highlights.push('Live Player Auction Console Included');
+    highlights.push('Online Registrations, Draws & Live Scoring');
+    highlights.push('Inventory, Finances, Results & Roles');
   } else {
-    highlights.push(`${credits} Tournament Publication Credit${credits > 1 ? 's' : ''} (12 Months Validity)`);
-    if (auctions > 0) highlights.push(`${auctions} Free Included Live Auction Activations`);
-    highlights.push(`Up to ${maxPart.toLocaleString()} Participants / Event`);
-    highlights.push(`Up to ${maxCat} Categories & ${maxCourts} Courts`);
-  }
-
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = TOURNAMENT_FEATURE_LABELS[featKey] || TOURNAMENT_FEATURE_LABELS[featKey.toUpperCase()];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
+    highlights.push('Single Sport · 1 Complete Tournament');
+    highlights.push('No Month Limit / No Expiry');
+    highlights.push('Online Registrations & Payment Verification');
+    highlights.push('Draws, Scheduling & Live Scoring');
+    highlights.push('Inventory, Finances, Results & Roles');
   }
 
   const disabled: string[] = [];
-  const importantFeatures = [
-    'LIVE_AUCTION_ACTIVATION',
-    'ADVANCED_BROADCAST_OVERLAYS',
-    'TEAM_CHAMPIONSHIP',
-    'ADVANCED_SEEDING',
-    'ADVANCED_ORGANIZER_ERP',
-  ];
-  if (p.features) {
-    importantFeatures.forEach((featKey) => {
-      const isEnabled = p.features[featKey] ?? p.features[featKey.toLowerCase()];
-      if (!isEnabled) {
-        const label = TOURNAMENT_FEATURE_LABELS[featKey];
-        if (label && !disabled.includes(label)) {
-          disabled.push(label);
-        }
-      }
-    });
+  if (code === 'TOURNAMENT_STARTER') {
+    disabled.push('Live Player Auction & Bidding Console');
+    disabled.push('Team Championship Multi-Match Ties');
+  } else if (isAuctionOnly) {
+    disabled.push('Full Tournament Draws & Match Scheduling');
   }
 
-  const badge = code.includes('FREE') ? '1 TRIAL EVENT' :
-    code.includes('STARTER') ? '1 TOURNAMENT CREDIT' :
-      code.includes('PRO') ? '👑 5 CREDITS • POPULAR' : '🔥 15 CREDITS + 2 AUCTIONS';
+  const badge = isAuctionOnly
+    ? '🔨 AUCTION MODULE ONLY'
+    : isPop
+    ? '👑 TOURNAMENT + AUCTION'
+    : '1 TOURNAMENT · NO EXPIRY';
 
-  const subtitle = code.includes('FREE') ? 'Single Tournament Grassroots Trial' :
-    code.includes('STARTER') ? 'Single Club / Community Tournament' :
-      code.includes('PRO') ? '5 Tournaments + Live Auction Eligible' : '15 Tournaments + 2 Included Live Auctions';
+  const subtitle = isAuctionOnly
+    ? 'Single Sport · Standalone Player Auction · No Month Limit'
+    : isPop
+    ? 'Single Sport · 1 Tournament or Championship + Auction · No Month Limit'
+    : 'Single Sport · 1 Complete Tournament · All Modules · No Month Limit';
 
-  const quotas = [
-    { label: 'Credits', value: `${credits} Event${credits > 1 ? 's' : ''}` },
-    { label: 'Players', value: `Max ${maxPart.toLocaleString()}` },
-    { label: 'Categories', value: `Up to ${maxCat}` },
-  ];
-  if (auctions > 0) {
-    quotas.push({ label: 'Auctions', value: `${auctions} Included` });
-  }
+  const quotas = isAuctionOnly
+    ? [
+        { label: 'Sport', value: 'Single Sport' },
+        { label: 'Module', value: 'Player Auction' },
+      ]
+    : [
+        { label: 'Sport', value: 'Single Sport' },
+        { label: 'Events', value: isPop ? '1 + Auction' : `${credits || 1} Tournament` },
+      ];
 
   return {
     id: p.planCode,
@@ -795,65 +775,26 @@ function mapOrganizerPlanToGeneric(p: TournamentSubscriptionPlan): GenericPlan {
 function mapAcademyPlanToGeneric(p: AcademySubscriptionPlan): GenericPlan {
   const code = (p.planCode || '').toUpperCase();
   const isPop = code.includes('PRO');
-  const maxStudents = p.maxStudents || p.limits?.MAX_STUDENTS || 15;
-  const maxCoaches = p.maxCoaches || p.limits?.MAX_COACHES || 1;
-  const maxCentres = p.maxCentres || p.limits?.MAX_CENTRES || 1;
+  const maxStudents = p.limits?.MAX_STUDENTS ?? p.maxStudents ?? 50;
+  const maxCentres = p.limits?.MAX_CENTRES ?? p.maxCentres ?? 1;
 
-  const highlights: string[] = [];
-  if (maxStudents >= 9999) {
-    highlights.push('Unlimited Active Trainees & Campuses');
-  } else {
-    highlights.push(`Up to ${maxStudents} Active Trainees with Digital Profiles`);
-  }
-  highlights.push(`${maxCoaches >= 999 ? 'Unlimited' : maxCoaches} Coach Staff Account${maxCoaches > 1 ? 's' : ''}`);
-  highlights.push(`${maxCentres >= 999 ? 'Unlimited' : maxCentres} Campus Centre${maxCentres > 1 ? 's' : ''}`);
-
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = ACADEMY_FEATURE_LABELS[featKey] || ACADEMY_FEATURE_LABELS[featKey.toUpperCase()];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
-  }
-
-  if (highlights.length < 5) {
-    highlights.push('Daily Student Attendance Registers');
-    highlights.push('Offline Cash Fee Collection Ledger');
-    highlights.push('Public Academy Discovery Profile');
-  }
-
-  const disabled: string[] = [];
-  const importantFeatures = [
-    'ACADEMY_ONLINE_ADMISSIONS',
-    'ACADEMY_FEE_REMINDERS',
-    'ACADEMY_MULTI_CENTRE',
-    'ACADEMY_COACH_PAYROLL',
-    'ACADEMY_PERFORMANCE_ANALYTICS',
+  const highlights: string[] = [
+    'Single Sport Academy',
+    maxStudents < 0 ? 'Unlimited Active Students' : `Maximum ${maxStudents} Active Students`,
+    maxCentres < 0 ? 'Unlimited Centres' : `Maximum ${maxCentres} Centre${maxCentres > 1 ? 's' : ''}`,
+    'Students, Coaches & Online Admissions',
+    'Daily Attendance & Fee Management',
+    'Tournaments, Inventory & Feed Gallery',
+    'Roles & Permissions',
   ];
-  if (p.features) {
-    importantFeatures.forEach((featKey) => {
-      const isEnabled = p.features[featKey] ?? p.features[featKey.toLowerCase()];
-      if (!isEnabled) {
-        const label = ACADEMY_FEATURE_LABELS[featKey];
-        if (label && !disabled.includes(label)) {
-          disabled.push(label);
-        }
-      }
-    });
-  }
 
-  const badge = code.includes('FREE') ? '15 STUDENTS' :
-    code.includes('STARTER') ? '60 STUDENTS' :
-      code.includes('PRO') ? '👑 250 STUDENTS • POPULAR' :
-        code.includes('BUSINESS') ? '🚀 750 STUDENTS • 10 CAMPUSES' : '💎 FRANCHISE CHAIN';
+  const badge = code.includes('STARTER') ? '50 STUDENTS · 1 CENTRE' :
+    code.includes('PRO') ? '👑 150 STUDENTS · 2 CENTRES' :
+      code.includes('BUSINESS') ? '🚀 250 STUDENTS · 5 CENTRES' : '💎 UNLIMITED · ALL CENTRES';
 
-  const subtitle = code.includes('FREE') ? 'Grassroots Coaching & Individual Trainers' :
-    code.includes('STARTER') ? 'Growing Badminton & Sports Academies' :
-      code.includes('PRO') ? 'Multi-Coach Competitive Training Centers' :
-        code.includes('BUSINESS') ? 'Multi-Sport High-Performance Academies' : 'National Chains & Elite Sports Institutes';
+  const subtitle = code.includes('STARTER') ? 'Single Sport · Up to 50 Students & 1 Centre' :
+    code.includes('PRO') ? 'Single Sport · Up to 150 Students & 2 Centres' :
+      code.includes('BUSINESS') ? 'Single Sport · Up to 250 Students & 5 Centres' : 'Single Sport · Unlimited Students & Centres';
 
   return {
     id: p.planCode,
@@ -865,60 +806,39 @@ function mapAcademyPlanToGeneric(p: AcademySubscriptionPlan): GenericPlan {
     monthlyPrice: Number(p.monthlyPrice) || 0,
     yearlyPrice: Number(p.yearlyPrice) || 0,
     quotas: [
-      { label: 'Students', value: maxStudents >= 9999 ? 'Unlimited' : `Max ${maxStudents}` },
-      { label: 'Coaches', value: maxCoaches >= 999 ? 'Unlimited' : `${maxCoaches} Coach${maxCoaches > 1 ? 'es' : ''}` },
-      { label: 'Campuses', value: maxCentres >= 999 ? 'Unlimited' : `${maxCentres} Centre${maxCentres > 1 ? 's' : ''}` },
+      { label: 'Students', value: maxStudents < 0 ? 'Unlimited' : `Max ${maxStudents}` },
+      { label: 'Centres', value: maxCentres < 0 ? 'Unlimited' : `${maxCentres} Centre${maxCentres > 1 ? 's' : ''}` },
     ],
     highlightFeatures: highlights,
-    disabledFeatures: disabled,
+    disabledFeatures: [],
     theme: getPlanTheme(p.planCode, p.name),
   };
 }
 
 function mapClubPlanToGeneric(p: ClubSubscriptionPlan): GenericPlan {
-  const maxMembers = p.maxMembers || p.limits?.MAX_MEMBERS || 100;
-  const maxManagers = p.maxManagers || p.limits?.MAX_MANAGERS || 3;
-  const trialDays = p.trialDays || p.limits?.TRIAL_DAYS || 30;
+  const maxMembers = p.limits?.MAX_MEMBERS ?? p.maxMembers ?? -1;
+  const maxSports = p.limits?.MAX_SPORTS ?? 1;
 
   const highlights: string[] = [
-    `First ${trialDays} Days 100% Free Trial`,
-    `Up to ${maxMembers} Club Members Roster`,
-    `${maxManagers} Club Admins / Captain Logins`,
+    maxSports === 1 ? 'Single Sport Club' : 'Multi-Sport Club',
+    maxMembers < 0 ? 'Unlimited Members & Coordinators' : `Up to ${maxMembers} Club Members`,
+    'Matches, Attendance & Leaderboard',
+    'Tournaments & Equipment Inventory',
+    'Finances, Analytics & Roles',
   ];
 
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = CLUB_FEATURE_LABELS[featKey] || CLUB_FEATURE_LABELS[featKey.toUpperCase()];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
-  }
-
-  if (highlights.length < 6) {
-    highlights.push('Court Batch Slot Scheduling & Visual Calendar');
-    highlights.push('Member RSVP & Live Check-in Attendance');
-    highlights.push('Shared Kitty & Expense Splitter');
-    highlights.push('Member Fee Dues & Collection Tracking');
-    highlights.push('Intra-Club Match Scoring & ELO Leaderboard');
-    highlights.push('Shuttlecock & Equipment Inventory Tracking');
-  }
-
   return {
-    id: p.planCode || 'CLUB_ACCESS_PASS',
-    name: p.name ? p.name.replace(/^Club\s+/i, '') : 'Batch Pass',
-    badge: '30 DAYS FREE TRIAL',
+    id: p.planCode || 'CLUB_PLAN',
+    name: p.name || 'Club Plan',
+    badge: 'SINGLE SPORT • ALL MODULES',
     isPopular: true,
-    subtitle: 'Court Batch & Member Operations Pass',
-    description: p.description || 'First 30 days free, then ₹249/month. Monitor court batches, player attendance, expenses, fees & leaderboards.',
-    monthlyPrice: Number(p.monthlyPrice) || 249,
-    yearlyPrice: Number(p.yearlyPrice) || 2490,
+    subtitle: 'All-in-One Single Sport Club Plan',
+    description: p.description || 'Single sport club management with full access to all modules — members, attendance, matches, leaderboards, finances & inventory.',
+    monthlyPrice: Number(p.monthlyPrice) || 299,
+    yearlyPrice: Number(p.yearlyPrice) || 2999,
     quotas: [
-      { label: 'Members', value: `Max ${maxMembers} Players` },
-      { label: 'Managers', value: `${maxManagers} Admins` },
-      { label: 'Free Trial', value: `${trialDays} Days Free` },
+      { label: 'Sports', value: maxSports === 1 ? 'Single Sport' : 'Multi-Sport' },
+      { label: 'Members', value: maxMembers < 0 ? 'Unlimited' : `Max ${maxMembers}` },
     ],
     highlightFeatures: highlights,
     disabledFeatures: [],
@@ -935,71 +855,36 @@ function mapClubPlanToGeneric(p: ClubSubscriptionPlan): GenericPlan {
 function mapCoachPlanToGeneric(p: CoachSubscriptionPlan): GenericPlan {
   const code = (p.planCode || '').toUpperCase();
   const isPop = code.includes('PRO');
-  const maxTrainees = p.maxTrainees || p.limits?.MAX_TRAINEES || (isPop ? 50 : 15);
-  const trialDays = p.trialDays || p.limits?.TRIAL_DAYS || (isPop ? 0 : 30);
+  const maxTrainees = p.limits?.MAX_TRAINEES ?? p.maxTrainees ?? (isPop ? -1 : 50);
+  const maxPackages = p.limits?.MAX_PACKAGES ?? (isPop ? -1 : 3);
 
-  const highlights: string[] = [];
-  if (trialDays > 0) {
-    highlights.push(`First ${trialDays} Days 100% Free Trial`);
-  }
-  highlights.push(`Up to ${maxTrainees} Active Trainees Roster`);
-
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = COACH_FEATURE_LABELS[featKey] || COACH_FEATURE_LABELS[featKey.toUpperCase()];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
-  }
-
-  if (highlights.length < 5) {
-    highlights.push('Personal Coaching Calendar & Slot Scheduling');
-    highlights.push('Daily Check-in & Session Attendance');
-    highlights.push('Cash & Digital UPI Payment Receipts');
-    highlights.push('Coach Public Discovery Profile');
-  }
-
-  const disabled: string[] = [];
-  const importantFeatures = [
-    'COACH_DRILL_CARDS',
-    'COACH_AUTO_REMINDERS',
-    'COACH_VERIFIED_BADGE',
-    'COACH_VIDEO_ANALYSIS',
+  const highlights: string[] = [
+    'Single Sport Coach Workspace',
+    maxTrainees < 0 ? 'Unlimited Active Students' : `Maximum ${maxTrainees} Active Students`,
+    maxPackages < 0 ? 'Unlimited Package Rate Cards' : `${maxPackages} Package Rate Cards`,
+    'Sessions, Schedule & Daily Attendance',
+    'Coaching Fees, Finances & Feed',
+    'Tournaments Access',
   ];
-  if (p.features) {
-    importantFeatures.forEach((featKey) => {
-      const isEnabled = p.features[featKey] ?? p.features[featKey.toLowerCase()];
-      if (!isEnabled) {
-        const label = COACH_FEATURE_LABELS[featKey];
-        if (label && !disabled.includes(label)) {
-          disabled.push(label);
-        }
-      }
-    });
-  }
 
-  const badge = isPop ? '👑 MOST POPULAR • ₹499' : '30-DAY FREE TRIAL • ₹299';
-  const subtitle = isPop ? 'Competitive & High-Volume Trainers' : 'Solo Coaches & Personal Trainers';
+  const badge = isPop ? '👑 UNLIMITED STUDENTS' : '50 STUDENTS · 3 RATE CARDS';
+  const subtitle = isPop ? 'Single Sport · Unlimited Students & Rate Cards' : 'Single Sport · Up to 50 Students & 3 Rate Cards';
 
   return {
     id: p.planCode,
-    name: p.name.replace(/^Coach\s+/i, ''),
+    name: p.name || (isPop ? 'Pro Plan' : 'Starter Plan'),
     badge,
     isPopular: isPop,
     subtitle,
     description: p.description,
-    monthlyPrice: Number(p.monthlyPrice) || (isPop ? 499 : 299),
-    yearlyPrice: Number(p.yearlyPrice) || (isPop ? 4990 : 2990),
+    monthlyPrice: Number(p.monthlyPrice) || (isPop ? 999 : 299),
+    yearlyPrice: Number(p.yearlyPrice) || (isPop ? 9999 : 2999),
     quotas: [
-      { label: 'Trainees', value: `${maxTrainees} Max` },
-      { label: 'Rate Cards', value: isPop ? 'Unlimited' : '3 Packages' },
-      { label: 'Free Trial', value: trialDays > 0 ? `${trialDays} Days Free` : 'Pro Features' },
+      { label: 'Students', value: maxTrainees < 0 ? 'Unlimited' : `Max ${maxTrainees}` },
+      { label: 'Rate Cards', value: maxPackages < 0 ? 'Unlimited' : `${maxPackages} Cards` },
     ],
     highlightFeatures: highlights,
-    disabledFeatures: disabled,
+    disabledFeatures: [],
     theme: isPop
       ? {
           border: 'border-orange-500/50 dark:border-orange-500/70 shadow-orange-500/15 ring-1 ring-orange-500/30',
@@ -1020,77 +905,55 @@ function mapCoachPlanToGeneric(p: CoachSubscriptionPlan): GenericPlan {
 
 function mapCommunityPlanToGeneric(p: CommunitySubscriptionPlan): GenericPlan {
   const code = (p.planCode || '').toUpperCase();
-  const isPop = code.includes('PRO');
-  const maxMembers = p.maxMembers || p.limits?.MAX_MEMBERS || (isPop ? 250 : 50);
-  const maxCoordinators = p.maxCoordinators || p.limits?.MAX_COORDINATORS || (isPop ? 5 : 2);
+  const isStarter = code.includes('STARTER');
+  const isPro = code.includes('PRO');
+  const maxSessions = p.limits?.MAX_SESSIONS ?? (isPro ? -1 : isStarter ? 20 : 5);
+  const maxMatches = p.limits?.MAX_MATCHES ?? (isPro || isStarter ? -1 : 20);
+  const maxFeeds = p.limits?.MAX_FEEDS ?? (isPro ? -1 : isStarter ? 50 : 0);
+  const maxTournaments = p.limits?.MAX_TOURNAMENTS ?? (isPro ? 1 : 0);
 
-  const highlights: string[] = [];
-  if (isPop) {
-    highlights.push(`Up to ${maxMembers} Active Community Members`);
-    highlights.push(`${maxCoordinators} Community Coordinators & Admins`);
-  } else {
-    highlights.push('₹0 Forever Free (No Credit Card or Expiry)');
-    highlights.push(`Up to ${maxMembers} Active Community Members`);
-    highlights.push(`${maxCoordinators} Community Coordinators & Admins`);
-  }
-
-  if (p.features) {
-    Object.entries(p.features).forEach(([featKey, isEnabled]) => {
-      if (isEnabled) {
-        const label = COMMUNITY_FEATURE_LABELS[featKey] || COMMUNITY_FEATURE_LABELS[featKey.toUpperCase()];
-        if (label && !highlights.includes(label)) {
-          highlights.push(label);
-        }
-      }
-    });
-  }
-
-  if (highlights.length < 5) {
-    highlights.push('Unlimited Pickup Games & Social Play Sessions');
-    highlights.push('Real-Time RSVP & Interactive Check-in Tracking');
-    highlights.push('Community Feed, Pinned Notices & Photo Gallery');
-    highlights.push('Interactive Member Polls & Vote Counters');
-  }
+  const highlights: string[] = [
+    'Single Sport Community',
+    'Unlimited Members & Coordinators',
+    maxSessions < 0 ? 'Unlimited Sessions' : `Maximum ${maxSessions} Sessions`,
+    maxMatches < 0 ? 'Unlimited Matches' : `Maximum ${maxMatches} Matches`,
+  ];
+  if (maxFeeds < 0) highlights.push('Unlimited Feed Posts');
+  else if (maxFeeds > 0) highlights.push(`Maximum ${maxFeeds} Feed Posts`);
+  if (maxTournaments > 0) highlights.push(`${maxTournaments} Community Tournament Included`);
+  highlights.push(isPro ? 'Full Access to All Modules' : isStarter ? 'All Modules Except Tournament' : 'All Modules Except Tournament & Feed');
 
   const disabled: string[] = [];
-  const importantFeatures = [
-    'COMMUNITY_KITTY_SPLITTER',
-    'COMMUNITY_MATCH_SCORING',
-    'COMMUNITY_WHATSAPP_BROADCASTS',
-    'COMMUNITY_EXPORT_REPORTS',
-  ];
-  if (p.features) {
-    importantFeatures.forEach((featKey) => {
-      const isEnabled = p.features[featKey] ?? p.features[featKey.toLowerCase()];
-      if (!isEnabled) {
-        const label = COMMUNITY_FEATURE_LABELS[featKey];
-        if (label && !disabled.includes(label)) {
-          disabled.push(label);
-        }
-      }
-    });
-  }
+  if (maxFeeds === 0) disabled.push('Community Feed');
+  if (maxTournaments === 0) disabled.push('Community Tournaments');
 
-  const badge = isPop ? '👑 MOST POPULAR • ₹199' : 'FOREVER FREE • ₹0';
-  const subtitle = isPop ? 'Active Sports Clubs & Growing Societies' : 'Social Groups & Apartment Societies';
+  const badge = isPro ? '👑 ALL MODULES · 1 TOURNAMENT' : isStarter ? '⭐ POPULAR · 50 FEEDS' : 'FREE FOREVER';
+  const subtitle = isPro ? 'Single Sport · Full Community Suite' : isStarter ? 'Single Sport · Growing Communities' : 'Single Sport · Unlimited Members';
 
   return {
     id: p.planCode,
-    name: p.name.replace(/^Community\s+/i, ''),
+    name: p.name || (isPro ? 'Pro Plan' : isStarter ? 'Starter Plan' : 'Free Plan'),
     badge,
-    isPopular: isPop,
+    isPopular: isStarter,
     subtitle,
     description: p.description,
-    monthlyPrice: Number(p.monthlyPrice) || (isPop ? 199 : 0),
-    yearlyPrice: Number(p.yearlyPrice) || (isPop ? 1990 : 0),
+    monthlyPrice: Number(p.monthlyPrice) || (isPro ? 799 : isStarter ? 399 : 0),
+    yearlyPrice: Number(p.yearlyPrice) || (isPro ? 7999 : isStarter ? 3999 : 0),
     quotas: [
-      { label: 'Members', value: `Up to ${maxMembers}` },
-      { label: 'Admins', value: `${maxCoordinators} Coordinators` },
-      { label: 'Sessions', value: 'Unlimited RSVPs' },
+      { label: 'Sessions', value: maxSessions < 0 ? 'Unlimited' : `Max ${maxSessions}` },
+      { label: 'Matches', value: maxMatches < 0 ? 'Unlimited' : `Max ${maxMatches}` },
     ],
     highlightFeatures: highlights,
     disabledFeatures: disabled,
-    theme: isPop
+    theme: isPro
+      ? {
+          border: 'border-indigo-500/50 dark:border-indigo-500/70 shadow-indigo-500/15',
+          gradient: 'from-indigo-500/[0.1] via-card to-card dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-950',
+          accent: 'text-indigo-600 dark:text-indigo-400',
+          badgeBg: 'bg-gradient-to-r from-indigo-500 to-purple-600',
+          badgeText: 'text-white font-black',
+        }
+      : isStarter
       ? {
           border: 'border-blue-500/50 dark:border-blue-500/70 shadow-blue-500/15 ring-1 ring-blue-500/30',
           gradient: 'from-blue-500/[0.1] via-card to-card dark:from-blue-950/70 dark:via-slate-900 dark:to-slate-950',
@@ -1111,121 +974,78 @@ function mapCommunityPlanToGeneric(p: CommunitySubscriptionPlan): GenericPlan {
 // Compact Dynamic Fallback Generator for Offline Readiness
 function getFallbackPlans(category: OrgCategory): GenericPlan[] {
   if (category === 'COURT') {
+    const allVenueFeatures: Record<string, boolean> = {
+      VENUE_FACILITY_MANAGEMENT: true,
+      VENUE_DYNAMIC_PRICING: true,
+      VENUE_RECURRING_BOOKINGS: true,
+      VENUE_ADVANCED_CRM: true,
+      VENUE_MEMBERSHIPS: true,
+      VENUE_POS: true,
+      VENUE_EQUIPMENT_RENTAL: true,
+      VENUE_INVENTORY: true,
+      VENUE_ADVANCED_ANALYTICS: true,
+      VENUE_MULTI_BRANCH: true,
+    };
     const defaultVenues: VenueSubscriptionPlan[] = [
       {
         planId: 1,
-        planUuid: 'v-free',
-        planCode: 'VENUE_FREE',
-        name: 'Venue Free',
-        description: 'Basic public listing, 15-minute live calendar & walk-in recording.',
-        displayOrder: 0,
-        versionId: 1,
-        versionNumber: 1,
-        marketplaceCommissionRate: 8.0,
-        monthlyPrice: 0,
-        yearlyPrice: 0,
-        limits: { MAX_VENUES: 1, MAX_FACILITIES: 1, MAX_STAFF: 1 },
-        features: {
-          VENUE_FACILITY_MANAGEMENT: true,
-          VENUE_DYNAMIC_PRICING: false,
-          VENUE_RECURRING_BOOKINGS: false,
-          VENUE_ADVANCED_CRM: false,
-          VENUE_MEMBERSHIPS: false,
-          VENUE_POS: false,
-        },
-      },
-      {
-        planId: 2,
         planUuid: 'v-starter',
         planCode: 'VENUE_STARTER',
-        name: 'Venue Starter',
-        description: 'Dynamic peak rates & recurring academy reservations for up to 3 facilities.',
+        name: 'Starter Plan',
+        description: 'Single sport venue — manage up to 5 courts with full access to all modules.',
         displayOrder: 1,
         versionId: 1,
         versionNumber: 1,
-        marketplaceCommissionRate: 6.0,
+        marketplaceCommissionRate: 0,
         monthlyPrice: 499,
-        yearlyPrice: 4999,
-        limits: { MAX_VENUES: 1, MAX_FACILITIES: 3, MAX_STAFF: 2 },
-        features: {
-          VENUE_FACILITY_MANAGEMENT: true,
-          VENUE_DYNAMIC_PRICING: true,
-          VENUE_RECURRING_BOOKINGS: true,
-          VENUE_ADVANCED_CRM: false,
-          VENUE_MEMBERSHIPS: false,
-          VENUE_POS: false,
-          VENUE_MULTI_BRANCH: false,
-        },
+        yearlyPrice: 4990,
+        limits: { MAX_SPORTS: 1, MAX_FACILITIES: 5, MAX_VENUES: -1, MAX_STAFF: -1 },
+        features: allVenueFeatures,
       },
       {
-        planId: 3,
+        planId: 2,
         planUuid: 'v-pro',
-        planCode: 'VENUE_PROFESSIONAL',
-        name: 'Venue Professional',
-        description: 'Customer loyalty tracking, prepaid play passes, POS billing & 10 courts.',
+        planCode: 'VENUE_PRO',
+        name: 'Pro Plan',
+        description: 'Single sport venue — manage unlimited courts with full access to all modules.',
         displayOrder: 2,
         versionId: 1,
         versionNumber: 1,
-        marketplaceCommissionRate: 4.5,
+        marketplaceCommissionRate: 0,
         monthlyPrice: 999,
-        yearlyPrice: 9999,
-        limits: { MAX_VENUES: 1, MAX_FACILITIES: 10, MAX_STAFF: 5 },
-        features: {
-          VENUE_FACILITY_MANAGEMENT: true,
-          VENUE_DYNAMIC_PRICING: true,
-          VENUE_RECURRING_BOOKINGS: true,
-          VENUE_ADVANCED_CRM: true,
-          VENUE_MEMBERSHIPS: true,
-          VENUE_POS: true,
-          VENUE_MULTI_BRANCH: false,
-        },
+        yearlyPrice: 9990,
+        limits: { MAX_SPORTS: 1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+        features: allVenueFeatures,
       },
       {
-        planId: 4,
+        planId: 3,
         planUuid: 'v-biz',
         planCode: 'VENUE_BUSINESS',
-        name: 'Venue Business',
-        description: 'Up to 3 branches, 25 facilities, staff shift rosters & 3.5% commission.',
+        name: 'Business Plan',
+        description: 'Multi-sport venue — manage up to 5 courts per sport with full access to all modules.',
         displayOrder: 3,
         versionId: 1,
         versionNumber: 1,
-        marketplaceCommissionRate: 3.5,
-        monthlyPrice: 2499,
-        yearlyPrice: 24999,
-        limits: { MAX_VENUES: 3, MAX_FACILITIES: 25, MAX_STAFF: 15 },
-        features: {
-          VENUE_FACILITY_MANAGEMENT: true,
-          VENUE_DYNAMIC_PRICING: true,
-          VENUE_RECURRING_BOOKINGS: true,
-          VENUE_ADVANCED_CRM: true,
-          VENUE_MEMBERSHIPS: true,
-          VENUE_POS: true,
-          VENUE_MULTI_BRANCH: true,
-        },
+        marketplaceCommissionRate: 0,
+        monthlyPrice: 1499,
+        yearlyPrice: 14990,
+        limits: { MAX_SPORTS: -1, MAX_FACILITIES: 5, MAX_VENUES: -1, MAX_STAFF: -1 },
+        features: allVenueFeatures,
       },
       {
-        planId: 5,
+        planId: 4,
         planUuid: 'v-ent',
         planCode: 'VENUE_ENTERPRISE',
-        name: 'Venue Enterprise',
-        description: 'Unlimited facilities, custom integrations, lowest 2.0% commission & dedicated SLA.',
+        name: 'Enterprise Plan',
+        description: 'Multi-sport venue — manage unlimited courts per sport with full access to all modules.',
         displayOrder: 4,
         versionId: 1,
         versionNumber: 1,
-        marketplaceCommissionRate: 2.0,
-        monthlyPrice: 0,
-        yearlyPrice: 0,
-        limits: { MAX_VENUES: 999, MAX_FACILITIES: 999, MAX_STAFF: 999 },
-        features: {
-          VENUE_FACILITY_MANAGEMENT: true,
-          VENUE_DYNAMIC_PRICING: true,
-          VENUE_RECURRING_BOOKINGS: true,
-          VENUE_ADVANCED_CRM: true,
-          VENUE_MEMBERSHIPS: true,
-          VENUE_POS: true,
-          VENUE_MULTI_BRANCH: true,
-          VENUE_API_ACCESS: true,
-        },
+        marketplaceCommissionRate: 0,
+        monthlyPrice: 2499,
+        yearlyPrice: 24990,
+        limits: { MAX_SPORTS: -1, MAX_FACILITIES: -1, MAX_VENUES: -1, MAX_STAFF: -1 },
+        features: allVenueFeatures,
       },
     ];
     return defaultVenues.map(mapVenuePlanToGeneric);
@@ -1234,64 +1054,43 @@ function getFallbackPlans(category: OrgCategory): GenericPlan[] {
   if (category === 'ORGANIZER') {
     const defaultTournaments: TournamentSubscriptionPlan[] = [
       {
-        planId: 10,
-        planUuid: 't-free',
-        planCode: 'TOURNAMENT_FREE',
-        name: 'Tournament Free',
-        description: 'Host 1 trial tournament with up to 32 players, single knockout and round-robin draws.',
-        displayOrder: 0,
-        versionId: 1,
-        versionNumber: 1,
-        packagePrice: 0,
-        tournamentCredits: 1,
-        includedAuctionCredits: 0,
-        validityDays: 30,
-        limits: { MAX_PARTICIPANTS: 32, MAX_CATEGORIES: 2, MAX_COURTS: 2, TOURNAMENT_CREDITS: 1, INCLUDED_AUCTION_CREDITS: 0 },
-        features: {
-          BASIC_SETUP: true,
-          ONLINE_REGISTRATION: false,
-          LIVE_AUCTION_ACTIVATION: false,
-          ADVANCED_BROADCAST_OVERLAYS: false,
-        },
-      },
-      {
         planId: 11,
         planUuid: 't-starter',
         planCode: 'TOURNAMENT_STARTER',
-        name: 'Tournament Starter',
-        description: 'Publish 1 tournament with online registrations, UPI payment verification, and doubles partner linking.',
+        name: 'Starter Plan',
+        description: 'Single sport tournament pass — host 1 complete tournament with full access to all modules and no month limit.',
         displayOrder: 1,
         versionId: 1,
         versionNumber: 1,
         packagePrice: 499,
         tournamentCredits: 1,
         includedAuctionCredits: 0,
-        validityDays: 365,
-        limits: { MAX_PARTICIPANTS: 128, MAX_CATEGORIES: 8, MAX_COURTS: 5, TOURNAMENT_CREDITS: 1, INCLUDED_AUCTION_CREDITS: 0 },
+        validityDays: -1,
+        limits: { MAX_SPORTS: 1, MAX_PARTICIPANTS: -1, MAX_CATEGORIES: -1, MAX_COURTS: -1, TOURNAMENT_CREDITS: 1, INCLUDED_AUCTION_CREDITS: 0, VALIDITY_DAYS: -1 },
         features: {
           BASIC_SETUP: true,
           ONLINE_REGISTRATION: true,
           PAYMENT_VERIFICATION: true,
           DOUBLES_PARTNER_LINKING: true,
-          BASIC_OBS_OVERLAYS: true,
-          LIVE_AUCTION_ACTIVATION: false,
-          TEAM_CHAMPIONSHIP: false,
+          ADVANCED_BROADCAST_OVERLAYS: true,
+          TOURNAMENT_INVENTORY: true,
+          ADVANCED_FINANCIAL_REPORTING: true,
         },
       },
       {
         planId: 12,
         planUuid: 't-pro',
         planCode: 'TOURNAMENT_PRO',
-        name: 'Tournament Professional',
-        description: '5 tournament publication pack with advanced seeding, OBS broadcast overlays, team championships, and live auction eligibility.',
+        name: 'Pro Plan',
+        description: 'Single sport full pass — host 1 tournament or team championship with live player auction, all modules, and no month limit.',
         displayOrder: 2,
         versionId: 1,
         versionNumber: 1,
-        packagePrice: 1999,
-        tournamentCredits: 5,
-        includedAuctionCredits: 0,
-        validityDays: 365,
-        limits: { MAX_PARTICIPANTS: 512, MAX_CATEGORIES: 30, MAX_COURTS: 20, TOURNAMENT_CREDITS: 5, INCLUDED_AUCTION_CREDITS: 0 },
+        packagePrice: 999,
+        tournamentCredits: 1,
+        includedAuctionCredits: 1,
+        validityDays: -1,
+        limits: { MAX_SPORTS: 1, MAX_PARTICIPANTS: -1, MAX_CATEGORIES: -1, MAX_COURTS: -1, TOURNAMENT_CREDITS: 1, INCLUDED_AUCTION_CREDITS: 1, AUCTION_ALLOWED: 1, VALIDITY_DAYS: -1 },
         features: {
           BASIC_SETUP: true,
           ONLINE_REGISTRATION: true,
@@ -1299,164 +1098,114 @@ function getFallbackPlans(category: OrgCategory): GenericPlan[] {
           ADVANCED_BROADCAST_OVERLAYS: true,
           TEAM_CHAMPIONSHIP: true,
           LIVE_AUCTION_ELIGIBLE: true,
+          STANDALONE_AUCTION_MODULE: true,
+          TOURNAMENT_INVENTORY: true,
         },
       },
       {
         planId: 13,
-        planUuid: 't-biz',
-        planCode: 'TOURNAMENT_BUSINESS',
-        name: 'Tournament Enterprise',
-        description: 'High-volume organizers with 2 free included live auction activations, complete organizer ERP, and inventory stock tracking.',
+        planUuid: 't-auction',
+        planCode: 'TOURNAMENT_AUCTION',
+        name: 'Auction Plan',
+        description: 'Dedicated standalone player auction module for any single-sport match — team purses, live bidding console, and squad export with no month limit.',
         displayOrder: 3,
         versionId: 1,
         versionNumber: 1,
-        packagePrice: 4999,
-        tournamentCredits: 15,
-        includedAuctionCredits: 2,
-        validityDays: 365,
-        limits: { MAX_PARTICIPANTS: 1500, MAX_CATEGORIES: 75, MAX_COURTS: 60, TOURNAMENT_CREDITS: 15, INCLUDED_AUCTION_CREDITS: 2 },
+        packagePrice: 499,
+        tournamentCredits: 0,
+        includedAuctionCredits: 1,
+        validityDays: -1,
+        limits: { MAX_SPORTS: 1, MAX_PARTICIPANTS: -1, TOURNAMENT_CREDITS: 0, INCLUDED_AUCTION_CREDITS: 1, AUCTION_ALLOWED: 1, STANDALONE_AUCTION_ONLY: 1, VALIDITY_DAYS: -1 },
         features: {
-          BASIC_SETUP: true,
-          ONLINE_REGISTRATION: true,
-          ADVANCED_SEEDING: true,
-          ADVANCED_BROADCAST_OVERLAYS: true,
-          TEAM_CHAMPIONSHIP: true,
-          LIVE_AUCTION_ACTIVATION: true,
-          ADVANCED_ORGANIZER_ERP: true,
+          STANDALONE_AUCTION_MODULE: true,
+          AUCTION_PLAYER_REGISTRATION: true,
+          FRANCHISE_SQUAD_MANAGEMENT: true,
+          LIVE_AUCTION_ELIGIBLE: true,
         },
       },
     ];
-    const mapped = defaultTournaments.map(mapOrganizerPlanToGeneric);
-    mapped.push(AUCTION_PASS_PLAN);
-    return mapped;
+    return defaultTournaments.map(mapOrganizerPlanToGeneric);
   }
 
   if (category === 'ACADEMY') {
+    const allAcademyFeatures = {
+      ACADEMY_BASIC_ROSTER: true,
+      ACADEMY_ATTENDANCE: true,
+      ACADEMY_FEE_TRACKING: true,
+      ACADEMY_ONLINE_ADMISSIONS: true,
+      ACADEMY_FEE_REMINDERS: true,
+      ACADEMY_MULTI_CENTRE: true,
+      ACADEMY_COACH_PAYROLL: true,
+      ACADEMY_PERFORMANCE_ANALYTICS: true,
+    };
     const defaultAcademies: AcademySubscriptionPlan[] = [
-      {
-        planId: 20,
-        planUuid: 'a-free',
-        planCode: 'ACADEMY_FREE',
-        name: 'Grassroots Free',
-        description: 'Student roster, daily attendance register, cash fee logging, and public academy profile.',
-        displayOrder: 0,
-        versionId: 1,
-        versionNumber: 1,
-        monthlyPrice: 0,
-        yearlyPrice: 0,
-        maxStudents: 15,
-        maxCoaches: 1,
-        maxCentres: 1,
-        limits: { MAX_STUDENTS: 15, MAX_COACHES: 1, MAX_CENTRES: 1 },
-        features: {
-          ACADEMY_BASIC_ROSTER: true,
-          ACADEMY_ATTENDANCE: true,
-          ACADEMY_FEE_TRACKING: true,
-          ACADEMY_ONLINE_ADMISSIONS: false,
-          ACADEMY_FEE_REMINDERS: false,
-        },
-      },
       {
         planId: 21,
         planUuid: 'a-starter',
         planCode: 'ACADEMY_STARTER',
-        name: 'Academy Starter',
-        description: 'Batch schedules, online student admissions, automated fee payment reminders & attendance.',
+        name: 'Starter Plan',
+        description: 'Single sport academy with up to 50 students, 1 centre, and full access to all modules.',
         displayOrder: 1,
         versionId: 1,
         versionNumber: 1,
-        monthlyPrice: 999,
-        yearlyPrice: 9999,
-        maxStudents: 60,
-        maxCoaches: 3,
+        monthlyPrice: 499,
+        yearlyPrice: 4999,
+        maxStudents: 50,
+        maxCoaches: -1,
         maxCentres: 1,
-        limits: { MAX_STUDENTS: 60, MAX_COACHES: 3, MAX_CENTRES: 1 },
-        features: {
-          ACADEMY_BASIC_ROSTER: true,
-          ACADEMY_ATTENDANCE: true,
-          ACADEMY_FEE_TRACKING: true,
-          ACADEMY_ONLINE_ADMISSIONS: true,
-          ACADEMY_FEE_REMINDERS: true,
-          ACADEMY_MULTI_CENTRE: false,
-        },
+        limits: { MAX_SPORTS: 1, MAX_STUDENTS: 50, MAX_COACHES: -1, MAX_CENTRES: 1 },
+        features: allAcademyFeatures,
       },
       {
         planId: 22,
         planUuid: 'a-pro',
         planCode: 'ACADEMY_PRO',
-        name: 'Academy Professional',
-        description: 'Up to 250 students, 3 campuses, coach payroll, fitness benchmarks & automated fee auto-debit.',
+        name: 'Pro Plan',
+        description: 'Single sport academy with up to 150 students, 2 centres, and full access to all modules.',
         displayOrder: 2,
         versionId: 1,
         versionNumber: 1,
-        monthlyPrice: 2499,
-        yearlyPrice: 24999,
-        maxStudents: 250,
-        maxCoaches: 10,
-        maxCentres: 3,
-        limits: { MAX_STUDENTS: 250, MAX_COACHES: 10, MAX_CENTRES: 3 },
-        features: {
-          ACADEMY_BASIC_ROSTER: true,
-          ACADEMY_ATTENDANCE: true,
-          ACADEMY_FEE_TRACKING: true,
-          ACADEMY_ONLINE_ADMISSIONS: true,
-          ACADEMY_FEE_REMINDERS: true,
-          ACADEMY_MULTI_CENTRE: true,
-          ACADEMY_COACH_PAYROLL: true,
-        },
+        monthlyPrice: 999,
+        yearlyPrice: 9999,
+        maxStudents: 150,
+        maxCoaches: -1,
+        maxCentres: 2,
+        limits: { MAX_SPORTS: 1, MAX_STUDENTS: 150, MAX_COACHES: -1, MAX_CENTRES: 2 },
+        features: allAcademyFeatures,
       },
       {
         planId: 23,
         planUuid: 'a-biz',
         planCode: 'ACADEMY_BUSINESS',
-        name: 'Academy Elite',
-        description: 'Up to 750 students, 10 campuses, 30 coaches, shift rostering, geo-fenced attendance & centralized treasury.',
+        name: 'Business Plan',
+        description: 'Single sport academy with up to 250 students, up to 5 centres, and full access to all modules.',
         displayOrder: 3,
         versionId: 1,
         versionNumber: 1,
-        monthlyPrice: 4999,
-        yearlyPrice: 49999,
-        maxStudents: 750,
-        maxCoaches: 30,
-        maxCentres: 10,
-        limits: { MAX_STUDENTS: 750, MAX_COACHES: 30, MAX_CENTRES: 10 },
-        features: {
-          ACADEMY_BASIC_ROSTER: true,
-          ACADEMY_ATTENDANCE: true,
-          ACADEMY_FEE_TRACKING: true,
-          ACADEMY_ONLINE_ADMISSIONS: true,
-          ACADEMY_FEE_REMINDERS: true,
-          ACADEMY_MULTI_CENTRE: true,
-          ACADEMY_COACH_PAYROLL: true,
-          ACADEMY_PERFORMANCE_ANALYTICS: true,
-        },
+        monthlyPrice: 1499,
+        yearlyPrice: 14999,
+        maxStudents: 250,
+        maxCoaches: -1,
+        maxCentres: 5,
+        limits: { MAX_SPORTS: 1, MAX_STUDENTS: 250, MAX_COACHES: -1, MAX_CENTRES: 5 },
+        features: allAcademyFeatures,
       },
       {
         planId: 24,
         planUuid: 'a-ent',
         planCode: 'ACADEMY_ENTERPRISE',
-        name: 'Academy Enterprise',
-        description: 'Unlimited students, coaches, and campuses with custom white-label app & dedicated SLA.',
+        name: 'Enterprise Plan',
+        description: 'Single sport academy with unlimited students, unlimited centres, and full access to all modules.',
         displayOrder: 4,
         versionId: 1,
         versionNumber: 1,
-        monthlyPrice: 0,
-        yearlyPrice: 0,
-        maxStudents: 99999,
-        maxCoaches: 999,
-        maxCentres: 999,
-        limits: { MAX_STUDENTS: 99999, MAX_COACHES: 999, MAX_CENTRES: 999 },
-        features: {
-          ACADEMY_BASIC_ROSTER: true,
-          ACADEMY_ATTENDANCE: true,
-          ACADEMY_FEE_TRACKING: true,
-          ACADEMY_ONLINE_ADMISSIONS: true,
-          ACADEMY_FEE_REMINDERS: true,
-          ACADEMY_MULTI_CENTRE: true,
-          ACADEMY_COACH_PAYROLL: true,
-          ACADEMY_PERFORMANCE_ANALYTICS: true,
-          ACADEMY_WHITE_LABEL: true,
-        },
+        monthlyPrice: 2499,
+        yearlyPrice: 24999,
+        maxStudents: -1,
+        maxCoaches: -1,
+        maxCentres: -1,
+        limits: { MAX_SPORTS: 1, MAX_STUDENTS: -1, MAX_COACHES: -1, MAX_CENTRES: -1 },
+        features: allAcademyFeatures,
       },
     ];
     return defaultAcademies.map(mapAcademyPlanToGeneric);
@@ -1538,9 +1287,9 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
   const [activeOrgType, setActiveOrgType] = useState<OrgCategory>('COURT');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const [selectedPlanId, setSelectedPlanId] = useState<string>('VENUE_PROFESSIONAL');
-  const [mobileDeckMode, setMobileDeckMode] = useState<'focused' | 'deck'>('focused');
+  const [mobileLayout, setMobileLayout] = useState<'scroll' | 'grid' | 'list'>('scroll');
   const [showComparison, setShowComparison] = useState<boolean>(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [planDetailsModal, setPlanDetailsModal] = useState<GenericPlan | null>(null);
 
   // Dynamic Plans State from Backend
@@ -1581,48 +1330,14 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
         if (orgRes.status === 'fulfilled') {
           const apiData = (orgRes.value as any)?.data || orgRes.value;
           if (Array.isArray(apiData) && apiData.length > 0) {
-            const mapped = apiData.map(mapOrganizerPlanToGeneric);
-            if (!mapped.some((m: GenericPlan) => m.id === 'AUCTION_PASS')) {
-              mapped.push(AUCTION_PASS_PLAN);
-            }
-            next.ORGANIZER = mapped;
+            next.ORGANIZER = apiData.map(mapOrganizerPlanToGeneric);
           }
         }
 
         if (academyRes.status === 'fulfilled') {
           const apiData = (academyRes.value as any)?.data || academyRes.value;
           if (Array.isArray(apiData) && apiData.length > 0) {
-            const mapped = apiData.map(mapAcademyPlanToGeneric);
-            if (!mapped.some((p) => p.id === 'ACADEMY_ENTERPRISE')) {
-              mapped.push(
-                mapAcademyPlanToGeneric({
-                  planId: 24,
-                  planUuid: 'a-ent',
-                  planCode: 'ACADEMY_ENTERPRISE',
-                  name: 'Academy Enterprise',
-                  description: 'Unlimited students, coaches, and campuses with custom white-label app & dedicated SLA.',
-                  displayOrder: 4,
-                  monthlyPrice: 0,
-                  yearlyPrice: 0,
-                  maxStudents: 99999,
-                  maxCoaches: 999,
-                  maxCentres: 999,
-                  limits: { MAX_STUDENTS: 99999, MAX_COACHES: 999, MAX_CENTRES: 999 },
-                  features: {
-                    ACADEMY_BASIC_ROSTER: true,
-                    ACADEMY_ATTENDANCE: true,
-                    ACADEMY_FEE_TRACKING: true,
-                    ACADEMY_ONLINE_ADMISSIONS: true,
-                    ACADEMY_FEE_REMINDERS: true,
-                    ACADEMY_MULTI_CENTRE: true,
-                    ACADEMY_COACH_PAYROLL: true,
-                    ACADEMY_PERFORMANCE_ANALYTICS: true,
-                    ACADEMY_WHITE_LABEL: true,
-                  },
-                })
-              );
-            }
-            next.ACADEMY = mapped;
+            next.ACADEMY = apiData.map(mapAcademyPlanToGeneric);
           }
         }
 
@@ -1872,222 +1587,177 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
 
   return (
     <div className="w-full min-h-screen bg-background text-foreground transition-colors duration-300">
-      {/* Background Ambient Glow */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-primary/10 rounded-full blur-[120px] dark:bg-primary/15" />
-        <div className="absolute top-[35%] -left-40 w-[400px] h-[400px] bg-indigo-500/5 rounded-full blur-[100px] dark:bg-indigo-500/10" />
-        <div className="absolute top-[60%] -right-40 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[100px] dark:bg-amber-500/10" />
+      {/* Background Ambient Glow (Light Theme Only) */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 dark:hidden">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute top-[35%] -left-40 w-[400px] h-[400px] bg-indigo-500/5 rounded-full blur-[100px]" />
+        <div className="absolute top-[60%] -right-40 w-[400px] h-[400px] bg-amber-500/5 rounded-full blur-[100px]" />
       </div>
 
       {/* ========================================================================= */}
       {/* ── MOBILE VIEW (< md) ─────────────────────────────────────────────────── */}
-      {/* Ultra-Tactile, Athletic Arena Mobile Experience                           */}
       {/* ========================================================================= */}
-      <div className="block md:hidden w-full max-w-lg mx-auto px-3.5 sm:px-4 pt-3 pb-36 space-y-4 relative z-10">
+      {/* Clean, Stylish Mobile Plans Experience (block md:hidden)                  */}
+      {/* ========================================================================= */}
+      <div className="block md:hidden w-full max-w-lg mx-auto px-4 pt-3 pb-36 space-y-4 relative z-10">
 
-        {/* Hero Header Card */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4.5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow: '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.25)), 0 0 0 1px var(--athlon-border)',
-          }}
-        >
-          {/* Specular Glare Arc */}
-          <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-white/[0.14] dark:from-white/[0.05] via-transparent to-transparent pointer-events-none z-0" />
-
-          <div className="relative z-10 space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/15 border border-primary/30 text-primary text-[10px] font-black uppercase tracking-widest">
-              <Sparkles className="w-3 h-3" />
-              <span>ORGANIZATION OPERATING PLANS</span>
+        {/* ── Minimal Header & Billing Toggle ─────────────────────────────────── */}
+        <section className="rounded-3xl border border-border/80 bg-card/95 p-4 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-black tracking-tight text-foreground leading-tight">
+                Plans &amp; Pricing
+              </h1>
+              <p className="text-[11.5px] text-text-muted mt-0.5">
+                Pick a workspace type and choose your plan
+              </p>
             </div>
-
-            <h1 className="text-[21px] font-black leading-[1.12] tracking-tight uppercase text-foreground">
-              POWER YOUR ARENA.{' '}
-              <span className="text-primary drop-shadow-[0_2px_12px_var(--athlon-primary-glow)]">
-                ELEVATE SPORTS.
-              </span>
-            </h1>
-
-            <p className="text-[11px] text-text-secondary leading-relaxed font-medium">
-              Choose dedicated enterprise tiers for Sports Venues, Tournaments, Live Player Auctions, Academies, or Clubs.
-            </p>
-
-            {/* Billing Cycle Switcher */}
-            <div className="pt-2">
-              <div className="p-1 bg-surface/90 backdrop-blur-md border border-border rounded-xl flex items-center justify-between shadow-inner">
-                <button
-                  onClick={() => setBillingCycle('monthly')}
-                  className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold text-center transition ${billingCycle === 'monthly'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-text-muted hover:text-foreground'
-                    }`}
-                >
-                  Monthly
-                </button>
-                <button
-                  onClick={() => setBillingCycle('yearly')}
-                  className={`flex-1 py-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition ${billingCycle === 'yearly'
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-text-muted hover:text-foreground'
-                    }`}
-                >
-                  <span>Annual</span>
-                  <span className={`text-[8.5px] px-1 py-0.2 rounded font-black uppercase ${billingCycle === 'yearly' ? 'bg-primary-foreground/25 text-primary-foreground' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                    }`}>
-                    Save ~20%
-                  </span>
-                </button>
-              </div>
-            </div>
+            <span className="shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
+              {currentPlans.length} {currentPlans.length === 1 ? 'Plan' : 'Plans'}
+            </span>
           </div>
+
+          {activeOrgType !== 'ORGANIZER' && (
+            <div className="p-1 bg-surface border border-border/80 rounded-2xl flex items-center">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('monthly')}
+                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold transition-all ${
+                  billingCycle === 'monthly'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('yearly')}
+                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
+                  billingCycle === 'yearly'
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                <span>Annual</span>
+                <span
+                  className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold uppercase ${
+                    billingCycle === 'yearly'
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                  }`}
+                >
+                  Save
+                </span>
+              </button>
+            </div>
+          )}
         </section>
 
-        {/* ── PENDING / REJECTED ADMIN APPROVAL BANNER (MOBILE) ──────────────── */}
+        {/* ── Pending / Rejected Approval Banner (Mobile) ─────────────────────── */}
         {(pendingRequests.length > 0 || recentRejectedRequests.length > 0) && (
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             {pendingRequests.map((req) => (
               <div
                 key={req.requestUuid}
-                className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 shadow-sm space-y-2"
+                className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3 flex items-center justify-between gap-2.5"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-                      <Clock className="w-4 h-4 animate-pulse" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                        Waiting for Admin Approval
-                      </p>
-                      <h4 className="text-xs font-black text-foreground truncate">
-                        {req.planName || req.planCode || 'Selected Plan'}
-                        {req.organizationName ? ` · ${req.organizationName}` : ''}
-                      </h4>
-                    </div>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Clock className="w-4 h-4 text-amber-500 shrink-0 animate-pulse" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-foreground truncate">
+                      {req.planName || req.planCode || 'Selected Plan'}
+                    </p>
+                    <p className="text-[10.5px] text-amber-600 dark:text-amber-400 font-medium">
+                      Waiting for Admin Approval
+                      {req.amount != null && Number(req.amount) > 0
+                        ? ` · ₹${Number(req.amount).toLocaleString('en-IN')}`
+                        : ''}
+                    </p>
                   </div>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-[9.5px] font-extrabold uppercase text-amber-700 dark:text-amber-300">
-                    Pending
-                  </span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-text-secondary bg-background/60 rounded-xl px-2.5 py-1.5 border border-amber-500/15">
-                  <span>
-                    {req.billingPeriodMonths === 12 ? 'Annual Plan' : 'Monthly / Event Plan'}
-                    {req.amount != null && Number(req.amount) > 0
-                      ? ` · ₹${Number(req.amount).toLocaleString('en-IN')}`
-                      : ''}
-                  </span>
-                  <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                    Under Review
-                  </span>
-                </div>
-                <p className="text-[10.5px] text-text-muted leading-snug">
-                  Your plan request has been sent to the Admin team for verification. It will activate automatically once approved.
-                </p>
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-amber-500/20 text-[9.5px] font-black uppercase text-amber-600 dark:text-amber-300">
+                  Pending
+                </span>
               </div>
             ))}
 
             {recentRejectedRequests.map((req) => (
               <div
                 key={req.requestUuid}
-                className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 shadow-sm space-y-1.5"
+                className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-                    <h4 className="text-xs font-black text-foreground truncate">
-                      {req.planName || req.planCode || 'Subscription Request'} Rejected
-                    </h4>
+                    <span className="text-xs font-bold text-foreground truncate">
+                      {req.planName || req.planCode || 'Request'} Rejected
+                    </span>
                   </div>
-                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-rose-500/20 text-[9.5px] font-extrabold uppercase text-rose-600 dark:text-rose-400">
+                  <span className="shrink-0 px-2 py-0.5 rounded-full bg-rose-500/20 text-[9.5px] font-bold uppercase text-rose-600 dark:text-rose-400">
                     Rejected
                   </span>
                 </div>
                 {req.rejectionReason && (
-                  <p className="text-[10.5px] text-rose-600 dark:text-rose-300 leading-snug">
-                    Reason: {req.rejectionReason}
-                  </p>
+                  <p className="text-[10.5px] text-rose-600 dark:text-rose-300">{req.rejectionReason}</p>
                 )}
               </div>
             ))}
           </div>
         )}
 
-        {/* ── 1. ORGANIZATION TYPE SELECTOR (Horizontal 3D Pods) ─────────────── */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
-              Select Organization Module
-            </span>
-            <span className="text-[10px] font-mono text-primary font-bold bg-primary/10 px-2 py-0.5 rounded-full">
-              {currentPlans.length} Plans
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-            {dynamicCategories.map((cat) => {
-              const isSelected = activeOrgType === cat.id;
-              const IconComp = cat.icon;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveOrgType(cat.id as OrgCategory)}
-                  className={`shrink-0 px-3.5 py-2 rounded-2xl text-[11px] font-bold transition-all border flex items-center gap-1.5 active:scale-95 shadow-sm ${isSelected
-                    ? 'bg-primary text-primary-foreground border-primary font-black shadow-[0_2px_12px_var(--athlon-primary-glow)] scale-[1.02]'
-                    : 'bg-card/80 border-border text-foreground/80 hover:border-primary/40'
-                    }`}
-                >
-                  <IconComp className="w-3.5 h-3.5 shrink-0" />
-                  <span>{cat.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        {/* ── Category Selector Pills ─────────────────────────────────────────── */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none -mx-1 px-1">
+          {dynamicCategories.map((cat) => {
+            const isSelected = activeOrgType === cat.id;
+            const IconComp = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveOrgType(cat.id as OrgCategory)}
+                className={`shrink-0 px-3.5 py-2 rounded-2xl text-[11.5px] font-bold transition-all border flex items-center gap-1.5 active:scale-95 ${
+                  isSelected
+                    ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                    : 'bg-card border-border/80 text-foreground/80 hover:border-primary/40'
+                }`}
+              >
+                <IconComp className="w-3.5 h-3.5 shrink-0" />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* ── 2. TIER SELECTOR PILLS (Fast Tap Switcher) ─────────────────────── */}
+        {/* ── Plan View Mode Bar (Scroll / Grid / List) ───────────────────────── */}
         {currentPlans.length > 0 && activeModuleConfig?.status !== 'COMING_SOON' && (
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
-                Select Package Tier
-              </span>
-              <div className="flex items-center gap-1 text-[10px]">
-                <button
-                  onClick={() => setMobileDeckMode('focused')}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition ${mobileDeckMode === 'focused' ? 'bg-surface text-primary border border-border shadow-inner' : 'text-text-muted'
-                    }`}
-                >
-                  Card Focus
-                </button>
-                <button
-                  onClick={() => setMobileDeckMode('deck')}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition ${mobileDeckMode === 'deck' ? 'bg-surface text-primary border border-border shadow-inner' : 'text-text-muted'
-                    }`}
-                >
-                  All Cards
-                </button>
-              </div>
-            </div>
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <span className="text-xs font-extrabold text-foreground">
+              {dynamicCategories.find((c) => c.id === activeOrgType)?.label || 'Plans'}
+            </span>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {currentPlans.map((p) => {
-                const isSelected = selectedPlanId === p.id;
+            <div className="inline-flex items-center p-0.5 rounded-xl bg-card border border-border/80 shadow-xs">
+              {[
+                { id: 'scroll', label: 'Scroll', icon: GalleryHorizontalEnd },
+                { id: 'grid', label: 'Grid', icon: LayoutGrid },
+                { id: 'list', label: 'List', icon: List },
+              ].map((mode) => {
+                const Icon = mode.icon;
+                const active = mobileLayout === mode.id;
                 return (
                   <button
-                    key={`pill-${p.id}`}
-                    onClick={() => {
-                      setSelectedPlanId(p.id);
-                      setMobileDeckMode('focused');
-                    }}
-                    className={`shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition border active:scale-95 flex items-center gap-1 ${isSelected
-                      ? 'bg-foreground text-background border-foreground font-black shadow-md'
-                      : 'bg-surface border-border text-foreground/80'
-                      }`}
+                    key={mode.id}
+                    type="button"
+                    aria-label={mode.label}
+                    title={mode.label}
+                    onClick={() => setMobileLayout(mode.id as 'scroll' | 'grid' | 'list')}
+                    className={`p-1.5 rounded-lg flex items-center justify-center transition-all ${
+                      active
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-text-muted hover:text-foreground'
+                    }`}
                   >
-                    {p.isPopular && <Flame className="w-3 h-3 text-amber-400 fill-current" />}
-                    <span>{p.name}</span>
+                    <Icon className="w-3.5 h-3.5" />
                   </button>
                 );
               })}
@@ -2095,513 +1765,565 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
           </div>
         )}
 
-        {/* ── 3. HERO PLAN CARD (Ultra-Stylish Athletic Design) ───────────────── */}
+        {/* ── Plans Container (Scrollable / Grid / List) ──────────────────────── */}
         {isLoadingPlans && !backendPlans[activeOrgType] ? (
-          <div className="w-full rounded-[26px] p-5 border border-border bg-card animate-pulse space-y-4">
-            <div className="h-6 bg-surface rounded-lg w-1/2" />
-            <div className="h-4 bg-surface rounded-md w-3/4" />
-            <div className="h-14 bg-surface rounded-2xl w-full" />
-            <div className="h-24 bg-surface rounded-2xl w-full" />
-            <div className="h-10 bg-surface rounded-xl w-full" />
+          <div className="grid grid-cols-2 gap-3">
+            {[1, 2].map((i) => (
+              <div key={i} className="rounded-3xl p-4 border border-border bg-card animate-pulse space-y-3">
+                <div className="h-4 bg-surface rounded w-2/3" />
+                <div className="h-7 bg-surface rounded w-1/2" />
+                <div className="h-10 bg-surface rounded-xl w-full" />
+              </div>
+            ))}
           </div>
         ) : currentPlans.length === 0 || activeModuleConfig?.status === 'COMING_SOON' ? (
-          <div className="w-full rounded-[26px] p-6 border border-amber-500/30 bg-gradient-to-b from-amber-500/10 via-card to-card text-center space-y-4 shadow-xl">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-2xl">
+          <div className="w-full rounded-3xl p-6 border border-amber-500/30 bg-card text-center space-y-3 shadow-sm">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-xl">
               🚀
             </div>
             <div className="space-y-1">
-              <span className="inline-block text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
-                Coming Soon • Early Access
-              </span>
-              <h3 className="text-lg font-black text-foreground">
-                {activeModuleConfig?.displayName || 'Module Engine'}
+              <h3 className="text-base font-black text-foreground">
+                {activeModuleConfig?.displayName || 'Coming Soon'}
               </h3>
-              <p className="text-xs text-text-secondary max-w-xs mx-auto">
-                {activeModuleConfig?.description || 'Tailored features and operational toolsets are currently being crafted for this vertical.'}
+              <p className="text-xs text-text-muted max-w-xs mx-auto">
+                {activeModuleConfig?.description || 'Plans for this module are launching soon.'}
               </p>
             </div>
-            {activeModuleConfig?.maintenanceMessage && (
-              <div className="p-3 rounded-xl bg-surface border border-border text-xs text-text-muted">
-                {activeModuleConfig.maintenanceMessage}
-              </div>
-            )}
             <button
-              onClick={() => {
+              type="button"
+              onClick={() =>
                 setModuleNoticeModal({
                   isOpen: true,
                   title: `${activeModuleConfig?.displayName || 'Module'} Waitlist`,
-                  description: 'You are on the priority list. You will receive immediate notification once registration opens.',
+                  description: 'You are on the priority list and will be notified once registration opens.',
                   badge: 'WAITLIST REGISTERED',
                   isComingSoon: true,
-                });
-              }}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-black font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/25 active:scale-95 transition-all"
+                })
+              }
+              className="w-full py-2.5 px-4 rounded-xl bg-primary text-primary-foreground font-bold text-xs active:scale-95 transition-all"
             >
-              Request Early Beta Invite
+              Notify Me
             </button>
           </div>
-        ) : mobileDeckMode === 'focused' && activeFocusedPlan ? (
-          <div
-            className={`w-full rounded-[26px] p-5 flex flex-col justify-between relative overflow-hidden transition-all border shadow-xl bg-card bg-gradient-to-b ${activeFocusedPlan.theme.gradient} ${activeFocusedPlan.theme.border}`}
-          >
-            {/* Specular glare reflection */}
-            <div className="absolute inset-x-0 top-0 h-[35%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-            <div className="relative z-10 space-y-4">
-              {/* Card Header Row */}
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-black text-foreground tracking-tight uppercase">
-                      {activeFocusedPlan.name}
-                    </h3>
-                    {activeFocusedPlan.badge && (
-                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${activeFocusedPlan.theme.badgeBg} ${activeFocusedPlan.theme.badgeText} shadow-sm`}>
-                        {activeFocusedPlan.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-text-muted font-medium mt-0.5">
-                    {activeFocusedPlan.subtitle}
-                  </p>
-                </div>
-
-                {activeFocusedPlan.commissionRate !== undefined && (
-                  <span className="text-[10px] font-mono font-bold bg-surface px-2.5 py-1 rounded-xl border border-border text-primary">
-                    {activeFocusedPlan.commissionRate}% comm
-                  </span>
-                )}
-              </div>
-
-              {/* Price Capsule */}
-              <div className="p-3.5 rounded-2xl bg-surface border border-border flex items-center justify-between shadow-inner">
-                <div>
-                  {activeFocusedPlan.id === 'VENUE_ENTERPRISE' ? (
-                    <div className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">Custom SLA</div>
-                  ) : activeFocusedPlan.monthlyPrice === 0 ? (
-                    <div className="text-2xl font-black text-foreground font-mono">₹0 Free</div>
-                  ) : (
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-black text-foreground font-mono tracking-tight">
-                        ₹{(activeFocusedPlan.isSingleEvent
-                          ? activeFocusedPlan.monthlyPrice
-                          : billingCycle === 'yearly'
-                            ? activeFocusedPlan.yearlyPrice
-                            : activeFocusedPlan.monthlyPrice
-                        ).toLocaleString('en-IN')}
-                      </span>
-                      <span className="text-xs font-bold text-text-muted">
-                        {activeFocusedPlan.isSingleEvent ? '/ event' : billingCycle === 'yearly' ? '/ year' : '/ month'}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  {activeFocusedPlan.isSingleEvent ? (
-                    <span className="text-[9.5px] font-bold text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-2 py-0.5 rounded-md">
-                      1 Event Pass
-                    </span>
-                  ) : billingCycle === 'yearly' && activeFocusedPlan.monthlyPrice > 0 ? (
-                    <span className="text-[9.5px] font-black text-emerald-600 dark:text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-md">
-                      Save ₹{((activeFocusedPlan.monthlyPrice * 12) - activeFocusedPlan.yearlyPrice).toLocaleString('en-IN')}
-                    </span>
-                  ) : (
-                    <span className="text-[9.5px] font-bold text-text-muted bg-surface-hover px-2 py-0.5 rounded-md border border-border">
-                      Cancel anytime
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Quota Telemetry Pods (3-Cell Grid) */}
-              <div className="grid grid-cols-3 divide-x divide-border rounded-xl p-2.5 border border-border bg-surface/90 backdrop-blur-md">
-                {activeFocusedPlan.quotas.map((q, idx) => (
-                  <div key={idx} className="text-center px-1">
-                    <div className="text-xs font-black text-foreground font-mono leading-none">
-                      {q.value}
-                    </div>
-                    <div className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                      {q.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Complete Features List */}
-              <div className="space-y-2 pt-1 text-xs">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-text-muted block">
-                  Included Entitlements & Features:
-                </span>
-
-                {activeFocusedPlan.highlightFeatures.map((f, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-foreground font-medium">
-                    <Check className="w-4 h-4 text-emerald-500 shrink-0 stroke-[2.5]" />
-                    <span className="leading-snug">{f}</span>
-                  </div>
-                ))}
-
-                {activeFocusedPlan.disabledFeatures?.map((f, idx) => (
-                  <div key={`dis-${idx}`} className="flex items-center gap-2 text-text-muted/40 line-through">
-                    <span className="w-4 text-center shrink-0 font-bold">—</span>
-                    <span className="leading-snug">{f}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Primary Tactile Action Button */}
-              <div className="pt-3">
-                {(() => {
-                  const pendingReq = getPendingRequestForPlan(activeFocusedPlan);
-                  if (pendingReq) {
-                    return (
-                      <div className="w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400">
-                        <Clock className="w-4 h-4 animate-pulse shrink-0" />
-                        <span>Waiting for Admin Approval</span>
-                      </div>
-                    );
-                  }
-                  return (
-                    <button
-                      onClick={() => handleSelectPlan(activeFocusedPlan)}
-                      className={`w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-xl active:scale-95 ${activeFocusedPlan.id === 'VENUE_PROFESSIONAL' || activeFocusedPlan.isPopular
-                        ? 'bg-gradient-to-r from-indigo-500 to-emerald-400 text-black shadow-indigo-500/30 font-black'
-                        : activeFocusedPlan.id === 'VENUE_BUSINESS'
-                          ? 'bg-emerald-600 active:bg-emerald-700 text-white shadow-emerald-600/30'
-                          : activeFocusedPlan.id === 'VENUE_ENTERPRISE'
-                            ? 'bg-purple-600 active:bg-purple-700 text-white shadow-purple-600/30'
-                            : activeFocusedPlan.monthlyPrice === 0
-                              ? 'bg-surface hover:bg-surface-hover text-foreground border border-border shadow-sm'
-                              : 'bg-primary active:bg-primary/90 text-primary-foreground'
-                        }`}
-                    >
-                      <span>
-                        {activeFocusedPlan.id === 'VENUE_ENTERPRISE'
-                          ? 'Contact Enterprise Team'
-                          : activeFocusedPlan.monthlyPrice === 0
-                            ? 'Get Started Free'
-                            : `Subscribe to ${activeFocusedPlan.name}`}
-                      </span>
-                      <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-                    </button>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
         ) : (
-          /* Stacked Deck: All Cards in this category rendered in vertical feed */
-          <div className="space-y-4">
-            {currentPlans.map((plan) => {
-              const isSelected = selectedPlanId === plan.id;
+          (() => {
+            const renderPrice = (plan: GenericPlan) => {
               const price = plan.isSingleEvent
                 ? plan.monthlyPrice
                 : billingCycle === 'yearly'
-                  ? plan.yearlyPrice
-                  : plan.monthlyPrice;
+                ? plan.yearlyPrice
+                : plan.monthlyPrice;
+              const unit = plan.isSingleEvent
+                ? 'One-Time'
+                : billingCycle === 'yearly'
+                ? '/yr'
+                : '/mo';
+              return { price, unit };
+            };
 
+            const getCardPalette = (plan: GenericPlan) => {
+              const code = (plan.id || '').toUpperCase();
+              if (plan.isPopular || code.includes('PRO')) {
+                return {
+                  isDarkHero: true,
+                  cardBorder: 'border-primary/45 shadow-[0_14px_34px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.35))]',
+                  heroBg: 'bg-gradient-to-br from-zinc-900 via-neutral-900 to-stone-900 text-white',
+                  orbClass: 'bg-primary/40',
+                  iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/30',
+                  priceText: 'text-white',
+                  unitText: 'text-zinc-200',
+                  unitStyle: { color: 'rgba(255, 255, 255, 0.82)' } as React.CSSProperties,
+                  titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                  badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+                  badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+                  ctaClass: 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95',
+                  Icon: Crown,
+                };
+              }
+              if (code.includes('AUCTION')) {
+                return {
+                  isDarkHero: true,
+                  cardBorder: 'border-amber-500/45 shadow-[0_14px_30px_-10px_rgba(245,158,11,0.3)]',
+                  heroBg: 'bg-gradient-to-br from-amber-950 via-stone-900 to-zinc-900 text-white',
+                  orbClass: 'bg-amber-400/35',
+                  iconBg: 'bg-amber-500 text-black shadow-md shadow-amber-500/30',
+                  priceText: 'text-white',
+                  unitText: 'text-amber-100',
+                  unitStyle: { color: 'rgba(254, 243, 199, 0.85)' } as React.CSSProperties,
+                  titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                  badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+                  badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+                  ctaClass: 'bg-amber-500 text-black shadow-md shadow-amber-500/25 hover:opacity-95',
+                  Icon: Gavel,
+                };
+              }
+              if (code.includes('ENTERPRISE')) {
+                return {
+                  isDarkHero: true,
+                  cardBorder: 'border-violet-500/40 shadow-[0_14px_30px_-10px_rgba(139,92,246,0.28)]',
+                  heroBg: 'bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white',
+                  orbClass: 'bg-violet-500/35',
+                  iconBg: 'bg-violet-600 text-white shadow-md shadow-violet-500/30',
+                  priceText: 'text-white',
+                  unitText: 'text-indigo-100',
+                  unitStyle: { color: 'rgba(224, 231, 255, 0.85)' } as React.CSSProperties,
+                  titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                  badgeClass: 'bg-violet-400/20 text-violet-200 border border-violet-300/35',
+                  badgeStyle: { color: '#ddd6fe', backgroundColor: 'rgba(167, 139, 250, 0.18)', borderColor: 'rgba(221, 214, 254, 0.35)' } as React.CSSProperties,
+                  ctaClass: 'bg-violet-600 text-white shadow-md shadow-violet-500/25 hover:opacity-95',
+                  Icon: Sparkles,
+                };
+              }
+              if (code.includes('BUSINESS')) {
+                return {
+                  isDarkHero: false,
+                  cardBorder: 'border-emerald-500/35 shadow-[0_12px_28px_-10px_rgba(16,185,129,0.2)]',
+                  heroBg: 'bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent text-foreground',
+                  orbClass: 'bg-emerald-400/25',
+                  iconBg: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25',
+                  priceText: 'text-foreground',
+                  unitText: 'text-text-muted',
+                  unitStyle: undefined,
+                  titleStyle: undefined,
+                  badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
+                  badgeStyle: undefined,
+                  ctaClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20 hover:opacity-95',
+                  Icon: ShieldCheck,
+                };
+              }
+              if (plan.monthlyPrice === 0) {
+                return {
+                  isDarkHero: false,
+                  cardBorder: 'border-sky-500/30 shadow-[0_10px_24px_-10px_rgba(14,165,233,0.18)]',
+                  heroBg: 'bg-gradient-to-br from-sky-500/15 via-cyan-500/8 to-transparent text-foreground',
+                  orbClass: 'bg-sky-400/25',
+                  iconBg: 'bg-sky-500 text-white shadow-md shadow-sky-500/25',
+                  priceText: 'text-foreground',
+                  unitText: 'text-text-muted',
+                  unitStyle: undefined,
+                  titleStyle: undefined,
+                  badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30',
+                  badgeStyle: undefined,
+                  ctaClass: 'bg-foreground text-background shadow-sm',
+                  Icon: Star,
+                };
+              }
+              return {
+                isDarkHero: false,
+                cardBorder: 'border-primary/25 shadow-[0_12px_28px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.18))]',
+                heroBg: 'bg-gradient-to-br from-primary/14 via-primary/5 to-transparent text-foreground',
+                orbClass: 'bg-primary/25',
+                iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/25',
+                priceText: 'text-foreground',
+                unitText: 'text-text-muted',
+                unitStyle: undefined,
+                titleStyle: undefined,
+                badgeClass: 'bg-primary/15 text-primary border border-primary/30',
+                badgeStyle: undefined,
+                ctaClass: 'bg-foreground text-background shadow-md',
+                Icon: Zap,
+              };
+            };
+
+            if (mobileLayout === 'grid') {
               return (
-                <div
-                  key={`stacked-${plan.id}`}
-                  className={`rounded-[24px] p-4.5 border transition-all relative overflow-hidden bg-card bg-gradient-to-b ${plan.theme.gradient} ${plan.theme.border} ${isSelected ? 'ring-2 ring-primary shadow-xl' : 'shadow-md'
-                    }`}
-                >
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h4 className="text-base font-black text-foreground">{plan.name}</h4>
-                        {plan.badge && (
-                          <span className={`px-2 py-0.5 rounded text-[8.5px] font-black uppercase ${plan.theme.badgeBg} ${plan.theme.badgeText}`}>
-                            {plan.badge}
-                          </span>
-                        )}
+                <div className="grid grid-cols-2 gap-3">
+                  {currentPlans.map((plan) => {
+                    const { price, unit } = renderPrice(plan);
+                    const pendingReq = getPendingRequestForPlan(plan);
+                    const pal = getCardPalette(plan);
+                    const TierIcon = pal.Icon;
+                    return (
+                      <div
+                        key={`grid-${plan.id}`}
+                        className={`rounded-[26px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${pal.cardBorder}`}
+                      >
+                        {/* Stylish Colored Top Banner */}
+                        <div className={`relative p-3.5 pb-3 overflow-hidden ${pal.heroBg}`}>
+                          <div className={`absolute -top-6 -right-6 w-20 h-20 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                          <div className="relative z-10 space-y-2.5">
+                            <div className="flex items-center justify-between gap-1">
+                              <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                                <TierIcon className="w-3.5 h-3.5" />
+                              </div>
+                              {plan.isPopular && (
+                                <span
+                                  style={pal.badgeStyle}
+                                  className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider backdrop-blur-sm ${pal.badgeClass}`}
+                                >
+                                  Popular
+                                </span>
+                              )}
+                            </div>
+
+                            <div>
+                              <h3
+                                style={pal.titleStyle}
+                                className={`text-[13.5px] font-black tracking-tight leading-tight truncate ${pal.priceText}`}
+                              >
+                                {plan.name}
+                              </h3>
+                              <div className="flex items-baseline gap-0.5 mt-1">
+                                <span
+                                  style={pal.titleStyle}
+                                  className={`text-xl font-black font-mono tracking-tight ${pal.priceText}`}
+                                >
+                                  {price === 0 ? 'Free' : `₹${price.toLocaleString('en-IN')}`}
+                                </span>
+                                {price > 0 && (
+                                  <span style={pal.unitStyle} className={`text-[9.5px] font-semibold ${pal.unitText}`}>
+                                    {unit}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Clean Lower Body */}
+                        <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between gap-2.5 bg-card">
+                          <div className="flex flex-wrap gap-1">
+                            {plan.quotas.slice(0, 2).map((q, idx) => (
+                              <span
+                                key={idx}
+                                className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-foreground/85 truncate max-w-full"
+                              >
+                                {q.value}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setPlanDetailsModal(plan)}
+                              className="w-full py-1.5 px-2 rounded-xl bg-surface border border-border/80 text-[10.5px] font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1 active:scale-95 transition-all"
+                            >
+                              <Info className="w-3 h-3 text-primary" />
+                              <span>Details</span>
+                            </button>
+
+                            {pendingReq ? (
+                              <div className="w-full py-2 px-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-black text-center">
+                                Pending
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleSelectPlan(plan)}
+                                className={`w-full py-2 px-2 rounded-xl text-[10.5px] font-black flex items-center justify-center gap-1 active:scale-95 transition-all ${pal.ctaClass}`}
+                              >
+                                <span>{price === 0 ? 'Start Free' : 'Choose'}</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                      <p className="text-[11px] text-text-muted mt-0.5">{plan.description}</p>
-                    </div>
-
-                    <div className="text-right shrink-0">
-                      <div className="text-base font-black text-foreground font-mono">
-                        {plan.id === 'VENUE_ENTERPRISE'
-                          ? 'Custom'
-                          : plan.monthlyPrice === 0
-                            ? '₹0'
-                            : `₹${price.toLocaleString('en-IN')}`}
-                      </div>
-                      <span className="text-[9px] text-text-muted block font-semibold">
-                        {plan.isSingleEvent ? '/ event' : billingCycle === 'yearly' ? '/ year' : '/ month'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Quota chips */}
-                  <div className="flex items-center gap-2 py-2 border-y border-border text-[10px] text-text-secondary">
-                    {plan.quotas.map((q, idx) => (
-                      <span key={idx} className="bg-surface px-2 py-0.5 rounded border border-border">
-                        {q.label}: <strong className="text-foreground">{q.value}</strong>
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Features sample */}
-                  <div className="space-y-1 my-3 text-[11px] text-text-secondary">
-                    {plan.highlightFeatures.slice(0, 3).map((f, idx) => (
-                      <div key={idx} className="flex items-center gap-1.5">
-                        <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span>{f}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {getPendingRequestForPlan(plan) ? (
-                    <div className="w-full py-2.5 px-3 bg-amber-500/15 border border-amber-500/35 text-amber-600 dark:text-amber-400 text-xs font-black uppercase tracking-wider rounded-xl flex items-center justify-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 animate-pulse" />
-                      <span>Waiting for Approval</span>
-                    </div>
-                  ) : (
-                    <button
-                      onClick={() => handleSelectPlan(plan)}
-                      className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-black uppercase tracking-wider rounded-xl transition shadow-md active:scale-95 flex items-center justify-center gap-1.5"
-                    >
-                      <span>Select {plan.name}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                    );
+                  })}
                 </div>
               );
-            })}
-          </div>
+            }
+
+            if (mobileLayout === 'list') {
+              return (
+                <div className="space-y-3.5">
+                  {currentPlans.map((plan) => {
+                    const { price, unit } = renderPrice(plan);
+                    const pendingReq = getPendingRequestForPlan(plan);
+                    const pal = getCardPalette(plan);
+                    const TierIcon = pal.Icon;
+                    return (
+                      <div
+                        key={`list-${plan.id}`}
+                        className={`rounded-[26px] border bg-card overflow-hidden transition-all ${pal.cardBorder}`}
+                      >
+                        {/* Stylish Header Strip */}
+                        <div className={`relative px-4 py-3.5 overflow-hidden flex items-center justify-between gap-3 ${pal.heroBg}`}>
+                          <div className={`absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                          <div className="relative z-10 flex items-center gap-3 min-w-0">
+                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                              <TierIcon className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <h3
+                                  style={pal.titleStyle}
+                                  className={`text-base font-black tracking-tight truncate ${pal.priceText}`}
+                                >
+                                  {plan.name}
+                                </h3>
+                                {plan.isPopular && (
+                                  <span
+                                    style={pal.badgeStyle}
+                                    className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${pal.badgeClass}`}
+                                  >
+                                    Popular
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="relative z-10 text-right shrink-0">
+                            <div
+                              style={pal.titleStyle}
+                              className={`text-xl font-black font-mono leading-none ${pal.priceText}`}
+                            >
+                              {price === 0 ? '₹0' : `₹${price.toLocaleString('en-IN')}`}
+                            </div>
+                            <span style={pal.unitStyle} className={`text-[10px] font-semibold block mt-0.5 ${pal.unitText}`}>
+                              {price === 0 ? 'Free' : unit}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Body & Actions */}
+                        <div className="p-3.5 space-y-3 bg-card">
+                          <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2">
+                            {plan.quotas.slice(0, 2).map((q, idx) => (
+                              <div key={idx} className="flex-1 text-center px-2">
+                                <div className="text-xs font-black text-foreground truncate">{q.value}</div>
+                                <div className="text-[8.5px] font-bold uppercase tracking-wider text-text-muted">
+                                  {q.label}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPlanDetailsModal(plan)}
+                              className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                            >
+                              <Info className="w-3.5 h-3.5 text-primary" />
+                              <span>Details</span>
+                            </button>
+
+                            {pendingReq ? (
+                              <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5 animate-pulse" />
+                                <span>Pending Approval</span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleSelectPlan(plan)}
+                                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all ${pal.ctaClass}`}
+                              >
+                                <span>{price === 0 ? 'Start Free' : `Choose ${plan.name}`}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            }
+
+            // Default: Horizontal Scrollable Premium Membership Cards
+            return (
+              <div className="space-y-2.5">
+                <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 scrollbar-none">
+                  {currentPlans.map((plan) => {
+                    const { price, unit } = renderPrice(plan);
+                    const pendingReq = getPendingRequestForPlan(plan);
+                    const pal = getCardPalette(plan);
+                    const TierIcon = pal.Icon;
+                    return (
+                      <div
+                        key={`scroll-${plan.id}`}
+                        className={`snap-center shrink-0 w-[83%] max-w-[315px] rounded-[28px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${pal.cardBorder}`}
+                      >
+                        {/* ── Top Luxury Header & Hero Price ── */}
+                        <div className={`relative p-5 pb-4.5 overflow-hidden ${pal.heroBg}`}>
+                          {/* Decorative ambient glow orb + subtle sheen */}
+                          <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                          <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.12] to-transparent pointer-events-none" />
+
+                          <div className="relative z-10 space-y-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                                  <TierIcon className="w-4.5 h-4.5" />
+                                </div>
+                                <h3
+                                  style={pal.titleStyle}
+                                  className={`text-lg font-black tracking-tight leading-tight truncate ${pal.priceText}`}
+                                >
+                                  {plan.name}
+                                </h3>
+                              </div>
+
+                              {plan.isPopular && (
+                                <span
+                                  style={pal.badgeStyle}
+                                  className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider backdrop-blur-md ${pal.badgeClass}`}
+                                >
+                                  <Crown className="w-2.5 h-2.5" /> Popular
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Oversized Hero Price Row */}
+                            <div className="flex items-end justify-between gap-2">
+                              <div className="flex items-baseline gap-1">
+                                <span
+                                  style={pal.titleStyle}
+                                  className={`text-3xl font-black font-mono tracking-tight leading-none ${pal.priceText}`}
+                                >
+                                  {price === 0 ? '₹0' : `₹${price.toLocaleString('en-IN')}`}
+                                </span>
+                                <span style={pal.unitStyle} className={`text-xs font-bold ${pal.unitText}`}>
+                                  {price === 0 ? 'Free' : unit}
+                                </span>
+                              </div>
+
+                              {plan.isSingleEvent ? (
+                                <span
+                                  style={
+                                    pal.isDarkHero
+                                      ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
+                                      : undefined
+                                  }
+                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
+                                    pal.isDarkHero
+                                      ? 'text-emerald-300'
+                                      : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                                  }`}
+                                >
+                                  No Expiry
+                                </span>
+                              ) : billingCycle === 'yearly' && plan.monthlyPrice > 0 ? (
+                                <span
+                                  style={
+                                    pal.isDarkHero
+                                      ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
+                                      : undefined
+                                  }
+                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
+                                    pal.isDarkHero
+                                      ? 'text-emerald-300'
+                                      : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                                  }`}
+                                >
+                                  Save ₹{Math.max(0, plan.monthlyPrice * 12 - plan.yearlyPrice).toLocaleString('en-IN')}
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* ── Lower Body: Frosted Metric Bar + Highlights + Actions ── */}
+                        <div className="p-4 pt-3.5 flex-1 flex flex-col justify-between gap-4 bg-card">
+                          <div className="space-y-3.5">
+                            {/* Unified Sleek Metric Bar */}
+                            <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2.5">
+                              {plan.quotas.slice(0, 2).map((q, idx) => (
+                                <div key={idx} className="flex-1 text-center px-2">
+                                  <div className="text-xs font-black text-foreground truncate">
+                                    {q.value}
+                                  </div>
+                                  <div className="text-[8.5px] font-bold uppercase tracking-wider text-text-muted mt-0.5 truncate">
+                                    {q.label}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            {/* 2 Clean Key Highlights */}
+                            <div className="space-y-2 px-0.5">
+                              {plan.highlightFeatures.slice(0, 2).map((f, idx) => (
+                                <div key={idx} className="flex items-center gap-2.5 text-[11.5px] font-medium text-foreground/85">
+                                  <span className="w-4.5 h-4.5 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                  </span>
+                                  <span className="truncate">{f}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Bottom Tactile Buttons */}
+                          <div className="flex items-center gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => setPlanDetailsModal(plan)}
+                              className="px-3.5 py-2.5 rounded-2xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                            >
+                              <Info className="w-3.5 h-3.5 text-primary" />
+                              <span>Details</span>
+                            </button>
+
+                            {pendingReq ? (
+                              <div className="flex-1 py-2.5 px-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5 animate-pulse" />
+                                <span>Pending</span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleSelectPlan(plan)}
+                                className={`flex-1 py-2.5 px-3.5 rounded-2xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all ${pal.ctaClass}`}
+                              >
+                                <span>{price === 0 ? 'Start Free' : 'Choose Plan'}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {currentPlans.length > 1 && (
+                  <p className="text-center text-[10px] font-medium text-text-muted">
+                    Swipe to explore plans · Tap <strong>Details</strong> for full features
+                  </p>
+                )}
+              </div>
+            );
+          })()
         )}
 
-        {/* ── 4. FULL FEATURE COMPARISON DRAWER ───────────────────────────────── */}
-        <div className="rounded-2xl border p-4 bg-card shadow-sm space-y-3">
-          <button
-            onClick={() => setShowComparison(!showComparison)}
-            className="w-full flex items-center justify-between text-left"
-          >
-            <div>
-              <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-                {activeOrgType === 'ORGANIZER' ? 'Compare All Tournament Tiers' : 'Compare All 5 Tier Entitlements'}
-              </h3>
-              <p className="text-[10px] text-text-muted mt-0.5">
-                {activeOrgType === 'ORGANIZER'
-                  ? 'Publication credits, participant ceilings, broadcast overlays & live auction access'
-                  : 'Courts, staff accounts, dynamic pricing & ERP tools'}
-              </p>
+        {/* ── Compact FAQs ────────────────────────────────────────────────────── */}
+        {activeFaqs.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <h2 className="text-xs font-extrabold text-foreground px-1">Quick Questions</h2>
+            <div className="space-y-2">
+              {activeFaqs.map((faq, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={`mob-faq-${idx}`} className="rounded-2xl border border-border/80 bg-card overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full px-3.5 py-3 text-left font-bold text-xs text-foreground flex justify-between items-center gap-2"
+                    >
+                      <span>{faq.question}</span>
+                      {isOpen ? (
+                        <ChevronUp className="w-3.5 h-3.5 text-primary shrink-0" />
+                      ) : (
+                        <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                      )}
+                    </button>
+                    {isOpen && (
+                      <div className="px-3.5 pb-3 text-[11px] text-text-secondary leading-relaxed border-t border-border/60 pt-2">
+                        {faq.answer}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-            <div className="p-1 rounded-lg bg-surface border border-border text-primary">
-              {showComparison ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </div>
-          </button>
-
-          {showComparison && (
-            <div className="pt-2 border-t border-border space-y-3 text-xs">
-              {activeOrgType === 'ORGANIZER' ? (
-                <>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
-                      Tournament Publication Credits
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><strong className="text-foreground">1 Trial</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><strong className="text-foreground">1 Credit</strong></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><strong className="text-indigo-400">5 Credits</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Business</span><strong className="text-emerald-400">15 Credits</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Add-on</span><strong className="text-amber-400">—</strong></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-amber-500 uppercase tracking-wider">
-                      Live Auction Access
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><span className="font-bold text-text-muted">No</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><span className="font-bold text-text-muted">No</span></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><span className="font-bold text-amber-400">Eligible</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Business</span><span className="font-bold text-emerald-400">2 Free</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Add-on</span><span className="font-bold text-amber-400">₹499</span></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
-                      Player & Category Ceilings
-                    </span>
-                    <div className="space-y-1 bg-surface p-2.5 rounded-xl text-[11px]">
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Max Participants:</span>
-                        <span className="font-bold text-foreground">32 (Free) • 128 (Starter) • 512 (Pro) • 1,500 (Business)</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Category Limit:</span>
-                        <span className="font-bold text-foreground">2 (Free) • 8 (Starter) • 30 (Pro) • 75 (Business)</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Court Resources:</span>
-                        <span className="font-bold text-indigo-400">Up to 60 Courts (Business)</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>OBS Stream Overlays:</span>
-                        <span className="font-bold text-emerald-400">Starter & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Team Championship & Ties:</span>
-                        <span className="font-bold text-purple-400">Pro & Business</span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : activeOrgType === 'ACADEMY' ? (
-                <>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">
-                      Trainee Capacity Limits
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><strong className="text-foreground">15</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><strong className="text-foreground">60</strong></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><strong className="text-indigo-400">250</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Elite</span><strong className="text-emerald-400">750</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Enterprise</span><strong className="text-purple-400">∞</strong></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">
-                      Coach Staff Logins
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><span className="font-bold">1</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><span className="font-bold">3</span></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><span className="font-bold text-indigo-400">10</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Elite</span><span className="font-bold text-emerald-400">30</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Enterprise</span><span className="font-bold text-purple-400">Custom</span></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-blue-500 uppercase tracking-wider">
-                      Operations & Campuses
-                    </span>
-                    <div className="space-y-1 bg-surface p-2.5 rounded-xl text-[11px]">
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Campus Locations:</span>
-                        <span className="font-bold text-foreground">1 (Starter) • 3 (Pro) • 10 (Elite)</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Online Admissions:</span>
-                        <span className="font-bold text-emerald-400">Starter & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Fee Auto-Debit Links:</span>
-                        <span className="font-bold text-indigo-400">Pro & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Coach Payroll & Shifts:</span>
-                        <span className="font-bold text-indigo-400">Pro & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Multi-Campus Switcher:</span>
-                        <span className="font-bold text-emerald-400">Pro, Elite & Enterprise</span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
-                      Bookable Court Quotas
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><strong className="text-foreground">1</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><strong className="text-foreground">3</strong></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><strong className="text-indigo-400">10</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Business</span><strong className="text-emerald-400">25</strong></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Enterprise</span><strong className="text-purple-400">∞</strong></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
-                      Marketplace Commission
-                    </span>
-                    <div className="grid grid-cols-5 gap-1 text-center bg-surface p-2 rounded-xl text-[10px]">
-                      <div><span className="text-text-muted block text-[8.5px]">Free</span><span className="font-bold">8%</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Starter</span><span className="font-bold">6%</span></div>
-                      <div className="bg-indigo-500/10 rounded py-0.5"><span className="text-indigo-400 block text-[8.5px]">Pro</span><span className="font-bold text-indigo-400">4.5%</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Business</span><span className="font-bold text-emerald-400">3.5%</span></div>
-                      <div><span className="text-text-muted block text-[8.5px]">Enterprise</span><span className="font-bold text-purple-400">2%</span></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">
-                      ERP & Retention Tools
-                    </span>
-                    <div className="space-y-1 bg-surface p-2.5 rounded-xl text-[11px]">
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Peak Dynamic Pricing:</span>
-                        <span className="font-bold text-foreground">Starter & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Recurring Academy Series:</span>
-                        <span className="font-bold text-foreground">Starter & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Customer CRM & VIP Tiers:</span>
-                        <span className="font-bold text-indigo-400">Pro & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Prepaid Play Passes:</span>
-                        <span className="font-bold text-indigo-400">Pro & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>POS & Rentals:</span>
-                        <span className="font-bold text-indigo-400">Pro & above</span>
-                      </div>
-                      <div className="flex justify-between items-center text-text-secondary">
-                        <span>Multi-Branch Switcher:</span>
-                        <span className="font-bold text-emerald-400">Business & Enterprise</span>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* ── 5. MOBILE FAQ ACCORDION ────────────────────────────────────────── */}
-        <div className="space-y-2">
-          <div className="px-1">
-            <h3 className="text-xs font-black uppercase tracking-wider text-foreground">
-              Frequently Asked Questions
-            </h3>
           </div>
-
-          <div className="space-y-2">
-            {activeFaqs.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div key={`mob-faq-${idx}`} className="rounded-2xl border bg-card/80 overflow-hidden">
-                  <button
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-3.5 text-left font-bold text-xs text-foreground flex justify-between items-center gap-2"
-                  >
-                    <span>{faq.question}</span>
-                    {isOpen ? <ChevronUp className="w-3.5 h-3.5 text-primary shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-text-muted shrink-0" />}
-                  </button>
-                  {isOpen && (
-                    <div className="px-3.5 pb-3.5 text-[11px] text-text-secondary leading-relaxed border-t border-border/60 pt-2">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ========================================================================= */}
@@ -2919,8 +2641,8 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                   <Calendar className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-extrabold uppercase text-foreground/50 tracking-wider">Evaluation</span>
-                  <div className="text-xs font-black text-foreground">30-Day Free Trial</div>
+                  <span className="text-[10px] font-extrabold uppercase text-foreground/50 tracking-wider">Modules</span>
+                  <div className="text-xs font-black text-foreground">All Modules Included</div>
                 </div>
               </div>
 
@@ -3660,162 +3382,238 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
       </div>
 
       {/* Plan Details Modal Dialog */}
-      {planDetailsModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
+      {planDetailsModal && (() => {
+        const code = (planDetailsModal.id || '').toUpperCase();
+        const isPro = planDetailsModal.isPopular || code.includes('PRO');
+        const isAuction = code.includes('AUCTION');
+        const isEnterprise = code.includes('ENTERPRISE');
+        const isBusiness = code.includes('BUSINESS');
+        const isFree = planDetailsModal.monthlyPrice === 0;
+
+        const accentBar = isPro
+          ? 'bg-primary'
+          : isAuction
+          ? 'bg-amber-500'
+          : isEnterprise
+          ? 'bg-violet-600'
+          : isBusiness
+          ? 'bg-emerald-600'
+          : isFree
+          ? 'bg-sky-500'
+          : 'bg-primary';
+
+        const iconBg = isPro
+          ? 'bg-primary text-primary-foreground shadow-primary/30'
+          : isAuction
+          ? 'bg-amber-500 text-black shadow-amber-500/30'
+          : isEnterprise
+          ? 'bg-violet-600 text-white shadow-violet-500/30'
+          : isBusiness
+          ? 'bg-emerald-600 text-white shadow-emerald-500/30'
+          : isFree
+          ? 'bg-sky-500 text-white shadow-sky-500/30'
+          : 'bg-primary text-primary-foreground shadow-primary/30';
+
+        const glowOrb = isPro
+          ? 'bg-primary'
+          : isAuction
+          ? 'bg-amber-500'
+          : isEnterprise
+          ? 'bg-violet-500'
+          : isBusiness
+          ? 'bg-emerald-500'
+          : isFree
+          ? 'bg-sky-500'
+          : 'bg-primary';
+
+        const ctaBg = isAuction
+          ? 'bg-amber-500 text-black shadow-amber-500/25'
+          : isEnterprise
+          ? 'bg-violet-600 text-white shadow-violet-500/25'
+          : isBusiness
+          ? 'bg-emerald-600 text-white shadow-emerald-500/25'
+          : 'bg-primary text-primary-foreground shadow-primary/25';
+
+        const TierIcon = isPro
+          ? Crown
+          : isAuction
+          ? Gavel
+          : isEnterprise
+          ? Sparkles
+          : isBusiness
+          ? ShieldCheck
+          : isFree
+          ? Star
+          : Zap;
+
+        const modalPrice = planDetailsModal.isSingleEvent
+          ? planDetailsModal.monthlyPrice
+          : billingCycle === 'yearly'
+          ? planDetailsModal.yearlyPrice
+          : planDetailsModal.monthlyPrice;
+
+        const modalUnit = planDetailsModal.isSingleEvent
+          ? 'One-Time'
+          : billingCycle === 'yearly'
+          ? '/ year'
+          : '/ month';
+
+        const savingsAmount =
+          !planDetailsModal.isSingleEvent && billingCycle === 'yearly' && planDetailsModal.monthlyPrice > 0
+            ? Math.max(0, planDetailsModal.monthlyPrice * 12 - planDetailsModal.yearlyPrice)
+            : 0;
+
+        return (
           <div
-            className="w-full max-w-2xl rounded-[32px] border bg-card p-6 sm:p-8 space-y-6 relative max-h-[90vh] overflow-y-auto shadow-2xl"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
+            className="fixed inset-0 z-50 bg-black/65 dark:bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+            onClick={() => setPlanDetailsModal(null)}
           >
-            {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--athlon-border)' }}>
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm shrink-0">
-                  <Crown className="w-6 h-6" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-xl font-black text-foreground uppercase tracking-tight">
-                      {planDetailsModal.name}
-                    </h3>
-                    {planDetailsModal.badge && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-primary text-black">
-                        {planDetailsModal.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-foreground/60 mt-1">
-                    {planDetailsModal.subtitle || planDetailsModal.description}
-                  </p>
-                </div>
-              </div>
-
-              <button
-                onClick={() => setPlanDetailsModal(null)}
-                className="w-9 h-9 rounded-xl border flex items-center justify-center text-foreground/60 hover:text-foreground hover:bg-white/5 active:scale-95 transition-all shrink-0"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Price & Billing Summary */}
             <div
-              className="p-4.5 rounded-2xl border flex items-center justify-between flex-wrap gap-4 bg-surface/50"
-              style={{ borderColor: 'var(--athlon-border)' }}
+              className="w-full sm:max-w-md rounded-[28px] border border-border bg-card text-foreground overflow-hidden max-h-[86vh] flex flex-col shadow-[0_24px_70px_-15px_rgba(0,0,0,0.55)] relative"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div>
-                <span className="text-[10px] font-black uppercase text-foreground/40 tracking-wider">
-                  Plan Investment
-                </span>
-                <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="text-2xl lg:text-3xl font-black text-foreground font-mono">
-                    {planDetailsModal.id === 'VENUE_ENTERPRISE' || planDetailsModal.id === 'ACADEMY_ENTERPRISE'
-                      ? 'Custom SLA'
-                      : planDetailsModal.monthlyPrice === 0
-                      ? '₹0 Free'
-                      : `₹${(planDetailsModal.isSingleEvent
-                          ? planDetailsModal.monthlyPrice
-                          : billingCycle === 'yearly'
-                          ? planDetailsModal.yearlyPrice
-                          : planDetailsModal.monthlyPrice
-                        ).toLocaleString('en-IN')}`}
-                  </span>
-                  <span className="text-xs font-bold text-foreground/60">
-                    {planDetailsModal.isSingleEvent
-                      ? '/ event'
-                      : billingCycle === 'yearly'
-                      ? '/ year (billed annually)'
-                      : '/ month'}
-                  </span>
-                </div>
-              </div>
+              {/* Top Tier Accent Bar */}
+              <div className={`h-1.5 w-full shrink-0 ${accentBar}`} />
 
-              {planDetailsModal.commissionRate !== undefined && (
-                <div className="px-3 py-1.5 rounded-xl bg-primary/10 border border-primary/25 text-xs font-black text-primary">
-                  {planDetailsModal.commissionRate}% Platform Fee
-                </div>
-              )}
-            </div>
+              {/* Header Section (Theme-Native Light & Dark) */}
+              <div className="relative px-5 pt-4 pb-4 border-b border-border/70 shrink-0 overflow-hidden">
+                <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-15 dark:opacity-20 pointer-events-none ${glowOrb}`} />
 
-            {/* Operating Capacity Quotas */}
-            {planDetailsModal.quotas && planDetailsModal.quotas.length > 0 && (
-              <div className="space-y-3">
-                <div className="text-xs font-black uppercase tracking-wider text-foreground/50 flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-primary" />
-                  <span>Operating Capacity Quotas</span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {planDetailsModal.quotas.map((q, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl border bg-surface/30 space-y-1"
-                      style={{ borderColor: 'var(--athlon-border)' }}
-                    >
-                      <div className="text-[10px] font-bold text-foreground/50 uppercase tracking-wider truncate">
-                        {q.label}
-                      </div>
-                      <div className="text-sm font-black text-foreground font-mono truncate">
-                        {q.value}
-                      </div>
+                {/* Mobile Drag Handle */}
+                <div className="w-10 h-1 rounded-full bg-border mx-auto mb-3.5 sm:hidden" />
+
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-lg ${iconBg}`}>
+                      <TierIcon className="w-5 h-5" />
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Capabilities & Included Features */}
-            <div className="space-y-3">
-              <div className="text-xs font-black uppercase tracking-wider text-foreground/50 flex items-center gap-1.5">
-                <Check className="w-4 h-4 text-primary stroke-[3]" />
-                <span>All Included Capabilities &amp; Features</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {planDetailsModal.highlightFeatures.map((f, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-xl border bg-surface/30 flex items-start gap-2.5 text-xs text-foreground/85"
-                    style={{ borderColor: 'var(--athlon-border)' }}
-                  >
-                    <div className="w-4 h-4 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0 mt-0.5">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-lg font-black tracking-tight text-foreground truncate">
+                          {planDetailsModal.name}
+                        </h3>
+                        {isPro && (
+                          <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/15 text-primary border border-primary/25">
+                            Popular
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] font-medium text-text-muted mt-0.5">
+                        {planDetailsModal.isSingleEvent ? 'No month limit · Pay once' : 'Full workspace access'}
+                      </p>
                     </div>
-                    <span className="leading-snug">{f}</span>
                   </div>
-                ))}
+
+                  <button
+                    type="button"
+                    aria-label="Close details"
+                    onClick={() => setPlanDetailsModal(null)}
+                    className="w-8 h-8 rounded-full border border-border bg-surface hover:bg-surface-hover flex items-center justify-center text-text-muted hover:text-foreground active:scale-95 transition-all shrink-0 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Clean Price Row */}
+                <div className="relative z-10 mt-4 rounded-2xl bg-surface/90 dark:bg-white/[0.04] border border-border/70 px-4 py-3 flex items-center justify-between gap-3">
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-2xl font-black font-mono tracking-tight text-foreground">
+                      {modalPrice === 0 ? '₹0' : `₹${modalPrice.toLocaleString('en-IN')}`}
+                    </span>
+                    <span className="text-xs font-bold text-text-muted">
+                      {modalPrice === 0 ? 'Free' : modalUnit}
+                    </span>
+                  </div>
+
+                  {planDetailsModal.isSingleEvent ? (
+                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                      No Expiry
+                    </span>
+                  ) : savingsAmount > 0 ? (
+                    <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+                      Save ₹{savingsAmount.toLocaleString('en-IN')}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-card border border-border text-text-muted">
+                      {modalPrice === 0 ? 'Free Forever' : 'Monthly Billing'}
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
 
-            {/* Modal Actions */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t" style={{ borderColor: 'var(--athlon-border)' }}>
-              <button
-                onClick={() => setPlanDetailsModal(null)}
-                className="px-4 py-2.5 rounded-xl border text-xs font-bold text-foreground/70 hover:text-foreground hover:bg-surface transition-all active:scale-95"
-                style={{ borderColor: 'var(--athlon-border)' }}
-              >
-                Close
-              </button>
+              {/* Scrollable Content */}
+              <div className="px-5 py-4 space-y-4 overflow-y-auto">
+                {/* 2-Column Capacity Tiles */}
+                {planDetailsModal.quotas && planDetailsModal.quotas.length > 0 && (
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {planDetailsModal.quotas.map((q, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-2xl bg-surface/75 dark:bg-white/[0.03] border border-border/70 px-3.5 py-3 flex flex-col justify-center"
+                      >
+                        <span className="text-[9.5px] font-bold uppercase tracking-wider text-text-muted">
+                          {q.label}
+                        </span>
+                        <span className="text-sm font-black text-foreground mt-0.5 truncate">
+                          {q.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-              <button
-                onClick={() => {
-                  const p = planDetailsModal;
-                  setPlanDetailsModal(null);
-                  handleSelectPlan(p);
-                }}
-                className="px-6 py-2.5 rounded-xl bg-primary text-black font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-md hover:scale-105 active:scale-95 transition-all"
-              >
-                <span>
-                  {planDetailsModal.id === 'VENUE_ENTERPRISE' || planDetailsModal.id === 'ACADEMY_ENTERPRISE'
-                    ? 'Contact Enterprise Sales'
-                    : planDetailsModal.monthlyPrice === 0
-                    ? 'Get Started Free'
-                    : `Choose ${planDetailsModal.name}`}
-                </span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                {/* Grouped Clean Feature List */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between px-0.5">
+                    <h4 className="text-[11px] font-extrabold uppercase tracking-wider text-text-muted">
+                      Included in this plan
+                    </h4>
+                    <span className="text-[10px] font-bold text-text-muted">
+                      {planDetailsModal.highlightFeatures.length} items
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-surface/60 dark:bg-white/[0.025] border border-border/70 divide-y divide-border/50 overflow-hidden">
+                    {planDetailsModal.highlightFeatures.map((f, idx) => (
+                      <div key={idx} className="px-3.5 py-2.5 flex items-center gap-2.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                        <span className="text-xs font-medium text-foreground/90 leading-snug">{f}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sticky Footer */}
+              <div className="px-5 py-3.5 border-t border-border/70 bg-card flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPlanDetailsModal(null)}
+                  className="px-4 py-2.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover text-xs font-bold text-foreground active:scale-95 transition-all cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const p = planDetailsModal;
+                    setPlanDetailsModal(null);
+                    handleSelectPlan(p);
+                  }}
+                  className={`flex-1 py-2.5 px-4 rounded-2xl font-black text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition-all cursor-pointer ${ctaBg}`}
+                >
+                  <span>
+                    {planDetailsModal.monthlyPrice === 0
+                      ? 'Start Free'
+                      : `Choose ${planDetailsModal.name}`}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Upgrade / Subscription Modal (Responsive for Desktop & Mobile) */}
       {isUpgradeModalOpen && selectedPlanForUpgrade && (

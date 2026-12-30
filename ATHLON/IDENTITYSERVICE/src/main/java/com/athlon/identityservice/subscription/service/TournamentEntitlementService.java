@@ -93,91 +93,74 @@ public class TournamentEntitlementService {
 
     @Transactional
     public void seedDefaultTournamentPlans() {
-        if (planRepository.findByPlanCode("TOURNAMENT_STARTER").isPresent()) {
+        List<SubscriptionPlan> existingPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("TOURNAMENT");
+
+        boolean alreadyRestructured = false;
+        if (existingPlans.size() == 3) {
+            Optional<SubscriptionPlan> starterOpt = planRepository.findByPlanCode("TOURNAMENT_STARTER");
+            Optional<SubscriptionPlan> proOpt = planRepository.findByPlanCode("TOURNAMENT_PRO");
+            Optional<SubscriptionPlan> auctionOpt = planRepository.findByPlanCode("TOURNAMENT_AUCTION");
+            if (starterOpt.isPresent() && proOpt.isPresent() && auctionOpt.isPresent()) {
+                Optional<SubscriptionPlanVersion> proVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(proOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> auctionVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(auctionOpt.get().getPlanId());
+                if (proVer.isPresent() && auctionVer.isPresent()) {
+                    boolean proPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(proVer.get().getVersionId(), "ONETIME")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(999)) == 0)
+                            .orElse(false);
+                    boolean proNoExpiry = limitRepository
+                            .findByVersionIdAndLimitCode(proVer.get().getVersionId(), "VALIDITY_DAYS")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() < 0)
+                            .orElse(false);
+                    boolean auctionStandalone = limitRepository
+                            .findByVersionIdAndLimitCode(auctionVer.get().getVersionId(), "STANDALONE_AUCTION_ONLY")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() == 1)
+                            .orElse(false);
+                    alreadyRestructured = proPriceMatches && proNoExpiry && auctionStandalone;
+                }
+            }
+        }
+
+        if (alreadyRestructured) {
             return;
         }
 
-        log.info("Seeding Default Tournament Organizer Subscription Plans...");
+        log.info("Restructuring Tournament Organizer Subscription Plans (removing legacy plans and seeding 3 new no-expiry plans)...");
 
-        // 1. FREE PLAN
-        createTournamentPlanHierarchy(
-                "TOURNAMENT_FREE",
-                "Tournament Free",
-                "Grassroots tournament creation with 1 free trial event and up to 32 players",
-                0,
-                BigDecimal.ZERO,
-                1, // 1 trial credit
-                0, // 0 auction credits
-                30, // 30 days validity
-                Map.of(
-                        "MAX_PARTICIPANTS", 32,
-                        "MAX_CATEGORIES", 2,
-                        "MAX_OFFICIALS", 2,
-                        "MAX_COURTS", 2,
-                        "AUCTION_ALLOWED", 0
-                ),
-                Set.of(
-                        "BASIC_SETUP",
-                        "BASIC_REGISTRATION",
-                        "MANUAL_REGISTRATION",
-                        "BASIC_SINGLE_KNOCKOUT",
-                        "BASIC_ROUND_ROBIN",
-                        "BASIC_UMPIRE_SCORING",
-                        "PUBLIC_RESULTS",
-                        "BASIC_CERTIFICATES",
-                        "BASIC_REVENUE_SUMMARY"
-                )
-        );
+        if (!existingPlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingPlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
+            }
+            planRepository.deleteAll(existingPlans);
+            planRepository.flush();
+        }
 
-        // 2. STARTER PLAN
+        // 1. STARTER PLAN — Single Sport, 1 Tournament, All Tournament Modules, ₹499, No Month Limit
         createTournamentPlanHierarchy(
                 "TOURNAMENT_STARTER",
-                "Tournament Starter",
-                "Single tournament pass with online payments, doubles linking, and live scoring for club events",
+                "Starter Plan",
+                "Single sport tournament pass — host 1 complete tournament with full access to all modules and no month limit",
                 1,
                 BigDecimal.valueOf(499),
-                1,
-                0,
-                365,
+                1,  // 1 tournament credit
+                0,  // 0 auction credits
+                -1, // No expiry / no month limit
                 Map.of(
-                        "MAX_PARTICIPANTS", 128,
-                        "MAX_CATEGORIES", 8,
-                        "MAX_OFFICIALS", 5,
-                        "MAX_COURTS", 5,
-                        "AUCTION_ALLOWED", 0
-                ),
-                Set.of(
-                        "BASIC_SETUP",
-                        "ONLINE_REGISTRATION",
-                        "PAYMENT_VERIFICATION",
-                        "DOUBLES_PARTNER_LINKING",
-                        "KNOCKOUT_AND_LEAGUE_DRAWS",
-                        "POOLED_KNOCKOUT",
-                        "BASIC_AUTO_SCHEDULING",
-                        "LIVE_SCORING",
-                        "BASIC_OBS_OVERLAYS",
-                        "BASIC_FINANCIAL_REPORTING",
-                        "TOURNAMENT_CERTIFICATES",
-                        "SPONSOR_PLACEMENTS"
-                )
-        );
-
-        // 3. PROFESSIONAL PLAN
-        createTournamentPlanHierarchy(
-                "TOURNAMENT_PRO",
-                "Tournament Professional",
-                "5 tournament pack with advanced draw seeding, OBS broadcast overlays, team championships, and live auction eligibility",
-                2,
-                BigDecimal.valueOf(1999),
-                5,
-                0,
-                365,
-                Map.of(
-                        "MAX_PARTICIPANTS", 512,
-                        "MAX_CATEGORIES", 30,
-                        "MAX_OFFICIALS", 20,
-                        "MAX_COURTS", 20,
-                        "AUCTION_ALLOWED", 1
+                        "MAX_SPORTS", 1,
+                        "MAX_PARTICIPANTS", -1,
+                        "MAX_CATEGORIES", -1,
+                        "MAX_OFFICIALS", -1,
+                        "MAX_COURTS", -1,
+                        "AUCTION_ALLOWED", 0,
+                        "STANDALONE_AUCTION_ONLY", 0
                 ),
                 Set.of(
                         "BASIC_SETUP",
@@ -192,10 +175,55 @@ public class TournamentEntitlementService {
                         "ADVANCED_SEEDING",
                         "LIVE_SCORING",
                         "ADVANCED_BROADCAST_OVERLAYS",
+                        "SPONSOR_PLACEMENTS",
                         "SPONSOR_ROTATION",
                         "ADVANCED_FINANCIAL_REPORTING",
+                        "TOURNAMENT_CERTIFICATES",
                         "TOURNAMENT_INVENTORY",
                         "ADVANCED_PERMISSIONS",
+                        "OFFICIALS_STAFF_PAYROLL"
+                )
+        );
+
+        // 2. PRO PLAN — Single Sport, 1 Tournament or Team Championship with Live Auction, All Modules, ₹999, No Month Limit
+        createTournamentPlanHierarchy(
+                "TOURNAMENT_PRO",
+                "Pro Plan",
+                "Single sport full pass — host 1 tournament or team championship with live player auction, full access to all modules, and no month limit",
+                2,
+                BigDecimal.valueOf(999),
+                1,  // 1 tournament / championship credit
+                1,  // 1 included live auction credit
+                -1, // No expiry / no month limit
+                Map.of(
+                        "MAX_SPORTS", 1,
+                        "MAX_PARTICIPANTS", -1,
+                        "MAX_CATEGORIES", -1,
+                        "MAX_OFFICIALS", -1,
+                        "MAX_COURTS", -1,
+                        "AUCTION_ALLOWED", 1,
+                        "STANDALONE_AUCTION_ONLY", 0
+                ),
+                Set.of(
+                        "BASIC_SETUP",
+                        "ONLINE_REGISTRATION",
+                        "PAYMENT_VERIFICATION",
+                        "DOUBLES_PARTNER_LINKING",
+                        "KNOCKOUT_AND_LEAGUE_DRAWS",
+                        "POOLED_KNOCKOUT",
+                        "ADVANCED_DRAWS",
+                        "ADVANCED_SCHEDULING",
+                        "REST_INTERVAL_ENFORCEMENT",
+                        "ADVANCED_SEEDING",
+                        "LIVE_SCORING",
+                        "ADVANCED_BROADCAST_OVERLAYS",
+                        "SPONSOR_PLACEMENTS",
+                        "SPONSOR_ROTATION",
+                        "ADVANCED_FINANCIAL_REPORTING",
+                        "TOURNAMENT_CERTIFICATES",
+                        "TOURNAMENT_INVENTORY",
+                        "ADVANCED_PERMISSIONS",
+                        "OFFICIALS_STAFF_PAYROLL",
                         "TEAM_CHAMPIONSHIP",
                         "AUCTION_PLAYER_REGISTRATION",
                         "FULL_AUCTION",
@@ -203,62 +231,42 @@ public class TournamentEntitlementService {
                         "NO_AUCTION",
                         "FRANCHISE_SQUAD_MANAGEMENT",
                         "LIVE_AUCTION_ELIGIBLE",
+                        "STANDALONE_AUCTION_MODULE",
                         "TIE_RUBBER_SCORING"
                 )
         );
 
-        // 4. BUSINESS PLAN
+        // 3. AUCTION PLAN — Single Sport, Standalone Player Auction Module Only, ₹499, No Month Limit
         createTournamentPlanHierarchy(
-                "TOURNAMENT_BUSINESS",
-                "Tournament Business",
-                "15 tournament pack with 2 free included live auction activations, complete organizer ERP, inventory, and staff payroll",
+                "TOURNAMENT_AUCTION",
+                "Auction Plan",
+                "Dedicated standalone player auction module for any single-sport match — team purses, live bidding console, and squad rosters with no month limit",
                 3,
-                BigDecimal.valueOf(4999),
-                15,
-                2, // 2 included auction credits
-                365,
+                BigDecimal.valueOf(499),
+                0,  // 0 tournament credits (auction-only)
+                1,  // 1 standalone auction credit
+                -1, // No expiry / no month limit
                 Map.of(
-                        "MAX_PARTICIPANTS", 1500,
-                        "MAX_CATEGORIES", 75,
-                        "MAX_OFFICIALS", 60,
-                        "MAX_COURTS", 60,
-                        "AUCTION_ALLOWED", 1
+                        "MAX_SPORTS", 1,
+                        "MAX_PARTICIPANTS", -1,
+                        "MAX_CATEGORIES", 0,
+                        "MAX_OFFICIALS", -1,
+                        "MAX_COURTS", 0,
+                        "AUCTION_ALLOWED", 1,
+                        "STANDALONE_AUCTION_ONLY", 1
                 ),
                 Set.of(
                         "BASIC_SETUP",
-                        "ONLINE_REGISTRATION",
-                        "PAYMENT_VERIFICATION",
-                        "DOUBLES_PARTNER_LINKING",
-                        "KNOCKOUT_AND_LEAGUE_DRAWS",
-                        "POOLED_KNOCKOUT",
-                        "ADVANCED_DRAWS",
-                        "ADVANCED_SCHEDULING",
-                        "REST_INTERVAL_ENFORCEMENT",
-                        "ADVANCED_SEEDING",
-                        "LIVE_SCORING",
-                        "ADVANCED_BROADCAST_OVERLAYS",
-                        "SPONSOR_ROTATION",
-                        "ADVANCED_FINANCIAL_REPORTING",
-                        "TOURNAMENT_INVENTORY",
-                        "ADVANCED_PERMISSIONS",
-                        "TEAM_CHAMPIONSHIP",
+                        "STANDALONE_AUCTION_MODULE",
                         "AUCTION_PLAYER_REGISTRATION",
                         "FULL_AUCTION",
                         "PARTIAL_AUCTION",
-                        "NO_AUCTION",
                         "FRANCHISE_SQUAD_MANAGEMENT",
-                        "LIVE_AUCTION_ELIGIBLE",
-                        "TIE_RUBBER_SCORING",
-                        "ADVANCED_ORGANIZER_ERP",
-                        "INVENTORY_STOCK_MOVEMENT",
-                        "OFFICIALS_STAFF_PAYROLL",
-                        "CROSS_VENUE_COORDINATION",
-                        "CUSTOM_DOMAIN_PORTAL",
-                        "DEDICATED_SUPPORT"
+                        "LIVE_AUCTION_ELIGIBLE"
                 )
         );
 
-        log.info("Tournament Organizer Plans seeded successfully.");
+        log.info("Tournament Organizer Plans (Starter ₹499, Pro ₹999, Auction ₹499) seeded successfully.");
     }
 
     private void createTournamentPlanHierarchy(
@@ -351,9 +359,9 @@ public class TournamentEntitlementService {
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
             dto.setLimits(limitMap);
 
-            dto.setTournamentCredits(limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 1)));
+            dto.setTournamentCredits(limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 0)));
             dto.setIncludedAuctionCredits(limitMap.getOrDefault("INCLUDED_AUCTION_CREDITS", 0));
-            dto.setValidityDays(limitMap.getOrDefault("VALIDITY_DAYS", 365));
+            dto.setValidityDays(limitMap.getOrDefault("VALIDITY_DAYS", -1));
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
             Map<String, Boolean> featMap = new HashMap<>();
@@ -391,30 +399,25 @@ public class TournamentEntitlementService {
             }
 
             if (resolvedPlan == null) {
-                resolvedPlan = planRepository.findByPlanCode("TOURNAMENT_FREE")
-                        .orElseGet(() -> {
-                            List<SubscriptionPlan> tPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("TOURNAMENT");
-                            return tPlans.isEmpty() ? null : tPlans.get(0);
-                        });
-                if (resolvedPlan != null) {
-                    resolvedVersion = versionRepository
-                            .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(resolvedPlan.getPlanId())
-                            .orElse(null);
-                }
+                // No free plan: initialize unsubscribed wallet with 0 credits
+                OrganizationCreditAccount emptyAccount = new OrganizationCreditAccount(organizationId, "NONE");
+                emptyAccount.setTournamentCreditsAvailable(0);
+                emptyAccount.setAuctionCreditsAvailable(0);
+                return accountRepository.save(emptyAccount);
             }
 
-            String tierCode = resolvedPlan != null ? resolvedPlan.getPlanCode() : "TOURNAMENT_FREE";
-            int tournamentCredits = 1;
+            String tierCode = resolvedPlan.getPlanCode();
+            int tournamentCredits = 0;
             int includedAuctionCredits = 0;
-            int validityDays = "TOURNAMENT_FREE".equalsIgnoreCase(tierCode) ? 30 : 365;
+            int validityDays = -1;
 
             if (resolvedVersion != null) {
                 List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(resolvedVersion.getVersionId());
                 Map<String, Integer> limitMap = new HashMap<>();
                 limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-                tournamentCredits = limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 1));
+                tournamentCredits = limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 0));
                 includedAuctionCredits = limitMap.getOrDefault("INCLUDED_AUCTION_CREDITS", 0);
-                validityDays = limitMap.getOrDefault("VALIDITY_DAYS", validityDays);
+                validityDays = limitMap.getOrDefault("VALIDITY_DAYS", -1);
             }
 
             OrganizationCreditAccount newAccount = new OrganizationCreditAccount(organizationId, tierCode);
@@ -422,29 +425,32 @@ public class TournamentEntitlementService {
             newAccount.setAuctionCreditsAvailable(includedAuctionCredits);
             newAccount = accountRepository.save(newAccount);
 
-            String sourceType = "TOURNAMENT_FREE".equalsIgnoreCase(tierCode) ? "SYSTEM_TRIAL" : "PACKAGE_PURCHASE";
+            String sourceType = "PACKAGE_PURCHASE";
+            LocalDateTime expiresAt = validityDays > 0 ? LocalDateTime.now().plusDays(validityDays) : null;
 
             // Grant tournament credits dynamically from plan limits
-            OrganizationCreditGrant tournamentGrant = new OrganizationCreditGrant(
-                    newAccount.getAccountId(),
-                    "TOURNAMENT_CREDIT",
-                    tournamentCredits,
-                    sourceType,
-                    LocalDateTime.now().plusDays(validityDays)
-            );
-            grantRepository.save(tournamentGrant);
+            if (tournamentCredits > 0) {
+                OrganizationCreditGrant tournamentGrant = new OrganizationCreditGrant(
+                        newAccount.getAccountId(),
+                        "TOURNAMENT_CREDIT",
+                        tournamentCredits,
+                        sourceType,
+                        expiresAt
+                );
+                grantRepository.save(tournamentGrant);
 
-            OrganizationCreditTransaction tx = new OrganizationCreditTransaction(
-                    newAccount.getAccountId(),
-                    "TOURNAMENT_CREDIT",
-                    tournamentCredits,
-                    "GRANT",
-                    sourceType,
-                    tierCode,
-                    "GRANT_INIT_ORG_" + organizationId + "_" + tierCode,
-                    "Initial " + (resolvedPlan != null ? resolvedPlan.getName() : tierCode) + " Tournament Credits (" + validityDays + " days validity)"
-            );
-            transactionRepository.save(tx);
+                OrganizationCreditTransaction tx = new OrganizationCreditTransaction(
+                        newAccount.getAccountId(),
+                        "TOURNAMENT_CREDIT",
+                        tournamentCredits,
+                        "GRANT",
+                        sourceType,
+                        tierCode,
+                        "GRANT_INIT_ORG_" + organizationId + "_" + tierCode,
+                        "Initial " + resolvedPlan.getName() + " Tournament Credits (No Expiry)"
+                );
+                transactionRepository.save(tx);
+            }
 
             // Grant included auction credits if configured on plan
             if (includedAuctionCredits > 0) {
@@ -453,7 +459,7 @@ public class TournamentEntitlementService {
                         "AUCTION_ACTIVATION_CREDIT",
                         includedAuctionCredits,
                         sourceType,
-                        LocalDateTime.now().plusDays(validityDays)
+                        expiresAt
                 );
                 grantRepository.save(auctionGrant);
 
@@ -465,7 +471,7 @@ public class TournamentEntitlementService {
                         sourceType,
                         tierCode,
                         "GRANT_INIT_AUCTION_ORG_" + organizationId + "_" + tierCode,
-                        "Included Live Auction Credits with " + (resolvedPlan != null ? resolvedPlan.getName() : tierCode)
+                        "Included Live Auction Credits with " + resolvedPlan.getName()
                 );
                 transactionRepository.save(auctionTx);
             }
@@ -509,38 +515,33 @@ public class TournamentEntitlementService {
                     .orElse(null);
         }
 
-        int tournamentCredits = 1;
+        int tournamentCredits = 0;
         int includedAuctionCredits = 0;
-        int validityDays = "TOURNAMENT_FREE".equalsIgnoreCase(newPlanCode) ? 30 : 365;
+        int validityDays = -1;
 
         if (targetVersion != null) {
             List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(targetVersion.getVersionId());
             Map<String, Integer> limitMap = new HashMap<>();
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-            tournamentCredits = limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 1));
+            tournamentCredits = limitMap.getOrDefault("TOURNAMENT_CREDITS", limitMap.getOrDefault("TOURNAMENT_CREDIT", 0));
             includedAuctionCredits = limitMap.getOrDefault("INCLUDED_AUCTION_CREDITS", 0);
-            validityDays = limitMap.getOrDefault("VALIDITY_DAYS", validityDays);
+            validityDays = limitMap.getOrDefault("VALIDITY_DAYS", -1);
         }
 
-        String oldTierCode = account.getActiveTierCode();
         account.setActiveTierCode(newPlanCode);
 
-        // If upgrading from TOURNAMENT_FREE or activating a new package subscription, grant the package credits
-        if (!"TOURNAMENT_FREE".equalsIgnoreCase(newPlanCode)) {
-            // If previous tier was TOURNAMENT_FREE with 1 unused trial credit, replace trial credit with package credits; otherwise add package credits
-            if ("TOURNAMENT_FREE".equalsIgnoreCase(oldTierCode) && account.getTournamentCreditsAvailable() <= 1) {
-                account.setTournamentCreditsAvailable(tournamentCredits);
-            } else {
-                account.setTournamentCreditsAvailable(account.getTournamentCreditsAvailable() + tournamentCredits);
-            }
+        if (tournamentCredits > 0) {
+            account.setTournamentCreditsAvailable(account.getTournamentCreditsAvailable() + tournamentCredits);
+        }
+        if (includedAuctionCredits > 0) {
+            account.setAuctionCreditsAvailable(account.getAuctionCreditsAvailable() + includedAuctionCredits);
+        }
 
-            if (includedAuctionCredits > 0) {
-                account.setAuctionCreditsAvailable(account.getAuctionCreditsAvailable() + includedAuctionCredits);
-            }
+        account = accountRepository.save(account);
 
-            account = accountRepository.save(account);
+        LocalDateTime expiresAt = validityDays > 0 ? LocalDateTime.now().plusDays(validityDays) : null;
 
-            LocalDateTime expiresAt = LocalDateTime.now().plusDays(validityDays);
+        if (tournamentCredits > 0) {
             OrganizationCreditGrant grant = new OrganizationCreditGrant(
                     account.getAccountId(),
                     "TOURNAMENT_CREDIT",
@@ -558,34 +559,32 @@ public class TournamentEntitlementService {
                     "PACKAGE_PURCHASE",
                     reference != null ? reference : newPlanCode,
                     "SYNC_PLAN_" + organizationId + "_" + newPlanCode + "_" + UUID.randomUUID(),
-                    "Activated " + plan.getName() + " (" + tournamentCredits + " Tournament Credits)"
+                    "Activated " + plan.getName() + " (" + tournamentCredits + " Tournament Credit)"
             );
             transactionRepository.save(tx);
+        }
 
-            if (includedAuctionCredits > 0) {
-                OrganizationCreditGrant auctionGrant = new OrganizationCreditGrant(
-                        account.getAccountId(),
-                        "AUCTION_ACTIVATION_CREDIT",
-                        includedAuctionCredits,
-                        "PACKAGE_PURCHASE",
-                        expiresAt
-                );
-                grantRepository.save(auctionGrant);
+        if (includedAuctionCredits > 0) {
+            OrganizationCreditGrant auctionGrant = new OrganizationCreditGrant(
+                    account.getAccountId(),
+                    "AUCTION_ACTIVATION_CREDIT",
+                    includedAuctionCredits,
+                    "PACKAGE_PURCHASE",
+                    expiresAt
+            );
+            grantRepository.save(auctionGrant);
 
-                OrganizationCreditTransaction auctionTx = new OrganizationCreditTransaction(
-                        account.getAccountId(),
-                        "AUCTION_ACTIVATION_CREDIT",
-                        includedAuctionCredits,
-                        "GRANT",
-                        "PACKAGE_PURCHASE",
-                        reference != null ? reference : newPlanCode,
-                        "SYNC_AUCTION_" + organizationId + "_" + newPlanCode + "_" + UUID.randomUUID(),
-                        "Included Live Auction Credits with " + plan.getName()
-                );
-                transactionRepository.save(auctionTx);
-            }
-        } else {
-            account = accountRepository.save(account);
+            OrganizationCreditTransaction auctionTx = new OrganizationCreditTransaction(
+                    account.getAccountId(),
+                    "AUCTION_ACTIVATION_CREDIT",
+                    includedAuctionCredits,
+                    "GRANT",
+                    "PACKAGE_PURCHASE",
+                    reference != null ? reference : newPlanCode,
+                    "SYNC_AUCTION_" + organizationId + "_" + newPlanCode + "_" + UUID.randomUUID(),
+                    "Included Live Auction Credits with " + plan.getName()
+            );
+            transactionRepository.save(auctionTx);
         }
 
         return account;
@@ -612,14 +611,14 @@ public class TournamentEntitlementService {
         } else {
             account = getOrCreateCreditAccount(orgId);
 
-            // Self-healing sync: if organization_subscriptions has an ACTIVE tournament plan while account is still on TOURNAMENT_FREE, sync it automatically
+            // Self-healing sync: if organization_subscriptions has an ACTIVE tournament plan while account is still on NONE/legacy free, sync it automatically
             Optional<OrganizationSubscription> activeSubOpt = orgSubRepository.findByOrganizationIdAndStatus(orgId, "ACTIVE");
             if (activeSubOpt.isPresent() && activeSubOpt.get().getPackageId() != null) {
                 SubscriptionPlan subPlan = planRepository.findById(activeSubOpt.get().getPackageId()).orElse(null);
                 if (subPlan != null
                         && ("TOURNAMENT".equalsIgnoreCase(subPlan.getTargetModule()) || "ORGANIZER".equalsIgnoreCase(subPlan.getTargetModule()))
                         && !subPlan.getPlanCode().equalsIgnoreCase(account.getActiveTierCode())
-                        && "TOURNAMENT_FREE".equalsIgnoreCase(account.getActiveTierCode())) {
+                        && ("NONE".equalsIgnoreCase(account.getActiveTierCode()) || "TOURNAMENT_FREE".equalsIgnoreCase(account.getActiveTierCode()))) {
                     SubscriptionPlanVersion subVer = activeSubOpt.get().getVersionId() != null
                             ? versionRepository.findById(activeSubOpt.get().getVersionId()).orElse(null)
                             : null;
@@ -641,21 +640,27 @@ public class TournamentEntitlementService {
         dto.setUpdatedAt(account.getUpdatedAt() != null ? account.getUpdatedAt() : LocalDateTime.now());
 
         // Attach plan limits and features of active tier
-        planRepository.findByPlanCode(account.getActiveTierCode()).ifPresent(plan -> {
-            dto.setActiveTierName(plan.getName());
-            versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
-                    .ifPresent(version -> {
-                        List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(version.getVersionId());
-                        Map<String, Integer> limitMap = new HashMap<>();
-                        limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-                        dto.setTierLimits(limitMap);
+        if ("NONE".equalsIgnoreCase(account.getActiveTierCode())) {
+            dto.setActiveTierName("No Active Plan");
+            dto.setTierLimits(Collections.emptyMap());
+            dto.setTierFeatures(Collections.emptyMap());
+        } else {
+            planRepository.findByPlanCode(account.getActiveTierCode()).ifPresent(plan -> {
+                dto.setActiveTierName(plan.getName());
+                versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(plan.getPlanId())
+                        .ifPresent(version -> {
+                            List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(version.getVersionId());
+                            Map<String, Integer> limitMap = new HashMap<>();
+                            limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
+                            dto.setTierLimits(limitMap);
 
-                        List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
-                        Map<String, Boolean> featMap = new HashMap<>();
-                        features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
-                        dto.setTierFeatures(featMap);
-                    });
-        });
+                            List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
+                            Map<String, Boolean> featMap = new HashMap<>();
+                            features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
+                            dto.setTierFeatures(featMap);
+                        });
+            });
+        }
 
         // Attach active grants
         List<OrganizationCreditGrant> grants = account.getAccountId() != null
@@ -702,14 +707,14 @@ public class TournamentEntitlementService {
             }
         }
         if (resolvedPlan == null) {
-            resolvedPlan = planRepository.findByPlanCode("TOURNAMENT_FREE").orElse(null);
-            if (resolvedPlan != null) {
-                resolvedVersion = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(resolvedPlan.getPlanId()).orElse(null);
-            }
+            OrganizationCreditAccount emptyAcc = new OrganizationCreditAccount(organizationId, "NONE");
+            emptyAcc.setTournamentCreditsAvailable(0);
+            emptyAcc.setAuctionCreditsAvailable(0);
+            return emptyAcc;
         }
 
-        String tierCode = resolvedPlan != null ? resolvedPlan.getPlanCode() : "TOURNAMENT_FREE";
-        int tournamentCredits = 1;
+        String tierCode = resolvedPlan.getPlanCode();
+        int tournamentCredits = 0;
         int includedAuctionCredits = 0;
         if (resolvedVersion != null) {
             for (SubscriptionPlanLimit lim : limitRepository.findByVersionId(resolvedVersion.getVersionId())) {
@@ -745,6 +750,14 @@ public class TournamentEntitlementService {
                 .orElseGet(() -> getOrCreateCreditAccount(request.getOrganizationId()));
 
         // 3. Resolve active tier limits
+        if ("NONE".equalsIgnoreCase(account.getActiveTierCode())) {
+            throw new SubscriptionEntitlementException(
+                    "No active Tournament plan. Please purchase Starter Plan (₹499) or Pro Plan (₹999) to host a tournament.",
+                    "NONE",
+                    "TOURNAMENT_CREDITS"
+            );
+        }
+
         SubscriptionPlan plan = planRepository.findByPlanCode(account.getActiveTierCode())
                 .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + account.getActiveTierCode()));
 
@@ -755,40 +768,49 @@ public class TournamentEntitlementService {
         Map<String, Integer> limitMap = new HashMap<>();
         limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
 
-        int maxParticipants = limitMap.getOrDefault("MAX_PARTICIPANTS", 32);
-        int maxCategories = limitMap.getOrDefault("MAX_CATEGORIES", 2);
-        int maxOfficials = limitMap.getOrDefault("MAX_OFFICIALS", 2);
-        int maxCourts = limitMap.getOrDefault("MAX_COURTS", 2);
+        int maxParticipants = limitMap.getOrDefault("MAX_PARTICIPANTS", -1);
+        int maxCategories = limitMap.getOrDefault("MAX_CATEGORIES", -1);
+        int maxOfficials = limitMap.getOrDefault("MAX_OFFICIALS", -1);
+        int maxCourts = limitMap.getOrDefault("MAX_COURTS", -1);
         boolean auctionAllowed = limitMap.getOrDefault("AUCTION_ALLOWED", 0) == 1;
+        boolean standaloneAuctionOnly = limitMap.getOrDefault("STANDALONE_AUCTION_ONLY", 0) == 1;
 
-        // 4. Validate limits against tournament parameters
-        if (request.getParticipantCount() != null && request.getParticipantCount() > maxParticipants) {
+        if (standaloneAuctionOnly) {
             throw new SubscriptionEntitlementException(
-                    String.format("Participant limit exceeded: %d > %d allowed by %s tier. Please upgrade.",
+                    "Your Auction Plan (₹499) is dedicated to standalone player auctions. Purchase Starter Plan (₹499) or Pro Plan (₹999) to host a full tournament.",
+                    plan.getPlanCode(),
+                    "TOURNAMENT_CREDITS"
+            );
+        }
+
+        // 4. Validate limits against tournament parameters (-1 means unlimited)
+        if (maxParticipants > 0 && request.getParticipantCount() != null && request.getParticipantCount() > maxParticipants) {
+            throw new SubscriptionEntitlementException(
+                    String.format("Participant limit exceeded: %d > %d allowed by %s. Please upgrade.",
                             request.getParticipantCount(), maxParticipants, plan.getName()),
                     plan.getPlanCode(),
                     "MAX_PARTICIPANTS"
             );
         }
-        if (request.getCategoryCount() != null && request.getCategoryCount() > maxCategories) {
+        if (maxCategories > 0 && request.getCategoryCount() != null && request.getCategoryCount() > maxCategories) {
             throw new SubscriptionEntitlementException(
-                    String.format("Category limit exceeded: %d > %d allowed by %s tier. Please upgrade.",
+                    String.format("Category limit exceeded: %d > %d allowed by %s. Please upgrade.",
                             request.getCategoryCount(), maxCategories, plan.getName()),
                     plan.getPlanCode(),
                     "MAX_CATEGORIES"
             );
         }
-        if (request.getCourtCount() != null && request.getCourtCount() > maxCourts) {
+        if (maxCourts > 0 && request.getCourtCount() != null && request.getCourtCount() > maxCourts) {
             throw new SubscriptionEntitlementException(
-                    String.format("Court resources limit exceeded: %d > %d allowed by %s tier. Please upgrade.",
+                    String.format("Court resources limit exceeded: %d > %d allowed by %s. Please upgrade.",
                             request.getCourtCount(), maxCourts, plan.getName()),
                     plan.getPlanCode(),
                     "MAX_COURTS"
             );
         }
-        if (request.getOfficialCount() != null && request.getOfficialCount() > maxOfficials) {
+        if (maxOfficials > 0 && request.getOfficialCount() != null && request.getOfficialCount() > maxOfficials) {
             throw new SubscriptionEntitlementException(
-                    String.format("Official staff limit exceeded: %d > %d allowed by %s tier. Please upgrade.",
+                    String.format("Official staff limit exceeded: %d > %d allowed by %s. Please upgrade.",
                             request.getOfficialCount(), maxOfficials, plan.getName()),
                     plan.getPlanCode(),
                     "MAX_OFFICIALS"
@@ -796,7 +818,7 @@ public class TournamentEntitlementService {
         }
         if (request.getIsAuctionMode() != null && request.getIsAuctionMode() && !auctionAllowed) {
             throw new SubscriptionEntitlementException(
-                    String.format("Live Auction is not allowed on %s tier. Please upgrade to Professional or Business tier.", plan.getName()),
+                    String.format("Live Auction is not included in %s. Please upgrade to Pro Plan (₹999) or purchase the Auction Plan (₹499).", plan.getName()),
                     plan.getPlanCode(),
                     "AUCTION_ALLOWED"
             );
@@ -884,6 +906,14 @@ public class TournamentEntitlementService {
                 .orElseGet(() -> getOrCreateCreditAccount(request.getOrganizationId()));
 
         // 3. Verify Tier allows Auction dynamically from database plan limits
+        if ("NONE".equalsIgnoreCase(account.getActiveTierCode())) {
+            throw new SubscriptionEntitlementException(
+                    "No active Auction plan. Please purchase Pro Plan (₹999) or Auction Plan (₹499) to activate a live player auction.",
+                    "NONE",
+                    "AUCTION_ALLOWED"
+            );
+        }
+
         SubscriptionPlan plan = planRepository.findByPlanCode(account.getActiveTierCode())
                 .orElseThrow(() -> new ResourceNotFoundException("Plan not found: " + account.getActiveTierCode()));
 
@@ -903,7 +933,7 @@ public class TournamentEntitlementService {
 
         if (!auctionAllowed) {
             throw new SubscriptionEntitlementException(
-                    "Your current tier (" + plan.getName() + ") does not support Live Auctions. Please upgrade to Professional or Business tier.",
+                    "Your current plan (" + plan.getName() + ") does not include Live Player Auction. Please upgrade to Pro Plan (₹999) or purchase Auction Plan (₹499).",
                     plan.getPlanCode(),
                     "AUCTION_ALLOWED"
             );
@@ -992,13 +1022,13 @@ public class TournamentEntitlementService {
         account.setTournamentCreditsAvailable(account.getTournamentCreditsAvailable() + 1);
         accountRepository.save(account);
 
-        // Create new active grant for restored credit (valid for 365 days)
+        // Create new active grant for restored credit (no expiry)
         OrganizationCreditGrant refundGrant = new OrganizationCreditGrant(
                 account.getAccountId(),
                 "TOURNAMENT_CREDIT",
                 1,
                 "REFUND",
-                LocalDateTime.now().plusDays(365)
+                null
         );
         grantRepository.save(refundGrant);
 
@@ -1028,27 +1058,21 @@ public class TournamentEntitlementService {
     public OrganizerCreditWalletDto topupCredits(TopupCreditRequest request) {
         String sourceType = request.getSourceType();
         String targetTierCode = request.getTargetTierCode();
-        boolean isAdminOrFree = "ADMIN_APPROVED_PURCHASE".equalsIgnoreCase(sourceType)
+        boolean isAdminAdjustment = "ADMIN_APPROVED_PURCHASE".equalsIgnoreCase(sourceType)
                 || "ADMIN_ADJUSTMENT".equalsIgnoreCase(sourceType)
-                || "SYSTEM".equalsIgnoreCase(sourceType)
-                || "FREE_TRIAL".equalsIgnoreCase(sourceType)
-                || "TOURNAMENT_FREE".equalsIgnoreCase(targetTierCode);
+                || "SYSTEM".equalsIgnoreCase(sourceType);
 
-        if (isAdminOrFree) {
+        if (isAdminAdjustment) {
             return executeApprovedTopup(request);
         }
 
-        // Paid topup or package purchase: route to PENDING PlatformSubscriptionRequest
+        // Paid plan / credit purchase: route to PENDING PlatformSubscriptionRequest
         BigDecimal amount = BigDecimal.valueOf(499);
-        String planName = "Tournament Credit Top-up";
+        String planName = "Tournament Plan Purchase";
         SubscriptionPlan targetPlan = null;
         SubscriptionPlanVersion targetVersion = null;
 
-        if ("AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())) {
-            int q = request.getQuantity() != null ? request.getQuantity() : 1;
-            amount = BigDecimal.valueOf(499L * q);
-            planName = "Live Auction Activation Pass (" + q + " Event)";
-        } else if (targetTierCode != null && !targetTierCode.isBlank()) {
+        if (targetTierCode != null && !targetTierCode.isBlank()) {
             targetPlan = planRepository.findByPlanCode(targetTierCode.trim()).orElse(null);
             if (targetPlan != null) {
                 planName = targetPlan.getName();
@@ -1063,14 +1087,21 @@ public class TournamentEntitlementService {
                     }
                 }
             }
+        } else if ("AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())) {
+            int q = request.getQuantity() != null ? request.getQuantity() : 1;
+            amount = BigDecimal.valueOf(499L * q);
+            planName = "Auction Plan (" + q + " Event)";
+            targetTierCode = "TOURNAMENT_AUCTION";
+            targetPlan = planRepository.findByPlanCode("TOURNAMENT_AUCTION").orElse(null);
         }
 
+        int validityDays = request.getValidityDays() != null ? request.getValidityDays() : -1;
         String extraDetailsJson = String.format(
                 "{\"quantity\":%d,\"creditType\":\"%s\",\"targetTierCode\":\"%s\",\"validityDays\":%d}",
                 request.getQuantity() != null ? request.getQuantity() : 1,
                 request.getCreditType() != null ? request.getCreditType() : "TOURNAMENT_CREDIT",
                 targetTierCode != null ? targetTierCode : "",
-                request.getValidityDays() != null ? request.getValidityDays() : 365
+                validityDays
         );
 
         adminSubscriptionRequestService.submitSubscriptionRequest(
@@ -1081,11 +1112,11 @@ public class TournamentEntitlementService {
                 targetPlan != null ? targetPlan.getPlanId() : null,
                 targetPlan != null ? targetPlan.getPlanUuid() : null,
                 "TOURNAMENT_TOPUP",
-                targetTierCode != null ? targetTierCode : "AUCTION_PASS",
+                targetTierCode != null ? targetTierCode : "TOURNAMENT_AUCTION",
                 planName,
                 "TOURNAMENT",
                 "ONETIME",
-                12,
+                0,
                 amount,
                 "MANUAL_VERIFICATION",
                 request.getNotes() != null ? request.getNotes() : "TOPUP_REQ_" + System.currentTimeMillis(),
@@ -1104,24 +1135,18 @@ public class TournamentEntitlementService {
         OrganizationCreditAccount account = accountRepository.findByOrganizationIdForUpdate(request.getOrganizationId())
                 .orElseGet(() -> getOrCreateCreditAccount(request.getOrganizationId()));
 
-        int validityDays = request.getValidityDays() != null && request.getValidityDays() > 0 ? request.getValidityDays() : 365;
-        LocalDateTime expiresAt = LocalDateTime.now().plusDays(validityDays);
+        int validityDays = request.getValidityDays() != null ? request.getValidityDays() : -1;
+        LocalDateTime expiresAt = validityDays > 0 ? LocalDateTime.now().plusDays(validityDays) : null;
 
-        String oldTierCode = account.getActiveTierCode();
+        int qty = request.getQuantity() != null ? request.getQuantity() : 1;
+        boolean isAuctionCreditRequest = "AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())
+                || "TOURNAMENT_AUCTION".equalsIgnoreCase(request.getTargetTierCode());
 
         // Update balances
-        if ("AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())) {
-            account.setAuctionCreditsAvailable(account.getAuctionCreditsAvailable() + request.getQuantity());
+        if (isAuctionCreditRequest) {
+            account.setAuctionCreditsAvailable(account.getAuctionCreditsAvailable() + Math.max(qty, 1));
         } else {
-            // If upgrading from TOURNAMENT_FREE with 1 unused trial credit to a paid package, replace the 1 trial credit with the package quantity
-            if (request.getTargetTierCode() != null && !request.getTargetTierCode().isBlank()
-                    && !"TOURNAMENT_FREE".equalsIgnoreCase(request.getTargetTierCode())
-                    && "TOURNAMENT_FREE".equalsIgnoreCase(oldTierCode)
-                    && account.getTournamentCreditsAvailable() <= 1) {
-                account.setTournamentCreditsAvailable(request.getQuantity());
-            } else {
-                account.setTournamentCreditsAvailable(account.getTournamentCreditsAvailable() + request.getQuantity());
-            }
+            account.setTournamentCreditsAvailable(account.getTournamentCreditsAvailable() + Math.max(qty, 1));
         }
 
         SubscriptionPlan targetPlan = null;
@@ -1139,7 +1164,7 @@ public class TournamentEntitlementService {
                         .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(targetPlan.getPlanId())
                         .orElse(null);
 
-                if (targetVersion != null && !"AUCTION_ACTIVATION_CREDIT".equalsIgnoreCase(request.getCreditType())) {
+                if (targetVersion != null && !isAuctionCreditRequest) {
                     List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(targetVersion.getVersionId());
                     for (SubscriptionPlanLimit l : limits) {
                         if ("INCLUDED_AUCTION_CREDITS".equalsIgnoreCase(l.getLimitCode()) && l.getLimitValue() != null) {
@@ -1162,11 +1187,12 @@ public class TournamentEntitlementService {
                 }
 
                 LocalDateTime start = LocalDateTime.now();
+                LocalDateTime subEndDate = expiresAt != null ? expiresAt : start.plusYears(100);
                 OrganizationSubscription newSub = new OrganizationSubscription(
                         request.getOrganizationId(),
                         targetPlan.getPlanId(),
                         start,
-                        expiresAt,
+                        subEndDate,
                         request.getPaymentOrderId() != null ? "ORDER_" + request.getPaymentOrderId() : "PACKAGE_TOPUP"
                 );
                 if (targetVersion != null) {
@@ -1180,11 +1206,14 @@ public class TournamentEntitlementService {
 
         account = accountRepository.save(account);
 
-        // Save FIFO Grant
+        String effectiveCreditType = isAuctionCreditRequest ? "AUCTION_ACTIVATION_CREDIT" : "TOURNAMENT_CREDIT";
+        int effectiveQty = Math.max(qty, 1);
+
+        // Save FIFO Grant (expiresAt = null => no month limit)
         OrganizationCreditGrant grant = new OrganizationCreditGrant(
                 account.getAccountId(),
-                request.getCreditType(),
-                request.getQuantity(),
+                effectiveCreditType,
+                effectiveQty,
                 request.getSourceType(),
                 expiresAt
         );
@@ -1195,17 +1224,17 @@ public class TournamentEntitlementService {
         String idempotency = "TOPUP_" + UUID.randomUUID();
         OrganizationCreditTransaction tx = new OrganizationCreditTransaction(
                 account.getAccountId(),
-                request.getCreditType(),
-                request.getQuantity(),
+                effectiveCreditType,
+                effectiveQty,
                 "GRANT",
                 request.getSourceType(),
                 request.getPaymentOrderId() != null ? request.getPaymentOrderId().toString() : "ADMIN",
                 idempotency,
-                request.getNotes() != null ? request.getNotes() : ("Topup of " + request.getQuantity() + " " + request.getCreditType())
+                request.getNotes() != null ? request.getNotes() : ("Topup of " + effectiveQty + " " + effectiveCreditType)
         );
         transactionRepository.save(tx);
 
-        // If target tier includes bundled auction credits, grant and log them too
+        // If target tier includes bundled auction credits (e.g. TOURNAMENT_PRO), grant and log them too
         if (includedAuctionCredits > 0) {
             OrganizationCreditGrant auctionGrant = new OrganizationCreditGrant(
                     account.getAccountId(),

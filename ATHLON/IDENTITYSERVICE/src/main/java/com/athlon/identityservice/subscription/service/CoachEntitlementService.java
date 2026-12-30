@@ -79,99 +79,140 @@ public class CoachEntitlementService {
 
     @Transactional
     public void seedDefaultCoachPlans() {
-        if (planRepository.findByPlanCode("COACH_STARTER").isEmpty()) {
-            log.info("Seeding Default Coach Starter (30-Day Free Trial, then ₹299/mo) Plan...");
+        List<SubscriptionPlan> existingPlans = planRepository.findByTargetModuleOrderByDisplayOrderAsc("COACH");
 
-            SubscriptionPlan starterPlan = new SubscriptionPlan(
-                    "COACH_STARTER",
-                    "Coach Starter",
-                    "Manage personal coaching calendar, slot bookings, student roster & cash/digital fee logging. First 30 days free, then ₹299/month.",
-                    "COACH",
-                    0
-            );
-            starterPlan.setIsActive(1);
-            starterPlan = planRepository.save(starterPlan);
-
-            SubscriptionPlanVersion starterVer = new SubscriptionPlanVersion();
-            starterVer.setPlanId(starterPlan.getPlanId());
-            starterVer.setVersionNumber(1);
-            starterVer.setIsPublished(true);
-            starterVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
-            starterVer = versionRepository.save(starterVer);
-
-            priceRepository.save(new SubscriptionPlanPrice(starterVer.getVersionId(), "MONTHLY", BigDecimal.valueOf(299), "INR"));
-            priceRepository.save(new SubscriptionPlanPrice(starterVer.getVersionId(), "YEARLY", BigDecimal.valueOf(2990), "INR"));
-
-            Map<String, Integer> starterLimits = Map.of(
-                    "MAX_TRAINEES", 15,
-                    "TRIAL_DAYS", 30,
-                    "MAX_PACKAGES", 3,
-                    "MAX_SESSIONS", 9999
-            );
-            for (Map.Entry<String, Integer> entry : starterLimits.entrySet()) {
-                limitRepository.save(new SubscriptionPlanLimit(starterVer.getVersionId(), entry.getKey(), entry.getValue()));
-            }
-
-            Map<String, Boolean> starterFeatures = Map.of(
-                    "COACH_CALENDAR", true,
-                    "COACH_ATTENDANCE", true,
-                    "COACH_FEE_TRACKING", true,
-                    "COACH_PROFILE", true,
-                    "COACH_DRILL_CARDS", false,
-                    "COACH_AUTO_REMINDERS", false,
-                    "COACH_VERIFIED_BADGE", false
-            );
-            for (Map.Entry<String, Boolean> entry : starterFeatures.entrySet()) {
-                featureRepository.save(new SubscriptionPlanFeature(starterVer.getVersionId(), entry.getKey(), entry.getValue()));
+        boolean alreadyRestructured = false;
+        if (existingPlans.size() == 2) {
+            Optional<SubscriptionPlan> starterOpt = planRepository.findByPlanCode("COACH_STARTER");
+            Optional<SubscriptionPlan> proOpt = planRepository.findByPlanCode("COACH_PRO");
+            if (starterOpt.isPresent() && proOpt.isPresent()) {
+                Optional<SubscriptionPlanVersion> starterVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(starterOpt.get().getPlanId());
+                Optional<SubscriptionPlanVersion> proVer = versionRepository
+                        .findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(proOpt.get().getPlanId());
+                if (starterVer.isPresent() && proVer.isPresent()) {
+                    boolean starterMatches = limitRepository
+                            .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_TRAINEES")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() == 50)
+                            .orElse(false)
+                            && limitRepository
+                                    .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "TRIAL_DAYS")
+                                    .map(l -> l.getLimitValue() != null && l.getLimitValue() == 0)
+                                    .orElse(false)
+                            && limitRepository
+                                    .findByVersionIdAndLimitCode(starterVer.get().getVersionId(), "MAX_SPORTS")
+                                    .isPresent();
+                    boolean proPriceMatches = priceRepository
+                            .findByVersionIdAndBillingCycle(proVer.get().getVersionId(), "MONTHLY")
+                            .map(p -> p.getAmount() != null && p.getAmount().compareTo(BigDecimal.valueOf(999)) == 0)
+                            .orElse(false);
+                    boolean proUnlimited = limitRepository
+                            .findByVersionIdAndLimitCode(proVer.get().getVersionId(), "MAX_TRAINEES")
+                            .map(l -> l.getLimitValue() != null && l.getLimitValue() < 0)
+                            .orElse(false);
+                    alreadyRestructured = starterMatches && proPriceMatches && proUnlimited;
+                }
             }
         }
 
-        if (planRepository.findByPlanCode("COACH_PRO").isEmpty()) {
-            log.info("Seeding Default Coach Professional (₹499/mo, 50 Trainees) Plan...");
+        if (alreadyRestructured) {
+            return;
+        }
 
-            SubscriptionPlan proPlan = new SubscriptionPlan(
-                    "COACH_PRO",
-                    "Coach Professional",
-                    "Up to 50 trainees, trainee drill cards, fitness test benchmarks, automated fee payment reminders & verified discovery badge.",
-                    "COACH",
-                    1
-            );
-            proPlan.setIsActive(1);
-            proPlan = planRepository.save(proPlan);
-
-            SubscriptionPlanVersion proVer = new SubscriptionPlanVersion();
-            proVer.setPlanId(proPlan.getPlanId());
-            proVer.setVersionNumber(1);
-            proVer.setIsPublished(true);
-            proVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
-            proVer = versionRepository.save(proVer);
-
-            priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "MONTHLY", BigDecimal.valueOf(499), "INR"));
-            priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "YEARLY", BigDecimal.valueOf(4990), "INR"));
-
-            Map<String, Integer> proLimits = Map.of(
-                    "MAX_TRAINEES", 50,
-                    "TRIAL_DAYS", 0,
-                    "MAX_PACKAGES", 9999,
-                    "MAX_SESSIONS", 9999
-            );
-            for (Map.Entry<String, Integer> entry : proLimits.entrySet()) {
-                limitRepository.save(new SubscriptionPlanLimit(proVer.getVersionId(), entry.getKey(), entry.getValue()));
+        // Remove all legacy COACH plans and their child rows before seeding the 2 new paid plans
+        if (!existingPlans.isEmpty()) {
+            for (SubscriptionPlan oldPlan : existingPlans) {
+                List<SubscriptionPlanVersion> versions = versionRepository.findByPlanIdOrderByVersionNumberDesc(oldPlan.getPlanId());
+                for (SubscriptionPlanVersion ver : versions) {
+                    featureRepository.deleteAll(featureRepository.findByVersionId(ver.getVersionId()));
+                    limitRepository.deleteAll(limitRepository.findByVersionId(ver.getVersionId()));
+                    priceRepository.deleteAll(priceRepository.findByVersionId(ver.getVersionId()));
+                }
+                versionRepository.deleteAll(versions);
             }
+            planRepository.deleteAll(existingPlans);
+            planRepository.flush();
+        }
 
-            Map<String, Boolean> proFeatures = Map.of(
-                    "COACH_CALENDAR", true,
-                    "COACH_ATTENDANCE", true,
-                    "COACH_FEE_TRACKING", true,
-                    "COACH_PROFILE", true,
-                    "COACH_DRILL_CARDS", true,
-                    "COACH_AUTO_REMINDERS", true,
-                    "COACH_VERIFIED_BADGE", true,
-                    "COACH_VIDEO_ANALYSIS", true
-            );
-            for (Map.Entry<String, Boolean> entry : proFeatures.entrySet()) {
-                featureRepository.save(new SubscriptionPlanFeature(proVer.getVersionId(), entry.getKey(), entry.getValue()));
-            }
+        log.info("Seeding Restructured 2-Tier Coach Subscription Plans (Starter ₹299, Pro ₹999, No Free/Trial)...");
+
+        Set<String> allModules = Set.of(
+                "COACH_CALENDAR",
+                "COACH_ATTENDANCE",
+                "COACH_FEE_TRACKING",
+                "COACH_PROFILE",
+                "COACH_DRILL_CARDS",
+                "COACH_AUTO_REMINDERS",
+                "COACH_VERIFIED_BADGE",
+                "COACH_VIDEO_ANALYSIS"
+        );
+
+        // 1. STARTER PLAN — Single sport, max 50 students, 3 package rate cards, all modules, ₹299/mo (₹2,999/yr)
+        SubscriptionPlan starterPlan = new SubscriptionPlan(
+                "COACH_STARTER",
+                "Starter Plan",
+                "Single sport coach plan with up to 50 students, 3 package rate cards, and full access to all modules.",
+                "COACH",
+                1
+        );
+        starterPlan.setIsActive(1);
+        starterPlan = planRepository.save(starterPlan);
+
+        SubscriptionPlanVersion starterVer = new SubscriptionPlanVersion();
+        starterVer.setPlanId(starterPlan.getPlanId());
+        starterVer.setVersionNumber(1);
+        starterVer.setIsPublished(true);
+        starterVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
+        starterVer = versionRepository.save(starterVer);
+
+        priceRepository.save(new SubscriptionPlanPrice(starterVer.getVersionId(), "MONTHLY", BigDecimal.valueOf(299), "INR"));
+        priceRepository.save(new SubscriptionPlanPrice(starterVer.getVersionId(), "YEARLY", BigDecimal.valueOf(2999), "INR"));
+
+        Map<String, Integer> starterLimits = new LinkedHashMap<>();
+        starterLimits.put("MAX_SPORTS", 1);
+        starterLimits.put("MAX_TRAINEES", 50);
+        starterLimits.put("MAX_PACKAGES", 3);
+        starterLimits.put("MAX_SESSIONS", -1);
+        starterLimits.put("TRIAL_DAYS", 0);
+        for (Map.Entry<String, Integer> entry : starterLimits.entrySet()) {
+            limitRepository.save(new SubscriptionPlanLimit(starterVer.getVersionId(), entry.getKey(), entry.getValue()));
+        }
+        for (String feat : allModules) {
+            featureRepository.save(new SubscriptionPlanFeature(starterVer.getVersionId(), feat, true));
+        }
+
+        // 2. PRO PLAN — Single sport, unlimited students, unlimited package rate cards, all modules, ₹999/mo (₹9,999/yr)
+        SubscriptionPlan proPlan = new SubscriptionPlan(
+                "COACH_PRO",
+                "Pro Plan",
+                "Single sport coach plan with unlimited students, unlimited package rate cards, and full access to all modules.",
+                "COACH",
+                2
+        );
+        proPlan.setIsActive(1);
+        proPlan = planRepository.save(proPlan);
+
+        SubscriptionPlanVersion proVer = new SubscriptionPlanVersion();
+        proVer.setPlanId(proPlan.getPlanId());
+        proVer.setVersionNumber(1);
+        proVer.setIsPublished(true);
+        proVer.setMarketplaceCommissionRate(BigDecimal.ZERO);
+        proVer = versionRepository.save(proVer);
+
+        priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "MONTHLY", BigDecimal.valueOf(999), "INR"));
+        priceRepository.save(new SubscriptionPlanPrice(proVer.getVersionId(), "YEARLY", BigDecimal.valueOf(9999), "INR"));
+
+        Map<String, Integer> proLimits = new LinkedHashMap<>();
+        proLimits.put("MAX_SPORTS", 1);
+        proLimits.put("MAX_TRAINEES", -1);
+        proLimits.put("MAX_PACKAGES", -1);
+        proLimits.put("MAX_SESSIONS", -1);
+        proLimits.put("TRIAL_DAYS", 0);
+        for (Map.Entry<String, Integer> entry : proLimits.entrySet()) {
+            limitRepository.save(new SubscriptionPlanLimit(proVer.getVersionId(), entry.getKey(), entry.getValue()));
+        }
+        for (String feat : allModules) {
+            featureRepository.save(new SubscriptionPlanFeature(proVer.getVersionId(), feat, true));
         }
 
         log.info("Coach subscription plans seeded successfully: COACH_STARTER, COACH_PRO.");
@@ -217,8 +258,8 @@ public class CoachEntitlementService {
             limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
             dto.setLimits(limitMap);
 
-            dto.setMaxTrainees(limitMap.getOrDefault("MAX_TRAINEES", "COACH_PRO".equalsIgnoreCase(plan.getPlanCode()) ? 50 : 15));
-            dto.setTrialDays(limitMap.getOrDefault("TRIAL_DAYS", "COACH_STARTER".equalsIgnoreCase(plan.getPlanCode()) ? 30 : 0));
+            dto.setMaxTrainees(limitMap.getOrDefault("MAX_TRAINEES", "COACH_PRO".equalsIgnoreCase(plan.getPlanCode()) ? -1 : 50));
+            dto.setTrialDays(limitMap.getOrDefault("TRIAL_DAYS", 0));
 
             List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(version.getVersionId());
             Map<String, Boolean> featMap = new HashMap<>();
@@ -254,91 +295,79 @@ public class CoachEntitlementService {
 
         SubscriptionPlan activePlan = null;
         SubscriptionPlanVersion activeVersion = null;
+        boolean hasValidActiveSub = false;
 
         if (subOpt.isPresent()) {
             OrganizationSubscription sub = subOpt.get();
-            dto.setSubscriptionStatus(sub.getStatus());
-            dto.setBillingCycle(sub.getBillingCycle());
-            dto.setStartDate(sub.getStartDate());
-            dto.setEndDate(sub.getEndDate());
-            dto.setIsTrialActive(false);
-
-            if (sub.getEndDate() != null) {
-                long remaining = ChronoUnit.DAYS.between(now, sub.getEndDate());
-                dto.setDaysRemaining(Math.max(0, remaining));
-                dto.setIsExpired(remaining < 0);
-            } else {
-                dto.setDaysRemaining(30L);
-                dto.setIsExpired(false);
+            boolean isTimeExpired = sub.getEndDate() != null && sub.getEndDate().isBefore(now);
+            if (!isTimeExpired) {
+                activePlan = sub.getPackageId() != null ? planRepository.findById(sub.getPackageId()).orElse(null) : null;
+                if (activePlan != null) {
+                    activeVersion = sub.getVersionId() != null
+                            ? versionRepository.findById(sub.getVersionId()).orElse(null)
+                            : versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(activePlan.getPlanId()).orElse(null);
+                }
             }
 
-            activePlan = planRepository.findById(sub.getPackageId()).orElse(null);
-            if (activePlan != null) {
-                activeVersion = versionRepository.findById(sub.getVersionId()).orElse(null);
-            }
-        } else {
-            // Check 30-Day Free Trial on Coach Starter
-            LocalDateTime createdAt = org.getCreatedAt() != null ? org.getCreatedAt() : now;
-            long daysSinceCreation = ChronoUnit.DAYS.between(createdAt, now);
-            long trialRemaining = Math.max(0, 30L - daysSinceCreation);
-
-            dto.setStartDate(createdAt);
-            dto.setEndDate(createdAt.plusDays(30));
-            dto.setDaysRemaining(trialRemaining);
-            dto.setBillingCycle("MONTHLY");
-
-            if (trialRemaining > 0) {
-                dto.setSubscriptionStatus("TRIAL");
-                dto.setIsTrialActive(true);
+            if (activePlan != null && activeVersion != null && !isTimeExpired) {
+                hasValidActiveSub = true;
+                dto.setSubscriptionStatus("ACTIVE");
+                dto.setBillingCycle(sub.getBillingCycle() != null ? sub.getBillingCycle() : "MONTHLY");
+                dto.setStartDate(sub.getStartDate());
+                dto.setEndDate(sub.getEndDate());
+                dto.setIsTrialActive(false);
+                dto.setDaysRemaining(sub.getEndDate() != null ? Math.max(0, ChronoUnit.DAYS.between(now, sub.getEndDate())) : 30L);
                 dto.setIsExpired(false);
             } else {
                 dto.setSubscriptionStatus("EXPIRED");
+                dto.setBillingCycle("MONTHLY");
+                dto.setStartDate(sub.getStartDate());
+                dto.setEndDate(sub.getEndDate());
+                dto.setDaysRemaining(0L);
                 dto.setIsTrialActive(false);
                 dto.setIsExpired(true);
             }
-
-            activePlan = planRepository.findByPlanCode("COACH_STARTER").orElse(null);
-            if (activePlan != null) {
-                activeVersion = versionRepository.findFirstByPlanIdAndIsPublishedTrueOrderByVersionNumberDesc(activePlan.getPlanId()).orElse(null);
-            }
+        } else {
+            // No Free Plan / No Auto-Trial
+            dto.setSubscriptionStatus("INACTIVE");
+            dto.setBillingCycle("MONTHLY");
+            dto.setStartDate(null);
+            dto.setEndDate(null);
+            dto.setDaysRemaining(0L);
+            dto.setIsTrialActive(false);
+            dto.setIsExpired(true);
         }
 
-        if (activePlan != null) {
+        if (hasValidActiveSub && activePlan != null && activeVersion != null) {
             dto.setActivePlanCode(activePlan.getPlanCode());
             dto.setActivePlanName(activePlan.getName());
 
-            if (activeVersion != null) {
-                List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(activeVersion.getVersionId());
-                Map<String, Integer> limitMap = new HashMap<>();
-                limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
-                dto.setLimits(limitMap);
-                dto.setMaxTrainees(limitMap.getOrDefault("MAX_TRAINEES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 50 : 15));
-                dto.setMaxPackages(limitMap.getOrDefault("MAX_PACKAGES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? 9999 : 3));
+            List<SubscriptionPlanLimit> limits = limitRepository.findByVersionId(activeVersion.getVersionId());
+            Map<String, Integer> limitMap = new HashMap<>();
+            limits.forEach(l -> limitMap.put(l.getLimitCode(), l.getLimitValue()));
+            dto.setLimits(limitMap);
+            dto.setMaxTrainees(limitMap.getOrDefault("MAX_TRAINEES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? -1 : 50));
+            dto.setMaxPackages(limitMap.getOrDefault("MAX_PACKAGES", "COACH_PRO".equalsIgnoreCase(activePlan.getPlanCode()) ? -1 : 3));
 
-                List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(activeVersion.getVersionId());
-                Map<String, Boolean> featMap = new HashMap<>();
-                features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
-                dto.setFeatures(featMap);
-            }
+            List<SubscriptionPlanFeature> features = featureRepository.findByVersionId(activeVersion.getVersionId());
+            Map<String, Boolean> featMap = new HashMap<>();
+            features.forEach(f -> featMap.put(f.getFeatureCode(), f.getIsEnabled() != null && f.getIsEnabled()));
+            dto.setFeatures(featMap);
         } else {
-            dto.setActivePlanCode("COACH_STARTER");
-            dto.setActivePlanName("Coach Starter");
-            dto.setMaxTrainees(15);
-            dto.setMaxPackages(3);
-            dto.setLimits(Map.of("MAX_TRAINEES", 15, "MAX_PACKAGES", 3, "TRIAL_DAYS", 30));
-            dto.setFeatures(Map.of(
-                    "COACH_CALENDAR", true,
-                    "COACH_ATTENDANCE", true,
-                    "COACH_FEE_TRACKING", true,
-                    "COACH_PROFILE", true
-            ));
+            dto.setActivePlanCode("NONE");
+            dto.setActivePlanName("No Active Plan");
+            dto.setMaxTrainees(0);
+            dto.setMaxPackages(0);
+            dto.setLimits(Map.of("MAX_SPORTS", 0, "MAX_TRAINEES", 0, "MAX_PACKAGES", 0, "TRIAL_DAYS", 0));
+            dto.setFeatures(new HashMap<>());
         }
 
         // Active Trainee Roster Usage & Fee Packages Usage
         long currentTrainees = coachTraineeRepository.countByOrganizationUuidAndStatus(org.getOrganizationUuid(), "ACTIVE");
         long currentPackages = coachFeePackageRepository.findByOrganizationUuidOrderByCreatedAtDesc(org.getOrganizationUuid()).size();
         dto.setCurrentTrainees(currentTrainees);
-        dto.setTraineesRemaining(Math.max(0, (dto.getMaxTrainees() != null ? dto.getMaxTrainees() : 15) - currentTrainees));
+        int maxTr = dto.getMaxTrainees() != null ? dto.getMaxTrainees() : 0;
+        dto.setTraineesRemaining(maxTr < 0 ? -1L : Math.max(0L, maxTr - currentTrainees));
         dto.setCurrentPackages(currentPackages);
 
         // Check for pending admin approval requests
@@ -359,18 +388,18 @@ public class CoachEntitlementService {
     public void validateTraineeCapacity(UUID orgUuid) {
         CoachEntitlementSummaryDto entitlements = getCoachEntitlements(orgUuid);
 
-        if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
+        if (Boolean.TRUE.equals(entitlements.getIsExpired()) || "NONE".equalsIgnoreCase(entitlements.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    "Your coach 30-day free trial has expired. Please subscribe for ₹299/month (or upgrade to Coach Pro) to continue adding trainees.",
-                    entitlements.getActivePlanCode(),
-                    "TRIAL_EXPIRED"
+                    "An active Coach subscription is required to add students. Subscribe to Starter Plan (₹299/month) to get started.",
+                    "COACH_STARTER",
+                    "SUBSCRIPTION_REQUIRED"
             );
         }
 
-        if (entitlements.getMaxTrainees() != null && entitlements.getCurrentTrainees() >= entitlements.getMaxTrainees()) {
+        if (entitlements.getMaxTrainees() != null && entitlements.getMaxTrainees() > 0 && entitlements.getCurrentTrainees() >= entitlements.getMaxTrainees()) {
             throw new SubscriptionEntitlementException(
-                    "Coach trainee limit reached (" + entitlements.getMaxTrainees() + " trainees). Please upgrade to Coach Pro for up to 50 trainees.",
-                    entitlements.getActivePlanCode(),
+                    "Student limit reached (" + entitlements.getMaxTrainees() + " students on " + entitlements.getActivePlanName() + "). Upgrade to Pro Plan (₹999/month) for unlimited students.",
+                    "COACH_PRO",
                     "MAX_TRAINEES"
             );
         }
@@ -380,20 +409,20 @@ public class CoachEntitlementService {
     public void validatePackageCapacity(UUID orgUuid) {
         CoachEntitlementSummaryDto entitlements = getCoachEntitlements(orgUuid);
 
-        if (Boolean.TRUE.equals(entitlements.getIsExpired())) {
+        if (Boolean.TRUE.equals(entitlements.getIsExpired()) || "NONE".equalsIgnoreCase(entitlements.getActivePlanCode())) {
             throw new SubscriptionEntitlementException(
-                    "Your coach 30-day free trial has expired. Please subscribe to create fee packages.",
-                    entitlements.getActivePlanCode(),
-                    "TRIAL_EXPIRED"
+                    "An active Coach subscription is required to create package rate cards. Subscribe to Starter Plan (₹299/month) to get started.",
+                    "COACH_STARTER",
+                    "SUBSCRIPTION_REQUIRED"
             );
         }
 
-        int maxPkg = entitlements.getMaxPackages() != null ? entitlements.getMaxPackages() : 3;
+        int maxPkg = entitlements.getMaxPackages() != null ? entitlements.getMaxPackages() : -1;
         long currentPkg = entitlements.getCurrentPackages() != null ? entitlements.getCurrentPackages() : 0L;
-        if (currentPkg >= maxPkg) {
+        if (maxPkg > 0 && currentPkg >= maxPkg) {
             throw new SubscriptionEntitlementException(
-                    "Coaching fee package limit reached (" + maxPkg + " packages on " + entitlements.getActivePlanName() + "). Upgrade to Coach Pro for unlimited fee packages.",
-                    entitlements.getActivePlanCode(),
+                    "Package rate card limit reached (" + maxPkg + " packages on " + entitlements.getActivePlanName() + "). Upgrade to Pro Plan (₹999/month) for unlimited package rate cards.",
+                    "COACH_PRO",
                     "MAX_PACKAGES"
             );
         }
@@ -402,11 +431,18 @@ public class CoachEntitlementService {
     @Transactional(readOnly = true)
     public void assertFeature(UUID orgUuid, String featureCode) {
         CoachEntitlementSummaryDto entitlements = getCoachEntitlements(orgUuid);
+        if (Boolean.TRUE.equals(entitlements.getIsExpired()) || "NONE".equalsIgnoreCase(entitlements.getActivePlanCode())) {
+            throw new SubscriptionEntitlementException(
+                    "An active Coach subscription is required to access this module. Subscribe to Starter Plan (₹299/month) to unlock all modules.",
+                    "COACH_STARTER",
+                    featureCode
+            );
+        }
         boolean enabled = entitlements.getFeatures() != null && Boolean.TRUE.equals(entitlements.getFeatures().get(featureCode));
         if (!enabled) {
             throw new SubscriptionEntitlementException(
-                    "Feature '" + featureCode + "' requires Coach Professional. Please upgrade your plan to unlock it.",
-                    entitlements.getActivePlanCode(),
+                    "Feature '" + featureCode + "' is not enabled on your current plan. Please upgrade to unlock it.",
+                    "COACH_STARTER",
                     featureCode
             );
         }
@@ -436,7 +472,9 @@ public class CoachEntitlementService {
         int months = "YEARLY".equalsIgnoreCase(cycle) ? 12 : 1;
 
         List<SubscriptionPlanPrice> prices = priceRepository.findByVersionId(version.getVersionId());
-        BigDecimal planPrice = "COACH_PRO".equalsIgnoreCase(targetCode) ? BigDecimal.valueOf(799) : BigDecimal.valueOf(299);
+        BigDecimal planPrice = "COACH_PRO".equalsIgnoreCase(targetCode)
+                ? ("YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(9999) : BigDecimal.valueOf(999))
+                : ("YEARLY".equalsIgnoreCase(cycle) ? BigDecimal.valueOf(2999) : BigDecimal.valueOf(299));
         for (SubscriptionPlanPrice p : prices) {
             if (cycle.equalsIgnoreCase(p.getBillingCycle()) && p.getAmount() != null) {
                 planPrice = p.getAmount();

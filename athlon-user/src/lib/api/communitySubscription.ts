@@ -40,7 +40,13 @@ export interface CommunityEntitlements {
   maxCoordinators: number;
   currentCoordinators: number;
 
-  // Features Map
+  // Session, Match & Feed Usage
+  currentSessions?: number;
+  currentMatches?: number;
+  currentFeeds?: number;
+
+  // Limits & Features Map
+  limits?: Record<string, number>;
   features: Record<string, boolean>;
 
   // Pending Admin Approval Request info
@@ -75,46 +81,72 @@ export const CommunitySubscriptionService = {
           planId: 301,
           planUuid: 'community-free-uuid',
           planCode: 'COMMUNITY_FREE',
-          name: 'Community Free',
-          description: 'Forever free for neighborhood groups & local meetups. Up to 50 members, session RSVPs, community feed & polls.',
+          name: 'Free Plan',
+          description: 'Single sport community with unlimited members, up to 5 sessions, 20 matches, and all modules except Tournament & Feed.',
           displayOrder: 0,
           monthlyPrice: 0,
           yearlyPrice: 0,
-          maxMembers: 50,
-          maxCoordinators: 2,
-          limits: { MAX_MEMBERS: 50, MAX_COORDINATORS: 2 },
+          maxMembers: -1,
+          maxCoordinators: -1,
+          limits: { MAX_SPORTS: 1, MAX_MEMBERS: -1, MAX_COORDINATORS: -1, MAX_SESSIONS: 5, MAX_MATCHES: 20, MAX_FEEDS: 0, MAX_TOURNAMENTS: 0 },
           features: {
             COMMUNITY_SESSIONS: true,
             COMMUNITY_RSVP: true,
-            COMMUNITY_FEED: true,
-            COMMUNITY_POLLS: true,
-            COMMUNITY_EXPENSE_KITTY: false,
-            COMMUNITY_LEADERBOARD: false,
-            COMMUNITY_MATCH_SCORING: false,
-            COMMUNITY_AUTO_ALERTS: false,
-          },
-        },
-        {
-          planId: 302,
-          planUuid: 'community-pro-uuid',
-          planCode: 'COMMUNITY_PRO',
-          name: 'Community Pro',
-          description: 'Up to 250 members, shared expense kitty & treasury splitter, friendly match scoring, live leaderboards & 5 coordinators.',
-          displayOrder: 1,
-          monthlyPrice: 199,
-          yearlyPrice: 1990,
-          maxMembers: 250,
-          maxCoordinators: 5,
-          limits: { MAX_MEMBERS: 250, MAX_COORDINATORS: 5 },
-          features: {
-            COMMUNITY_SESSIONS: true,
-            COMMUNITY_RSVP: true,
-            COMMUNITY_FEED: true,
             COMMUNITY_POLLS: true,
             COMMUNITY_EXPENSE_KITTY: true,
             COMMUNITY_LEADERBOARD: true,
             COMMUNITY_MATCH_SCORING: true,
             COMMUNITY_AUTO_ALERTS: true,
+            COMMUNITY_FEED: false,
+            COMMUNITY_TOURNAMENT: false,
+          },
+        },
+        {
+          planId: 302,
+          planUuid: 'community-starter-uuid',
+          planCode: 'COMMUNITY_STARTER',
+          name: 'Starter Plan',
+          description: 'Single sport community with unlimited members, up to 20 sessions, unlimited matches, 50 feeds, and all modules except Tournament.',
+          displayOrder: 1,
+          monthlyPrice: 399,
+          yearlyPrice: 3999,
+          maxMembers: -1,
+          maxCoordinators: -1,
+          limits: { MAX_SPORTS: 1, MAX_MEMBERS: -1, MAX_COORDINATORS: -1, MAX_SESSIONS: 20, MAX_MATCHES: -1, MAX_FEEDS: 50, MAX_TOURNAMENTS: 0 },
+          features: {
+            COMMUNITY_SESSIONS: true,
+            COMMUNITY_RSVP: true,
+            COMMUNITY_POLLS: true,
+            COMMUNITY_EXPENSE_KITTY: true,
+            COMMUNITY_LEADERBOARD: true,
+            COMMUNITY_MATCH_SCORING: true,
+            COMMUNITY_AUTO_ALERTS: true,
+            COMMUNITY_FEED: true,
+            COMMUNITY_TOURNAMENT: false,
+          },
+        },
+        {
+          planId: 303,
+          planUuid: 'community-pro-uuid',
+          planCode: 'COMMUNITY_PRO',
+          name: 'Pro Plan',
+          description: 'Single sport community with unlimited members, sessions, matches & feeds, 1 tournament, and full access to all modules.',
+          displayOrder: 2,
+          monthlyPrice: 799,
+          yearlyPrice: 7999,
+          maxMembers: -1,
+          maxCoordinators: -1,
+          limits: { MAX_SPORTS: 1, MAX_MEMBERS: -1, MAX_COORDINATORS: -1, MAX_SESSIONS: -1, MAX_MATCHES: -1, MAX_FEEDS: -1, MAX_TOURNAMENTS: 1 },
+          features: {
+            COMMUNITY_SESSIONS: true,
+            COMMUNITY_RSVP: true,
+            COMMUNITY_POLLS: true,
+            COMMUNITY_EXPENSE_KITTY: true,
+            COMMUNITY_LEADERBOARD: true,
+            COMMUNITY_MATCH_SCORING: true,
+            COMMUNITY_AUTO_ALERTS: true,
+            COMMUNITY_FEED: true,
+            COMMUNITY_TOURNAMENT: true,
           },
         },
       ];
