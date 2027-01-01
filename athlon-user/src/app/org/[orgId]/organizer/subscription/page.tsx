@@ -22,7 +22,16 @@ import {
   ExternalLink,
   PlusCircle,
   ChevronRight,
-  Clock
+  Clock,
+  Crown,
+  Gavel,
+  Info,
+  LayoutGrid,
+  List,
+  GalleryHorizontalEnd,
+  ArrowRight,
+  Check,
+  X,
 } from 'lucide-react';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { useOrganizerEntitlementsStore } from '@/store/useOrganizerEntitlementsStore';
@@ -47,6 +56,8 @@ export default function OrganizerSubscriptionPage() {
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [purchasingPlanCode, setPurchasingPlanCode] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'packages' | 'history'>('packages');
+  const [mobileLayout, setMobileLayout] = useState<'scroll' | 'grid' | 'list'>('scroll');
+  const [planDetailsModal, setPlanDetailsModal] = useState<TournamentSubscriptionPlan | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const orgUuid = activeOrg?.id || orgIdParam;
@@ -152,469 +163,728 @@ export default function OrganizerSubscriptionPage() {
   return (
     <div className="min-h-screen bg-background text-foreground pb-20">
       {/* ══════════════════════════════════════════════════════════════════════
-          1. MOBILE VIEW ONLY (< md) — UNTOUCHED ORIGINAL LAYOUT
+          1. MOBILE VIEW ONLY (< md) — CLEAN COMPACT REDESIGN
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden">
-      {/* ─── Top Header ────────────────────────────────────────── */}
-      <header className="px-4 md:px-8 pt-6 pb-4 border-b border-border/40 bg-surface/30 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Link
-              href={`/org/${orgIdParam}/organizer`}
-              className="p-2 rounded-xl bg-surface border border-border hover:border-primary/50 text-foreground/80 hover:text-foreground transition-all"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary">
-                  Tournament Organizer Credits
-                </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-primary/10 text-primary border border-primary/20">
-                  {wallet?.activeTierName || 'Starter'}
-                </span>
+      <div className="block md:hidden px-4 pt-4 pb-24 space-y-4">
+        {/* ── Compact Header & Active Plan Card ────────────────────────────── */}
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+          <div className="p-4 flex items-center justify-between gap-2.5">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <Trophy className="w-5 h-5" />
               </div>
-              <h1 className="text-xl md:text-2xl font-black tracking-tight text-foreground">
-                Subscription & Credit Wallet
-              </h1>
+              <div className="min-w-0">
+                <h1 className="text-base font-black tracking-tight text-foreground truncate">
+                  Tournament Wallet
+                </h1>
+                <p className="text-[11px] text-foreground/60 truncate">
+                  Credits, plans &amp; auction passes
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => loadSubscriptionData()}
+                className="w-9 h-9 rounded-xl bg-surface border border-border hover:bg-muted text-foreground/70 hover:text-foreground flex items-center justify-center active:scale-95 transition cursor-pointer"
+                title="Refresh Balance"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-primary' : ''}`} />
+              </button>
+              <Link
+                href={`/org/${orgIdParam}/tournaments/create`}
+                className="px-3 h-9 rounded-xl text-xs font-bold bg-primary text-primary-foreground flex items-center gap-1 active:scale-95 transition whitespace-nowrap"
+              >
+                <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Host</span>
+              </Link>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => loadSubscriptionData()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-surface border border-border hover:border-primary/50 text-foreground transition-all"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-              <span>Refresh Balance</span>
-            </button>
-            <Link
-              href={`/org/${orgIdParam}/tournaments/create`}
-              className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:scale-105 active:scale-95 transition-all shadow-[0_0_15px_var(--athlon-glow)]"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>Host Tournament</span>
-            </Link>
+          <div className="px-4 py-2.5 bg-surface/60 border-t border-border flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  wallet?.activeTierCode && wallet.activeTierCode !== 'NONE'
+                    ? 'bg-emerald-500'
+                    : 'bg-amber-500'
+                }`}
+              />
+              <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/60 shrink-0">
+                Plan:
+              </span>
+              <span className="text-xs font-extrabold text-foreground truncate">
+                {wallet?.activeTierName || 'No Active Plan'}
+              </span>
+            </div>
+            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-card border border-border text-foreground/80 shrink-0">
+              No Expiry
+            </span>
           </div>
         </div>
-      </header>
 
-      <main className="px-4 md:px-8 pt-6 max-w-7xl mx-auto space-y-6">
-
-        {/* ─── Notification Toast ──────────────────────────────────── */}
+        {/* ── Notification Toast ───────────────────────────────────────────── */}
         {notification && (
           <div
-            className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
+            className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2.5 text-xs ${
               notification.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
                 : 'bg-destructive/10 border-destructive/30 text-destructive'
             }`}
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
               {notification.type === 'success' ? (
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
               ) : (
-                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0" />
               )}
-              <span className="text-sm font-semibold">{notification.message}</span>
+              <span className="font-semibold leading-snug">{notification.message}</span>
             </div>
             <button
+              type="button"
               onClick={() => setNotification(null)}
-              className="text-xs font-bold opacity-70 hover:opacity-100"
+              className="p-1 opacity-70 hover:opacity-100 shrink-0 cursor-pointer"
             >
-              Dismiss
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        {/* ─── Pending Admin Approval Banner ─────────────────────────── */}
+        {/* ── Pending Admin Approval Banner ────────────────────────────────── */}
         {wallet?.pendingRequestStatus === 'PENDING' && (
-          <div className="p-4 rounded-3xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3.5 shadow-sm">
-            <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse text-amber-500" />
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-sm text-foreground">Top-Up Request Pending Admin Approval</span>
-                <span className="text-[10px] uppercase font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                  PENDING APPROVAL
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                  <Clock className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-bold text-xs text-foreground truncate">
+                  Pending Admin Approval
                 </span>
               </div>
-              <p className="text-xs text-foreground/75 leading-relaxed">
-                You have a pending request for <strong className="text-foreground">{wallet.pendingTierName || wallet.pendingTierCode || 'Credits'}</strong> ({wallet.pendingAmount ? `₹${wallet.pendingAmount.toLocaleString('en-IN')}` : 'Top-Up'}). Your credits will be added to your wallet once approved by the administrator.
-              </p>
+              <span className="text-[9.5px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">
+                Pending
+              </span>
             </div>
+            <p className="text-[11px] text-foreground/75 leading-relaxed">
+              Requested <strong className="text-foreground">{wallet.pendingTierName || wallet.pendingTierCode || 'Credits'}</strong> ({wallet.pendingAmount ? `₹${wallet.pendingAmount.toLocaleString('en-IN')}` : 'Top-Up'}). Credits will be added once approved by Admin.
+            </p>
           </div>
         )}
 
-        {/* ─── Wallet Balance Overview HUD ───────────────────────────── */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          
-          {/* Card 1: Tournament Credits */}
-          <div
-            className="rounded-3xl p-5 border relative overflow-hidden group transition-all duration-300"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-              <Trophy className="w-20 h-20 text-primary" />
-            </div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-primary/10 border border-primary/20 text-primary">
-                <Trophy className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-surface border border-border text-foreground/70">
-                1 Credit = 1 Published Tournament
+        {/* ── Compact 2-Column Credits Grid ────────────────────────────────── */}
+        <div className="grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/60">
+                Tournaments
               </span>
+              <Trophy className="w-3.5 h-3.5 text-primary" />
             </div>
-            <div className="text-3xl md:text-4xl font-black tracking-tight text-foreground">
-              {wallet?.tournamentCreditsAvailable ?? 0}
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-black font-mono text-foreground">
+                {wallet?.tournamentCreditsAvailable ?? 0}
+              </span>
+              <span className="text-[10px] text-foreground/60 font-medium">credits</span>
             </div>
-            <div className="text-xs font-bold text-foreground/70 mt-1">
-              Tournament Credits Available
-            </div>
-            <div className="text-[11px] text-foreground/50 mt-3 pt-3 border-t border-border/40 flex items-center justify-between">
-              <span>Reserved in drafts: {wallet?.tournamentCreditsReserved ?? 0}</span>
-              <span className="text-primary font-bold">Drafts cost ₹0</span>
-            </div>
+            <p className="text-[10px] text-foreground/55 truncate">
+              Drafts: {wallet?.tournamentCreditsReserved ?? 0} · Free
+            </p>
           </div>
 
-          {/* Card 2: Live Auction Credits */}
-          <div
-            className="rounded-3xl p-5 border relative overflow-hidden group transition-all duration-300"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-              <Zap className="w-20 h-20 text-amber-500" />
-            </div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-amber-500/10 border border-amber-500/20 text-amber-500">
-                <Zap className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-surface border border-border text-foreground/70">
-                1 Credit = Full Auction Event
+          <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/60">
+                Auctions
               </span>
+              <Zap className="w-3.5 h-3.5 text-amber-500" />
             </div>
-            <div className="text-3xl md:text-4xl font-black tracking-tight text-foreground">
-              {wallet?.auctionCreditsAvailable ?? 0}
-            </div>
-            <div className="text-xs font-bold text-foreground/70 mt-1">
-              Live Auction Activations
-            </div>
-            <div className="text-[11px] text-foreground/50 mt-3 pt-3 border-t border-border/40 flex items-center justify-between">
-              <span>Pausing & multi-session: Free</span>
-              <button
-                onClick={handlePurchaseAuctionAddon}
-                disabled={purchasingPlanCode === 'AUCTION_ADDON'}
-                className="text-amber-500 hover:text-amber-400 font-bold underline"
-              >
-                + Top Up (₹499)
-              </button>
-            </div>
-          </div>
-
-          {/* Card 3: Active Feature Tier */}
-          <div
-            className="rounded-3xl p-5 border relative overflow-hidden group transition-all duration-300"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-              <ShieldCheck className="w-20 h-20 text-emerald-500" />
-            </div>
-            <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center bg-emerald-500/10 border border-emerald-500/20 text-emerald-500">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Active Tier
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-2xl font-black font-mono text-foreground">
+                {wallet?.auctionCreditsAvailable ?? 0}
               </span>
+              <span className="text-[10px] text-foreground/60 font-medium">passes</span>
             </div>
-            <div className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
-              {wallet?.activeTierName || 'No Active Plan'}
-            </div>
-            <div className="text-xs font-bold text-foreground/70 mt-1">
-              Single Sport · No Month Limit
-            </div>
-            <div className="text-[11px] text-foreground/60 mt-3 pt-3 border-t border-border/40 grid grid-cols-2 gap-1.5">
-              <span>Players: <strong>{(wallet?.tierLimits?.MAX_PARTICIPANTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_PARTICIPANTS}</strong></span>
-              <span>Categories: <strong>{(wallet?.tierLimits?.MAX_CATEGORIES ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_CATEGORIES}</strong></span>
-              <span>Courts: <strong>{(wallet?.tierLimits?.MAX_COURTS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_COURTS}</strong></span>
-              <span>Officials: <strong>{(wallet?.tierLimits?.MAX_OFFICIALS ?? -1) < 0 ? 'Unlimited' : wallet?.tierLimits?.MAX_OFFICIALS}</strong></span>
-            </div>
+            <button
+              type="button"
+              onClick={handlePurchaseAuctionAddon}
+              disabled={purchasingPlanCode === 'AUCTION_ADDON'}
+              className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+            >
+              + Top Up (₹499)
+            </button>
           </div>
+        </div>
 
-        </section>
-
-        {/* ─── Navigation Tabs ───────────────────────────────────────── */}
-        <div className="flex items-center gap-2 border-b border-border/40 pb-2">
+        {/* ── Segmented Tab Switcher ───────────────────────────────────────── */}
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-card border border-border gap-1">
           <button
+            type="button"
             onClick={() => setActiveTab('packages')}
-            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'packages'
-                ? 'bg-primary text-primary-foreground shadow-[0_0_15px_var(--athlon-glow)]'
-                : 'text-foreground/60 hover:text-foreground bg-surface border border-border'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
-            <Coins className="w-4 h-4" />
-            <span>Credit Packages & Add-ons</span>
+            <Coins className="w-3.5 h-3.5" />
+            <span>Plans &amp; Credits</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('history')}
-            className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+            className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               activeTab === 'history'
-                ? 'bg-primary text-primary-foreground shadow-[0_0_15px_var(--athlon-glow)]'
-                : 'text-foreground/60 hover:text-foreground bg-surface border border-border'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
-            <History className="w-4 h-4" />
-            <span>Credit Ledger & Audit History</span>
+            <History className="w-3.5 h-3.5" />
+            <span>History ({transactions.length})</span>
           </button>
         </div>
 
-        {/* ─── TAB 1: PACKAGES & ADD-ONS ────────────────────────────── */}
+        {/* ── TAB 1: PLANS & PACKAGES (Matching Subscription Page Design) ──── */}
         {activeTab === 'packages' && (
-          <div className="space-y-6">
-            
-            {/* Packages Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {plans.map((plan) => {
-                const isCurrentTier = wallet?.activeTierCode === plan.planCode;
-                const isPro = plan.planCode === 'TOURNAMENT_PRO';
-                const isAuctionOnly = plan.planCode === 'TOURNAMENT_AUCTION';
-
-                return (
-                  <div
-                    key={plan.planId}
-                    className={`rounded-3xl p-6 border transition-all duration-300 relative flex flex-col justify-between ${
-                      isPro
-                        ? 'border-primary/50 shadow-[0_0_30px_rgba(var(--primary-rgb),0.15)] ring-1 ring-primary/40'
-                        : isAuctionOnly
-                        ? 'border-amber-500/40 hover:border-amber-500/60'
-                        : 'border-border/60 hover:border-primary/30'
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-black text-foreground">Available Plans</h2>
+                <p className="text-[11px] text-foreground/60">One-time packs · No month limit</p>
+              </div>
+              <div className="inline-flex items-center p-0.5 rounded-xl bg-card border border-border gap-0.5 shrink-0">
+                {([
+                  { key: 'scroll' as const, Icon: GalleryHorizontalEnd, label: 'Scroll view' },
+                  { key: 'grid' as const, Icon: LayoutGrid, label: 'Grid view' },
+                  { key: 'list' as const, Icon: List, label: 'List view' },
+                ]).map(({ key, Icon, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setMobileLayout(key)}
+                    aria-label={label}
+                    className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                      mobileLayout === key
+                        ? 'bg-primary text-primary-foreground shadow-xs'
+                        : 'text-foreground/60 hover:text-foreground'
                     }`}
-                    style={{ backgroundColor: 'var(--athlon-card)' }}
                   >
-                    {isPro && (
-                      <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-primary text-primary-foreground shadow-md">
-                        Most Popular
-                      </div>
-                    )}
+                    <Icon className="w-3.5 h-3.5" />
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs font-black uppercase tracking-wider text-foreground/60">
-                          {plan.planCode.replace('TOURNAMENT_', '')}
-                        </span>
-                        {isCurrentTier && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                            Current Plan
-                          </span>
-                        )}
-                      </div>
+            {(() => {
+              const getCardPalette = (plan: TournamentSubscriptionPlan) => {
+                const code = (plan.planCode || '').toUpperCase();
+                if (code.includes('PRO')) {
+                  return {
+                    isDarkHero: true,
+                    cardBorder: 'border-primary/45 shadow-[0_14px_34px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.35))]',
+                    heroBg: 'bg-gradient-to-br from-zinc-900 via-neutral-900 to-stone-900 text-white',
+                    orbClass: 'bg-primary/40',
+                    iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/30',
+                    priceText: 'text-white',
+                    unitText: 'text-zinc-200',
+                    unitStyle: { color: 'rgba(255, 255, 255, 0.82)' } as React.CSSProperties,
+                    titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                    badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+                    badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+                    ctaClass: 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95',
+                    Icon: Crown,
+                  };
+                }
+                if (code.includes('AUCTION')) {
+                  return {
+                    isDarkHero: true,
+                    cardBorder: 'border-amber-500/45 shadow-[0_14px_30px_-10px_rgba(245,158,11,0.3)]',
+                    heroBg: 'bg-gradient-to-br from-amber-950 via-stone-900 to-zinc-900 text-white',
+                    orbClass: 'bg-amber-400/35',
+                    iconBg: 'bg-amber-500 text-black shadow-md shadow-amber-500/30',
+                    priceText: 'text-white',
+                    unitText: 'text-amber-100',
+                    unitStyle: { color: 'rgba(254, 243, 199, 0.85)' } as React.CSSProperties,
+                    titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                    badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+                    badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+                    ctaClass: 'bg-amber-500 text-black shadow-md shadow-amber-500/25 hover:opacity-95',
+                    Icon: Gavel,
+                  };
+                }
+                return {
+                  isDarkHero: false,
+                  cardBorder: 'border-primary/25 shadow-[0_12px_28px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.18))]',
+                  heroBg: 'bg-gradient-to-br from-primary/14 via-primary/5 to-transparent text-foreground',
+                  orbClass: 'bg-primary/25',
+                  iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/25',
+                  priceText: 'text-foreground',
+                  unitText: 'text-foreground/60',
+                  unitStyle: undefined,
+                  titleStyle: undefined,
+                  badgeClass: 'bg-primary/15 text-primary border border-primary/30',
+                  badgeStyle: undefined,
+                  ctaClass: 'bg-foreground text-background shadow-md',
+                  Icon: Zap,
+                };
+              };
 
-                      <h3 className="text-xl font-black text-foreground mb-1">{plan.name}</h3>
-                      <p className="text-xs text-foreground/60 mb-4 min-h-[36px]">{plan.description}</p>
+              const getPlanQuotas = (plan: TournamentSubscriptionPlan) => {
+                const isAuctionOnly = plan.planCode === 'TOURNAMENT_AUCTION';
+                const isPro = plan.planCode === 'TOURNAMENT_PRO';
+                if (isAuctionOnly) {
+                  return [
+                    { label: 'Scope', value: '1 Sport' },
+                    { label: 'Module', value: 'Auction Only' },
+                  ];
+                }
+                return [
+                  { label: 'Events', value: isPro ? '1 Event + Auction' : '1 Tournament' },
+                  { label: 'Validity', value: 'No Limit' },
+                ];
+              };
 
-                      <div className="flex items-baseline gap-1 mb-4">
-                        <span className="text-3xl font-black text-foreground">
-                          ₹{plan.packagePrice?.toLocaleString('en-IN') ?? '0'}
-                        </span>
-                        <span className="text-xs text-foreground/50 font-bold">
-                          · One-Time · No Month Limit
-                        </span>
-                      </div>
+              if (mobileLayout === 'grid') {
+                return (
+                  <div className="grid grid-cols-2 gap-3">
+                    {plans.map((plan) => {
+                      const isCurrent = wallet?.activeTierCode === plan.planCode;
+                      const isPopular = plan.planCode === 'TOURNAMENT_PRO';
+                      const isPending = wallet?.pendingRequestStatus === 'PENDING' && wallet?.pendingTierCode === plan.planCode;
+                      const pal = getCardPalette(plan);
+                      const TierIcon = pal.Icon;
+                      const quotas = getPlanQuotas(plan);
 
-                      {/* Highlights */}
-                      <div className="p-3.5 rounded-2xl bg-surface border border-border/50 mb-4 space-y-2">
-                        {!isAuctionOnly && (
-                          <div className="text-xs font-bold text-primary flex items-center gap-1.5">
-                            <Trophy className="w-3.5 h-3.5 flex-shrink-0" />
-                            <span>{isPro ? '1 Tournament or Championship' : '1 Complete Tournament'}</span>
-                          </div>
-                        )}
-                        {plan.includedAuctionCredits > 0 && (
-                          <div className="text-xs font-bold text-amber-500 flex items-center gap-1.5">
-                            <Zap className="w-3.5 h-3.5 flex-shrink-0" />
-                            <span>{isAuctionOnly ? 'Dedicated Standalone Player Auction Module' : 'Live Player Auction Included'}</span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Limit Ceilings */}
-                      <div className="space-y-2 mb-6 text-xs text-foreground/80">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                          <span><strong>Single Sport</strong> · No Expiry / No Month Limit</span>
-                        </div>
-                        {isAuctionOnly ? (
-                          <>
-                            <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-                              <span>Separate Player Auction Module Only</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-                              <span>Team Purses, Live Bidding &amp; CSV Squad Export</span>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                              <span>Full access to <strong>all tournament modules</strong></span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                              <span>Unlimited players, categories, courts &amp; officials</span>
-                            </div>
-                            {isPro && (
-                              <div className="flex items-center gap-2 text-primary font-semibold">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                                <span>Team Championship &amp; Live Player Auction</span>
+                      return (
+                        <div
+                          key={`grid-${plan.planId}`}
+                          className={`rounded-[26px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                            isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                          }`}
+                        >
+                          <div className={`relative p-3.5 pb-3 overflow-hidden ${pal.heroBg}`}>
+                            <div className={`absolute -top-6 -right-6 w-20 h-20 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                            <div className="relative z-10 space-y-2.5">
+                              <div className="flex items-center justify-between gap-1">
+                                <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                                  <TierIcon className="w-3.5 h-3.5" />
+                                </div>
+                                {isCurrent ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-emerald-500 text-white">
+                                    Active
+                                  </span>
+                                ) : isPopular ? (
+                                  <span style={pal.badgeStyle} className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase ${pal.badgeClass}`}>
+                                    Popular
+                                  </span>
+                                ) : null}
                               </div>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </div>
+                              <div>
+                                <h3 style={pal.titleStyle} className={`text-[13.5px] font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                                  {plan.name}
+                                </h3>
+                                <div className="flex items-baseline gap-0.5 mt-1">
+                                  <span style={pal.titleStyle} className={`text-xl font-black font-mono tracking-tight ${pal.priceText}`}>
+                                    ₹{plan.packagePrice?.toLocaleString('en-IN') ?? 0}
+                                  </span>
+                                  <span style={pal.unitStyle} className={`text-[9.5px] font-semibold ${pal.unitText}`}>
+                                    /event
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
 
-                    <button
-                      onClick={() => handleSimulatePurchase(plan)}
-                      disabled={purchasingPlanCode === plan.planCode}
-                      className={`w-full py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 ${
-                        isPro
-                          ? 'bg-primary text-primary-foreground hover:scale-[1.02] shadow-[0_0_20px_var(--athlon-glow)]'
-                          : isAuctionOnly
-                          ? 'bg-amber-500 text-black hover:opacity-90'
-                          : 'bg-surface border border-border hover:border-primary/50 text-foreground hover:bg-surface/80'
-                      }`}
-                    >
-                      {purchasingPlanCode === plan.planCode ? (
-                        <>
-                          <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Processing...</span>
-                        </>
-                      ) : (
-                        <>
-                          <CreditCard className="w-4 h-4" />
-                          <span>Buy {plan.name} (₹{plan.packagePrice?.toLocaleString('en-IN')})</span>
-                        </>
-                      )}
-                    </button>
+                          <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between gap-2.5 bg-card">
+                            <div className="flex flex-wrap gap-1">
+                              {quotas.map((q, idx) => (
+                                <span
+                                  key={idx}
+                                  className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-foreground/85 truncate max-w-full"
+                                >
+                                  {q.value}
+                                </span>
+                              ))}
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setPlanDetailsModal(plan)}
+                                className="w-full py-1.5 px-2 rounded-xl bg-surface border border-border/80 text-[10.5px] font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
+                              >
+                                <Info className="w-3 h-3 text-primary" />
+                                <span>Details</span>
+                              </button>
+
+                              {isPending ? (
+                                <div className="w-full py-2 px-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-black text-center">
+                                  Pending
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={purchasingPlanCode === plan.planCode}
+                                  onClick={() => handleSimulatePurchase(plan)}
+                                  className={`w-full py-2 px-2 rounded-xl text-[10.5px] font-black flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                                >
+                                  <span>{purchasingPlanCode === plan.planCode ? '...' : 'Buy'}</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 );
-              })}
-            </div>
+              }
 
-            {/* Standalone Add-on Banner */}
-            <div
-              className="rounded-3xl p-6 border flex flex-col md:flex-row md:items-center md:justify-between gap-6"
-              style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-            >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-500">
-                    Standalone Add-on
-                  </span>
-                  <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    ₹499 / Auction
-                  </span>
+              if (mobileLayout === 'list') {
+                return (
+                  <div className="space-y-3.5">
+                    {plans.map((plan) => {
+                      const isCurrent = wallet?.activeTierCode === plan.planCode;
+                      const isPopular = plan.planCode === 'TOURNAMENT_PRO';
+                      const isPending = wallet?.pendingRequestStatus === 'PENDING' && wallet?.pendingTierCode === plan.planCode;
+                      const pal = getCardPalette(plan);
+                      const TierIcon = pal.Icon;
+                      const quotas = getPlanQuotas(plan);
+
+                      return (
+                        <div
+                          key={`list-${plan.planId}`}
+                          className={`rounded-[26px] border bg-card overflow-hidden transition-all ${
+                            isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                          }`}
+                        >
+                          <div className={`relative px-4 py-3.5 overflow-hidden flex items-center justify-between gap-3 ${pal.heroBg}`}>
+                            <div className={`absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                            <div className="relative z-10 flex items-center gap-3 min-w-0">
+                              <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                                <TierIcon className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <h3 style={pal.titleStyle} className={`text-base font-black tracking-tight truncate ${pal.priceText}`}>
+                                    {plan.name}
+                                  </h3>
+                                  {isCurrent ? (
+                                    <span className="px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase bg-emerald-500 text-white">
+                                      Active
+                                    </span>
+                                  ) : isPopular ? (
+                                    <span style={pal.badgeStyle} className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${pal.badgeClass}`}>
+                                      Popular
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="relative z-10 text-right shrink-0">
+                              <div style={pal.titleStyle} className={`text-xl font-black font-mono leading-none ${pal.priceText}`}>
+                                ₹{plan.packagePrice?.toLocaleString('en-IN') ?? 0}
+                              </div>
+                              <span style={pal.unitStyle} className={`text-[10px] font-semibold block mt-0.5 ${pal.unitText}`}>
+                                One-Time
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="p-3.5 space-y-3 bg-card">
+                            <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2">
+                              {quotas.map((q, idx) => (
+                                <div key={idx} className="flex-1 text-center px-2">
+                                  <div className="text-xs font-black text-foreground truncate">{q.value}</div>
+                                  <div className="text-[8.5px] font-bold uppercase tracking-wider text-foreground/60">
+                                    {q.label}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setPlanDetailsModal(plan)}
+                                className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                              >
+                                <Info className="w-3.5 h-3.5 text-primary" />
+                                <span>Details</span>
+                              </button>
+
+                              {isPending ? (
+                                <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                                  <Clock className="w-3.5 h-3.5" />
+                                  <span>Pending</span>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  disabled={purchasingPlanCode === plan.planCode}
+                                  onClick={() => handleSimulatePurchase(plan)}
+                                  className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                                >
+                                  <span>{purchasingPlanCode === plan.planCode ? 'Processing...' : `Buy ${plan.name}`}</span>
+                                  <ArrowRight className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              }
+
+              // Default: Horizontal Scrollable Stylish Membership Cards
+              return (
+                <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 hide-scrollbar">
+                  {plans.map((plan) => {
+                    const isCurrent = wallet?.activeTierCode === plan.planCode;
+                    const isPopular = plan.planCode === 'TOURNAMENT_PRO';
+                    const isPending = wallet?.pendingRequestStatus === 'PENDING' && wallet?.pendingTierCode === plan.planCode;
+                    const pal = getCardPalette(plan);
+                    const TierIcon = pal.Icon;
+                    const quotas = getPlanQuotas(plan);
+
+                    return (
+                      <div
+                        key={`scroll-${plan.planId}`}
+                        className={`snap-center shrink-0 w-[83%] max-w-[315px] rounded-[28px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                          isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                        }`}
+                      >
+                        <div className={`relative p-5 pb-4.5 overflow-hidden ${pal.heroBg}`}>
+                          <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                          <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.12] to-transparent pointer-events-none" />
+
+                          <div className="relative z-10 space-y-4">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                                  <TierIcon className="w-4 h-4" />
+                                </div>
+                                <h3 style={pal.titleStyle} className={`text-lg font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                                  {plan.name}
+                                </h3>
+                              </div>
+
+                              {isCurrent ? (
+                                <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase bg-emerald-500 text-white">
+                                  <CheckCircle2 className="w-2.5 h-2.5" /> Active
+                                </span>
+                              ) : isPopular ? (
+                                <span style={pal.badgeStyle} className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider backdrop-blur-md ${pal.badgeClass}`}>
+                                  <Crown className="w-2.5 h-2.5" /> Popular
+                                </span>
+                              ) : null}
+                            </div>
+
+                            <div className="flex items-end justify-between gap-2">
+                              <div className="flex items-baseline gap-1">
+                                <span style={pal.titleStyle} className={`text-3xl font-black font-mono tracking-tight leading-none ${pal.priceText}`}>
+                                  ₹{plan.packagePrice?.toLocaleString('en-IN') ?? 0}
+                                </span>
+                                <span style={pal.unitStyle} className={`text-xs font-bold ${pal.unitText}`}>
+                                  One-Time
+                                </span>
+                              </div>
+
+                              <span
+                                style={
+                                  pal.isDarkHero
+                                    ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
+                                    : undefined
+                                }
+                                className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
+                                  pal.isDarkHero
+                                    ? 'text-emerald-300'
+                                    : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                                }`}
+                              >
+                                No Expiry
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-4 space-y-3.5 bg-card">
+                          <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2.5">
+                            {quotas.map((q, idx) => (
+                              <div key={idx} className="flex-1 text-center px-2">
+                                <div className="text-xs font-black text-foreground truncate">{q.value}</div>
+                                <div className="text-[9px] font-bold uppercase tracking-wider text-foreground/60 mt-0.5">
+                                  {q.label}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setPlanDetailsModal(plan)}
+                              className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                            >
+                              <Info className="w-3.5 h-3.5 text-primary" />
+                              <span>Details</span>
+                            </button>
+
+                            {isPending ? (
+                              <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>Pending</span>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={purchasingPlanCode === plan.planCode}
+                                onClick={() => handleSimulatePurchase(plan)}
+                                className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                              >
+                                <span>{purchasingPlanCode === plan.planCode ? 'Processing...' : 'Choose Plan'}</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-                <h4 className="text-lg font-black text-foreground">Live Auction Activation Pass</h4>
-                <p className="text-xs text-foreground/60 max-w-2xl">
-                  Unlocks the real-time live bidding console for 1 tournament. Includes franchise purse management, category-wise player pools, automated bids, and squad rosters. Pausing, resuming, or multi-day auction sessions for the same tournament cost 0 additional credits.
-                </p>
-              </div>
-
-              <div className="flex-shrink-0">
-                <button
-                  onClick={handlePurchaseAuctionAddon}
-                  disabled={purchasingPlanCode === 'AUCTION_ADDON'}
-                  className="px-6 py-3 rounded-2xl font-bold text-xs uppercase tracking-wider bg-amber-500 text-black hover:scale-105 active:scale-95 transition-all shadow-[0_0_20px_rgba(245,158,11,0.3)] flex items-center gap-2"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>Get Auction Pass (₹499)</span>
-                </button>
-              </div>
-            </div>
-
+              );
+            })()}
           </div>
         )}
 
-        {/* ─── TAB 2: AUDIT HISTORY & LEDGER ────────────────────────── */}
+        {/* ── TAB 2: COMPACT MOBILE CREDIT HISTORY ─────────────────────────── */}
         {activeTab === 'history' && (
-          <div
-            className="rounded-3xl border overflow-hidden"
-            style={{ backgroundColor: 'var(--athlon-card)', borderColor: 'var(--athlon-border)' }}
-          >
-            <div className="p-4 md:p-6 border-b border-border/40 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-black text-foreground">Double-Entry Credit Ledger</h3>
-                <p className="text-xs text-foreground/60">Immutable record of all tournament publications, activations, refunds, and grants.</p>
-              </div>
-              <span className="text-xs font-bold text-foreground/50">
-                {transactions.length} Total Records
-              </span>
+          <div className="rounded-2xl border border-border bg-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-border/70 flex items-center justify-between">
+              <span className="text-xs font-black text-foreground">Credit Ledger</span>
+              <span className="text-[10.5px] font-bold text-foreground/55">{transactions.length} records</span>
             </div>
-
             {transactions.length === 0 ? (
-              <div className="py-16 text-center text-foreground/50 space-y-2">
-                <History className="w-10 h-10 mx-auto opacity-30" />
-                <p className="text-sm font-semibold">No credit transactions recorded yet.</p>
-                <p className="text-xs">Purchasing a package or publishing a tournament will generate audit entries.</p>
+              <div className="py-10 px-4 text-center text-foreground/55 space-y-1.5">
+                <History className="w-7 h-7 mx-auto opacity-35" />
+                <p className="text-xs font-bold text-foreground/75">No transactions yet</p>
+                <p className="text-[11px]">Purchased packs and tournament credits will appear here.</p>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-surface/50 border-b border-border/40 text-[10px] font-black uppercase tracking-wider text-foreground/60">
-                    <tr>
-                      <th className="py-3 px-4">Date & Time</th>
-                      <th className="py-3 px-4">Credit Type</th>
-                      <th className="py-3 px-4">Type</th>
-                      <th className="py-3 px-4">Amount</th>
-                      <th className="py-3 px-4">Reference</th>
-                      <th className="py-3 px-4">Notes</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/20">
-                    {transactions.map((tx) => {
-                      const isPositive = tx.amount > 0;
-                      return (
-                        <tr key={tx.transactionId} className="hover:bg-surface/30 transition-colors">
-                          <td className="py-3.5 px-4 font-mono text-foreground/70">
-                            {new Date(tx.createdAt).toLocaleString()}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span className={`px-2 py-0.5 rounded-full font-bold text-[10px] ${
-                              tx.creditType === 'AUCTION_ACTIVATION_CREDIT'
-                                ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
-                                : 'bg-primary/10 text-primary border border-primary/20'
-                            }`}>
-                              {tx.creditType.replace('_', ' ')}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 font-bold text-foreground">
-                            {tx.transactionType}
-                          </td>
-                          <td className="py-3.5 px-4 font-mono font-bold">
-                            <span className={isPositive ? 'text-emerald-400' : 'text-foreground/80'}>
-                              {isPositive ? `+${tx.amount}` : tx.amount}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 font-mono text-foreground/60">
-                            {tx.referenceId ? `${tx.referenceType || ''} (${tx.referenceId.slice(0, 8)}...)` : '—'}
-                          </td>
-                          <td className="py-3.5 px-4 text-foreground/70 max-w-xs truncate">
-                            {tx.notes || '—'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="divide-y divide-border/60">
+                {transactions.map((tx) => {
+                  const isPositive = tx.amount > 0;
+                  return (
+                    <div key={tx.transactionId} className="px-4 py-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-foreground truncate">{tx.transactionType}</p>
+                        <p className="text-[10.5px] text-foreground/60 truncate">
+                          {tx.notes || tx.creditType.replace(/_/g, ' ')}
+                        </p>
+                        <p className="text-[9.5px] font-mono text-foreground/45 mt-0.5">
+                          {new Date(tx.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-sm font-black font-mono shrink-0 ${
+                          isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-foreground/80'
+                        }`}
+                      >
+                        {isPositive ? `+${tx.amount}` : tx.amount}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
         )}
 
-      </main>
+        {/* ── Plan Details Modal ───────────────────────────────────────────── */}
+        {planDetailsModal && (() => {
+          const plan = planDetailsModal;
+          const isPro = plan.planCode === 'TOURNAMENT_PRO';
+          const isAuctionOnly = plan.planCode === 'TOURNAMENT_AUCTION';
+          const features = isAuctionOnly
+            ? [
+                'Single sport · No expiry / no month limit',
+                'Dedicated standalone Player Auction module',
+                'Team purses, live bidding & squad CSV export',
+                'Pausing & multi-session auctions included',
+              ]
+            : [
+                'Single sport · No expiry / no month limit',
+                isPro ? '1 Tournament or Championship with Auction' : '1 Complete Tournament',
+                'Full access to all tournament modules',
+                'Unlimited players, categories, courts & officials',
+                ...(isPro ? ['Team Championship & Live Player Auction included'] : []),
+              ];
+
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+              onClick={() => setPlanDetailsModal(null)}
+            >
+              <div
+                className="bg-card border border-border rounded-3xl w-full max-w-[380px] max-h-[85vh] overflow-y-auto shadow-2xl text-foreground animate-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border/70">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Plan Details</p>
+                    <h3 className="text-base font-black text-foreground truncate">{plan.name}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPlanDetailsModal(null)}
+                    className="w-8 h-8 rounded-full bg-surface hover:bg-muted border border-border flex items-center justify-center text-foreground/60 hover:text-foreground cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="p-5 space-y-4">
+                  <div className="flex items-baseline justify-between gap-2 p-3.5 rounded-2xl bg-surface border border-border">
+                    <span className="text-xs font-semibold text-foreground/65">One-Time Price</span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-black font-mono text-foreground">
+                        ₹{plan.packagePrice?.toLocaleString('en-IN') ?? 0}
+                      </span>
+                      <span className="text-xs font-semibold text-foreground/60">· No Expiry</span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2 text-xs">
+                    {features.map((feat, i) => (
+                      <li key={i} className="flex items-center gap-2.5 text-foreground/90 font-medium">
+                        <div className="w-4 h-4 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <button
+                    type="button"
+                    disabled={purchasingPlanCode === plan.planCode}
+                    onClick={() => {
+                      setPlanDetailsModal(null);
+                      handleSimulatePurchase(plan);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-primary hover:opacity-90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <span>Buy {plan.name} (₹{plan.packagePrice?.toLocaleString('en-IN')})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════

@@ -74,77 +74,76 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
   const pCode = (planCode || '').toUpperCase();
   const orgType = type || (pCode.startsWith('VENUE_') ? 'COURT' : (pCode.startsWith('TOUR_') || pCode.startsWith('TOURNAMENT_')) ? 'ORGANIZER' : pCode.startsWith('ACADEMY_') ? 'ACADEMY' : pCode.startsWith('CLUB_') ? 'CLUB' : pCode.startsWith('COACH_') ? 'COACH' : pCode.startsWith('COMMUNITY_') ? 'COMMUNITY' : 'COURT');
 
-  if (pCode === 'VENUE_STARTER') {
+  if (pCode === 'VENUE_STARTER' || (orgType === 'COURT' && (pCode === '' || pCode === 'VENUE_FREE'))) {
     return {
       id: 'plan-venue-starter',
       type: 'COURT',
-      title: 'Starter Venue License',
-      subtitle: 'Dynamic Pricing & Recurring Series',
-      description: 'Up to 3 facilities with peak/off-peak pricing and recurring academy bookings.',
-      badge: 'SMALL CLUBS',
+      title: 'Starter Plan',
+      subtitle: 'Single Sport · Up to 5 Venues / Courts',
+      description: 'Single sport venue — manage up to 5 courts with full access to all modules.',
+      badge: 'SINGLE SPORT',
       icon: MapPin,
       colorScheme: {
-        accent: 'from-cyan-500 to-blue-600',
-        text: 'text-cyan-400',
-        bg: 'bg-cyan-500/10',
-        border: 'border-cyan-500/30',
-        badgeBg: 'bg-cyan-500/15',
-        badgeText: 'text-cyan-300 font-bold',
+        accent: 'from-primary to-orange-500',
+        text: 'text-primary',
+        bg: 'bg-primary/10',
+        border: 'border-primary/30',
+        badgeBg: 'bg-primary/15',
+        badgeText: 'text-primary font-bold',
       },
       quotas: [
-        { label: 'Courts', value: '3 Units' },
-        { label: 'Staff', value: '2 Logins' },
-        { label: 'Commission', value: '6.0%' },
+        { label: 'Sports', value: '1 Sport' },
+        { label: 'Courts', value: 'Max 5' },
       ],
       features: [
-        'Up to 3 Bookable Facilities',
-        '2 Staff Logins (incl. Owner)',
-        'Dynamic Peak & Weekend Tariffs',
-        'Recurring Academy Series Reservations',
-        'Automated Digital Invoices & Receipts',
-        '6.0% Marketplace Commission Rate',
+        'Single Sport Support',
+        'Up to 5 Venues / Courts',
+        'Live Calendar, Walk-in & Online Bookings',
+        'Recurring Bookings & Maintenance Blocks',
+        'Dynamic Slot Pricing & Tariffs',
+        'Customers, Memberships & Finances',
+        'Revenue Reports & Staff Roles',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'Billed monthly with flexible cancellation' },
-        { label: 'Annual License Plan', value: 'yearly', price: 4999, formattedPrice: '₹4,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 499, formattedPrice: '₹499', description: 'Billed monthly · Admin approval required' },
+        { label: 'Yearly Plan', value: 'yearly', price: 4990, formattedPrice: '₹4,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹998' },
       ],
     };
   }
 
-  if (pCode === 'VENUE_PROFESSIONAL') {
+  if (pCode === 'VENUE_PRO' || pCode === 'VENUE_PROFESSIONAL') {
     return {
-      id: 'plan-venue-professional',
+      id: 'plan-venue-pro',
       type: 'COURT',
-      title: 'Professional Venue License',
-      subtitle: 'Complete ERP, CRM & Prepaid Wallets',
-      description: 'Customer loyalty tracking, prepaid play passes, POS billing & 10 facilities.',
+      title: 'Pro Plan',
+      subtitle: 'Single Sport · Unlimited Venues / Courts',
+      description: 'Single sport venue — manage unlimited courts with full access to all modules.',
       badge: 'MOST POPULAR',
       icon: MapPin,
       colorScheme: {
-        accent: 'from-indigo-500 to-emerald-400',
-        text: 'text-indigo-400',
-        bg: 'bg-indigo-500/10',
-        border: 'border-indigo-500/40',
-        badgeBg: 'bg-gradient-to-r from-indigo-500 to-emerald-400',
-        badgeText: 'text-black font-black',
+        accent: 'from-primary to-orange-500',
+        text: 'text-primary',
+        bg: 'bg-primary/10',
+        border: 'border-primary/40',
+        badgeBg: 'bg-primary',
+        badgeText: 'text-primary-foreground font-black',
       },
       quotas: [
-        { label: 'Courts', value: '10 Units' },
-        { label: 'Staff', value: '5 Logins' },
-        { label: 'Commission', value: '4.5%' },
+        { label: 'Sports', value: '1 Sport' },
+        { label: 'Courts', value: 'Unlimited' },
       ],
       features: [
-        'Up to 10 Bookable Facilities',
-        '5 Staff Logins (Owner + Managers + Reception)',
-        'Customer CRM & VIP Spend Tracking',
-        'Prepaid Play Passes & Membership Wallets',
-        'POS Counter Sales & Equipment Rentals',
-        'Expense Tracking & Audit Statements',
-        'Reduced 4.5% Marketplace Commission',
+        'Single Sport Support',
+        'Unlimited Venues / Courts',
+        'Live Calendar, Walk-in & Online Bookings',
+        'Recurring Bookings & Maintenance Blocks',
+        'Dynamic Slot Pricing & Tariffs',
+        'Customers, Memberships & Finances',
+        'Revenue Reports & Staff Roles',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 999, formattedPrice: '₹999', description: 'Billed monthly with flexible cancellation' },
-        { label: 'Annual License Plan', value: 'yearly', price: 9999, formattedPrice: '₹9,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹1,989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 999, formattedPrice: '₹999', description: 'Billed monthly · Admin approval required' },
+        { label: 'Yearly Plan', value: 'yearly', price: 9990, formattedPrice: '₹9,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹1,998' },
       ],
     };
   }
@@ -153,35 +152,35 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-venue-business',
       type: 'COURT',
-      title: 'Business Venue License',
-      subtitle: 'Multi-Branch Operations & 25 Facilities',
-      description: 'Up to 3 branches, 25 facilities, staff shift rosters & 3.5% commission.',
-      badge: 'MULTI-BRANCH',
+      title: 'Business Plan',
+      subtitle: 'Multi-Sport · Up to 5 Venues / Courts per Sport',
+      description: 'Multi-sport venue — manage up to 5 courts per sport with full access to all modules.',
+      badge: 'MULTI-SPORT',
       icon: MapPin,
       colorScheme: {
         accent: 'from-emerald-500 to-teal-500',
-        text: 'text-emerald-400',
+        text: 'text-emerald-500',
         bg: 'bg-emerald-500/10',
         border: 'border-emerald-500/40',
-        badgeBg: 'bg-emerald-500/20',
-        badgeText: 'text-emerald-300 font-bold',
+        badgeBg: 'bg-emerald-500/15',
+        badgeText: 'text-emerald-600 dark:text-emerald-300 font-bold',
       },
       quotas: [
-        { label: 'Courts', value: '25 Units' },
-        { label: 'Staff', value: '15 Logins' },
-        { label: 'Commission', value: '3.5%' },
+        { label: 'Sports', value: 'Multi-Sport' },
+        { label: 'Courts', value: '5 / Sport' },
       ],
       features: [
-        'Multi-Branch Unified Switcher',
-        'Up to 25 Bookable Facilities Across 3 Venues',
-        '15 Staff Logins with Shift Rosters & Payroll',
-        'Priority Marketplace Search Discovery',
-        'Full Customer CRM & Prepaid Wallets',
-        'Reduced 3.5% Marketplace Commission',
+        'Multi-Sport Support (All Sports)',
+        'Up to 5 Venues / Courts per Sport',
+        'Live Calendar, Walk-in & Online Bookings',
+        'Recurring Bookings & Maintenance Blocks',
+        'Dynamic Slot Pricing & Tariffs',
+        'Customers, Memberships & Finances',
+        'Revenue Reports & Staff Roles',
       ],
       pricingOptions: [
-        { label: 'Monthly License Plan', value: 'monthly', price: 2499, formattedPrice: '₹2,499', description: 'Billed monthly' },
-        { label: 'Annual License Plan', value: 'yearly', price: 24999, formattedPrice: '₹24,999', description: 'Billed annually (~20% savings)', savingsBadge: 'Save ₹4,989' },
+        { label: 'Monthly Plan', value: 'monthly', price: 1499, formattedPrice: '₹1,499', description: 'Billed monthly · Admin approval required' },
+        { label: 'Yearly Plan', value: 'yearly', price: 14990, formattedPrice: '₹14,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹2,998' },
       ],
     };
   }
@@ -190,33 +189,35 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
     return {
       id: 'plan-venue-enterprise',
       type: 'COURT',
-      title: 'Enterprise Venue License',
-      subtitle: 'Franchise Chains & Sports Stadiums',
-      description: 'Unlimited facilities, custom integrations, lowest 2.0% commission & dedicated SLA.',
-      badge: 'STADIUM SLA',
+      title: 'Enterprise Plan',
+      subtitle: 'Multi-Sport · Unlimited Venues / Courts per Sport',
+      description: 'Multi-sport venue — manage unlimited courts per sport with full access to all modules.',
+      badge: 'UNLIMITED',
       icon: MapPin,
       colorScheme: {
-        accent: 'from-purple-500 to-pink-500',
-        text: 'text-purple-400',
-        bg: 'bg-purple-500/10',
-        border: 'border-purple-500/40',
-        badgeBg: 'bg-purple-500/20',
-        badgeText: 'text-purple-300 font-bold',
+        accent: 'from-violet-600 to-indigo-600',
+        text: 'text-violet-500',
+        bg: 'bg-violet-500/10',
+        border: 'border-violet-500/40',
+        badgeBg: 'bg-violet-500/15',
+        badgeText: 'text-violet-600 dark:text-violet-300 font-bold',
       },
       quotas: [
+        { label: 'Sports', value: 'Multi-Sport' },
         { label: 'Courts', value: 'Unlimited' },
-        { label: 'Staff', value: 'Custom' },
-        { label: 'Commission', value: '2.0%' },
       ],
       features: [
-        'Unlimited Bookable Facilities & Turfs',
-        'Custom Role-Based Staff Matrix',
-        'Dedicated Account Manager & Phone SLA',
-        'Lowest 2.0% Marketplace Commission',
-        'Direct API Webhooks & Financial Sync',
+        'Multi-Sport Support (All Sports)',
+        'Unlimited Venues / Courts per Sport',
+        'Live Calendar, Walk-in & Online Bookings',
+        'Recurring Bookings & Maintenance Blocks',
+        'Dynamic Slot Pricing & Tariffs',
+        'Customers, Memberships & Finances',
+        'Revenue Reports & Staff Roles',
       ],
       pricingOptions: [
-        { label: 'Custom Enterprise Contract', value: 'yearly', price: 0, formattedPrice: 'Custom', description: 'Tailored enterprise contract' },
+        { label: 'Monthly Plan', value: 'monthly', price: 2499, formattedPrice: '₹2,499', description: 'Billed monthly · Admin approval required' },
+        { label: 'Yearly Plan', value: 'yearly', price: 24990, formattedPrice: '₹24,990', description: 'Billed annually (~17% savings)', savingsBadge: 'Save ₹4,998' },
       ],
     };
   }
@@ -495,7 +496,6 @@ function buildModuleFromPlanOrType(planCode?: string | null, type?: WorkspaceTyp
       quotas: [
         { label: 'Sports', value: 'Single Sport' },
         { label: 'Members', value: 'Unlimited' },
-        { label: 'Modules', value: 'All Included' },
       ],
       features: [
         'Single Sport Club Management',
@@ -1176,385 +1176,319 @@ function SetupWorkspaceForm() {
       {/* ── MOBILE VIEW (< md) ─────────────────────────────────────────────────── */}
       {/* Ultra-Tactile Athletic Arena Workspace Provisioning Engine               */}
       {/* ========================================================================= */}
-      <div className="block md:hidden w-full max-w-lg mx-auto px-3.5 sm:px-4 pt-3 pb-44 space-y-3.5 relative z-10">
+      <div className="block md:hidden w-full max-w-lg mx-auto px-4 pt-3 pb-32 space-y-3.5 relative z-10">
+        {(() => {
+          const cleanPriceAmount = (p: number) => (p === 0 ? 'Free' : `₹${p.toLocaleString('en-IN')}`);
+          const currentUnit = selectedModule.isSingleEvent
+            ? '/event'
+            : selectedBilling === 'yearly'
+              ? '/yr'
+              : '/mo';
+          const entityNameLabel =
+            selectedModule.type === 'COURT'
+              ? 'Venue Name'
+              : selectedModule.type === 'ORGANIZER'
+                ? 'Organization Name'
+                : selectedModule.type === 'ACADEMY'
+                  ? 'Academy Name'
+                  : selectedModule.type === 'CLUB'
+                    ? 'Club Name'
+                    : selectedModule.type === 'COMMUNITY'
+                      ? 'Community Name'
+                      : 'Coach / Brand Name';
+          const categoryPill =
+            selectedModule.type === 'COURT'
+              ? 'Venue'
+              : selectedModule.type === 'ORGANIZER'
+                ? 'Tournament'
+                : selectedModule.type === 'ACADEMY'
+                  ? 'Academy'
+                  : selectedModule.type === 'CLUB'
+                    ? 'Club'
+                    : selectedModule.type === 'COMMUNITY'
+                      ? 'Community'
+                      : 'Coach';
 
-        {/* 1. Hero License Specular Glare Card */}
-        <section
-          className="relative w-full rounded-[26px] overflow-hidden border p-4.5 shadow-xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow: '0 12px 32px -6px var(--athlon-shadow, rgba(0, 0, 0, 0.25)), 0 0 0 1px var(--athlon-border)',
-          }}
-        >
-          {/* Specular Glare Arc */}
-          <div className="absolute inset-x-0 top-0 h-[40%] bg-gradient-to-b from-white/[0.12] dark:from-white/[0.04] via-transparent to-transparent pointer-events-none z-0" />
-
-          {/* Header row */}
-          <div className="relative z-10 flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div
-                className={`w-12 h-12 rounded-2xl ${selectedModule.colorScheme.bg} border ${selectedModule.colorScheme.border} flex items-center justify-center shrink-0 shadow-inner`}
-              >
-                <Icon className={`w-6 h-6 ${selectedModule.colorScheme.text}`} />
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5 mb-1">
-                  <span
-                    className={`text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${selectedModule.colorScheme.badgeBg} ${selectedModule.colorScheme.badgeText} border ${selectedModule.colorScheme.border}`}
-                  >
-                    {selectedModule.badge}
-                  </span>
-                  <span className="text-[10px] font-bold text-text-muted">
-                    {moduleConfig?.categoryLabel || moduleConfig?.displayName || (selectedModule.type === 'COURT' ? '🏟️ VENUE ERP' : selectedModule.type === 'ORGANIZER' ? '🏆 TOURNAMENTS' : selectedModule.type === 'ACADEMY' ? '🎓 ACADEMY' : selectedModule.type === 'CLUB' ? '👥 CLUB' : selectedModule.type === 'COMMUNITY' ? '👥 COMMUNITY' : '⚡ COACH')}
-                  </span>
-                </div>
-                <h2 className="text-xl font-black text-foreground tracking-tight leading-tight">
-                  {selectedModule.title}
-                </h2>
-              </div>
-            </div>
-          </div>
-
-          <p className="text-[11.5px] text-text-secondary leading-relaxed mt-2.5 relative z-10 font-medium">
-            {selectedModule.subtitle}
-          </p>
-
-          {/* Signature 3-Cell Glass Telemetry Strip */}
-          {selectedModule.quotas && selectedModule.quotas.length > 0 && (
-            <div
-              className="grid grid-cols-3 divide-x rounded-2xl p-2.5 mt-3.5 border backdrop-blur-md relative z-10"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              {selectedModule.quotas.map((q, idx) => (
-                <div key={idx} className={`flex flex-col items-center justify-center ${idx > 0 ? 'border-border' : ''}`}>
-                  <span className="text-xs font-black text-foreground font-mono leading-none">
-                    {q.value}
-                  </span>
-                  <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-1">
-                    {q.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Collapsible Features Accordion */}
-          <div className="mt-3.5 pt-3 border-t border-border/80 relative z-10">
-            <button
-              type="button"
-              onClick={() => setIsFeaturesOpen(!isFeaturesOpen)}
-              className="w-full flex items-center justify-between text-left py-1 text-xs font-bold text-text-muted hover:text-foreground transition-colors"
-            >
-              <span className="flex items-center gap-1.5 text-primary text-[11px] font-black uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Included Features ({selectedModule.features.length})</span>
-              </span>
-              <span className="flex items-center gap-1 text-[11px] text-text-muted">
-                <span>{isFeaturesOpen ? 'Collapse' : 'View all'}</span>
-                {isFeaturesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-              </span>
-            </button>
-
-            {isFeaturesOpen ? (
-              <div className="space-y-2 pt-2.5">
-                {selectedModule.features.map((feat, idx) => (
-                  <div key={idx} className="flex items-start gap-2.5 text-[11px] text-foreground/90 font-medium">
-                    <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </div>
-                    <span className="leading-snug">{feat}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-1.5 pt-1.5">
-                {selectedModule.features.slice(0, 2).map((feat, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[11px] text-text-secondary font-medium truncate">
-                    <div className="w-3 h-3 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                      <Check className="w-2 h-2 stroke-[3]" />
-                    </div>
-                    <span className="truncate">{feat}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* 2. Step 1: Workspace Name Card */}
-        <section
-          className="rounded-2xl border p-4 shadow-sm relative overflow-hidden transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
-              <span className="w-4 h-4 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[9px] font-mono font-black">
-                1
-              </span>
-              <span>Organization / Venue Name</span>
-              <span className="text-rose-500">*</span>
-            </label>
-            <span className="text-[10px] font-mono text-text-muted">
-              {orgName.length}/50
-            </span>
-          </div>
-
-          <div className="relative mt-1">
-            <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none">
-              <Building2 className="w-4 h-4 text-primary" />
-            </div>
-            <input
-              type="text"
-              maxLength={50}
-              value={orgName}
-              onChange={(e) => setOrgName(e.target.value)}
-              placeholder={
-                selectedModule.type === 'COURT'
-                  ? 'e.g. PlayZone Badminton Arena'
-                  : selectedModule.type === 'ORGANIZER'
-                    ? 'e.g. South India Championship 2026'
-                    : selectedModule.type === 'ACADEMY'
-                      ? 'e.g. Apex Smashers Academy'
-                      : 'e.g. Downtown Sports Club'
-              }
-              className="w-full pl-10 pr-3 py-3 bg-surface border border-border rounded-xl text-sm font-bold text-foreground placeholder:text-text-muted/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-              autoFocus
-            />
-          </div>
-
-          {/* Real-time Domain Slug Preview */}
-          {orgName.trim() && (
-            <div
-              className="mt-3 p-2.5 rounded-xl border flex items-center justify-between gap-2"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
-            >
-              <div className="flex items-center gap-2 min-w-0">
-                <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
-                <div className="text-[11px] truncate">
-                  <span className="text-text-muted">athlon.sport/org/</span>
-                  <strong className="text-primary font-black font-mono">
-                    {generateSlug(orgName)}
-                  </strong>
-                </div>
-              </div>
-              <span className="px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 shrink-0">
-                Live URL
-              </span>
-            </div>
-          )}
-        </section>
-
-        {/* 3. Step 2: Billing Term Selector (if multiple options available) */}
-        {selectedModule.pricingOptions.length > 1 && !selectedModule.isSingleEvent && (
-          <section
-            className="rounded-2xl border p-4 shadow-sm relative overflow-hidden transition-all"
-            style={{
-              backgroundColor: 'var(--athlon-card)',
-              borderColor: 'var(--athlon-border)',
-            }}
-          >
-            <div className="flex items-center justify-between mb-2.5">
-              <label className="text-[11px] font-black uppercase tracking-wider text-foreground flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[9px] font-mono font-black">
-                  2
+          return (
+            <>
+              {/* Top Back Link */}
+              <div className="flex items-center justify-between gap-2">
+                <Link
+                  href="/home/subscription"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-text-muted hover:text-foreground transition-colors"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-primary" />
+                  <span>Change Plan</span>
+                </Link>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-surface border border-border text-foreground/75">
+                  {categoryPill} Setup
                 </span>
-                <span>Select License Term</span>
-              </label>
-              <span className="text-[10px] font-bold text-text-muted">
-                Flexible Cancel
-              </span>
-            </div>
+              </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              {selectedModule.pricingOptions.map((opt) => {
-                const isSelected = selectedBilling === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setSelectedBilling(opt.value)}
-                    className={`p-3 rounded-xl border-2 text-left relative flex flex-col justify-between transition-all active:scale-[0.98] ${isSelected
-                      ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary/30'
-                      : 'border-border bg-surface'
-                      }`}
-                  >
-                    {opt.savingsBadge && (
-                      <div className="absolute top-2 right-2">
-                        <span className="px-1.5 py-0.2 rounded text-[8px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                          Save ~20%
-                        </span>
-                      </div>
+              {/* 1. Compact Selected Plan Summary Card */}
+              <section className="w-full rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+                <div className="p-4 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-11 h-11 rounded-2xl ${selectedModule.colorScheme.bg} border ${selectedModule.colorScheme.border} flex items-center justify-center shrink-0`}
+                    >
+                      <Icon className={`w-5 h-5 ${selectedModule.colorScheme.text}`} />
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="text-base font-black text-foreground tracking-tight truncate">
+                        {selectedModule.title}
+                      </h2>
+                      <p className="text-[11px] text-text-muted truncate mt-0.5">
+                        {selectedModule.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-lg font-black font-mono text-foreground leading-none">
+                      {cleanPriceAmount(currentPricing.price)}
+                    </div>
+                    {currentPricing.price > 0 && (
+                      <span className="text-[10px] font-semibold text-text-muted">
+                        {currentUnit}
+                      </span>
                     )}
-                    <div>
-                      <div className="flex items-center gap-1.5 mb-1">
-                        <div
-                          className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${isSelected
-                            ? 'border-primary bg-primary text-primary-foreground'
-                            : 'border-border bg-card'
-                            }`}
-                        >
-                          {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
-                        </div>
-                        <span className="text-xs font-extrabold text-foreground capitalize">
-                          {opt.value}
+                  </div>
+                </div>
+
+                {/* Compact Quotas Strip */}
+                {selectedModule.quotas && selectedModule.quotas.length > 0 && (
+                  <div
+                    className={`grid ${selectedModule.quotas.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x divide-border/70 border-t border-border bg-surface/60 py-2.5`}
+                  >
+                    {selectedModule.quotas.map((q, idx) => (
+                      <div key={idx} className="flex flex-col items-center justify-center px-2 text-center">
+                        <span className="text-[11px] font-black text-foreground truncate max-w-full">
+                          {q.value}
+                        </span>
+                        <span className="text-[8.5px] font-bold text-text-muted uppercase tracking-wider mt-0.5">
+                          {q.label}
                         </span>
                       </div>
-                      <div className="text-base font-black text-foreground font-mono mt-1">
-                        {opt.formattedPrice}
-                        <span className="text-[9.5px] font-bold text-text-muted font-sans ml-1">
-                          /{opt.value === 'yearly' ? 'yr' : 'mo'}
-                        </span>
-                      </div>
-                    </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Collapsible Features Accordion */}
+                <div className="px-4 py-2.5 border-t border-border">
+                  <button
+                    type="button"
+                    onClick={() => setIsFeaturesOpen(!isFeaturesOpen)}
+                    className="w-full flex items-center justify-between text-left py-0.5 text-xs font-bold text-text-muted hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5 text-primary text-[11px] font-bold">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Included Features ({selectedModule.features.length})</span>
+                    </span>
+                    <span className="flex items-center gap-1 text-[11px] text-text-muted">
+                      <span>{isFeaturesOpen ? 'Hide' : 'View'}</span>
+                      {isFeaturesOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </span>
                   </button>
-                );
-              })}
-            </div>
-          </section>
-        )}
 
-        {/* 4. Root Workspace Administrator Pod */}
-        <div
-          className="rounded-2xl border p-3 flex items-center gap-3"
-          style={{
-            backgroundColor: 'var(--athlon-surface)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-            <UserCheck className="w-4 h-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block">
-              Root Workspace Administrator
-            </span>
-            <span className="text-xs font-bold text-foreground truncate block">
-              {userEmail || `User #${userId || 'Primary'}`}
-            </span>
-          </div>
-          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 text-[9px] font-black uppercase tracking-wider shrink-0">
-            Authenticated
-          </span>
-        </div>
+                  {isFeaturesOpen && (
+                    <div className="space-y-1.5 pt-2.5 pb-1">
+                      {selectedModule.features.map((feat, idx) => (
+                        <div key={idx} className="flex items-start gap-2 text-[11px] text-foreground/85 font-medium">
+                          <div className="w-3.5 h-3.5 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
+                            <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          </div>
+                          <span className="leading-snug">{feat}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
 
-        {/* 5. Mobile Order Summary Strip */}
-        <div
-          className="rounded-2xl border p-3.5 space-y-2 text-xs"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-          }}
-        >
-          <div className="flex justify-between text-text-secondary text-[11px]">
-            <span>License Subscription</span>
-            <span className="font-bold text-foreground">{currentPricing.formattedPrice}</span>
-          </div>
-          <div className="flex justify-between text-text-secondary text-[11px]">
-            <span>Instant Workspace Activation</span>
-            <span className="font-bold text-emerald-500">FREE (₹0)</span>
-          </div>
-          <div className="flex justify-between text-text-secondary text-[11px]">
-            <span>Applicable Taxes & GST</span>
-            <span className="text-text-muted">Included</span>
-          </div>
-          <div className="pt-2 border-t border-border flex items-center justify-between text-xs font-black text-foreground">
-            <span>Total Due Today:</span>
-            <span className="text-lg font-mono text-primary font-black">
-              {currentPricing.formattedPrice}
-            </span>
-          </div>
-        </div>
+              {/* 2. Unified Workspace Details & Billing Card */}
+              <section className="rounded-2xl border border-border bg-card p-4 space-y-4 shadow-xs">
+                {/* Step 1: Workspace Name */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                      <span className="w-4 h-4 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[9px] font-mono font-black">
+                        1
+                      </span>
+                      <span>{entityNameLabel}</span>
+                      <span className="text-rose-500">*</span>
+                    </label>
+                    <span className="text-[10px] font-mono text-text-muted">{orgName.length}/50</span>
+                  </div>
 
-        {errorMessage && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMessage}</span>
-          </div>
-        )}
+                  <div className="relative">
+                    <Building2 className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      maxLength={50}
+                      value={orgName}
+                      onChange={(e) => setOrgName(e.target.value)}
+                      placeholder={`Enter ${entityNameLabel.toLowerCase()}`}
+                      className="w-full pl-10 pr-3 py-2.5 bg-surface border border-border rounded-xl text-sm font-semibold text-foreground placeholder:text-text-muted/55 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                      autoFocus
+                    />
+                  </div>
+                </div>
 
-        {/* Module Lifecycle / Maintenance Warning */}
-        {isCreationBlocked && (
-          <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-200 space-y-1.5 shadow-sm">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" />
-              <h4 className="font-bold text-xs text-foreground">
-                {moduleConfig?.status === 'COMING_SOON'
-                  ? `${moduleConfig.displayName} Launching Soon`
-                  : 'Workspace Onboarding Paused'}
-              </h4>
-            </div>
-            <p className="text-[11px] text-text-secondary leading-relaxed">
-              {moduleConfig?.maintenanceMessage ||
-                (moduleConfig?.status === 'COMING_SOON'
-                  ? 'This vertical is currently in development. Self-service workspace creation will open with general availability.'
-                  : 'Workspace creation for this module is temporarily paused by platform administrators.')}
-            </p>
-            {moduleConfig?.targetLaunchDate && (
-              <p className="text-[10px] font-mono text-primary font-bold">
-                Target Launch: {new Date(moduleConfig.targetLaunchDate).toLocaleDateString()}
-              </p>
-            )}
-          </div>
-        )}
+                {/* Step 2: Billing Term Selector */}
+                {selectedModule.pricingOptions.length > 1 && !selectedModule.isSingleEvent && (
+                  <div className="space-y-2 pt-3 border-t border-border/70">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-foreground flex items-center gap-1.5">
+                        <span className="w-4 h-4 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[9px] font-mono font-black">
+                          2
+                        </span>
+                        <span>Billing Cycle</span>
+                      </label>
+                      <span className="text-[10px] font-semibold text-text-muted">Flexible cancel</span>
+                    </div>
 
-        {/* 6. Floating Elevated Sticky Launch Bar (Mobile Viewport) */}
-        <div
-          className="fixed inset-x-3.5 sm:inset-x-4 max-w-lg mx-auto z-40 p-3 sm:p-3.5 rounded-2xl border backdrop-blur-xl shadow-2xl transition-all"
-          style={{
-            backgroundColor: 'var(--athlon-card)',
-            borderColor: 'var(--athlon-border)',
-            boxShadow: '0 16px 36px -4px var(--athlon-shadow, rgba(0, 0, 0, 0.45)), 0 0 0 1px var(--athlon-border)',
-            bottom: 'max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 0.85rem))',
-          }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block">
-                Total Due Today
-              </span>
-              <div className="flex items-baseline gap-1">
-                <span className="text-xl font-black text-foreground font-mono leading-none">
-                  {currentPricing.formattedPrice}
-                </span>
-                <span className="text-[10px] font-bold text-text-muted">
-                  {isFreePlan ? 'Forever Free' : `/${selectedBilling}`}
-                </span>
-              </div>
-            </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {selectedModule.pricingOptions.map((opt) => {
+                        const isSelected = selectedBilling === opt.value;
+                        const optUnit = opt.value === 'yearly' ? '/yr' : '/mo';
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => setSelectedBilling(opt.value)}
+                            className={`p-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer ${
+                              isSelected
+                                ? 'border-primary bg-primary/8 ring-1 ring-primary/30'
+                                : 'border-border bg-surface hover:border-border/80'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1 mb-1.5">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <div
+                                  className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${
+                                    isSelected
+                                      ? 'border-primary bg-primary text-primary-foreground'
+                                      : 'border-border bg-card'
+                                  }`}
+                                >
+                                  {isSelected && <Check className="w-2 h-2 stroke-[3]" />}
+                                </div>
+                                <span className="text-xs font-bold text-foreground capitalize truncate">
+                                  {opt.value}
+                                </span>
+                              </div>
+                              {opt.savingsBadge && (
+                                <span className="px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 shrink-0">
+                                  -20%
+                                </span>
+                              )}
+                            </div>
+                            <div className="flex items-baseline gap-0.5">
+                              <span className="text-lg font-black font-mono text-foreground leading-none">
+                                {cleanPriceAmount(opt.price)}
+                              </span>
+                              {opt.price > 0 && (
+                                <span className="text-[10px] font-semibold text-text-muted">
+                                  {optUnit}
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
-            <button
-              type="button"
-              onClick={handleCreateWorkspace}
-              disabled={!orgName.trim() || isCreating || isCreationBlocked}
-              className="flex-1 max-w-[240px] py-3.5 px-4 rounded-xl bg-primary hover:bg-primary-hover active:scale-[0.98] text-primary-foreground font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-              {isCreating ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
-                  <span>Provisioning...</span>
-                </>
-              ) : isCreationBlocked ? (
-                <span>{moduleConfig?.status === 'COMING_SOON' ? 'Waitlist Only' : 'Creation Paused'}</span>
-              ) : (
-                <>
-                  <span>{isFreePlan ? 'Launch Free' : 'Confirm & Launch'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
+                {/* Compact Order Summary */}
+                <div className="pt-3 border-t border-border/70 space-y-1.5 text-[11px]">
+                  <div className="flex justify-between text-text-muted">
+                    <span>Plan ({selectedModule.title})</span>
+                    <span className="font-bold text-foreground font-mono">
+                      {cleanPriceAmount(currentPricing.price)}{currentPricing.price > 0 ? currentUnit : ''}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-text-muted">
+                    <span>Setup &amp; Taxes</span>
+                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">Included</span>
+                  </div>
+                </div>
+              </section>
+
+              {errorMessage && (
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMessage}</span>
+                </div>
               )}
-            </button>
-          </div>
-        </div>
 
+              {/* Module Lifecycle / Maintenance Warning */}
+              {isCreationBlocked && (
+                <div className="p-3.5 rounded-2xl border border-amber-500/30 bg-amber-500/10 space-y-1">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                    <h4 className="font-bold text-xs text-foreground">
+                      {moduleConfig?.status === 'COMING_SOON'
+                        ? `${moduleConfig.displayName} Launching Soon`
+                        : 'Workspace Onboarding Paused'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] text-text-secondary leading-relaxed">
+                    {moduleConfig?.maintenanceMessage ||
+                      (moduleConfig?.status === 'COMING_SOON'
+                        ? 'This vertical is currently in development. Self-service workspace creation will open soon.'
+                        : 'Workspace creation for this module is temporarily paused.')}
+                  </p>
+                </div>
+              )}
+
+              {/* 3. Sleek Sticky Launch Bar (Mobile Viewport) */}
+              <div
+                className="fixed inset-x-3.5 max-w-lg mx-auto z-40 px-4 py-3 rounded-2xl border border-border bg-card/95 backdrop-blur-xl shadow-2xl"
+                style={{
+                  bottom: 'max(0.85rem, calc(env(safe-area-inset-bottom, 0px) + 0.65rem))',
+                }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <span className="text-[9px] font-bold text-text-muted uppercase tracking-wider block">
+                      Total Payable
+                    </span>
+                    <div className="flex items-baseline gap-0.5 mt-0.5">
+                      <span className="text-lg font-black text-foreground font-mono leading-none">
+                        {cleanPriceAmount(currentPricing.price)}
+                      </span>
+                      <span className="text-[10.5px] font-semibold text-text-muted">
+                        {isFreePlan ? 'Free' : currentUnit}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCreateWorkspace}
+                    disabled={!orgName.trim() || isCreating || isCreationBlocked}
+                    className="px-5 py-2.5 rounded-xl bg-primary hover:opacity-90 active:scale-[0.98] text-primary-foreground font-bold text-xs whitespace-nowrap flex items-center justify-center gap-1.5 shadow-md shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                  >
+                    {isCreating ? (
+                      <>
+                        <span className="w-3.5 h-3.5 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin" />
+                        <span>Creating...</span>
+                      </>
+                    ) : isCreationBlocked ? (
+                      <span>{moduleConfig?.status === 'COMING_SOON' ? 'Waitlist' : 'Paused'}</span>
+                    ) : (
+                      <>
+                        <span>{isFreePlan ? 'Launch Free' : 'Confirm & Launch'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </>
+          );
+        })()}
       </div>
 
       {/* ========================================================================= */}
@@ -1616,7 +1550,7 @@ function SetupWorkspaceForm() {
 
               {/* Signature 3-Cell Glass Telemetry Strip */}
               {selectedModule.quotas && selectedModule.quotas.length > 0 && (
-                <div className="grid grid-cols-3 divide-x rounded-2xl p-3 mb-6 border bg-surface/70 border-border backdrop-blur-md relative z-10">
+                <div className={`grid ${selectedModule.quotas.length <= 2 ? 'grid-cols-2' : 'grid-cols-3'} divide-x rounded-2xl p-3 mb-6 border bg-surface/70 border-border backdrop-blur-md relative z-10`}>
                   {selectedModule.quotas.map((q, idx) => (
                     <div key={idx} className={`flex flex-col items-center justify-center ${idx > 0 ? 'border-border' : ''}`}>
                       <span className="text-sm font-black text-foreground font-mono leading-none">
@@ -1738,16 +1672,6 @@ function SetupWorkspaceForm() {
                     className="w-full pl-12 pr-4 py-3.5 sm:py-4 bg-surface border border-border rounded-2xl text-sm sm:text-base font-bold text-foreground placeholder:text-text-muted/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
                   />
                 </div>
-
-                {/* Real-time Preview Pill */}
-                {orgName.trim() && (
-                  <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-surface border border-border text-xs text-text-secondary">
-                    <Globe className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="truncate">
-                      Preview Dashboard URL: <strong className="text-foreground font-black font-mono">athlon.sport/org/{generateSlug(orgName)}</strong>
-                    </span>
-                  </div>
-                )}
               </div>
 
               {/* Field 2: Select License Billing Cycle */}

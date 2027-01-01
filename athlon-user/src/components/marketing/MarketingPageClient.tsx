@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FloatingBottomNav } from '@/components/navigation/FloatingBottomNav';
+import { FestivalExperience } from '@/components/festival/FestivalExperience';
+import { FestivalAnimationDto } from '@/lib/api/festival';
+import { HeroBannerDto, HeroBannerService, HeroSettingsDto } from '@/lib/api/heroBanner';
 import {
   LogIn,
   ArrowRight,
@@ -139,28 +142,149 @@ export function MarketingPageClient() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
 
-  // Mobile Hero Alternating Showcase: 'CARD' <-> 'SPORTS_3D'
-  const [mobileHeroSlide, setMobileHeroSlide] = useState<'CARD' | 'SPORTS_3D'>('CARD');
+  // Active festival, admin hero banners & dynamic hero display settings
+  const [activeFestival, setActiveFestival] = useState<FestivalAnimationDto | null>(null);
+  const [adminHeroBanners, setAdminHeroBanners] = useState<HeroBannerDto[]>([]);
+  const [heroSettings, setHeroSettings] = useState<HeroSettingsDto | null>(null);
+  const trackedMarketBannersRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      HeroBannerService.getActive('MARKETPLACE').catch(() => null),
+      HeroBannerService.getSettings().catch(() => null),
+    ]).then(([bannersRes, settingsRes]) => {
+      if (!alive) return;
+      if (bannersRes?.success && Array.isArray(bannersRes.data)) {
+        setAdminHeroBanners(bannersRes.data);
+      }
+      if (settingsRes?.success && settingsRes.data) {
+        setHeroSettings(settingsRes.data);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const combinedMarketBanners = useMemo(() => {
+    const list: {
+      id: string;
+      imageUrl: string;
+      title: string;
+      badgeLabel?: string | null;
+      ctaUrl?: string | null;
+      openInNewTab?: boolean;
+      displaySeconds: number;
+      bannerUuid?: string;
+    }[] = [];
+    if (activeFestival?.heroBannerImageUrl?.trim()) {
+      list.push({
+        id: `festival-${activeFestival.festivalUuid}`,
+        imageUrl: activeFestival.heroBannerImageUrl,
+        title: activeFestival.greetingTitle || activeFestival.name,
+        ctaUrl: activeFestival.ctaUrl,
+        displaySeconds: 6,
+      });
+    }
+    for (const b of adminHeroBanners) {
+      if (b?.imageUrl?.trim()) {
+        list.push({
+          id: b.bannerUuid,
+          bannerUuid: b.bannerUuid,
+          imageUrl: b.imageUrl,
+          title: b.title,
+          badgeLabel: b.badgeLabel,
+          ctaUrl: b.ctaUrl,
+          openInNewTab: b.openInNewTab,
+          displaySeconds: Math.max(3, b.displaySeconds || 6),
+        });
+      }
+    }
+    return list;
+  }, [activeFestival, adminHeroBanners]);
+
+  const hasFestivalBanner = combinedMarketBanners.length > 0;
+  const allowMarket3DSports = heroSettings ? heroSettings.show3DSportsAnimation : true;
+  const market3DMs = heroSettings?.sports3DSeconds
+    ? Math.max(4, Math.min(30, heroSettings.sports3DSeconds)) * 1000
+    : null;
+  const allowMarketCard = heroSettings ? heroSettings.showAthlonCard : true;
+  const canShowMarketCard = allowMarketCard || (!hasFestivalBanner && !allowMarket3DSports);
+  const marketCardMs = Math.max(3, Math.min(30, heroSettings?.athlonCardSeconds || 7)) * 1000;
+
+  // Mobile Hero Alternating Showcase: 'CARD' -> 'FESTIVAL_BANNER' (all banners) -> 'SPORTS_3D'
+  const [mobileHeroSlide, setMobileHeroSlide] = useState<'CARD' | 'FESTIVAL_BANNER' | 'SPORTS_3D'>('CARD');
+  const [mobileBannerIndex, setMobileBannerIndex] = useState<number>(0);
   const [mobileSportIndex, setMobileSportIndex] = useState<number>(0);
+
+  useEffect(() => {
+    if (mobileHeroSlide === 'FESTIVAL_BANNER' && !hasFestivalBanner) {
+      setMobileHeroSlide(canShowMarketCard ? 'CARD' : allowMarket3DSports ? 'SPORTS_3D' : 'CARD');
+      setMobileBannerIndex(0);
+    } else if (mobileHeroSlide === 'SPORTS_3D' && !allowMarket3DSports) {
+      setMobileHeroSlide(canShowMarketCard ? 'CARD' : hasFestivalBanner ? 'FESTIVAL_BANNER' : 'CARD');
+    } else if (mobileHeroSlide === 'CARD' && !canShowMarketCard) {
+      setMobileHeroSlide(hasFestivalBanner ? 'FESTIVAL_BANNER' : allowMarket3DSports ? 'SPORTS_3D' : 'CARD');
+    } else if (mobileBannerIndex >= combinedMarketBanners.length && combinedMarketBanners.length > 0) {
+      setMobileBannerIndex(0);
+    }
+  }, [hasFestivalBanner, allowMarket3DSports, canShowMarketCard, mobileHeroSlide, mobileBannerIndex, combinedMarketBanners.length]);
+
+  useEffect(() => {
+    if (mobileHeroSlide !== 'FESTIVAL_BANNER') return;
+    const active = combinedMarketBanners[mobileBannerIndex];
+    if (active?.bannerUuid && !trackedMarketBannersRef.current.has(active.bannerUuid)) {
+      trackedMarketBannersRef.current.add(active.bannerUuid);
+      HeroBannerService.trackImpression(active.bannerUuid);
+    }
+  }, [mobileHeroSlide, mobileBannerIndex, combinedMarketBanners]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (window.innerWidth >= 768) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    const currentB = combinedMarketBanners[mobileBannerIndex];
     const durationMs =
-      mobileHeroSlide === 'CARD' ? 7000 : MOBILE_HERO_SPORT_SCENES[mobileSportIndex].durationMs;
+      mobileHeroSlide === 'CARD'
+        ? marketCardMs
+        : mobileHeroSlide === 'FESTIVAL_BANNER'
+          ? (currentB?.displaySeconds || 6) * 1000
+          : market3DMs ?? MOBILE_HERO_SPORT_SCENES[mobileSportIndex].durationMs;
     const timer = window.setTimeout(() => {
       if (mobileHeroSlide === 'CARD') {
-        setMobileHeroSlide('SPORTS_3D');
+        if (hasFestivalBanner) {
+          setMobileBannerIndex(0);
+          setMobileHeroSlide('FESTIVAL_BANNER');
+        } else if (allowMarket3DSports) {
+          setMobileHeroSlide('SPORTS_3D');
+        }
+      } else if (mobileHeroSlide === 'FESTIVAL_BANNER') {
+        if (mobileBannerIndex + 1 < combinedMarketBanners.length) {
+          setMobileBannerIndex((prev) => prev + 1);
+        } else if (allowMarket3DSports) {
+          setMobileBannerIndex(0);
+          setMobileHeroSlide('SPORTS_3D');
+        } else if (canShowMarketCard) {
+          setMobileBannerIndex(0);
+          setMobileHeroSlide('CARD');
+        } else {
+          setMobileBannerIndex(0);
+        }
       } else {
-        setMobileHeroSlide('CARD');
         setMobileSportIndex((prev) => (prev + 1) % MOBILE_HERO_SPORT_SCENES.length);
+        if (canShowMarketCard) {
+          setMobileHeroSlide('CARD');
+        } else if (hasFestivalBanner) {
+          setMobileBannerIndex(0);
+          setMobileHeroSlide('FESTIVAL_BANNER');
+        }
       }
     }, durationMs);
 
     return () => window.clearTimeout(timer);
-  }, [mobileHeroSlide, mobileSportIndex]);
+  }, [mobileHeroSlide, mobileSportIndex, hasFestivalBanner, mobileBannerIndex, combinedMarketBanners, allowMarket3DSports, canShowMarketCard, marketCardMs, market3DMs]);
 
   const currentMobileSport = MOBILE_HERO_SPORT_SCENES[mobileSportIndex];
 
@@ -668,6 +792,10 @@ export function MarketingPageClient() {
 
   return (
     <div className="h-[100dvh] md:min-h-screen w-full max-w-full overflow-hidden md:overflow-visible bg-background text-foreground font-sans selection:bg-primary selection:text-primary-foreground relative select-none">
+      <FestivalExperience
+        surface="MARKETPLACE"
+        onFestivalLoaded={setActiveFestival}
+      />
       {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
           1. MOBILE VIEW ONLY (hidden on md and above)
           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
@@ -696,7 +824,49 @@ export function MarketingPageClient() {
             }}
           >
             <AnimatePresence initial={false} mode="sync">
-              {mobileHeroSlide === 'CARD' ? (
+              {mobileHeroSlide === 'FESTIVAL_BANNER' && combinedMarketBanners[mobileBannerIndex] ? (
+                <motion.div
+                  key={`marketing-banner-slide-${combinedMarketBanners[mobileBannerIndex].id}`}
+                  initial={{ opacity: 0, scale: 0.98, y: 6 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.985, y: -6 }}
+                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 z-10 w-full h-full overflow-hidden will-change-[transform,opacity]"
+                >
+                  {(() => {
+                    const b = combinedMarketBanners[mobileBannerIndex];
+                    const onBannerClick = () => {
+                      if (b.bannerUuid) HeroBannerService.trackClick(b.bannerUuid);
+                    };
+                    if (b.ctaUrl) {
+                      if (b.openInNewTab || b.ctaUrl.startsWith('http')) {
+                        return (
+                          <a
+                            href={b.ctaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={onBannerClick}
+                            className="block w-full h-full"
+                          >
+                            <img src={b.imageUrl} alt={b.title} className="w-full h-full object-cover" />
+                          </a>
+                        );
+                      }
+                      return (
+                        <Link href={b.ctaUrl} onClick={onBannerClick} className="block w-full h-full">
+                          <img src={b.imageUrl} alt={b.title} className="w-full h-full object-cover" />
+                        </Link>
+                      );
+                    }
+                    return <img src={b.imageUrl} alt={b.title} className="w-full h-full object-cover" />;
+                  })()}
+                  {combinedMarketBanners[mobileBannerIndex].badgeLabel && (
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-bold backdrop-blur-sm pointer-events-none">
+                      {combinedMarketBanners[mobileBannerIndex].badgeLabel}
+                    </span>
+                  )}
+                </motion.div>
+              ) : mobileHeroSlide === 'CARD' ? (
                 <motion.div
                   key="marketing-hero-card"
                   initial={{ opacity: 0, scale: 0.98, y: 6 }}

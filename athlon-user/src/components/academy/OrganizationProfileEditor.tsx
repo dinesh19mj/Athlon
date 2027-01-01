@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import Link from 'next/link';
 import {
   Building2,
   MapPin,
@@ -27,9 +28,14 @@ import {
   MapPinned,
   Lock,
   Compass,
+  Rocket,
+  AlertTriangle,
+  Clock,
+  Layers,
 } from 'lucide-react';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
 import { OrganizationService, OrganizationProfile } from '@/lib/api/organization';
+import { venueApi, VenuePublishReadinessDto } from '@/lib/api/venue';
 import {
   LocationService,
   DistrictItem,
@@ -256,17 +262,19 @@ export function OrganizationProfileEditor({
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [district, setDistrict] = useState('');
-  const [state, setState] = useState('Karnataka');
+  const [state, setState] = useState('');
   const [country, setCountry] = useState('India');
   const [postalCode, setPostalCode] = useState('');
   const [contactPhone, setContactPhone] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [website, setWebsite] = useState('');
+  const [googleMapsUrl, setGoogleMapsUrl] = useState('');
+  const [locatingPin, setLocatingPin] = useState(false);
   const [instagram, setInstagram] = useState('');
 
   // Location lists for dynamic dropdowns
   const [statesList, setStatesList] = useState<string[]>(FALLBACK_INDIAN_STATES);
-  const [districtsList, setDistrictsList] = useState<string[]>(FALLBACK_STATE_DISTRICTS['Karnataka'] || []);
+  const [districtsList, setDistrictsList] = useState<string[]>([]);
   const [loadingDistricts, setLoadingDistricts] = useState(false);
 
   // Sports
@@ -284,6 +292,11 @@ export function OrganizationProfileEditor({
   // Snapshot tracking for live published status
   const [initialSnapshot, setInitialSnapshot] = useState<string>('');
 
+  // Venue Draft / Publish Readiness State
+  const [venueReadiness, setVenueReadiness] = useState<VenuePublishReadinessDto | null>(null);
+  const [publishingVenue, setPublishingVenue] = useState(false);
+  const [showPublishModal, setShowPublishModal] = useState(false);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const coverInputRef = useRef<HTMLInputElement>(null);
 
@@ -296,8 +309,8 @@ export function OrganizationProfileEditor({
         const sportsData: any[] = Array.isArray(res?.data?.data)
           ? res.data.data
           : Array.isArray(res?.data)
-          ? res.data
-          : [];
+            ? res.data
+            : [];
         if (Array.isArray(sportsData) && sportsData.length > 0) {
           const mapped = sportsData.map((s: any) => ({
             name: s.sportName,
@@ -376,12 +389,18 @@ export function OrganizationProfileEditor({
           const loadedAddr = data.address || '';
           const loadedCity = data.city || '';
           const loadedDistrict = data.district || '';
-          const loadedState = data.state || 'Karnataka';
+          const loadedState = data.state || '';
           const loadedCountry = data.country || 'India';
           const loadedPostal = data.postalCode || '';
-          const loadedPhone = data.contactPhone || '';
+          const loadedPhoneRaw = data.contactPhone || '';
+          const loadedPhoneDigits = loadedPhoneRaw.replace(/\D/g, '');
+          const loadedPhone =
+            loadedPhoneDigits.length > 10 && loadedPhoneDigits.startsWith('91')
+              ? loadedPhoneDigits.slice(2, 12)
+              : loadedPhoneDigits.slice(0, 10);
           const loadedEmail = data.contactEmail || '';
           const loadedWeb = data.website || '';
+          const loadedMapsUrl = data.googleMapsUrl || '';
           const loadedInsta = data.socialInstagram || '';
 
           let loadedSports = ['Badminton'];
@@ -425,6 +444,7 @@ export function OrganizationProfileEditor({
           setContactPhone(loadedPhone);
           setContactEmail(loadedEmail);
           setWebsite(loadedWeb);
+          setGoogleMapsUrl(loadedMapsUrl);
           setInstagram(loadedInsta);
           setSelectedSports(loadedSports);
 
@@ -455,6 +475,7 @@ export function OrganizationProfileEditor({
               contactPhone: loadedPhone.trim(),
               contactEmail: loadedEmail.trim(),
               website: loadedWeb.trim(),
+              googleMapsUrl: loadedMapsUrl.trim(),
               instagram: loadedInsta.trim(),
               selectedSports: loadedSports,
               savedLogoRaw: data.logo || '',
@@ -470,6 +491,26 @@ export function OrganizationProfileEditor({
     }
     loadProfile();
   }, [orgId, activeOrg]);
+
+  const refreshVenueReadiness = async () => {
+    if (!isCourt || !orgId) return null;
+    try {
+      const res = await venueApi.getPublishReadiness(orgId);
+      if (res?.success && res.data) {
+        setVenueReadiness(res.data);
+        return res.data;
+      }
+    } catch (err) {
+      console.warn('Could not load venue publish readiness:', err);
+    }
+    return null;
+  };
+
+  useEffect(() => {
+    if (isCourt && orgId) {
+      refreshVenueReadiness();
+    }
+  }, [isCourt, orgId]);
 
   const currentSnapshot = JSON.stringify({
     name: name.trim(),
@@ -488,6 +529,7 @@ export function OrganizationProfileEditor({
     contactPhone: contactPhone.trim(),
     contactEmail: contactEmail.trim(),
     website: website.trim(),
+    googleMapsUrl: googleMapsUrl.trim(),
     instagram: instagram.trim(),
     selectedSports,
     savedLogoRaw,
@@ -625,12 +667,15 @@ export function OrganizationProfileEditor({
       if (state) formData.append('state', state);
       if (country) formData.append('country', country);
       if (postalCode) formData.append('postalCode', postalCode);
-      if (contactPhone) formData.append('contactPhone', contactPhone);
+      if (contactPhone) formData.append('contactPhone', `+91${contactPhone}`);
       if (contactEmail) formData.append('contactEmail', contactEmail);
       if (website) formData.append('website', website);
+      if (googleMapsUrl) formData.append('googleMapsUrl', googleMapsUrl.trim());
       if (instagram) formData.append('socialInstagram', instagram);
       formData.append('sportsOffered', selectedSports.join(','));
-      formData.append('isPublic', '1');
+      if (!isCourt) {
+        formData.append('isPublic', '1');
+      }
 
       if (logoFile) {
         formData.append('logoFile', logoFile);
@@ -670,13 +715,14 @@ export function OrganizationProfileEditor({
           state,
           country,
           postalCode,
-          contactPhone,
+          contactPhone: contactPhone ? `+91${contactPhone}` : '',
           contactEmail,
           website,
+          googleMapsUrl: googleMapsUrl.trim(),
           socialInstagram: instagram,
           sportsOffered: selectedSports.join(','),
           amenities: coachCredentialsData,
-          isPublic: 1,
+          ...(isCourt ? {} : { isPublic: 1 }),
         };
         return await OrganizationService.saveProfile(jsonPayload);
       });
@@ -724,6 +770,7 @@ export function OrganizationProfileEditor({
           contactPhone: contactPhone.trim(),
           contactEmail: contactEmail.trim(),
           website: website.trim(),
+          googleMapsUrl: googleMapsUrl.trim(),
           instagram: instagram.trim(),
           selectedSports,
           savedLogoRaw: newLogoRaw,
@@ -736,17 +783,83 @@ export function OrganizationProfileEditor({
         localStorage.setItem('athlon_org_updated_time', Date.now().toString());
       }
 
-      setSuccessMsg('Organization profile saved & synced live across ATHLON!');
+      if (isCourt) {
+        await refreshVenueReadiness();
+        setSuccessMsg(
+          venueReadiness?.isPublished
+            ? 'Venue profile saved & synced live across ATHLON!'
+            : 'Venue profile draft saved. Complete all checklist items to publish live.'
+        );
+      } else {
+        setSuccessMsg('Organization profile saved & synced live across ATHLON!');
+      }
       setTimeout(() => setSuccessMsg(''), 4000);
 
       if (onSaved) {
         onSaved(savedData);
       }
+      return true;
     } catch (err: any) {
       console.error('Failed to save organization profile:', err);
       setErrorMsg(err.message || 'Failed to save changes. Please try again.');
+      return false;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePublishVenueClick = async () => {
+    if (!isCourt || !orgId) return;
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    // Save any unsaved profile edits first
+    if (hasUnpublishedChanges) {
+      const savedOk = await handleSaveProfile();
+      if (!savedOk) return;
+    }
+
+    setPublishingVenue(true);
+    try {
+      const latest = await refreshVenueReadiness();
+      if (!latest?.canPublish) {
+        setShowPublishModal(true);
+        return;
+      }
+
+      const res = await venueApi.publishVenue(orgId);
+      if (res?.success && res.data) {
+        setVenueReadiness(res.data);
+        setShowPublishModal(false);
+        setSuccessMsg('Venue published! Your venue is now live and visible for bookings.');
+        setTimeout(() => setSuccessMsg(''), 5000);
+      } else {
+        if (res?.data) setVenueReadiness(res.data);
+        setShowPublishModal(true);
+      }
+    } catch (err: any) {
+      await refreshVenueReadiness();
+      setShowPublishModal(true);
+    } finally {
+      setPublishingVenue(false);
+    }
+  };
+
+  const handleUnpublishVenue = async () => {
+    if (!isCourt || !orgId) return;
+    setPublishingVenue(true);
+    setErrorMsg('');
+    try {
+      const res = await venueApi.unpublishVenue(orgId);
+      if (res?.success && res.data) {
+        setVenueReadiness(res.data);
+        setSuccessMsg('Venue moved back to Draft. It is hidden from public bookings.');
+        setTimeout(() => setSuccessMsg(''), 4000);
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Failed to unpublish venue.');
+    } finally {
+      setPublishingVenue(false);
     }
   };
 
@@ -840,6 +953,20 @@ export function OrganizationProfileEditor({
                   <h3 className="text-sm sm:text-xl font-bold text-foreground tracking-tight truncate">
                     {name || 'Organization Name'}
                   </h3>
+                  {isCourt && (
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${venueReadiness?.isPublished
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                        : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30'
+                        }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${venueReadiness?.isPublished ? 'bg-emerald-500' : 'bg-amber-500'
+                          }`}
+                      />
+                      {venueReadiness?.isPublished ? 'Live Published' : 'Draft · Not Public'}
+                    </span>
+                  )}
                   <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-border/80 text-[11px] font-semibold text-text-muted">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     Profile {profileHealth.score}%
@@ -857,32 +984,84 @@ export function OrganizationProfileEditor({
                 <button
                   type="button"
                   onClick={() => setShowPreviewModal(true)}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 text-xs font-semibold transition-all active:scale-95 cursor-pointer"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface border border-border/80 text-foreground hover:border-primary/40 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 cursor-pointer"
                 >
-                  <Eye className="w-3.5 h-3.5 text-primary" />
+                  <Eye className="w-3.5 h-3.5 text-primary shrink-0" />
                   <span>Preview</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSaveProfile}
-                  disabled={saving}
-                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs transition-all active:scale-95 ${
-                    saving
+                {isCourt ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSaveProfile}
+                      disabled={saving}
+                      className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs whitespace-nowrap transition-all active:scale-95 border cursor-pointer ${saving
+                        ? 'opacity-70 cursor-wait bg-surface border-border text-foreground'
+                        : hasUnpublishedChanges
+                          ? 'bg-surface border-primary/40 text-foreground hover:bg-primary/5'
+                          : 'bg-surface border-border text-foreground/70 hover:text-foreground'
+                        }`}
+                    >
+                      {saving ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                      ) : (
+                        <Save className="w-3.5 h-3.5 text-primary shrink-0" />
+                      )}
+                      <span>{saving ? 'Saving...' : 'Save'}</span>
+                    </button>
+                    {venueReadiness?.isPublished ? (
+                      <button
+                        type="button"
+                        onClick={handleUnpublishVenue}
+                        disabled={publishingVenue}
+                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-xs whitespace-nowrap bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 hover:bg-emerald-500/15 transition-all active:scale-95 cursor-pointer"
+                        title="Click to unpublish and move back to Draft"
+                      >
+                        {publishingVenue ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                        ) : (
+                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span>Live</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handlePublishVenueClick}
+                        disabled={publishingVenue || saving}
+                        className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl font-semibold text-xs whitespace-nowrap bg-primary text-primary-foreground hover:opacity-90 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-60"
+                      >
+                        {publishingVenue ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                        ) : (
+                          <Rocket className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span>{publishingVenue ? 'Checking...' : 'Publish'}</span>
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSaveProfile}
+                    disabled={saving}
+                    className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl font-semibold text-xs transition-all active:scale-95 ${saving
                       ? 'opacity-70 cursor-wait bg-primary text-primary-foreground'
                       : hasUnpublishedChanges
                         ? 'bg-primary text-primary-foreground hover:opacity-90 shadow-xs cursor-pointer'
                         : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 cursor-default'
-                  }`}
-                >
-                  {saving ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : hasUnpublishedChanges ? (
-                    <Save className="w-3.5 h-3.5" />
-                  ) : (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  )}
-                  <span>{saving ? 'Publishing...' : hasUnpublishedChanges ? 'Publish Changes' : 'Published'}</span>
-                </button>
+                      }`}
+                  >
+                    {saving ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : hasUnpublishedChanges ? (
+                      <Save className="w-3.5 h-3.5" />
+                    ) : (
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>{saving ? 'Publishing...' : hasUnpublishedChanges ? 'Publish Changes' : 'Published'}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -938,11 +1117,10 @@ export function OrganizationProfileEditor({
         <button
           type="button"
           onClick={() => setActiveTab('general')}
-          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
-            activeTab === 'general'
-              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
-              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
-          }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${activeTab === 'general'
+            ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+            : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
         >
           <Building2 className="w-3.5 h-3.5 shrink-0" />
           <span>Identity</span>
@@ -952,11 +1130,10 @@ export function OrganizationProfileEditor({
           <button
             type="button"
             onClick={() => setActiveTab('credentials')}
-            className={`flex-1 sm:flex-initial min-w-[85px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
-              activeTab === 'credentials'
-                ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
-                : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
-            }`}
+            className={`flex-1 sm:flex-initial min-w-[85px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${activeTab === 'credentials'
+              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+              }`}
           >
             <Award className="w-3.5 h-3.5 shrink-0" />
             <span>Credentials</span>
@@ -966,11 +1143,10 @@ export function OrganizationProfileEditor({
         <button
           type="button"
           onClick={() => setActiveTab('location')}
-          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
-            activeTab === 'location'
-              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
-              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
-          }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${activeTab === 'location'
+            ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+            : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
         >
           <MapPin className="w-3.5 h-3.5 shrink-0" />
           <span>Location</span>
@@ -979,11 +1155,10 @@ export function OrganizationProfileEditor({
         <button
           type="button"
           onClick={() => setActiveTab('sports')}
-          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${
-            activeTab === 'sports'
-              ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
-              : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
-          }`}
+          className={`flex-1 sm:flex-initial min-w-[70px] sm:min-w-0 shrink-0 flex items-center justify-center gap-1.5 py-1.5 sm:py-2 px-2.5 sm:px-4 rounded-lg text-[10.5px] sm:text-xs transition-all whitespace-nowrap cursor-pointer ${activeTab === 'sports'
+            ? 'bg-primary text-primary-foreground sm:bg-primary/12 sm:text-primary font-semibold'
+            : 'text-foreground/70 hover:text-foreground hover:bg-surface font-medium'
+            }`}
         >
           <Dumbbell className="w-3.5 h-3.5 shrink-0" />
           <span>{isSingleSport ? 'Sport' : 'Sports'}</span>
@@ -1326,7 +1501,6 @@ export function OrganizationProfileEditor({
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder={isOrganizer ? 'e.g. Door No. 12, Arena Sports Complex, Stadium Road' : 'e.g. Survey No. 42, Sport Avenue, Near Metro Pillar 128'}
                     className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition"
                   />
                 </div>
@@ -1389,7 +1563,6 @@ export function OrganizationProfileEditor({
                         type="text"
                         value={district}
                         onChange={(e) => setDistrict(e.target.value)}
-                        placeholder="e.g. Bengaluru Urban"
                         className="w-full px-3 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                       />
                     )}
@@ -1407,7 +1580,6 @@ export function OrganizationProfileEditor({
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Bangalore"
                     className="w-full px-3 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                   />
                 </div>
@@ -1420,7 +1592,6 @@ export function OrganizationProfileEditor({
                     type="text"
                     value={postalCode}
                     onChange={(e) => setPostalCode(e.target.value)}
-                    placeholder="560102"
                     className="w-full px-3 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                   />
                 </div>
@@ -1439,20 +1610,113 @@ export function OrganizationProfileEditor({
                 </div>
               </div>
 
+              {/* Google Maps Location / Direct Pin */}
+              <div className="space-y-2 pt-2 border-t border-border">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider">
+                    Google Maps Location
+                  </label>
+                  <button
+                    type="button"
+                    disabled={locatingPin}
+                    onClick={() => {
+                      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+                        setErrorMsg('Geolocation is not supported by your browser. Paste a Google Maps link instead.');
+                        return;
+                      }
+                      setLocatingPin(true);
+                      setErrorMsg('');
+                      navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                          const lat = pos.coords.latitude.toFixed(6);
+                          const lng = pos.coords.longitude.toFixed(6);
+                          setGoogleMapsUrl(`https://www.google.com/maps?q=${lat},${lng}`);
+                          setLocatingPin(false);
+                        },
+                        (err) => {
+                          setErrorMsg(
+                            err.code === 1
+                              ? 'Location permission denied. Allow location access or paste a Google Maps link.'
+                              : 'Could not detect your GPS location. Please paste a Google Maps link.'
+                          );
+                          setLocatingPin(false);
+                        },
+                        { enableHighAccuracy: true, timeout: 10000 }
+                      );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/15 border border-primary/25 text-[10.5px] font-black text-primary transition-all active:scale-95 disabled:opacity-60 cursor-pointer"
+                  >
+                    {locatingPin ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Pinning...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Compass className="w-3 h-3" />
+                        <span>Pin Current Location</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <MapPin className="absolute left-3.5 top-2.5 w-4 h-4 text-primary" />
+                  <input
+                    type="url"
+                    value={googleMapsUrl}
+                    onChange={(e) => setGoogleMapsUrl(e.target.value)}
+                    placeholder="Paste Google Maps link or tap Pin Current Location"
+                    className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
+                  />
+                </div>
+
+                {googleMapsUrl.trim() && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface/80 border border-border/80 text-[11px]">
+                    <span className="text-foreground/75 font-medium truncate">
+                      Location linked
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={googleMapsUrl.startsWith('http') ? googleMapsUrl : `https://${googleMapsUrl}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-primary hover:underline"
+                      >
+                        Open Map ↗
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setGoogleMapsUrl('')}
+                        className="text-foreground/50 hover:text-destructive cursor-pointer"
+                        aria-label="Clear map location"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Contacts */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-border">
                 <div>
                   <label className="block text-[11px] font-bold text-foreground/70 uppercase tracking-wider mb-1.5">
                     Official Phone / WhatsApp *
                   </label>
-                  <div className="relative">
-                    <Phone className="absolute left-3.5 top-3 w-4 h-4 text-foreground/50" />
+                  <div className="flex items-center bg-background border border-border rounded-xl focus-within:border-primary transition overflow-hidden">
+                    <div className="flex items-center gap-1.5 pl-3 pr-2.5 py-2 border-r border-border text-xs sm:text-sm font-bold text-foreground/80 shrink-0 select-none">
+                      <Phone className="w-3.5 h-3.5 text-foreground/50" />
+                      <span>+91</span>
+                    </div>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
                       value={contactPhone}
-                      onChange={(e) => setContactPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
+                      onChange={(e) => setContactPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="10-digit mobile number"
+                      className="flex-1 min-w-0 px-3 py-2 bg-transparent text-foreground text-xs sm:text-sm focus:outline-none"
                     />
                   </div>
                 </div>
@@ -1467,7 +1731,6 @@ export function OrganizationProfileEditor({
                       type="email"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      placeholder="contact@apexbadminton.com"
                       className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                     />
                   </div>
@@ -1483,7 +1746,6 @@ export function OrganizationProfileEditor({
                       type="text"
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
-                      placeholder="https://apexbadminton.com"
                       className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                     />
                   </div>
@@ -1499,7 +1761,6 @@ export function OrganizationProfileEditor({
                       type="text"
                       value={instagram}
                       onChange={(e) => setInstagram(e.target.value)}
-                      placeholder="@apex_badminton"
                       className="w-full pl-10 pr-4 py-2 bg-background border border-border rounded-xl text-foreground text-xs sm:text-sm focus:outline-none focus:border-primary transition"
                     />
                   </div>
@@ -1600,34 +1861,242 @@ export function OrganizationProfileEditor({
               <span>Preview</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={handleSaveProfile}
-            disabled={saving}
-            className={`px-6 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md flex items-center gap-2 active:scale-95 ${saving
-              ? 'bg-primary text-primary-foreground opacity-70 cursor-wait'
-              : hasUnpublishedChanges
-                ? 'bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/25 cursor-pointer'
-                : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 cursor-default'
-              }`}
-          >
-            {saving ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : hasUnpublishedChanges ? (
-              <Save className="w-3.5 h-3.5" />
-            ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-            )}
-            <span>
-              {saving
-                ? isOrganizer ? 'Saving...' : 'Publishing...'
+          {isCourt ? (
+            <>
+              <button
+                type="button"
+                onClick={handleSaveProfile}
+                disabled={saving}
+                className="px-4 py-2 rounded-xl font-bold text-xs whitespace-nowrap bg-card hover:bg-muted/40 text-foreground border border-border transition-all shadow-sm flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-60"
+              >
+                {saving ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                ) : (
+                  <Save className="w-3.5 h-3.5 text-primary shrink-0" />
+                )}
+                <span>{saving ? 'Saving...' : 'Save'}</span>
+              </button>
+              {venueReadiness?.isPublished ? (
+                <button
+                  type="button"
+                  onClick={handleUnpublishVenue}
+                  disabled={publishingVenue}
+                  className="px-4 py-2 rounded-xl font-bold text-xs whitespace-nowrap bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 active:scale-95 cursor-pointer"
+                >
+                  {publishingVenue ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  )}
+                  <span>Live</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handlePublishVenueClick}
+                  disabled={publishingVenue || saving}
+                  className="px-5 py-2 rounded-xl font-bold text-xs whitespace-nowrap bg-primary hover:bg-primary-hover text-primary-foreground shadow-md shadow-primary/25 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer disabled:opacity-60"
+                >
+                  {publishingVenue ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                  ) : (
+                    <Rocket className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span>{publishingVenue ? 'Checking...' : 'Publish'}</span>
+                </button>
+              )}
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={handleSaveProfile}
+              disabled={saving}
+              className={`px-6 py-2.5 rounded-xl font-bold text-xs transition-all shadow-md flex items-center gap-2 active:scale-95 ${saving
+                ? 'bg-primary text-primary-foreground opacity-70 cursor-wait'
                 : hasUnpublishedChanges
-                  ? isOrganizer ? 'Save Changes' : 'Publish Changes Now'
-                  : isOrganizer ? 'Saved' : 'Published'}
-            </span>
-          </button>
+                  ? 'bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/25 cursor-pointer'
+                  : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 cursor-default'
+                }`}
+            >
+              {saving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : hasUnpublishedChanges ? (
+                <Save className="w-3.5 h-3.5" />
+              ) : (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
+              )}
+              <span>
+                {saving
+                  ? isOrganizer ? 'Saving...' : 'Publishing...'
+                  : hasUnpublishedChanges
+                    ? isOrganizer ? 'Save Changes' : 'Publish Changes Now'
+                    : isOrganizer ? 'Saved' : 'Published'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
+
+      {/* ── Venue Publish Checklist Modal ── */}
+      {showPublishModal && isCourt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in">
+          <div className="relative w-full max-w-md bg-card border border-border rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface/50">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                  <AlertTriangle className="w-4.5 h-4.5" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-foreground">Complete Setup to Publish</h3>
+                  <p className="text-[11px] text-foreground/60">All 3 steps are required before going live</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPublishModal(false)}
+                className="p-1.5 rounded-xl text-foreground/50 hover:text-foreground hover:bg-surface-hover transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-3">
+              {/* Step 1: Profile Details */}
+              <div
+                className={`p-3.5 rounded-2xl border ${venueReadiness?.profileComplete
+                  ? 'bg-emerald-500/5 border-emerald-500/25'
+                  : 'bg-surface border-border'
+                  }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5">
+                    {venueReadiness?.profileComplete ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                    ) : (
+                      <Building2 className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                    )}
+                    <div>
+                      <p className="text-xs font-bold text-foreground">1. Complete Profile Details</p>
+                      {venueReadiness?.profileComplete ? (
+                        <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">
+                          Name, address, contact &amp; sport saved
+                        </p>
+                      ) : (
+                        <p className="text-[11px] text-foreground/65 mt-0.5">
+                          Missing: {(venueReadiness?.missingProfileFields || []).join(', ')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {!venueReadiness?.profileComplete && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPublishModal(false);
+                        setActiveTab('location');
+                      }}
+                      className="text-[11px] font-bold text-primary hover:underline shrink-0 cursor-pointer"
+                    >
+                      Fill Now →
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Step 2: Facilities Added */}
+              <div
+                className={`p-3.5 rounded-2xl border ${venueReadiness?.hasFacilities
+                  ? 'bg-emerald-500/5 border-emerald-500/25'
+                  : 'bg-surface border-border'
+                  }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5">
+                    {venueReadiness?.hasFacilities ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                    ) : (
+                      <Layers className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                    )}
+                    <div>
+                      <p className="text-xs font-bold text-foreground">2. Add Facilities / Courts</p>
+                      <p className="text-[11px] text-foreground/65 mt-0.5">
+                        {venueReadiness?.hasFacilities
+                          ? `${venueReadiness.facilitiesCount} active facility configured`
+                          : 'Add at least 1 bookable court or turf'}
+                      </p>
+                    </div>
+                  </div>
+                  {!venueReadiness?.hasFacilities && (
+                    <Link
+                      href={`/org/${orgId}/venue/facilities`}
+                      onClick={() => setShowPublishModal(false)}
+                      className="text-[11px] font-bold text-primary hover:underline shrink-0"
+                    >
+                      Add Court →
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              {/* Step 3: Slot Times & Operating Hours */}
+              <div
+                className={`p-3.5 rounded-2xl border ${venueReadiness?.hasSlotTimes
+                  ? 'bg-emerald-500/5 border-emerald-500/25'
+                  : 'bg-surface border-border'
+                  }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2.5">
+                    {venueReadiness?.hasSlotTimes ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+                    ) : (
+                      <Clock className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" />
+                    )}
+                    <div>
+                      <p className="text-xs font-bold text-foreground">3. Configure Slot Times &amp; Hours</p>
+                      <p className="text-[11px] text-foreground/65 mt-0.5">
+                        {venueReadiness?.hasSlotTimes
+                          ? `${venueReadiness.openDaysCount || 1} open day schedule configured`
+                          : 'Set operating hours & slot timings for bookings'}
+                      </p>
+                    </div>
+                  </div>
+                  {!venueReadiness?.hasSlotTimes && (
+                    <Link
+                      href={`/org/${orgId}/venue/profile`}
+                      onClick={() => setShowPublishModal(false)}
+                      className="text-[11px] font-bold text-primary hover:underline shrink-0"
+                    >
+                      Set Hours →
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 border-t border-border bg-surface/40 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowPublishModal(false)}
+                className="px-4 py-2 rounded-xl bg-card border border-border text-xs font-bold text-foreground hover:bg-surface cursor-pointer"
+              >
+                Close
+              </button>
+              {venueReadiness?.canPublish && (
+                <button
+                  type="button"
+                  onClick={handlePublishVenueClick}
+                  disabled={publishingVenue}
+                  className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  {publishingVenue ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Rocket className="w-3.5 h-3.5" />}
+                  <span>Publish Venue Now</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Full Screen Preview Modal ── */}
       {showPreviewModal && (

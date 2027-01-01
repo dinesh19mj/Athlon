@@ -145,8 +145,8 @@ public class OrganizationService {
         // Auto create empty profile record for convenience
         OrganizationProfile profile = new OrganizationProfile(organization.getOrganizationId(),
                 organization.getOrganizationUuid(), finalUserId);
-        boolean isPub = "ACADEMY".equalsIgnoreCase(organization.getType())
-                || "COURT".equalsIgnoreCase(organization.getType()) || "VENUE".equalsIgnoreCase(organization.getType());
+        // Venues/Courts start unpublished (DRAFT) until profile, facilities & slot times are configured and published
+        boolean isPub = "ACADEMY".equalsIgnoreCase(organization.getType());
         profile.setIsPublic(isPub ? 1 : 0);
         organizationProfileRepository.save(profile);
 
@@ -160,7 +160,7 @@ public class OrganizationService {
                 finalUserId);
         organizationMemberRepository.save(ownerMember);
 
-        // Auto create initial venue record for venue/court organization
+        // Auto create initial venue record for venue/court organization in DRAFT mode
         if ("COURT".equalsIgnoreCase(organization.getType()) || "VENUE".equalsIgnoreCase(organization.getType())) {
             List<Venue> existingVenues = venueRepository.findByOrganizationUuid(organization.getOrganizationUuid());
             if (existingVenues.isEmpty()) {
@@ -170,8 +170,8 @@ public class OrganizationService {
                 defaultVenue.setOrganizationUuid(organization.getOrganizationUuid());
                 defaultVenue.setName(organization.getName());
                 defaultVenue.setVenueType(VenueType.MIXED);
-                defaultVenue.setBookingEnabled(true);
-                defaultVenue.setStatus(VenueStatus.ACTIVE);
+                defaultVenue.setBookingEnabled(false);
+                defaultVenue.setStatus(VenueStatus.DRAFT);
                 defaultVenue.setCreatedBy(finalUserId);
                 venueRepository.save(defaultVenue);
             }
@@ -382,14 +382,26 @@ public class OrganizationService {
         profile.setCountry(request.getCountry());
         profile.setPostalCode(request.getPostalCode());
         profile.setWebsite(request.getWebsite());
+        if (request.getGoogleMapsUrl() != null) {
+            profile.setGoogleMapsUrl(request.getGoogleMapsUrl());
+        }
         if (request.getLogo() != null && !request.getLogo().startsWith("blob:")) {
             profile.setLogo(request.getLogo());
         }
         if (request.getBanner() != null && !request.getBanner().startsWith("blob:")) {
             profile.setBanner(request.getBanner());
         }
-        profile.setIsPublic(request.getIsPublic() != null ? request.getIsPublic()
-                : (profile.getIsPublic() != null ? profile.getIsPublic() : 1));
+        boolean isVenueOrg = "COURT".equalsIgnoreCase(organization.getType())
+                || "VENUE".equalsIgnoreCase(organization.getType());
+        if (isVenueOrg) {
+            // Venue publication is strictly controlled via the publish endpoint (checks profile + facilities + slot times)
+            if (profile.getIsPublic() == null) {
+                profile.setIsPublic(0);
+            }
+        } else {
+            profile.setIsPublic(request.getIsPublic() != null ? request.getIsPublic()
+                    : (profile.getIsPublic() != null ? profile.getIsPublic() : 1));
+        }
         profile.setSportsOffered(request.getSportsOffered());
         profile.setAdmissionStatus(request.getAdmissionStatus());
         profile.setAcademyLevels(request.getAcademyLevels());
@@ -434,6 +446,10 @@ public class OrganizationService {
         if (orgModified) {
             organization.setUpdatedBy(currentUserId);
             organizationRepository.save(organization);
+        }
+
+        if (isVenueOrg) {
+            syncProfileToVenues(organization, profile, currentUserId);
         }
 
         return mapToProfileResponse(organization, profile);
@@ -480,8 +496,20 @@ public class OrganizationService {
         profile.setCountry(request.getCountry());
         profile.setPostalCode(request.getPostalCode());
         profile.setWebsite(request.getWebsite());
-        profile.setIsPublic(request.getIsPublic() != null ? request.getIsPublic()
-                : (profile.getIsPublic() != null ? profile.getIsPublic() : 1));
+        if (request.getGoogleMapsUrl() != null) {
+            profile.setGoogleMapsUrl(request.getGoogleMapsUrl());
+        }
+        boolean isVenueOrg = "COURT".equalsIgnoreCase(organization.getType())
+                || "VENUE".equalsIgnoreCase(organization.getType());
+        if (isVenueOrg) {
+            // Venue publication is strictly controlled via the publish endpoint (checks profile + facilities + slot times)
+            if (profile.getIsPublic() == null) {
+                profile.setIsPublic(0);
+            }
+        } else {
+            profile.setIsPublic(request.getIsPublic() != null ? request.getIsPublic()
+                    : (profile.getIsPublic() != null ? profile.getIsPublic() : 1));
+        }
         profile.setSportsOffered(request.getSportsOffered());
         profile.setAdmissionStatus(request.getAdmissionStatus());
         profile.setAcademyLevels(request.getAcademyLevels());
@@ -528,6 +556,10 @@ public class OrganizationService {
             organizationRepository.save(organization);
         }
 
+        if (isVenueOrg) {
+            syncProfileToVenues(organization, profile, currentUserId);
+        }
+
         return mapToProfileResponse(organization, profile);
     }
 
@@ -547,10 +579,31 @@ public class OrganizationService {
         resp.setName(organization.getName());
         resp.setType(organization.getType());
         resp.setDescription(organization.getDescription());
-        boolean isPub = "ACADEMY".equalsIgnoreCase(organization.getType())
-                || "COURT".equalsIgnoreCase(organization.getType());
+        boolean isPub = "ACADEMY".equalsIgnoreCase(organization.getType());
         resp.setIsPublic(isPub ? 1 : 0);
         return resp;
+    }
+
+    private void syncProfileToVenues(Organization organization, OrganizationProfile profile, Long currentUserId) {
+        List<Venue> venues = venueRepository.findByOrganizationUuid(organization.getOrganizationUuid());
+        for (Venue v : venues) {
+            if (organization.getName() != null && !organization.getName().trim().isEmpty()) {
+                v.setName(organization.getName().trim());
+            }
+            if (organization.getDescription() != null) {
+                v.setDescription(organization.getDescription());
+            }
+            if (profile.getAddress() != null) v.setAddressLine1(profile.getAddress());
+            if (profile.getCity() != null) v.setCity(profile.getCity());
+            if (profile.getDistrict() != null) v.setDistrict(profile.getDistrict());
+            if (profile.getState() != null) v.setState(profile.getState());
+            if (profile.getCountry() != null) v.setCountry(profile.getCountry());
+            if (profile.getPostalCode() != null) v.setPostalCode(profile.getPostalCode());
+            if (profile.getContactPhone() != null) v.setContactNumber(profile.getContactPhone());
+            if (profile.getContactEmail() != null) v.setEmail(profile.getContactEmail());
+            v.setUpdatedBy(currentUserId);
+            venueRepository.save(v);
+        }
     }
 
     @Transactional
@@ -845,6 +898,7 @@ public class OrganizationService {
         resp.setCountry(p.getCountry());
         resp.setPostalCode(p.getPostalCode());
         resp.setWebsite(p.getWebsite());
+        resp.setGoogleMapsUrl(p.getGoogleMapsUrl());
         resp.setLogo(p.getLogo());
         resp.setBanner(p.getBanner());
         resp.setIsPublic(p.getIsPublic());

@@ -114,6 +114,8 @@ export default function AdminDashboardPage() {
     },
     { label: 'Payments', icon3d: 'finances' as const, href: '/admin/payments' },
     { label: 'SEO', icon3d: 'seo' as const, href: '/admin/seo' },
+    { label: 'Hero Banners', icon3d: 'gallery' as const, href: '/admin/banners' },
+    { label: 'Festival', icon3d: 'schedule' as const, href: '/admin/festivals' },
     { label: 'App Modules', icon3d: 'setup' as const, href: '/admin/modules' },
     { label: 'Audit Logs', icon3d: 'audit-logs' as const, href: '/admin/audit-logs' },
     { label: 'Reports', icon3d: 'reports' as const, href: '/admin/reports' },
@@ -922,6 +924,40 @@ export default function AdminDashboardPage() {
                   <div>
                     <div className="text-xs font-bold" style={{ color: 'var(--athlon-text)' }}>Platform Audit Log</div>
                     <div className="text-[10px]" style={{ color: 'var(--athlon-text-muted)' }}>Review security &amp; write operations</div>
+                  </div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 transition-colors group-hover:translate-x-0.5" style={{ color: 'var(--athlon-text-muted)' }} />
+              </Link>
+              <Link
+                href="/admin/banners"
+                className="flex items-center justify-between p-3.5 rounded-xl border transition-all group"
+                style={{
+                  backgroundColor: 'var(--athlon-surface)',
+                  borderColor: 'var(--athlon-border)',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <div>
+                    <div className="text-xs font-bold" style={{ color: 'var(--athlon-text)' }}>Hero Banners</div>
+                    <div className="text-[10px]" style={{ color: 'var(--athlon-text-muted)' }}>Manage ads, notices &amp; promo banners</div>
+                  </div>
+                </div>
+                <ArrowUpRight className="w-4 h-4 transition-colors group-hover:translate-x-0.5" style={{ color: 'var(--athlon-text-muted)' }} />
+              </Link>
+              <Link
+                href="/admin/festivals"
+                className="flex items-center justify-between p-3.5 rounded-xl border transition-all group"
+                style={{
+                  backgroundColor: 'var(--athlon-surface)',
+                  borderColor: 'var(--athlon-border)',
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <div>
+                    <div className="text-xs font-bold" style={{ color: 'var(--athlon-text)' }}>Festival</div>
+                    <div className="text-[10px]" style={{ color: 'var(--athlon-text-muted)' }}>Activate or schedule home animations</div>
                   </div>
                 </div>
                 <ArrowUpRight className="w-4 h-4 transition-colors group-hover:translate-x-0.5" style={{ color: 'var(--athlon-text-muted)' }} />

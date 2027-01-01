@@ -24,7 +24,9 @@ public class VenueService {
     private final VenueAmenityRepository amenityRepository;
     private final VenueImageRepository imageRepository;
     private final VenueFacilityRepository facilityRepository;
+    private final FacilityAvailabilityRuleRepository availabilityRuleRepository;
     private final com.athlon.identityservice.organization.repository.OrganizationRepository organizationRepository;
+    private final com.athlon.identityservice.organization.repository.OrganizationProfileRepository organizationProfileRepository;
     private final com.athlon.identityservice.subscription.service.SubscriptionEntitlementService entitlementService;
 
     public VenueService(
@@ -33,14 +35,18 @@ public class VenueService {
             VenueAmenityRepository amenityRepository,
             VenueImageRepository imageRepository,
             VenueFacilityRepository facilityRepository,
+            FacilityAvailabilityRuleRepository availabilityRuleRepository,
             com.athlon.identityservice.organization.repository.OrganizationRepository organizationRepository,
+            com.athlon.identityservice.organization.repository.OrganizationProfileRepository organizationProfileRepository,
             com.athlon.identityservice.subscription.service.SubscriptionEntitlementService entitlementService) {
         this.venueRepository = venueRepository;
         this.operatingHourRepository = operatingHourRepository;
         this.amenityRepository = amenityRepository;
         this.imageRepository = imageRepository;
         this.facilityRepository = facilityRepository;
+        this.availabilityRuleRepository = availabilityRuleRepository;
         this.organizationRepository = organizationRepository;
+        this.organizationProfileRepository = organizationProfileRepository;
         this.entitlementService = entitlementService;
     }
 
@@ -74,8 +80,8 @@ public class VenueService {
         venue.setLongitude(request.getLongitude());
         venue.setContactNumber(request.getContactNumber());
         venue.setEmail(request.getEmail());
-        venue.setBookingEnabled(request.getBookingEnabled() != null ? request.getBookingEnabled() : true);
-        venue.setStatus(request.getStatus() != null ? request.getStatus() : VenueStatus.ACTIVE);
+        venue.setBookingEnabled(request.getBookingEnabled() != null ? request.getBookingEnabled() : false);
+        venue.setStatus(request.getStatus() != null ? request.getStatus() : VenueStatus.DRAFT);
         venue.setRulesAndRegulations(request.getRulesAndRegulations());
         venue.setCancellationPolicy(request.getCancellationPolicy());
         venue.setCreatedBy(performedByUserId);
@@ -204,14 +210,192 @@ public class VenueService {
                 autoVenue
                         .setDescription(org.getDescription() != null ? org.getDescription() : "Sports Complex & Venue");
                 autoVenue.setVenueType(com.athlon.identityservice.venue.enums.VenueType.MIXED);
-                autoVenue.setBookingEnabled(true);
-                autoVenue.setStatus(VenueStatus.ACTIVE);
+                autoVenue.setBookingEnabled(false);
+                autoVenue.setStatus(VenueStatus.DRAFT);
                 autoVenue.setCreatedBy(org.getCreatedBy());
                 venueRepository.save(autoVenue);
             });
             venues = venueRepository.findByOrganizationUuid(orgUuid);
         }
         return venues.stream().map(this::mapToDto).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> getPublishReadiness(UUID orgUuid) {
+        List<Venue> venues = venueRepository.findByOrganizationUuid(orgUuid);
+        if (venues.isEmpty()) {
+            getVenuesByOrganization(orgUuid);
+            venues = venueRepository.findByOrganizationUuid(orgUuid);
+        }
+        Venue venue = venues.isEmpty() ? null : venues.get(0);
+
+        com.athlon.identityservice.organization.entity.Organization org = organizationRepository
+                .findByOrganizationUuid(orgUuid)
+                .orElse(null);
+        com.athlon.identityservice.organization.entity.OrganizationProfile profile = organizationProfileRepository
+                .findByOrganizationUuid(orgUuid)
+                .orElse(null);
+
+        List<String> missingProfileFields = new java.util.ArrayList<>();
+        String orgName = org != null ? org.getName() : (venue != null ? venue.getName() : null);
+        if (orgName == null || orgName.trim().isEmpty()) missingProfileFields.add("Venue Name");
+        if (profile == null || profile.getAddress() == null || profile.getAddress().trim().isEmpty())
+            missingProfileFields.add("Street Address");
+        if (profile == null || profile.getState() == null || profile.getState().trim().isEmpty())
+            missingProfileFields.add("State");
+        if (profile == null || profile.getDistrict() == null || profile.getDistrict().trim().isEmpty())
+            missingProfileFields.add("District");
+        if (profile == null || profile.getCity() == null || profile.getCity().trim().isEmpty())
+            missingProfileFields.add("City / Town");
+        if (profile == null || profile.getContactPhone() == null || profile.getContactPhone().replaceAll("\\D", "").length() < 10)
+            missingProfileFields.add("Contact Phone");
+        if (profile == null || profile.getSportsOffered() == null || profile.getSportsOffered().trim().isEmpty())
+            missingProfileFields.add("Sport Selection");
+
+        boolean profileComplete = missingProfileFields.isEmpty();
+
+        List<com.athlon.identityservice.venue.entity.VenueFacility> activeFacilities = venue != null
+                ? facilityRepository.findByVenueIdAndStatus(venue.getVenueId(),
+                        com.athlon.identityservice.venue.enums.FacilityStatus.ACTIVE)
+                : java.util.Collections.emptyList();
+        boolean hasFacilities = !activeFacilities.isEmpty();
+
+        int openDaysCount = 0;
+        boolean hasFacilitySlotRules = false;
+        if (venue != null) {
+            List<VenueOperatingHour> hours = operatingHourRepository.findByVenueId(venue.getVenueId());
+            openDaysCount = (int) hours.stream()
+                    .filter(h -> !Boolean.TRUE.equals(h.getIsClosed())
+                            && h.getOpeningTime() != null
+                            && h.getClosingTime() != null
+                            && h.getOpeningTime().isBefore(h.getClosingTime()))
+                    .count();
+            for (com.athlon.identityservice.venue.entity.VenueFacility f : activeFacilities) {
+                boolean anyActiveRule = availabilityRuleRepository.findByFacilityId(f.getFacilityId()).stream()
+                        .anyMatch(r -> Boolean.TRUE.equals(r.getIsActive())
+                                && r.getAvailableFrom() != null
+                                && r.getAvailableTo() != null);
+                if (anyActiveRule) {
+                    hasFacilitySlotRules = true;
+                    break;
+                }
+            }
+        }
+        boolean hasSlotTimes = openDaysCount > 0 || hasFacilitySlotRules;
+
+        List<String> missingRequirements = new java.util.ArrayList<>();
+        if (!profileComplete) {
+            missingRequirements.add("Complete profile details: " + String.join(", ", missingProfileFields));
+        }
+        if (!hasFacilities) {
+            missingRequirements.add("Add at least 1 bookable facility / court");
+        }
+        if (!hasSlotTimes) {
+            missingRequirements.add("Configure venue operating hours / slot timings");
+        }
+
+        boolean isPublished = venue != null
+                && venue.getStatus() == VenueStatus.ACTIVE
+                && Boolean.TRUE.equals(venue.getBookingEnabled())
+                && (profile == null || Integer.valueOf(1).equals(profile.getIsPublic()));
+        boolean canPublish = profileComplete && hasFacilities && hasSlotTimes;
+
+        java.util.Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("isPublished", isPublished);
+        result.put("canPublish", canPublish);
+        result.put("profileComplete", profileComplete);
+        result.put("missingProfileFields", missingProfileFields);
+        result.put("hasFacilities", hasFacilities);
+        result.put("facilitiesCount", activeFacilities.size());
+        result.put("hasSlotTimes", hasSlotTimes);
+        result.put("openDaysCount", openDaysCount);
+        result.put("missingRequirements", missingRequirements);
+        result.put("venueUuid", venue != null ? venue.getVenueUuid() : null);
+        result.put("status", venue != null ? venue.getStatus() : VenueStatus.DRAFT);
+        return result;
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> publishVenueByOrganization(UUID orgUuid, Long performedByUserId) {
+        java.util.Map<String, Object> readiness = getPublishReadiness(orgUuid);
+        if (!Boolean.TRUE.equals(readiness.get("canPublish"))) {
+            @SuppressWarnings("unchecked")
+            List<String> missing = (List<String>) readiness.get("missingRequirements");
+            throw new IllegalStateException("Cannot publish venue yet. Missing: " + String.join("; ", missing));
+        }
+
+        List<Venue> venues = venueRepository.findByOrganizationUuid(orgUuid);
+        Venue venue = venues.get(0);
+        com.athlon.identityservice.organization.entity.Organization org = organizationRepository
+                .findByOrganizationUuid(orgUuid).orElse(null);
+        com.athlon.identityservice.organization.entity.OrganizationProfile profile = organizationProfileRepository
+                .findByOrganizationUuid(orgUuid).orElse(null);
+
+        if (org != null && org.getName() != null && !org.getName().trim().isEmpty()) {
+            venue.setName(org.getName().trim());
+        }
+        if (org != null && org.getDescription() != null) {
+            venue.setDescription(org.getDescription());
+        }
+        if (profile != null) {
+            if (profile.getAddress() != null) venue.setAddressLine1(profile.getAddress());
+            if (profile.getCity() != null) venue.setCity(profile.getCity());
+            if (profile.getDistrict() != null) venue.setDistrict(profile.getDistrict());
+            if (profile.getState() != null) venue.setState(profile.getState());
+            if (profile.getCountry() != null) venue.setCountry(profile.getCountry());
+            if (profile.getPostalCode() != null) venue.setPostalCode(profile.getPostalCode());
+            if (profile.getContactPhone() != null) venue.setContactNumber(profile.getContactPhone());
+            if (profile.getContactEmail() != null) venue.setEmail(profile.getContactEmail());
+            profile.setIsPublic(1);
+            profile.setUpdatedBy(performedByUserId);
+            organizationProfileRepository.save(profile);
+        }
+
+        venue.setStatus(VenueStatus.ACTIVE);
+        venue.setBookingEnabled(true);
+        venue.setUpdatedBy(performedByUserId);
+        venueRepository.save(venue);
+
+        return getPublishReadiness(orgUuid);
+    }
+
+    @Transactional
+    public java.util.Map<String, Object> unpublishVenueByOrganization(UUID orgUuid, Long performedByUserId) {
+        List<Venue> venues = venueRepository.findByOrganizationUuid(orgUuid);
+        for (Venue venue : venues) {
+            venue.setStatus(VenueStatus.DRAFT);
+            venue.setBookingEnabled(false);
+            venue.setUpdatedBy(performedByUserId);
+            venueRepository.save(venue);
+        }
+        organizationProfileRepository.findByOrganizationUuid(orgUuid).ifPresent(profile -> {
+            profile.setIsPublic(0);
+            profile.setUpdatedBy(performedByUserId);
+            organizationProfileRepository.save(profile);
+        });
+        return getPublishReadiness(orgUuid);
+    }
+
+    private boolean hasConfiguredSlotTimes(Venue venue) {
+        List<VenueOperatingHour> hours = operatingHourRepository.findByVenueId(venue.getVenueId());
+        boolean hasOpenHour = hours.stream()
+                .anyMatch(h -> !Boolean.TRUE.equals(h.getIsClosed())
+                        && h.getOpeningTime() != null
+                        && h.getClosingTime() != null
+                        && h.getOpeningTime().isBefore(h.getClosingTime()));
+        if (hasOpenHour) return true;
+
+        List<com.athlon.identityservice.venue.entity.VenueFacility> activeFacilities =
+                facilityRepository.findByVenueIdAndStatus(venue.getVenueId(),
+                        com.athlon.identityservice.venue.enums.FacilityStatus.ACTIVE);
+        for (com.athlon.identityservice.venue.entity.VenueFacility f : activeFacilities) {
+            boolean anyActiveRule = availabilityRuleRepository.findByFacilityId(f.getFacilityId()).stream()
+                    .anyMatch(r -> Boolean.TRUE.equals(r.getIsActive())
+                            && r.getAvailableFrom() != null
+                            && r.getAvailableTo() != null);
+            if (anyActiveRule) return true;
+        }
+        return false;
     }
 
     @Transactional(readOnly = true)
@@ -224,6 +408,13 @@ public class VenueService {
         }
         return venues.stream()
                 .filter(v -> v.getStatus() == VenueStatus.ACTIVE && Boolean.TRUE.equals(v.getBookingEnabled()))
+                .filter(v -> {
+                    if (v.getOrganizationUuid() == null) return true;
+                    return organizationProfileRepository.findByOrganizationUuid(v.getOrganizationUuid())
+                            .map(p -> Integer.valueOf(1).equals(p.getIsPublic()))
+                            .orElse(true);
+                })
+                .filter(this::hasConfiguredSlotTimes)
                 .map(this::mapToDto)
                 .filter(dto -> dto.getTotalFacilities() != null && dto.getTotalFacilities() > 0)
                 .collect(Collectors.toList());

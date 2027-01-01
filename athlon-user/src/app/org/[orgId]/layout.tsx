@@ -35,6 +35,8 @@ import {
   Boxes,
   Lock,
   Gavel,
+  Clock,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useWorkspaceStore } from '@/lib/store/useWorkspaceStore';
@@ -233,6 +235,81 @@ export default function OrganizationLayout({ children }: { children: React.React
       </main>
     );
   }
+
+  // ── Strict Admin Approval & Subscription Gate ──────────────────────────
+  const orgTypeUpper = String(activeOrg.type || '').toUpperCase();
+  const isVenueOrg = orgTypeUpper === 'COURT' || orgTypeUpper === 'VENUE_MANAGER';
+  const isOrganizerOrg = orgTypeUpper === 'ORGANIZER';
+  const isAcademyOrg = orgTypeUpper === 'ACADEMY';
+  const isClubOrg = orgTypeUpper === 'CLUB';
+  const isCoachOrg = orgTypeUpper === 'COACH';
+  const isCommunityOrg = orgTypeUpper === 'COMMUNITY';
+
+  const activeEntitlementsObj = isVenueOrg
+    ? venueEntitlements
+    : isOrganizerOrg
+    ? organizerWallet
+    : isAcademyOrg
+    ? academyEntitlements
+    : isClubOrg
+    ? clubEntitlements
+    : isCoachOrg
+    ? coachEntitlements
+    : isCommunityOrg
+    ? communityEntitlements
+    : null;
+
+  const activePlanCodeResolved = isVenueOrg
+    ? (venueEntitlements?.planCode || '')
+    : isOrganizerOrg
+    ? (organizerWallet?.activeTierCode || '')
+    : (activeEntitlementsObj as any)?.activePlanCode || '';
+
+  const activeSubStatus = String((activeEntitlementsObj as any)?.subscriptionStatus || '').toUpperCase();
+  const pendingReqStatus = String((activeEntitlementsObj as any)?.pendingRequestStatus || '').toUpperCase();
+  const pendingPlanLabel =
+    (activeEntitlementsObj as any)?.pendingPlanName ||
+    (activeEntitlementsObj as any)?.pendingTierName ||
+    (activeEntitlementsObj as any)?.pendingPlanCode ||
+    (activeEntitlementsObj as any)?.pendingTierCode ||
+    'Selected Plan';
+
+  const isPendingAdminApproval = pendingReqStatus === 'PENDING' || pendingReqStatus === 'UNDER_REVIEW';
+  const hasNoApprovedPlan = Boolean(
+    activeEntitlementsObj &&
+      (activePlanCodeResolved.toUpperCase() === 'NONE' ||
+        activePlanCodeResolved === '' ||
+        activeSubStatus === 'NONE' ||
+        activeSubStatus === 'PENDING_APPROVAL' ||
+        (activeEntitlementsObj as any)?.isExpired === true)
+  );
+
+  const subscriptionPageHref = isVenueOrg
+    ? `/org/${orgId}/venue/subscription`
+    : isOrganizerOrg
+    ? `/org/${orgId}/organizer/subscription`
+    : isAcademyOrg
+    ? `/org/${orgId}/academy/subscription`
+    : isClubOrg
+    ? `/org/${orgId}/club/subscription`
+    : isCoachOrg
+    ? `/org/${orgId}/coach/subscription`
+    : isCommunityOrg
+    ? `/org/${orgId}/community/subscription`
+    : `/home/subscription`;
+
+  const isAllowedWhileLocked =
+    pathname.includes('/subscription') || pathname === `/org/${orgId}/profile`;
+  const isWorkspaceAccessBlocked = hasNoApprovedPlan && !isAllowedWhileLocked;
+
+  const handleRefreshApprovalStatus = () => {
+    if (!orgId) return;
+    if (isOrganizerOrg) fetchEntitlements(orgId, true);
+    else if (isVenueOrg) fetchVenueEntitlements(orgId, true);
+    else if (['ACADEMY', 'CLUB', 'COACH', 'COMMUNITY'].includes(orgTypeUpper)) {
+      fetchOrgEntitlements(orgId, orgTypeUpper, true);
+    }
+  };
 
   // 1. Original Mobile Navigation Resolver (100% UNTOUCHED)
   const getNavItems = () => {
@@ -940,7 +1017,166 @@ export default function OrganizationLayout({ children }: { children: React.React
           MAIN CONTENT AREA
          ══════════════════════════════════════════════════════════════════════ */}
       <main className="flex-1 overflow-y-auto overscroll-y-contain overscroll-x-none overflow-x-hidden min-w-0 w-full max-w-full bg-background md:pb-0 pb-28">
-        {children}
+        {isWorkspaceAccessBlocked ? (
+          <div className="min-h-[78vh] flex items-center justify-center p-4 sm:p-6">
+            <div className="w-full max-w-md rounded-[30px] border border-border bg-card text-foreground overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.2)] dark:shadow-[0_24px_70px_-15px_rgba(0,0,0,0.65)] relative">
+              {/* Header Zone with Subtle Ambient Glow */}
+              <div className="relative px-6 pt-7 pb-5 text-center overflow-hidden">
+                <div
+                  className={`absolute -top-14 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full blur-3xl opacity-15 dark:opacity-20 pointer-events-none ${
+                    isPendingAdminApproval ? 'bg-amber-500' : 'bg-primary'
+                  }`}
+                />
+
+                {/* Dual-Ring Icon Medallion */}
+                <div className="relative z-10 w-18 h-18 mx-auto mb-4 flex items-center justify-center">
+                  <div
+                    className={`absolute inset-0 rounded-[22px] opacity-20 ${
+                      isPendingAdminApproval
+                        ? 'bg-amber-500 animate-ping [animation-duration:2.6s]'
+                        : 'bg-primary'
+                    }`}
+                  />
+                  <div
+                    className={`relative w-16 h-16 rounded-2xl flex items-center justify-center shadow-lg ${
+                      isPendingAdminApproval
+                        ? 'bg-amber-500 text-black shadow-amber-500/30'
+                        : 'bg-primary text-primary-foreground shadow-primary/30'
+                    }`}
+                  >
+                    {isPendingAdminApproval ? (
+                      <Clock className="w-7 h-7 stroke-[2.4]" />
+                    ) : (
+                      <Lock className="w-7 h-7 stroke-[2.4]" />
+                    )}
+                  </div>
+                </div>
+
+                <div className="relative z-10 space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-surface border border-border text-foreground/80">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        isPendingAdminApproval
+                          ? 'bg-amber-500 animate-pulse'
+                          : 'bg-primary'
+                      }`}
+                    />
+                    <span>
+                      {isPendingAdminApproval
+                        ? 'Manual Approval Pending'
+                        : 'Activation Required'}
+                    </span>
+                  </div>
+
+                  <h2 className="text-xl font-black text-foreground tracking-tight pt-1">
+                    {isPendingAdminApproval
+                      ? 'Waiting for Admin Approval'
+                      : 'Activate Your Workspace'}
+                  </h2>
+
+                  <p className="text-xs text-text-muted leading-relaxed max-w-xs mx-auto">
+                    {isPendingAdminApproval
+                      ? 'Your plan request is being verified by the Admin team. All modules will unlock immediately once approved.'
+                      : 'Select and activate a subscription plan to unlock all modules for this workspace.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Body: Plan Summary & Step Tracker */}
+              <div className="px-6 pb-6 space-y-4">
+                {/* Workspace + Requested Plan Capsule */}
+                <div className="rounded-2xl bg-surface/80 dark:bg-white/[0.03] border border-border/80 p-3.5 flex items-center justify-between gap-3">
+                  <div className="min-w-0 text-left">
+                    <span className="text-[9.5px] font-bold uppercase tracking-wider text-text-muted block">
+                      {activeOrg.name}
+                    </span>
+                    <span className="text-sm font-black text-foreground truncate block mt-0.5">
+                      {isPendingAdminApproval ? pendingPlanLabel : 'No Active Plan'}
+                    </span>
+                  </div>
+                  <span
+                    className={`shrink-0 px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider border ${
+                      isPendingAdminApproval
+                        ? 'bg-amber-500/12 border-amber-500/30 text-amber-600 dark:text-amber-400'
+                        : 'bg-surface border-border text-text-muted'
+                    }`}
+                  >
+                    {isPendingAdminApproval ? 'In Review' : 'Locked'}
+                  </span>
+                </div>
+
+                {/* 3-Step Approval Progress */}
+                {isPendingAdminApproval && (
+                  <div className="rounded-2xl bg-surface/50 dark:bg-white/[0.02] border border-border/70 px-4 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-col items-center gap-1 flex-1">
+                        <div className="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-black">
+                          ✓
+                        </div>
+                        <span className="text-[9.5px] font-bold text-foreground">Submitted</span>
+                      </div>
+                      <div className="h-[2px] flex-1 bg-amber-500/40 rounded-full -mt-4" />
+                      <div className="flex flex-col items-center gap-1 flex-1">
+                        <div className="w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-sm shadow-amber-500/30">
+                          <Clock className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </div>
+                        <span className="text-[9.5px] font-extrabold text-amber-600 dark:text-amber-400">
+                          Admin Review
+                        </span>
+                      </div>
+                      <div className="h-[2px] flex-1 bg-border rounded-full -mt-4" />
+                      <div className="flex flex-col items-center gap-1 flex-1">
+                        <div className="w-6 h-6 rounded-full bg-surface border border-border text-text-muted flex items-center justify-center">
+                          <Lock className="w-3 h-3" />
+                        </div>
+                        <span className="text-[9.5px] font-bold text-text-muted">Unlocked</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="space-y-2.5 pt-1">
+                  {isPendingAdminApproval ? (
+                    <button
+                      type="button"
+                      onClick={handleRefreshApprovalStatus}
+                      className="w-full py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      <span>Check Approval Status</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={subscriptionPageHref}
+                      className="w-full py-3 px-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs flex items-center justify-center gap-2 shadow-md shadow-primary/20 hover:opacity-95 active:scale-[0.98] transition-all"
+                    >
+                      <Sparkles className="w-4 h-4" />
+                      <span>Choose a Plan</span>
+                    </Link>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Link
+                      href={subscriptionPageHref}
+                      className="py-2.5 px-3 rounded-2xl border border-border bg-surface hover:border-primary/40 text-xs font-bold text-foreground text-center active:scale-[0.98] transition-all"
+                    >
+                      View Plan
+                    </Link>
+                    <Link
+                      href="/home"
+                      className="py-2.5 px-3 rounded-2xl border border-border bg-surface hover:border-primary/40 text-xs font-bold text-foreground text-center active:scale-[0.98] transition-all"
+                    >
+                      Go Home
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          children
+        )}
       </main>
       <OrganizerPaywallModal />
       <FeaturePaywallModal />

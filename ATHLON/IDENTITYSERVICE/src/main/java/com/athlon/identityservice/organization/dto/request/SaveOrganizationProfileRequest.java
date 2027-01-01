@@ -44,6 +44,9 @@ public class SaveOrganizationProfileRequest {
     @Size(max = 255, message = "Website must not exceed 255 characters")
     private String website;
 
+    @Size(max = 1000, message = "Google Maps URL must not exceed 1000 characters")
+    private String googleMapsUrl;
+
     private String logo;
 
     private String banner;
@@ -205,6 +208,14 @@ public class SaveOrganizationProfileRequest {
 
     public void setWebsite(String website) {
         this.website = website;
+    }
+
+    public String getGoogleMapsUrl() {
+        return googleMapsUrl;
+    }
+
+    public void setGoogleMapsUrl(String googleMapsUrl) {
+        this.googleMapsUrl = googleMapsUrl;
     }
 
     public String getLogo() {

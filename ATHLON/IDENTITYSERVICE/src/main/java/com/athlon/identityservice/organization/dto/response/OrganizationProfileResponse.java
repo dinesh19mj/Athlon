@@ -20,6 +20,7 @@ public class OrganizationProfileResponse {
     private String country;
     private String postalCode;
     private String website;
+    private String googleMapsUrl;
     private String logo;
     private String banner;
     private Integer isPublic;
@@ -166,6 +167,14 @@ public class OrganizationProfileResponse {
 
     public void setWebsite(String website) {
         this.website = website;
+    }
+
+    public String getGoogleMapsUrl() {
+        return googleMapsUrl;
+    }
+
+    public void setGoogleMapsUrl(String googleMapsUrl) {
+        this.googleMapsUrl = googleMapsUrl;
     }
 
     public String getLogo() {

@@ -60,6 +60,9 @@ public class OrganizationProfile {
     @Column(name = "website", length = 255)
     private String website;
 
+    @Column(name = "google_maps_url", length = 1000)
+    private String googleMapsUrl;
+
     @Column(name = "logo", columnDefinition = "TEXT")
     private String logo;
 
@@ -495,6 +498,14 @@ public class OrganizationProfile {
 
     public void setUpdatedBy(Long updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public String getGoogleMapsUrl() {
+        return googleMapsUrl;
+    }
+
+    public void setGoogleMapsUrl(String googleMapsUrl) {
+        this.googleMapsUrl = googleMapsUrl;
     }
 
     @Override

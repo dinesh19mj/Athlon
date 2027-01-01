@@ -74,6 +74,9 @@ import { getThemeVideo } from '@/config/theme';
 
 import HomeRoleHeader from '@/components/home/HomeRoleHeader';
 import HomeIntroHero from '@/components/home/HomeIntroHero';
+import { FestivalExperience } from '@/components/festival/FestivalExperience';
+import { FestivalAnimationDto } from '@/lib/api/festival';
+import { HeroBannerDto, HeroBannerService, HeroSettingsDto } from '@/lib/api/heroBanner';
 import { Hero3DSportsShowcase } from '@/components/common/Hero3DSportsShowcase';
 import { AppModeSwitcher } from '@/components/navigation/AppModeSwitcher';
 import HomeSearchFilterBar from '@/components/home/HomeSearchFilterBar';
@@ -140,6 +143,57 @@ export default function PersonalHomePage() {
 
   // Session-scoped video completion state to prevent rerender replays
   const [videoCompleted, setVideoCompleted] = useState(false);
+  const [activeFestival, setActiveFestival] = useState<FestivalAnimationDto | null>(null);
+  const [adminHeroBanners, setAdminHeroBanners] = useState<HeroBannerDto[]>([]);
+  const [heroSettings, setHeroSettings] = useState<HeroSettingsDto | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      HeroBannerService.getActive('USER_HOME').catch(() => null),
+      HeroBannerService.getSettings().catch(() => null),
+    ]).then(([bannersRes, settingsRes]) => {
+      if (!alive) return;
+      if (bannersRes?.success && Array.isArray(bannersRes.data)) {
+        setAdminHeroBanners(bannersRes.data);
+      }
+      if (settingsRes?.success && settingsRes.data) {
+        setHeroSettings(settingsRes.data);
+      }
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const memoizedFestivalBanner = useMemo(
+    () =>
+      activeFestival?.heroBannerImageUrl
+        ? {
+            id: `festival-${activeFestival.festivalUuid}`,
+            imageUrl: activeFestival.heroBannerImageUrl,
+            title: activeFestival.greetingTitle || activeFestival.name,
+            ctaUrl: activeFestival.ctaUrl,
+          }
+        : null,
+    [activeFestival]
+  );
+
+  const memoizedHeroBanners = useMemo(
+    () =>
+      adminHeroBanners.map((b) => ({
+        id: b.bannerUuid,
+        imageUrl: b.imageUrl,
+        title: b.title,
+        badgeLabel: b.badgeLabel,
+        ctaUrl: b.ctaUrl,
+        openInNewTab: b.openInNewTab,
+        displaySeconds: b.displaySeconds,
+        onImpression: () => HeroBannerService.trackImpression(b.bannerUuid),
+        onClick: () => HeroBannerService.trackClick(b.bannerUuid),
+      })),
+    [adminHeroBanners]
+  );
 
   const [publicTournaments, setPublicTournaments] = useState<Tournament[]>([]);
   const [publicAnnouncements, setPublicAnnouncements] = useState<TournamentAnnouncement[]>([]);
@@ -1226,6 +1280,10 @@ export default function PersonalHomePage() {
 
   return (
     <div className="bg-background text-foreground flex flex-col relative selection:bg-primary selection:text-primary-foreground min-h-screen w-full max-w-full overflow-x-hidden">
+      <FestivalExperience
+        surface="USER_HOME"
+        onFestivalLoaded={setActiveFestival}
+      />
       {/* ══════════════════════════════════════════════════════════════════════
           1. MOBILE VIEW ONLY (< md) - 100% UNTOUCHED ORIGINAL DESIGN
          ══════════════════════════════════════════════════════════════════════ */}
@@ -1247,6 +1305,9 @@ export default function PersonalHomePage() {
             organizerStats={organizerHeroStats}
             videoCompleted={videoCompleted}
             onVideoComplete={() => setVideoCompleted(true)}
+            festivalBanner={memoizedFestivalBanner}
+            heroBanners={memoizedHeroBanners}
+            heroSettings={heroSettings}
           />
         </div>
 

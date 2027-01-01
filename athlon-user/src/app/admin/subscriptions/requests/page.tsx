@@ -15,8 +15,14 @@ import {
   ChevronLeft,
   ChevronRight,
   ExternalLink,
+  Info,
+  User,
+  Phone,
+  Mail,
+  MapPin,
 } from 'lucide-react';
-import { AdminService, PlatformSubscriptionRequestItem, PageResponse } from '@/lib/api/admin';
+import { AdminService, AdminUserItem, PlatformSubscriptionRequestItem, PageResponse } from '@/lib/api/admin';
+import { UserService } from '@/lib/api/user';
 
 export default function AdminSubscriptionRequestsPage() {
   const [requestsPage, setRequestsPage] = useState<PageResponse<PlatformSubscriptionRequestItem> | null>(null);
@@ -24,9 +30,56 @@ export default function AdminSubscriptionRequestsPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL');
   const [page, setPage] = useState(0);
 
-  // Approval Modal
+  // Approval & Details Modals
   const [selectedReq, setSelectedReq] = useState<PlatformSubscriptionRequestItem | null>(null);
+  const [detailsReq, setDetailsReq] = useState<PlatformSubscriptionRequestItem | null>(null);
+  const [detailsUser, setDetailsUser] = useState<AdminUserItem | null>(null);
+  const [loadingDetailsUser, setLoadingDetailsUser] = useState(false);
   const [actionType, setActionType] = useState<'APPROVE' | 'REJECT' | null>(null);
+
+  useEffect(() => {
+    if (!detailsReq?.userUuid) {
+      setDetailsUser(null);
+      return;
+    }
+    let cancelled = false;
+    setLoadingDetailsUser(true);
+    setDetailsUser(null);
+
+    (async () => {
+      try {
+        const adminRes = await AdminService.getUserDetail(detailsReq.userUuid).catch(() => null);
+        if (!cancelled && adminRes?.data) {
+          setDetailsUser(adminRes.data);
+          setLoadingDetailsUser(false);
+          return;
+        }
+        const userRes = await UserService.getUserByUuid(detailsReq.userUuid).catch(() => null);
+        const u: any = (userRes as any)?.data || userRes;
+        if (!cancelled && u) {
+          setDetailsUser({
+            userId: u.userId ?? detailsReq.userId,
+            userUuid: u.userUuid ?? detailsReq.userUuid,
+            email: u.email ?? null,
+            isActive: u.isActive ?? 1,
+            createdAt: u.createdAt ?? '',
+            firstName: u.firstName ?? u.profile?.firstName ?? null,
+            lastName: u.lastName ?? u.profile?.lastName ?? null,
+            phone: u.phone ?? u.profile?.phone ?? null,
+            city: u.city ?? u.profile?.city ?? null,
+            roles: u.roles ?? [],
+            organizationCount: u.organizationCount ?? 0,
+          });
+        }
+      } finally {
+        if (!cancelled) setLoadingDetailsUser(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [detailsReq]);
   const [rejectReason, setRejectReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -304,31 +357,43 @@ export default function AdminSubscriptionRequestsPage() {
                     </div>
                   </div>
 
-                  {/* Pending Action Buttons */}
-                  {isPending && (
-                    <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedReq(req);
-                          setActionType('APPROVE');
-                        }}
-                        className="flex-1 h-8 rounded-xl bg-primary text-primary-foreground text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs active:scale-95 transition-all cursor-pointer"
-                      >
-                        <Check className="w-3.5 h-3.5" /> Approve
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedReq(req);
-                          setActionType('REJECT');
-                        }}
-                        className="flex-1 h-8 rounded-xl bg-surface hover:bg-error/10 border border-border/80 hover:border-error/30 text-text-secondary hover:text-error text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" /> Reject
-                      </button>
-                    </div>
-                  )}
+                  {/* Action Buttons (Details + Approve/Reject) */}
+                  <div className="mt-2.5 pt-2 border-t border-border/60 flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDetailsReq(req)}
+                      className={`${
+                        isPending ? 'px-3' : 'flex-1'
+                      } h-8 rounded-xl bg-surface hover:border-primary/40 border border-border/80 text-foreground text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer`}
+                    >
+                      <Info className="w-3.5 h-3.5 text-primary" /> Details
+                    </button>
+
+                    {isPending && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedReq(req);
+                            setActionType('APPROVE');
+                          }}
+                          className="flex-1 h-8 rounded-xl bg-primary text-primary-foreground text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Check className="w-3.5 h-3.5" /> Approve
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedReq(req);
+                            setActionType('REJECT');
+                          }}
+                          className="flex-1 h-8 rounded-xl bg-surface hover:bg-error/10 border border-border/80 hover:border-error/30 text-text-secondary hover:text-error text-[10.5px] font-bold uppercase tracking-wider flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" /> Reject
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
               );
             })
@@ -646,35 +711,37 @@ export default function AdminSubscriptionRequestsPage() {
 
                         {/* Actions */}
                         <td className="py-3.5 px-4 text-right">
-                          {isPending ? (
-                            <div className="flex items-center justify-end gap-2">
-                              <button
-                                onClick={() => {
-                                  setSelectedReq(req);
-                                  setActionType('APPROVE');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold text-[11px] hover:bg-emerald-400 transition-colors shadow-sm"
-                              >
-                                Approve
-                              </button>
-                              <button
-                                onClick={() => {
-                                  setSelectedReq(req);
-                                  setActionType('REJECT');
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-500 border border-red-500/30 font-bold text-[11px] hover:bg-red-500/25 transition-colors"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          ) : (
-                            <span
-                              className="text-[10px] italic"
-                              style={{ color: 'var(--athlon-text-muted)' }}
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setDetailsReq(req)}
+                              className="px-2.5 py-1 rounded-lg bg-surface border border-border text-foreground font-bold text-[11px] hover:border-primary/50 transition-colors inline-flex items-center gap-1 cursor-pointer"
                             >
-                              Completed
-                            </span>
-                          )}
+                              <Info className="w-3 h-3 text-primary" /> Details
+                            </button>
+                            {isPending ? (
+                              <>
+                                <button
+                                  onClick={() => {
+                                    setSelectedReq(req);
+                                    setActionType('APPROVE');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold text-[11px] hover:bg-emerald-400 transition-colors shadow-sm cursor-pointer"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setSelectedReq(req);
+                                    setActionType('REJECT');
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-red-500/15 text-red-500 border border-red-500/30 font-bold text-[11px] hover:bg-red-500/25 transition-colors cursor-pointer"
+                                >
+                                  Reject
+                                </button>
+                              </>
+                            ) : null}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -843,6 +910,257 @@ export default function AdminSubscriptionRequestsPage() {
           </div>
         </div>
       )}
+      {/* Subscriber & Request Details Modal */}
+      {detailsReq && (() => {
+        const isPending = detailsReq.requestStatus === 'PENDING' || detailsReq.requestStatus === 'UNDER_REVIEW';
+        const isApproved = detailsReq.requestStatus === 'APPROVED';
+        const orgName = detailsReq.organizationName || `Org #${detailsReq.organizationId}`;
+        const typeLabel = formatOrgType(detailsReq.organizationType);
+        const planLabel = detailsReq.planName || detailsReq.planCode || `Package #${detailsReq.packageId}`;
+
+        const resolvedFullName =
+          detailsReq.userName ||
+          [detailsUser?.firstName, detailsUser?.lastName].filter(Boolean).join(' ').trim() ||
+          `User #${detailsReq.userId}`;
+        const resolvedPhone = detailsReq.userPhone || detailsUser?.phone || '';
+        const resolvedEmail = detailsReq.userEmail || detailsUser?.email || '';
+        const resolvedCity = detailsReq.userCity || detailsUser?.city || '';
+
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/65 dark:bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+            onClick={() => setDetailsReq(null)}
+          >
+            <div
+              className="w-full sm:max-w-md rounded-[28px] border border-border bg-card text-foreground overflow-hidden max-h-[88vh] flex flex-col shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="px-5 pt-4 pb-4 border-b border-border/70 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl bg-primary/12 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black tracking-tight text-foreground truncate">
+                      Subscriber Details
+                    </h3>
+                    <p className="text-[11px] text-text-muted truncate">
+                      {orgName} {typeLabel ? `· ${typeLabel}` : ''}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setDetailsReq(null)}
+                  className="w-8 h-8 rounded-full border border-border bg-surface hover:bg-surface-hover flex items-center justify-center text-text-muted hover:text-foreground active:scale-95 transition-all shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Body */}
+              <div className="px-5 py-4 space-y-4 overflow-y-auto">
+                {/* Subscriber Info Card */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-text-muted">
+                      Subscribed By
+                    </span>
+                    {loadingDetailsUser && (
+                      <span className="text-[10px] font-semibold text-primary flex items-center gap-1">
+                        <RefreshCw className="w-3 h-3 animate-spin" /> Loading...
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-2xl bg-surface/75 dark:bg-white/[0.03] border border-border/70 divide-y divide-border/50 overflow-hidden text-xs">
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted flex items-center gap-2 shrink-0">
+                        <User className="w-3.5 h-3.5 text-primary" /> Name
+                      </span>
+                      <span className="font-bold text-foreground truncate">
+                        {resolvedFullName}
+                      </span>
+                    </div>
+
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted flex items-center gap-2 shrink-0">
+                        <Phone className="w-3.5 h-3.5 text-primary" /> Phone
+                      </span>
+                      {resolvedPhone ? (
+                        <a
+                          href={`tel:${resolvedPhone}`}
+                          className="font-bold font-mono text-primary hover:underline truncate"
+                        >
+                          {resolvedPhone}
+                        </a>
+                      ) : (
+                        <span className="text-text-muted">
+                          {loadingDetailsUser ? '...' : 'Not provided'}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted flex items-center gap-2 shrink-0">
+                        <Mail className="w-3.5 h-3.5 text-primary" /> Email
+                      </span>
+                      {resolvedEmail ? (
+                        <a
+                          href={`mailto:${resolvedEmail}`}
+                          className="font-semibold text-foreground hover:text-primary truncate"
+                        >
+                          {resolvedEmail}
+                        </a>
+                      ) : (
+                        <span className="text-text-muted">
+                          {loadingDetailsUser ? '...' : 'Not provided'}
+                        </span>
+                      )}
+                    </div>
+
+                    {resolvedCity && (
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-text-muted flex items-center gap-2 shrink-0">
+                          <MapPin className="w-3.5 h-3.5 text-primary" /> Location
+                        </span>
+                        <span className="font-semibold text-foreground truncate">
+                          {resolvedCity}
+                        </span>
+                      </div>
+                    )}
+
+                    {detailsUser && (
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-text-muted shrink-0">Workspaces</span>
+                        <span className="font-bold text-foreground">
+                          {detailsUser.organizationCount ?? 0}
+                        </span>
+                      </div>
+                    )}
+
+                    {detailsUser?.createdAt && (
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-text-muted shrink-0">Joined</span>
+                        <span className="font-medium text-foreground">
+                          {new Date(detailsUser.createdAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">User ID</span>
+                      <span className="font-mono text-[11px] font-bold text-foreground">
+                        #{detailsReq.userId}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Subscription Request Info Card */}
+                <div className="space-y-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-text-muted px-0.5 block">
+                    Plan &amp; Payment
+                  </span>
+                  <div className="rounded-2xl bg-surface/75 dark:bg-white/[0.03] border border-border/70 divide-y divide-border/50 overflow-hidden text-xs">
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Workspace</span>
+                      <span className="font-bold text-foreground truncate">{orgName}</span>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Plan</span>
+                      <span className="font-bold text-primary truncate">{planLabel}</span>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Amount</span>
+                      <span className="font-black font-mono text-foreground">
+                        ₹{detailsReq.amount}{' '}
+                        <span className="text-[10.5px] font-semibold text-text-muted">
+                          {detailsReq.billingPeriodMonths > 0 ? `/ ${detailsReq.billingPeriodMonths} mo` : '(One-Time)'}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Method</span>
+                      <span className="font-semibold text-foreground">
+                        {formatPaymentMethod(detailsReq.paymentMethod)}
+                      </span>
+                    </div>
+                    {detailsReq.paymentReference && (
+                      <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                        <span className="text-text-muted shrink-0">Reference</span>
+                        <span className="font-mono text-[10.5px] text-foreground truncate max-w-[200px]">
+                          {detailsReq.paymentReference}
+                        </span>
+                      </div>
+                    )}
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Submitted</span>
+                      <span className="font-medium text-foreground">
+                        {detailsReq.createdAt ? new Date(detailsReq.createdAt).toLocaleString() : 'N/A'}
+                      </span>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-3">
+                      <span className="text-text-muted shrink-0">Status</span>
+                      <span
+                        className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                          isPending
+                            ? 'bg-amber-500/15 text-amber-500'
+                            : isApproved
+                            ? 'bg-emerald-500/15 text-emerald-500'
+                            : 'bg-red-500/15 text-red-500'
+                        }`}
+                      >
+                        {detailsReq.requestStatus}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="px-5 py-3.5 border-t border-border/70 bg-card flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDetailsReq(null)}
+                  className="px-4 py-2.5 rounded-xl border border-border bg-surface text-xs font-bold text-foreground active:scale-95 transition-all cursor-pointer"
+                >
+                  Close
+                </button>
+                {isPending && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const r = detailsReq;
+                        setDetailsReq(null);
+                        setSelectedReq(r);
+                        setActionType('REJECT');
+                      }}
+                      className="flex-1 py-2.5 rounded-xl bg-red-500/12 border border-red-500/30 text-red-500 text-xs font-bold active:scale-95 transition-all cursor-pointer"
+                    >
+                      Reject
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const r = detailsReq;
+                        setDetailsReq(null);
+                        setSelectedReq(r);
+                        setActionType('APPROVE');
+                      }}
+                      className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-black active:scale-95 transition-all cursor-pointer"
+                    >
+                      Approve
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

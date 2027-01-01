@@ -29,7 +29,8 @@ import {
   Umbrella,
   Waves,
   Trophy,
-  Compass
+  Compass,
+  X
 } from 'lucide-react';
 import {
   venueApi,
@@ -41,6 +42,7 @@ import {
   FacilityStatus
 } from '@/lib/api/venue';
 import { SubscriptionService, VenueEntitlementSummary } from '@/lib/api/subscription';
+import { OrganizationService, OrganizationProfile } from '@/lib/api/organization';
 import { FeaturePaywallModal } from '@/components/venue/FeaturePaywallModal';
 import { VenueProfileEditor } from '@/components/venue/VenueProfileEditor';
 import { useVenueEntitlementsStore } from '@/store/useVenueEntitlementsStore';
@@ -90,8 +92,13 @@ export default function VenueFacilitiesPage() {
   const [indoorOutdoor, setIndoorOutdoor] = useState<'INDOOR' | 'OUTDOOR'>('INDOOR');
   const [surfaceType, setSurfaceType] = useState<SurfaceType>('SYNTHETIC');
   const [slotDurationMinutes, setSlotDurationMinutes] = useState(60);
-  const [standardPrice, setStandardPrice] = useState(500);
+  const [standardPrice, setStandardPrice] = useState<string>('');
   const [selectedSports, setSelectedSports] = useState<string[]>(['Badminton']);
+  const [orgProfile, setOrgProfile] = useState<OrganizationProfile | null>(null);
+  const [savedProfileSports, setSavedProfileSports] = useState<string[]>([]);
+  const [preferredSport, setPreferredSport] = useState<string>('');
+  const [isSportPickerOpen, setIsSportPickerOpen] = useState(false);
+  const [savingSport, setSavingSport] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -127,9 +134,25 @@ export default function VenueFacilitiesPage() {
           await loadFacilities(v.venueId);
         }
 
-        const entRes = await loadStoreEntitlements(orgId);
+        const [entRes, profileRes] = await Promise.all([
+          loadStoreEntitlements(orgId),
+          OrganizationService.getProfileByOrgUuid(orgId).catch(() => null),
+        ]);
         if (entRes) {
           setEntitlements(entRes);
+        }
+        const profileData: OrganizationProfile | null = profileRes?.data || (profileRes?.organizationUuid ? profileRes : null);
+        if (profileData) {
+          setOrgProfile(profileData);
+          const parsedSports = (profileData.sportsOffered || '')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+          if (parsedSports.length > 0) {
+            setSavedProfileSports(parsedSports);
+            setPreferredSport(parsedSports[0]);
+            setSelectedSports([parsedSports[0]]);
+          }
         }
       } catch (err: any) {
         console.error('Failed to load facilities:', err);
@@ -169,9 +192,45 @@ export default function VenueFacilitiesPage() {
     }
   };
 
+  const isSingleSportPlan = (entitlements?.limits?.MAX_SPORTS ?? 1) === 1;
+
+  const handleSaveProfileSports = async (sportsList: string[]) => {
+    const cleanSports = Array.from(new Set(sportsList.map((s) => s.trim()).filter(Boolean)));
+    if (cleanSports.length === 0) return;
+
+    const finalSports = isSingleSportPlan ? [cleanSports[0]] : cleanSports;
+    const sportsOfferedStr = finalSports.join(', ');
+
+    setSavingSport(true);
+    setError(null);
+    try {
+      const payload: OrganizationProfile = {
+        ...(orgProfile || {}),
+        organizationUuid: orgId,
+        sportsOffered: sportsOfferedStr,
+      };
+      const res = await OrganizationService.saveProfile(payload);
+      const updated: OrganizationProfile = res?.data || payload;
+      setOrgProfile(updated);
+      setSavedProfileSports(finalSports);
+      setPreferredSport(finalSports[0]);
+      setSelectedSports([finalSports[0]]);
+      setIsSportPickerOpen(false);
+    } catch (err: any) {
+      console.error('Failed to save sport to organization profile:', err);
+      setError(err?.message || 'Failed to save sport to profile. Please try again.');
+    } finally {
+      setSavingSport(false);
+    }
+  };
+
   const openCreateModal = () => {
     if (entitlements && !entitlements.canAddFacility) {
       setIsPaywallOpen(true);
+      return;
+    }
+    if (facilities.length === 0 && !preferredSport) {
+      setIsSportPickerOpen(true);
       return;
     }
     setEditingFacility(null);
@@ -181,8 +240,8 @@ export default function VenueFacilitiesPage() {
     setIndoorOutdoor('INDOOR');
     setSurfaceType('SYNTHETIC');
     setSlotDurationMinutes(60);
-    setStandardPrice(500);
-    setSelectedSports(['Badminton']);
+    setStandardPrice('');
+    setSelectedSports([preferredSport || 'Badminton']);
     setError(null);
     setIsModalOpen(true);
   };
@@ -205,7 +264,7 @@ export default function VenueFacilitiesPage() {
     setIndoorOutdoor(preset.indoorOutdoor);
     setSurfaceType(preset.surfaceType);
     setSlotDurationMinutes(60);
-    setStandardPrice(500);
+    setStandardPrice('');
     setSelectedSports([preset.sport]);
     setError(null);
     setIsModalOpen(true);
@@ -220,7 +279,7 @@ export default function VenueFacilitiesPage() {
     setSurfaceType(fac.surfaceType || 'SYNTHETIC');
     setSlotDurationMinutes(fac.slotDurationMinutes || 60);
     const primaryPricing = fac.pricingRules?.find(p => p.pricingType === 'STANDARD');
-    setStandardPrice(primaryPricing?.price || 500);
+    setStandardPrice(primaryPricing?.price != null ? String(primaryPricing.price) : '');
     setSelectedSports(fac.sports?.map(s => s.sportName) || ['Badminton']);
     setError(null);
     setIsModalOpen(true);
@@ -368,9 +427,12 @@ export default function VenueFacilitiesPage() {
     const outdoorCount = facilities.filter(f => f.indoorOutdoor === 'OUTDOOR').length;
 
     const allSportsSet = new Set<string>();
+    savedProfileSports.forEach(s => {
+      if (s && s.trim()) allSportsSet.add(s.trim().toLowerCase());
+    });
     facilities.forEach(f => {
       f.sports?.forEach(s => {
-        if (s.sportName) allSportsSet.add(s.sportName);
+        if (s.sportName) allSportsSet.add(s.sportName.trim().toLowerCase());
       });
     });
 
@@ -398,7 +460,7 @@ export default function VenueFacilitiesPage() {
       bookingEnabledCount,
       quotaMax
     };
-  }, [facilities, entitlements]);
+  }, [facilities, entitlements, savedProfileSports]);
 
   // Filtered facilities for desktop
   const filteredFacilities = useMemo(() => {
@@ -536,6 +598,7 @@ export default function VenueFacilitiesPage() {
             ))}
           </div>
         ) : facilities.length === 0 ? (
+          <>
           <div className="rounded-[22px] bg-card border border-border/80 p-5 shadow-sm space-y-4">
             <div className="text-center space-y-1.5">
               <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center mx-auto">
@@ -549,64 +612,134 @@ export default function VenueFacilitiesPage() {
               </p>
             </div>
 
-            {/* Quick-Start 1-Tap Presets */}
-            <div className="space-y-2">
-              <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block px-0.5">
-                Quick Templates
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                {[
-                  {
-                    emoji: '🏸',
-                    label: 'Badminton Court',
-                    sub: 'Indoor · Synthetic',
-                    preset: { name: 'Badminton Court 1', facilityType: 'COURT' as FacilityType, indoorOutdoor: 'INDOOR' as const, surfaceType: 'SYNTHETIC' as SurfaceType, sport: 'Badminton' },
-                  },
-                  {
-                    emoji: '⚽',
-                    label: 'Football Turf',
-                    sub: 'Outdoor · Turf',
-                    preset: { name: 'Football Turf 1', facilityType: 'TURF' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ARTIFICIAL_TURF' as SurfaceType, sport: 'Football' },
-                  },
-                  {
-                    emoji: '🏏',
-                    label: 'Cricket Pitch',
-                    sub: 'Outdoor · Net/Turf',
-                    preset: { name: 'Cricket Pitch 1', facilityType: 'PITCH' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ARTIFICIAL_TURF' as SurfaceType, sport: 'Cricket' },
-                  },
-                  {
-                    emoji: '🏓',
-                    label: 'Pickleball Court',
-                    sub: 'Outdoor · Acrylic',
-                    preset: { name: 'Pickleball Court 1', facilityType: 'COURT' as FacilityType, indoorOutdoor: 'OUTDOOR' as const, surfaceType: 'ACRYLIC' as SurfaceType, sport: 'Pickleball' },
-                  },
-                ].map((item) => (
+            <div className="space-y-2.5">
+              <button
+                type="button"
+                onClick={() => setIsSportPickerOpen(true)}
+                disabled={savingSport}
+                className="w-full flex items-center justify-between gap-2 py-3 px-4 rounded-xl bg-surface hover:bg-surface-hover border border-border/80 hover:border-primary/40 text-foreground font-bold text-xs active:scale-[0.98] transition-all cursor-pointer disabled:opacity-60"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <span className="text-base leading-none shrink-0">
+                    {preferredSport ? getSportEmoji(preferredSport) : '🏅'}
+                  </span>
+                  <span className="truncate">
+                    {savingSport
+                      ? 'Saving sport to profile...'
+                      : savedProfileSports.length > 1
+                      ? `Sports: ${savedProfileSports.join(', ')}`
+                      : preferredSport
+                      ? `Sport: ${preferredSport}`
+                      : 'Choose Sport'}
+                  </span>
+                </span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-primary shrink-0">
+                  {preferredSport ? 'Change' : 'Select'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openCreateModal}
+                disabled={!preferredSport}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-primary/25 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:active:scale-100"
+              >
+                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <span>Add Custom Facility</span>
+              </button>
+              {!preferredSport && (
+                <p className="text-[10.5px] font-semibold text-muted-foreground text-center">
+                  Select a sport above to enable adding a facility
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Sport Picker Modal */}
+          {isSportPickerOpen && (
+            <div
+              className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
+              onClick={() => setIsSportPickerOpen(false)}
+            >
+              <div
+                className="w-full sm:max-w-sm rounded-[26px] border border-border bg-card text-foreground overflow-hidden shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between">
+                  <div>
+                    <h3 className="text-base font-black text-foreground">Choose Sport</h3>
+                    <p className="text-[11px] text-muted-foreground">
+                      {isSingleSportPlan
+                        ? 'Single-sport plan · Saved to your venue profile'
+                        : 'Multi-sport plan · Select sports for your venue profile'}
+                    </p>
+                  </div>
                   <button
-                    key={item.label}
                     type="button"
-                    onClick={() => openCreateModalWithPreset(item.preset)}
-                    className="flex items-center gap-2.5 p-2.5 rounded-xl bg-surface/70 hover:bg-surface border border-border/70 hover:border-primary/40 text-left transition-all active:scale-[0.98]"
+                    onClick={() => setIsSportPickerOpen(false)}
+                    disabled={savingSport}
+                    className="w-8 h-8 rounded-full bg-surface border border-border flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer disabled:opacity-50"
                   >
-                    <span className="w-8 h-8 rounded-lg bg-card border border-border/60 flex items-center justify-center text-base shrink-0">
-                      {item.emoji}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[11.5px] font-black text-foreground truncate">{item.label}</div>
-                      <div className="text-[9.5px] font-semibold text-muted-foreground truncate">{item.sub}</div>
-                    </div>
+                    <X className="w-4 h-4" />
                   </button>
-                ))}
+                </div>
+
+                <div className="p-4 grid grid-cols-2 gap-2 max-h-[55vh] overflow-y-auto">
+                  {availableSports.map((sport) => {
+                    const isSelected = savedProfileSports.includes(sport) || preferredSport === sport;
+                    return (
+                      <button
+                        key={sport}
+                        type="button"
+                        disabled={savingSport}
+                        onClick={() => {
+                          if (isSingleSportPlan) {
+                            handleSaveProfileSports([sport]);
+                          } else {
+                            const next = savedProfileSports.includes(sport)
+                              ? savedProfileSports.filter((s) => s !== sport)
+                              : [...savedProfileSports, sport];
+                            setSavedProfileSports(next);
+                            setPreferredSport(next[0] || '');
+                          }
+                        }}
+                        className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-all active:scale-[0.98] cursor-pointer disabled:opacity-60 ${
+                          isSelected
+                            ? 'bg-primary/12 border-primary text-primary font-black'
+                            : 'bg-surface/70 border-border/70 text-foreground hover:border-primary/40 font-bold'
+                        }`}
+                      >
+                        <span className="text-lg leading-none shrink-0">{getSportEmoji(sport)}</span>
+                        <span className="text-xs truncate">{sport}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {!isSingleSportPlan && (
+                  <div className="px-4 py-3 border-t border-border/70 flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsSportPickerOpen(false)}
+                      disabled={savingSport}
+                      className="px-3.5 py-2 rounded-xl border border-border bg-surface text-xs font-bold text-foreground cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={savingSport || savedProfileSports.length === 0}
+                      onClick={() => handleSaveProfileSports(savedProfileSports)}
+                      className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-black disabled:opacity-45 cursor-pointer"
+                    >
+                      {savingSport ? 'Saving...' : 'Save to Profile'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
-
-            <button
-              onClick={openCreateModal}
-              className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-primary-foreground font-black text-xs hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-primary/25"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Add Custom Facility</span>
-            </button>
-          </div>
+          )}
+          </>
         ) : (
           <div className="grid grid-cols-1 gap-3.5">
             {facilities.map((fac) => {
@@ -1375,187 +1508,262 @@ export default function VenueFacilitiesPage() {
       {/* ========================================================================= */}
 
       {/* Add / Edit Facility Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-card border border-border w-full max-w-xl rounded-3xl p-6 lg:p-7 shadow-2xl space-y-6 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between border-b border-border pb-4">
-              <div>
-                <h3 className="text-lg font-black text-foreground">
-                  {editingFacility ? 'Edit Facility Unit' : 'Add New Facility Unit'}
-                </h3>
-                <p className="text-xs text-muted-foreground">Configure court dimensions, surface materials, and supported sports</p>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/5 text-muted-foreground hover:text-foreground"
-              >
-                <XCircle className="w-5 h-5" />
-              </button>
-            </div>
+      {isModalOpen && (() => {
+        const modalSportsList =
+          savedProfileSports.length > 0
+            ? savedProfileSports
+            : selectedSports.length > 0
+            ? selectedSports
+            : ['Badminton'];
 
-            {error && (
-              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs">
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSaveFacility} className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Facility / Court Name</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Court 1 - Wooden Floor"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-sm font-medium text-foreground outline-none focus:border-primary transition-colors"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Facility Type</label>
-                  <select
-                    value={facilityType}
-                    onChange={(e) => setFacilityType(e.target.value as FacilityType)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                  >
-                    <option value="COURT">Court</option>
-                    <option value="TURF">Turf</option>
-                    <option value="FIELD">Field / Ground</option>
-                    <option value="PITCH">Pitch</option>
-                    <option value="PRACTICE_NET">Practice Net</option>
-                    <option value="POOL">Swimming Pool</option>
-                    <option value="TABLE">Table (TT/Pool)</option>
-                    <option value="HALL">Indoor Hall</option>
-                    <option value="MULTI_PURPOSE">Multi-Purpose</option>
-                  </select>
+        return (
+          <div
+            className="fixed inset-0 z-50 bg-black/65 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200"
+            onClick={() => setIsModalOpen(false)}
+          >
+            <div
+              className="bg-card border border-border text-foreground w-full max-w-md rounded-[28px] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Clean Header */}
+              <div className="px-5 py-4 border-b border-border/70 flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl bg-primary/12 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                    <Layers className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-foreground tracking-tight truncate">
+                      {editingFacility ? 'Edit Facility' : 'Add New Facility'}
+                    </h3>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      Court details, duration &amp; base rate
+                    </p>
+                  </div>
                 </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Indoor / Outdoor</label>
-                  <select
-                    value={indoorOutdoor}
-                    onChange={(e) => setIndoorOutdoor(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                  >
-                    <option value="INDOOR">Indoor</option>
-                    <option value="OUTDOOR">Outdoor</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Surface Type</label>
-                  <select
-                    value={surfaceType}
-                    onChange={(e) => setSurfaceType(e.target.value as SurfaceType)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                  >
-                    <option value="SYNTHETIC">Synthetic Mat</option>
-                    <option value="WOODEN">Wooden Flooring</option>
-                    <option value="ACRYLIC">Acrylic Hardcourt</option>
-                    <option value="CLAY">Clay</option>
-                    <option value="ARTIFICIAL_TURF">Artificial Turf</option>
-                    <option value="NATURAL_GRASS">Natural Grass</option>
-                    <option value="CONCRETE">Concrete</option>
-                    <option value="RUBBER">Rubberized</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-xs font-bold text-foreground">Slot Duration (Min)</label>
-                  <select
-                    value={slotDurationMinutes}
-                    onChange={(e) => setSlotDurationMinutes(Number(e.target.value))}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
-                  >
-                    <option value={30}>30 Minutes</option>
-                    <option value={60}>60 Minutes (Standard)</option>
-                    <option value={90}>90 Minutes</option>
-                    <option value={120}>120 Minutes (2 Hours)</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Supported Sports */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-foreground">Supported Sports</label>
-                  <span className="text-[10px] text-muted-foreground font-mono">
-                    {selectedSports.length} selected
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {availableSports.map((sport) => {
-                    const active = selectedSports.includes(sport);
-                    return (
-                      <button
-                        key={sport}
-                        type="button"
-                        onClick={() => toggleSport(sport)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${active
-                          ? 'border-primary bg-primary/10 text-primary shadow-sm'
-                          : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                          }`}
-                      >
-                        <span>{getSportEmoji(sport)}</span>
-                        <span>{sport}</span>
-                        {active && <Check className="w-3 h-3 text-primary" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Standard Base Price */}
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Standard Base Price (₹ / Slot)</label>
-                <div className="relative">
-                  <IndianRupee className="w-4 h-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="number"
-                    required
-                    min={0}
-                    value={standardPrice}
-                    onChange={(e) => setStandardPrice(Number(e.target.value))}
-                    className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-background border border-border text-sm font-black text-emerald-400 font-mono outline-none focus:border-primary transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-foreground">Specifications & Notes (Optional)</label>
-                <textarea
-                  rows={2}
-                  placeholder="e.g. 8-LED anti-glare floodlights, BWF approved court dimensions, changing rooms nearby..."
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border text-xs font-medium text-foreground outline-none focus:border-primary resize-none transition-colors"
-                />
-              </div>
-
-              <div className="flex items-center gap-3 pt-4 border-t border-border">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-border font-bold text-xs text-foreground hover:bg-white/5 transition-colors"
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-full border border-border bg-surface hover:bg-surface-hover flex items-center justify-center text-muted-foreground hover:text-foreground active:scale-95 transition-all shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Form Body */}
+              <form id="facility-form" onSubmit={handleSaveFacility} className="px-5 py-4 space-y-4 overflow-y-auto">
+                {error && (
+                  <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-semibold">
+                    {error}
+                  </div>
+                )}
+
+                {/* Facility Name */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                    Facility / Court Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Court 1 - Wooden Floor"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-surface border border-border text-sm font-bold text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all"
+                  />
+                </div>
+
+                {/* Environment Segmented Switch */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                    Environment
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-surface border border-border">
+                    {(['INDOOR', 'OUTDOOR'] as const).map((env) => {
+                      const active = indoorOutdoor === env;
+                      return (
+                        <button
+                          key={env}
+                          type="button"
+                          onClick={() => setIndoorOutdoor(env)}
+                          className={`py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                            active
+                              ? 'bg-primary text-primary-foreground shadow-xs'
+                              : 'text-muted-foreground hover:text-foreground'
+                          }`}
+                        >
+                          {env === 'INDOOR' ? (
+                            <Sun className="w-3.5 h-3.5" />
+                          ) : (
+                            <Umbrella className="w-3.5 h-3.5" />
+                          )}
+                          <span>{env === 'INDOOR' ? 'Indoor' : 'Outdoor'}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Type, Surface & Slot Duration */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                      Facility Type
+                    </label>
+                    <select
+                      value={facilityType}
+                      onChange={(e) => setFacilityType(e.target.value as FacilityType)}
+                      className="w-full px-3 py-2.5 rounded-2xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                    >
+                      <option value="COURT">Court</option>
+                      <option value="TURF">Turf</option>
+                      <option value="FIELD">Field / Ground</option>
+                      <option value="PITCH">Pitch</option>
+                      <option value="PRACTICE_NET">Practice Net</option>
+                      <option value="POOL">Swimming Pool</option>
+                      <option value="TABLE">Table</option>
+                      <option value="HALL">Indoor Hall</option>
+                      <option value="MULTI_PURPOSE">Multi-Purpose</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                      Surface Type
+                    </label>
+                    <select
+                      value={surfaceType}
+                      onChange={(e) => setSurfaceType(e.target.value as SurfaceType)}
+                      className="w-full px-3 py-2.5 rounded-2xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                    >
+                      <option value="SYNTHETIC">Synthetic Mat</option>
+                      <option value="WOODEN">Wooden Floor</option>
+                      <option value="ACRYLIC">Acrylic Hardcourt</option>
+                      <option value="CLAY">Clay</option>
+                      <option value="ARTIFICIAL_TURF">Artificial Turf</option>
+                      <option value="NATURAL_GRASS">Natural Grass</option>
+                      <option value="CONCRETE">Concrete</option>
+                      <option value="RUBBER">Rubberized</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Slot Duration & Base Price */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                      Slot Duration
+                    </label>
+                    <select
+                      value={slotDurationMinutes}
+                      onChange={(e) => setSlotDurationMinutes(Number(e.target.value))}
+                      className="w-full px-3 py-2.5 rounded-2xl bg-surface border border-border text-xs font-bold text-foreground outline-none focus:border-primary cursor-pointer"
+                    >
+                      <option value={30}>30 min</option>
+                      <option value={45}>45 min</option>
+                      <option value={60}>60 min</option>
+                      <option value={90}>90 min</option>
+                      <option value={120}>120 min</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                      Base Price / Slot
+                    </label>
+                    <div className="relative">
+                      <span className="text-xs font-black text-primary absolute left-3.5 top-1/2 -translate-y-1/2">
+                        ₹
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        required
+                        placeholder="500"
+                        value={standardPrice}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+                          setStandardPrice(raw);
+                        }}
+                        className="w-full pl-8 pr-3 py-2.5 rounded-2xl bg-surface border border-border text-xs font-black text-foreground font-mono outline-none focus:border-primary transition-colors"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Selected Supported Sports (Only Venue Profile Sports) */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                      Supported Sports
+                    </label>
+                    <span className="text-[10px] font-bold text-primary">
+                      {isSingleSportPlan ? 'Single Sport' : `${selectedSports.length} selected`}
+                    </span>
+                  </div>
+
+                  <div className="rounded-2xl bg-surface/75 dark:bg-white/[0.03] border border-border/80 p-3 flex flex-wrap gap-2">
+                    {modalSportsList.map((sport) => {
+                      const active = selectedSports.includes(sport);
+                      return (
+                        <button
+                          key={sport}
+                          type="button"
+                          onClick={() => {
+                            if (!isSingleSportPlan) toggleSport(sport);
+                          }}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+                            active
+                              ? 'border-primary bg-primary/12 text-primary shadow-xs'
+                              : 'border-border bg-card text-muted-foreground hover:text-foreground'
+                          } ${isSingleSportPlan ? 'cursor-default' : 'cursor-pointer active:scale-95'}`}
+                        >
+                          <span className="text-sm leading-none">{getSportEmoji(sport)}</span>
+                          <span>{sport}</span>
+                          {active && <Check className="w-3 h-3 text-primary stroke-[2.5]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Optional Notes */}
+                <div className="space-y-1.5">
+                  <label className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground block">
+                    Notes (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    placeholder="e.g. Anti-glare LED lights, BWF court dimensions..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-2xl bg-surface border border-border text-xs font-medium text-foreground placeholder:text-muted-foreground/60 outline-none focus:border-primary resize-none transition-colors"
+                  />
+                </div>
+              </form>
+
+              {/* Sticky Footer */}
+              <div className="px-5 py-3.5 border-t border-border/70 bg-card flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2.5 rounded-2xl border border-border bg-surface hover:bg-surface-hover font-bold text-xs text-foreground active:scale-95 transition-all cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
+                  form="facility-form"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-xl bg-primary text-black font-black text-xs hover:brightness-110 disabled:opacity-50 transition-all shadow-lg shadow-primary/20"
+                  className="flex-1 py-2.5 px-4 rounded-2xl bg-primary text-primary-foreground font-black text-xs hover:opacity-95 disabled:opacity-50 active:scale-95 transition-all shadow-md shadow-primary/20 cursor-pointer"
                 >
                   {saving ? 'Saving...' : editingFacility ? 'Update Facility' : 'Create Facility'}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Quota Paywall Modal */}
       <FeaturePaywallModal
@@ -1567,7 +1775,7 @@ export default function VenueFacilitiesPage() {
         requiredPlan="Professional"
         isQuotaLimit={true}
         limitInfo={{
-          label: 'Facilities / Courts',
+          label: 'Court',
           current: entitlements?.usage?.FACILITIES_USED ?? facilities.length,
           max: entitlements?.limits?.MAX_FACILITIES ?? 1,
         }}

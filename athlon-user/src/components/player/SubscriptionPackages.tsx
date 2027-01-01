@@ -658,8 +658,8 @@ function mapVenuePlanToGeneric(p: VenueSubscriptionPlan): GenericPlan {
         ? 'Unlimited Venues / Courts per Sport'
         : 'Unlimited Venues / Courts'
       : isMultiSport
-      ? `Up to ${maxFac} Venues / Courts per Sport`
-      : `Up to ${maxFac} Venues / Courts`,
+        ? `Up to ${maxFac} Venues / Courts per Sport`
+        : `Up to ${maxFac} Venues / Courts`,
     'Live Calendar, Walk-in & Online Bookings',
     'Recurring Bookings & Maintenance Blocks',
     'Dynamic Slot Pricing & Tariffs',
@@ -670,12 +670,12 @@ function mapVenuePlanToGeneric(p: VenueSubscriptionPlan): GenericPlan {
   const disabled: string[] = [];
 
   const badge = code.includes('STARTER') ? 'SINGLE SPORT' :
-      code.includes('PRO') ? '👑 MOST POPULAR' :
-        code.includes('BUSINESS') ? 'MULTI-SPORT' : 'UNLIMITED';
+    code.includes('PRO') ? '👑 MOST POPULAR' :
+      code.includes('BUSINESS') ? 'MULTI-SPORT' : 'UNLIMITED';
 
   const subtitle = code.includes('STARTER') ? 'Single sport · Up to 5 courts' :
-      code.includes('PRO') ? 'Single sport · Unlimited courts' :
-        code.includes('BUSINESS') ? 'Multi-sport · Up to 5 courts/sport' : 'Multi-sport · Unlimited courts';
+    code.includes('PRO') ? 'Single sport · Unlimited courts' :
+      code.includes('BUSINESS') ? 'Multi-sport · Up to 5 courts/sport' : 'Multi-sport · Unlimited courts';
 
   return {
     id: p.planCode,
@@ -736,24 +736,24 @@ function mapOrganizerPlanToGeneric(p: TournamentSubscriptionPlan): GenericPlan {
   const badge = isAuctionOnly
     ? '🔨 AUCTION MODULE ONLY'
     : isPop
-    ? '👑 TOURNAMENT + AUCTION'
-    : '1 TOURNAMENT · NO EXPIRY';
+      ? '👑 TOURNAMENT + AUCTION'
+      : '1 TOURNAMENT · NO EXPIRY';
 
   const subtitle = isAuctionOnly
     ? 'Single Sport · Standalone Player Auction · No Month Limit'
     : isPop
-    ? 'Single Sport · 1 Tournament or Championship + Auction · No Month Limit'
-    : 'Single Sport · 1 Complete Tournament · All Modules · No Month Limit';
+      ? 'Single Sport · 1 Tournament or Championship + Auction · No Month Limit'
+      : 'Single Sport · 1 Complete Tournament · All Modules · No Month Limit';
 
   const quotas = isAuctionOnly
     ? [
-        { label: 'Sport', value: 'Single Sport' },
-        { label: 'Module', value: 'Player Auction' },
-      ]
+      { label: 'Sport', value: 'Single Sport' },
+      { label: 'Module', value: 'Player Auction' },
+    ]
     : [
-        { label: 'Sport', value: 'Single Sport' },
-        { label: 'Events', value: isPop ? '1 + Auction' : `${credits || 1} Tournament` },
-      ];
+      { label: 'Sport', value: 'Single Sport' },
+      { label: 'Events', value: isPop ? '1 + Auction' : `${credits || 1} Tournament` },
+    ];
 
   return {
     id: p.planCode,
@@ -887,19 +887,19 @@ function mapCoachPlanToGeneric(p: CoachSubscriptionPlan): GenericPlan {
     disabledFeatures: [],
     theme: isPop
       ? {
-          border: 'border-orange-500/50 dark:border-orange-500/70 shadow-orange-500/15 ring-1 ring-orange-500/30',
-          gradient: 'from-orange-500/[0.1] via-card to-card dark:from-orange-950/70 dark:via-slate-900 dark:to-slate-950',
-          accent: 'text-orange-600 dark:text-orange-400',
-          badgeBg: 'bg-gradient-to-r from-amber-500 to-orange-500',
-          badgeText: 'text-slate-950 font-black',
-        }
+        border: 'border-orange-500/50 dark:border-orange-500/70 shadow-orange-500/15 ring-1 ring-orange-500/30',
+        gradient: 'from-orange-500/[0.1] via-card to-card dark:from-orange-950/70 dark:via-slate-900 dark:to-slate-950',
+        accent: 'text-orange-600 dark:text-orange-400',
+        badgeBg: 'bg-gradient-to-r from-amber-500 to-orange-500',
+        badgeText: 'text-slate-950 font-black',
+      }
       : {
-          border: 'border-amber-500/40 dark:border-amber-500/50',
-          gradient: 'from-amber-500/[0.08] via-card to-card dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-950',
-          accent: 'text-amber-600 dark:text-amber-400',
-          badgeBg: 'bg-amber-500/15 border border-amber-500/30',
-          badgeText: 'text-amber-700 dark:text-amber-300 font-bold',
-        },
+        border: 'border-amber-500/40 dark:border-amber-500/50',
+        gradient: 'from-amber-500/[0.08] via-card to-card dark:from-amber-950/40 dark:via-slate-900 dark:to-slate-950',
+        accent: 'text-amber-600 dark:text-amber-400',
+        badgeBg: 'bg-amber-500/15 border border-amber-500/30',
+        badgeText: 'text-amber-700 dark:text-amber-300 font-bold',
+      },
   };
 }
 
@@ -947,21 +947,21 @@ function mapCommunityPlanToGeneric(p: CommunitySubscriptionPlan): GenericPlan {
     disabledFeatures: disabled,
     theme: isPro
       ? {
-          border: 'border-indigo-500/50 dark:border-indigo-500/70 shadow-indigo-500/15',
-          gradient: 'from-indigo-500/[0.1] via-card to-card dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-950',
-          accent: 'text-indigo-600 dark:text-indigo-400',
-          badgeBg: 'bg-gradient-to-r from-indigo-500 to-purple-600',
-          badgeText: 'text-white font-black',
-        }
+        border: 'border-indigo-500/50 dark:border-indigo-500/70 shadow-indigo-500/15',
+        gradient: 'from-indigo-500/[0.1] via-card to-card dark:from-indigo-950/70 dark:via-slate-900 dark:to-slate-950',
+        accent: 'text-indigo-600 dark:text-indigo-400',
+        badgeBg: 'bg-gradient-to-r from-indigo-500 to-purple-600',
+        badgeText: 'text-white font-black',
+      }
       : isStarter
-      ? {
+        ? {
           border: 'border-blue-500/50 dark:border-blue-500/70 shadow-blue-500/15 ring-1 ring-blue-500/30',
           gradient: 'from-blue-500/[0.1] via-card to-card dark:from-blue-950/70 dark:via-slate-900 dark:to-slate-950',
           accent: 'text-blue-600 dark:text-blue-400',
           badgeBg: 'bg-gradient-to-r from-sky-500 to-blue-600',
           badgeText: 'text-white font-black',
         }
-      : {
+        : {
           border: 'border-sky-500/40 dark:border-sky-500/50',
           gradient: 'from-sky-500/[0.08] via-card to-card dark:from-sky-950/40 dark:via-slate-900 dark:to-slate-950',
           accent: 'text-sky-600 dark:text-sky-400',
@@ -1385,6 +1385,91 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
   const [upgradeSuccess, setUpgradeSuccess] = useState(false);
   const [upgradeResultStatus, setUpgradeResultStatus] = useState<'ACTIVE' | 'PENDING_APPROVAL' | null>(null);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
+  const [loadingOrgSubStatus, setLoadingOrgSubStatus] = useState(false);
+  const [orgSubStatusMap, setOrgSubStatusMap] = useState<
+    Record<
+      string,
+      {
+        activePlanId?: string;
+        activePlanCode?: string;
+        activePlanName?: string;
+        pendingRequests: Array<{ planCode?: string; planName?: string; status?: string }>;
+      }
+    >
+  >({});
+
+  useEffect(() => {
+    if (!isUpgradeModalOpen || !selectedOrgId) return;
+    let active = true;
+    async function loadSelectedOrgSubscription() {
+      setLoadingOrgSubStatus(true);
+      try {
+        const [activeRes, reqRes, entRes] = await Promise.allSettled([
+          SubscriptionService.getActiveForOrg(selectedOrgId),
+          SubscriptionService.getOrgSubscriptionRequests(selectedOrgId),
+          SubscriptionService.getVenueEntitlements(selectedOrgId),
+        ]);
+
+        const activeData =
+          activeRes.status === 'fulfilled'
+            ? activeRes.value?.data || activeRes.value
+            : null;
+        const entData: any =
+          entRes.status === 'fulfilled'
+            ? entRes.value?.data || entRes.value
+            : null;
+        const rawReqs =
+          reqRes.status === 'fulfilled'
+            ? Array.isArray(reqRes.value?.data)
+              ? reqRes.value.data
+              : Array.isArray(reqRes.value)
+                ? (reqRes.value as any)
+                : []
+            : [];
+
+        const pendingRequests = rawReqs
+          .filter((r: any) => String(r?.status || '').toUpperCase() === 'PENDING_APPROVAL')
+          .map((r: any) => ({
+            planCode: r?.planCode,
+            planName: r?.planName,
+            status: r?.status,
+          }));
+
+        const pkg = activeData?.subscriptionPackage;
+        const activeStatusStr = String(activeData?.status || entData?.subscriptionStatus || '').toUpperCase();
+        const isActuallyActive =
+          activeStatusStr === 'ACTIVE' ||
+          activeStatusStr === 'TRIALING' ||
+          (Boolean(pkg || entData?.planCode) && activeStatusStr !== 'CANCELLED' && activeStatusStr !== 'EXPIRED' && activeStatusStr !== 'PENDING_APPROVAL');
+
+        if (active) {
+          setOrgSubStatusMap((prev) => ({
+            ...prev,
+            [selectedOrgId]: {
+              activePlanId: isActuallyActive
+                ? (pkg?.uuid || activeData?.planUuid || activeData?.packageUuid || activeData?.planId || entData?.planUuid)
+                : undefined,
+              activePlanCode: isActuallyActive
+                ? (entData?.planCode || pkg?.code || activeData?.planCode || activeData?.code)
+                : undefined,
+              activePlanName: isActuallyActive
+                ? (entData?.planName || pkg?.name || activeData?.planName || activeData?.packageName || activeData?.name)
+                : undefined,
+              pendingRequests,
+            },
+          }));
+        }
+      } catch (err) {
+        console.warn('Could not load org subscription status:', err);
+      } finally {
+        if (active) setLoadingOrgSubStatus(false);
+      }
+    }
+    loadSelectedOrgSubscription();
+    return () => {
+      active = false;
+    };
+  }, [isUpgradeModalOpen, selectedOrgId]);
 
   const {
     modules: orgModules,
@@ -1622,30 +1707,27 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold transition-all ${
-                  billingCycle === 'monthly'
+                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold transition-all ${billingCycle === 'monthly'
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-text-muted hover:text-foreground'
-                }`}
+                  }`}
               >
                 Monthly
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle('yearly')}
-                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${
-                  billingCycle === 'yearly'
+                className={`flex-1 py-1.5 rounded-xl text-[11.5px] font-bold flex items-center justify-center gap-1.5 transition-all ${billingCycle === 'yearly'
                     ? 'bg-primary text-primary-foreground shadow-sm'
                     : 'text-text-muted hover:text-foreground'
-                }`}
+                  }`}
               >
                 <span>Annual</span>
                 <span
-                  className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold uppercase ${
-                    billingCycle === 'yearly'
+                  className={`text-[9px] px-1.5 py-0.5 rounded-md font-extrabold uppercase ${billingCycle === 'yearly'
                       ? 'bg-primary-foreground/20 text-primary-foreground'
                       : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                  }`}
+                    }`}
                 >
                   Save
                 </span>
@@ -1716,11 +1798,10 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                 key={cat.id}
                 type="button"
                 onClick={() => setActiveOrgType(cat.id as OrgCategory)}
-                className={`shrink-0 px-3.5 py-2 rounded-2xl text-[11.5px] font-bold transition-all border flex items-center gap-1.5 active:scale-95 ${
-                  isSelected
+                className={`shrink-0 px-3.5 py-2 rounded-2xl text-[11.5px] font-bold transition-all border flex items-center gap-1.5 active:scale-95 ${isSelected
                     ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                     : 'bg-card border-border/80 text-foreground/80 hover:border-primary/40'
-                }`}
+                  }`}
               >
                 <IconComp className="w-3.5 h-3.5 shrink-0" />
                 <span>{cat.label}</span>
@@ -1751,11 +1832,10 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                     aria-label={mode.label}
                     title={mode.label}
                     onClick={() => setMobileLayout(mode.id as 'scroll' | 'grid' | 'list')}
-                    className={`p-1.5 rounded-lg flex items-center justify-center transition-all ${
-                      active
+                    className={`p-1.5 rounded-lg flex items-center justify-center transition-all ${active
                         ? 'bg-primary text-primary-foreground shadow-xs'
                         : 'text-text-muted hover:text-foreground'
-                    }`}
+                      }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
                   </button>
@@ -1811,13 +1891,13 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
               const price = plan.isSingleEvent
                 ? plan.monthlyPrice
                 : billingCycle === 'yearly'
-                ? plan.yearlyPrice
-                : plan.monthlyPrice;
+                  ? plan.yearlyPrice
+                  : plan.monthlyPrice;
               const unit = plan.isSingleEvent
                 ? 'One-Time'
                 : billingCycle === 'yearly'
-                ? '/yr'
-                : '/mo';
+                  ? '/yr'
+                  : '/mo';
               return { price, unit };
             };
 
@@ -2191,11 +2271,10 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                                       ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
                                       : undefined
                                   }
-                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
-                                    pal.isDarkHero
+                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${pal.isDarkHero
                                       ? 'text-emerald-300'
                                       : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
-                                  }`}
+                                    }`}
                                 >
                                   No Expiry
                                 </span>
@@ -2206,11 +2285,10 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                                       ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
                                       : undefined
                                   }
-                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
-                                    pal.isDarkHero
+                                  className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${pal.isDarkHero
                                       ? 'text-emerald-300'
                                       : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
-                                  }`}
+                                    }`}
                                 >
                                   Save ₹{Math.max(0, plan.monthlyPrice * 12 - plan.yearlyPrice).toLocaleString('en-IN')}
                                 </span>
@@ -2530,29 +2608,26 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                 >
                   <button
                     onClick={() => setBillingCycle('monthly')}
-                    className={`px-6 py-2 rounded-xl text-xs sm:text-sm font-black transition-all ${
-                      billingCycle === 'monthly'
+                    className={`px-6 py-2 rounded-xl text-xs sm:text-sm font-black transition-all ${billingCycle === 'monthly'
                         ? 'bg-primary text-black shadow-md scale-[1.02]'
                         : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
-                    }`}
+                      }`}
                   >
                     Monthly Billing
                   </button>
                   <button
                     onClick={() => setBillingCycle('yearly')}
-                    className={`px-6 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 transition-all ${
-                      billingCycle === 'yearly'
+                    className={`px-6 py-2 rounded-xl text-xs sm:text-sm font-black flex items-center gap-2 transition-all ${billingCycle === 'yearly'
                         ? 'bg-primary text-black shadow-md scale-[1.02]'
                         : 'text-foreground/70 hover:text-foreground hover:bg-white/5'
-                    }`}
+                      }`}
                   >
                     <span>Annual Billing</span>
                     <span
-                      className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md ${
-                        billingCycle === 'yearly'
+                      className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md ${billingCycle === 'yearly'
                           ? 'bg-black/20 text-black'
                           : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                      }`}
+                        }`}
                     >
                       Save ~20%
                     </span>
@@ -2685,13 +2760,12 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
               borderColor: 'var(--athlon-border)',
             }}
           >
-            <div className={`grid gap-2 ${
-              dynamicCategories.length <= 4 
-                ? 'grid-cols-2 md:grid-cols-4' 
-                : dynamicCategories.length <= 6 
-                  ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6' 
+            <div className={`grid gap-2 ${dynamicCategories.length <= 4
+                ? 'grid-cols-2 md:grid-cols-4'
+                : dynamicCategories.length <= 6
+                  ? 'grid-cols-2 md:grid-cols-3 xl:grid-cols-6'
                   : 'grid-cols-2 md:grid-cols-4 xl:grid-cols-8'
-            }`}>
+              }`}>
               {dynamicCategories.map((cat) => {
                 const isSelected = activeOrgType === cat.id;
                 const IconComponent = cat.icon;
@@ -2699,16 +2773,14 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                   <button
                     key={cat.id}
                     onClick={() => setActiveOrgType(cat.id as OrgCategory)}
-                    className={`flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
-                      isSelected
+                    className={`flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${isSelected
                         ? 'bg-primary text-black border-primary font-black shadow-md shadow-primary/20 scale-[1.01]'
                         : 'border-transparent text-foreground/75 hover:text-foreground hover:bg-white/5'
-                    }`}
+                      }`}
                   >
                     <IconComponent
-                      className={`w-4 h-4 shrink-0 ${
-                        isSelected ? 'text-black' : 'text-primary'
-                      }`}
+                      className={`w-4 h-4 shrink-0 ${isSelected ? 'text-black' : 'text-primary'
+                        }`}
                     />
                     <span className="truncate">{cat.label}</span>
                   </button>
@@ -2861,8 +2933,8 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                 const price = plan.isSingleEvent
                   ? plan.monthlyPrice
                   : billingCycle === 'yearly'
-                  ? plan.yearlyPrice
-                  : plan.monthlyPrice;
+                    ? plan.yearlyPrice
+                    : plan.monthlyPrice;
 
                 return (
                   <div
@@ -2931,8 +3003,8 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                                 {plan.isSingleEvent
                                   ? '/ event'
                                   : billingCycle === 'yearly'
-                                  ? '/ year'
-                                  : '/ month'}
+                                    ? '/ year'
+                                    : '/ month'}
                               </span>
                             </div>
                             {billingCycle === 'yearly' && !plan.isSingleEvent && (
@@ -2990,8 +3062,8 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
                             {plan.id === 'VENUE_ENTERPRISE' || plan.id === 'ACADEMY_ENTERPRISE'
                               ? 'Contact Sales'
                               : plan.monthlyPrice === 0
-                              ? 'Get Started'
-                              : 'Choose Plan'}
+                                ? 'Get Started'
+                                : 'Choose Plan'}
                           </span>
                           <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                         </button>
@@ -3393,70 +3465,70 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
         const accentBar = isPro
           ? 'bg-primary'
           : isAuction
-          ? 'bg-amber-500'
-          : isEnterprise
-          ? 'bg-violet-600'
-          : isBusiness
-          ? 'bg-emerald-600'
-          : isFree
-          ? 'bg-sky-500'
-          : 'bg-primary';
+            ? 'bg-amber-500'
+            : isEnterprise
+              ? 'bg-violet-600'
+              : isBusiness
+                ? 'bg-emerald-600'
+                : isFree
+                  ? 'bg-sky-500'
+                  : 'bg-primary';
 
         const iconBg = isPro
           ? 'bg-primary text-primary-foreground shadow-primary/30'
           : isAuction
-          ? 'bg-amber-500 text-black shadow-amber-500/30'
-          : isEnterprise
-          ? 'bg-violet-600 text-white shadow-violet-500/30'
-          : isBusiness
-          ? 'bg-emerald-600 text-white shadow-emerald-500/30'
-          : isFree
-          ? 'bg-sky-500 text-white shadow-sky-500/30'
-          : 'bg-primary text-primary-foreground shadow-primary/30';
+            ? 'bg-amber-500 text-black shadow-amber-500/30'
+            : isEnterprise
+              ? 'bg-violet-600 text-white shadow-violet-500/30'
+              : isBusiness
+                ? 'bg-emerald-600 text-white shadow-emerald-500/30'
+                : isFree
+                  ? 'bg-sky-500 text-white shadow-sky-500/30'
+                  : 'bg-primary text-primary-foreground shadow-primary/30';
 
         const glowOrb = isPro
           ? 'bg-primary'
           : isAuction
-          ? 'bg-amber-500'
-          : isEnterprise
-          ? 'bg-violet-500'
-          : isBusiness
-          ? 'bg-emerald-500'
-          : isFree
-          ? 'bg-sky-500'
-          : 'bg-primary';
+            ? 'bg-amber-500'
+            : isEnterprise
+              ? 'bg-violet-500'
+              : isBusiness
+                ? 'bg-emerald-500'
+                : isFree
+                  ? 'bg-sky-500'
+                  : 'bg-primary';
 
         const ctaBg = isAuction
           ? 'bg-amber-500 text-black shadow-amber-500/25'
           : isEnterprise
-          ? 'bg-violet-600 text-white shadow-violet-500/25'
-          : isBusiness
-          ? 'bg-emerald-600 text-white shadow-emerald-500/25'
-          : 'bg-primary text-primary-foreground shadow-primary/25';
+            ? 'bg-violet-600 text-white shadow-violet-500/25'
+            : isBusiness
+              ? 'bg-emerald-600 text-white shadow-emerald-500/25'
+              : 'bg-primary text-primary-foreground shadow-primary/25';
 
         const TierIcon = isPro
           ? Crown
           : isAuction
-          ? Gavel
-          : isEnterprise
-          ? Sparkles
-          : isBusiness
-          ? ShieldCheck
-          : isFree
-          ? Star
-          : Zap;
+            ? Gavel
+            : isEnterprise
+              ? Sparkles
+              : isBusiness
+                ? ShieldCheck
+                : isFree
+                  ? Star
+                  : Zap;
 
         const modalPrice = planDetailsModal.isSingleEvent
           ? planDetailsModal.monthlyPrice
           : billingCycle === 'yearly'
-          ? planDetailsModal.yearlyPrice
-          : planDetailsModal.monthlyPrice;
+            ? planDetailsModal.yearlyPrice
+            : planDetailsModal.monthlyPrice;
 
         const modalUnit = planDetailsModal.isSingleEvent
           ? 'One-Time'
           : billingCycle === 'yearly'
-          ? '/ year'
-          : '/ month';
+            ? '/ year'
+            : '/ month';
 
         const savingsAmount =
           !planDetailsModal.isSingleEvent && billingCycle === 'yearly' && planDetailsModal.monthlyPrice > 0
@@ -3616,145 +3688,338 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
       })()}
 
       {/* Upgrade / Subscription Modal (Responsive for Desktop & Mobile) */}
-      {isUpgradeModalOpen && selectedPlanForUpgrade && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 dark:bg-black/80 backdrop-blur-sm">
-          <div className="bg-card border border-border rounded-t-[26px] sm:rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-4 shadow-2xl relative text-foreground">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-base sm:text-lg font-bold text-foreground">
-                  Upgrade to {selectedPlanForUpgrade.name} Plan
-                </h3>
-                <p className="text-[11px] text-text-muted mt-0.5">
-                  Select the workspace you want to upgrade.
-                </p>
-              </div>
-              <button
-                onClick={() => setIsUpgradeModalOpen(false)}
-                className="text-text-muted hover:text-foreground p-1 rounded-lg"
-              >
-                ✕
-              </button>
-            </div>
+      {isUpgradeModalOpen && selectedPlanForUpgrade && (() => {
+        const cleanPlanTitle = /plan$/i.test(selectedPlanForUpgrade.name.trim())
+          ? selectedPlanForUpgrade.name.trim()
+          : `${selectedPlanForUpgrade.name.trim()} Plan`;
+        const isFreePlan =
+          selectedPlanForUpgrade.monthlyPrice === 0 && selectedPlanForUpgrade.yearlyPrice === 0;
+        const displayPrice = selectedPlanForUpgrade.isSingleEvent
+          ? selectedPlanForUpgrade.monthlyPrice
+          : billingCycle === 'yearly'
+            ? selectedPlanForUpgrade.yearlyPrice
+            : selectedPlanForUpgrade.monthlyPrice;
+        const billingTermLabel = selectedPlanForUpgrade.isSingleEvent
+          ? 'One-Time / Event'
+          : billingCycle === 'yearly'
+            ? 'Yearly'
+            : 'Monthly';
+        const priceSuffix = selectedPlanForUpgrade.isSingleEvent
+          ? '/event'
+          : billingCycle === 'yearly'
+            ? '/yr'
+            : '/mo';
 
-            {upgradeError && (
-              <div className="p-3 bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs rounded-xl">
-                {upgradeError}
-              </div>
-            )}
+        const orgTypeLabel =
+          activeOrgType === 'COURT'
+            ? 'Venue'
+            : activeOrgType === 'ACADEMY'
+              ? 'Academy'
+              : activeOrgType === 'CLUB'
+                ? 'Club'
+                : activeOrgType === 'COACH'
+                  ? 'Coach'
+                  : activeOrgType === 'COMMUNITY'
+                    ? 'Community'
+                    : 'Tournament';
 
-            {upgradeSuccess ? (
-              <div className="py-6 text-center space-y-2.5">
-                {upgradeResultStatus === 'PENDING_APPROVAL' ? (
-                  <>
-                    <div className="w-14 h-14 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-500 mx-auto flex items-center justify-center animate-pulse">
-                      <Clock className="w-7 h-7" />
+        const selectedOrgObj = matchingOrgs.find((o) => o.id === selectedOrgId) || matchingOrgs[0];
+        const selectedOrgSub = selectedOrgId ? orgSubStatusMap[selectedOrgId] : undefined;
+
+        const normalizePlanKey = (v?: string | null) =>
+          String(v || '')
+            .trim()
+            .toLowerCase()
+            .replace(/^(venue|academy|club|coach|community|tournament)[_\s-]+/i, '')
+            .replace(/[\s_-]+plan$/i, '')
+            .replace(/[^a-z0-9]/g, '');
+
+        const targetIdKey = normalizePlanKey(selectedPlanForUpgrade.id);
+        const targetNameKey = normalizePlanKey(selectedPlanForUpgrade.name);
+
+        const matchesTargetPlan = (idOrCode?: string | null, name?: string | null) => {
+          const codeKey = normalizePlanKey(idOrCode);
+          const nameKey = normalizePlanKey(name);
+          return Boolean(
+            (codeKey && (codeKey === targetIdKey || codeKey === targetNameKey)) ||
+            (nameKey && (nameKey === targetNameKey || nameKey === targetIdKey))
+          );
+        };
+
+        const hasActiveSamePlan = Boolean(
+          selectedOrgSub &&
+          (matchesTargetPlan(selectedOrgSub.activePlanId, selectedOrgSub.activePlanName) ||
+            matchesTargetPlan(selectedOrgSub.activePlanCode, selectedOrgSub.activePlanName))
+        );
+        const hasPendingSamePlan = Boolean(
+          !hasActiveSamePlan &&
+          selectedOrgSub?.pendingRequests?.some((r) => matchesTargetPlan(r.planCode, r.planName))
+        );
+        const isAlreadyOnSelectedPlan = hasActiveSamePlan || hasPendingSamePlan;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+            onClick={() => setIsUpgradeModalOpen(false)}
+          >
+            <div
+              className="bg-card border border-border rounded-3xl w-full max-w-[390px] max-h-[90vh] overflow-y-auto shadow-2xl relative text-foreground animate-in zoom-in-95 duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border/70">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                    <Crown className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                        {isAlreadyOnSelectedPlan ? 'Active Subscription' : 'Plan Upgrade'}
+                      </span>
+                      <span className="text-text-muted text-[10px]">·</span>
+                      <span className="text-[10px] font-bold text-text-muted">
+                        {isFreePlan ? 'Free' : `₹${displayPrice.toLocaleString('en-IN')}${priceSuffix}`}
+                      </span>
                     </div>
-                    <h4 className="text-base font-black text-amber-500 tracking-tight">
-                      Subscription Request Sent!
-                    </h4>
-                    <p className="text-xs text-text-muted max-w-xs mx-auto leading-relaxed">
-                      Your request for <span className="font-bold text-foreground">{selectedPlanForUpgrade.name}</span> has been sent to the <span className="font-semibold text-foreground">Admin</span> for verification. Your plan will activate once approved.
-                    </p>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-bold text-amber-500">
-                      <span>Status: Waiting for Admin Approval</span>
-                    </div>
-                    <div className="pt-3">
-                      <button
-                        type="button"
-                        onClick={() => setIsUpgradeModalOpen(false)}
-                        className="px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer"
-                      >
-                        Got It
-                      </button>
-                    </div>
-                  </>
+                    <h3 className="text-base font-black text-foreground tracking-tight truncate">
+                      {cleanPlanTitle}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsUpgradeModalOpen(false)}
+                  aria-label="Close upgrade modal"
+                  className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover border border-border flex items-center justify-center text-text-muted hover:text-foreground transition shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {upgradeError && (
+                  <div className="flex items-start gap-2.5 p-3 bg-red-500/10 border border-red-500/25 text-red-600 dark:text-red-400 text-xs font-medium rounded-2xl">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{upgradeError}</span>
+                  </div>
+                )}
+
+                {upgradeSuccess ? (
+                  <div className="py-4 text-center space-y-3">
+                    {upgradeResultStatus === 'PENDING_APPROVAL' ? (
+                      <>
+                        <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 mx-auto flex items-center justify-center">
+                          <Clock className="w-6 h-6" />
+                        </div>
+                        <div className="space-y-1">
+                          <h4 className="text-base font-black text-foreground tracking-tight">
+                            Approval Request Sent
+                          </h4>
+                          <p className="text-xs text-text-muted max-w-xs mx-auto leading-relaxed">
+                            Your request for <span className="font-bold text-foreground">{cleanPlanTitle}</span> has been sent to Admin for verification.
+                          </p>
+                        </div>
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                          <span>Waiting for Admin Approval</span>
+                        </div>
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={() => setIsUpgradeModalOpen(false)}
+                            className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition cursor-pointer"
+                          >
+                            Done
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 mx-auto flex items-center justify-center">
+                          <CheckCircle2 className="w-6 h-6" />
+                        </div>
+                        <h4 className="text-base font-black text-foreground">Plan Activated!</h4>
+                        <p className="text-xs text-text-muted">Redirecting to your workspace dashboard...</p>
+                      </>
+                    )}
+                  </div>
                 ) : (
-                  <>
-                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto animate-bounce" />
-                    <h4 className="text-base font-bold text-foreground">Plan Activated Successfully!</h4>
-                    <p className="text-xs text-text-muted">Redirecting to your workspace dashboard...</p>
-                  </>
+                  <div className="space-y-4">
+                    {/* Workspace Selector */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <label className="text-[10.5px] font-bold uppercase tracking-wider text-text-muted">
+                          Select Workspace
+                        </label>
+                        {!isAlreadyOnSelectedPlan && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsUpgradeModalOpen(false);
+                              router.push(`/setup-workspace?type=${activeOrgType}&plan=${selectedPlanForUpgrade.id}&billing=${billingCycle}`);
+                            }}
+                            className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                          >
+                            + New {orgTypeLabel}
+                          </button>
+                        )}
+                      </div>
+                      <div className="relative">
+                        <Building2 className="w-4 h-4 text-primary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <select
+                          value={selectedOrgId}
+                          onChange={(e) => setSelectedOrgId(e.target.value)}
+                          className="w-full pl-10 pr-9 py-2.5 bg-surface border border-border rounded-xl text-foreground text-sm font-semibold focus:outline-none focus:border-primary appearance-none cursor-pointer transition"
+                        >
+                          {matchingOrgs.map((org) => (
+                            <option key={org.id} value={org.id} className="bg-card text-foreground">
+                              {org.name}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="w-4 h-4 text-text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      </div>
+                    </div>
+
+                    {/* Order Summary OR Already Subscribed Notice */}
+                    {loadingOrgSubStatus ? (
+                      <div className="rounded-2xl bg-surface/80 border border-border p-5 flex items-center justify-center gap-2 text-xs text-text-muted">
+                        <Clock className="w-4 h-4 animate-spin text-primary" />
+                        <span>Checking workspace plan...</span>
+                      </div>
+                    ) : isAlreadyOnSelectedPlan ? (
+                      <div className="space-y-4">
+                        <div className="rounded-2xl bg-surface/80 border border-border p-4 text-center space-y-2.5">
+                          <div
+                            className={`w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border ${
+                              hasActiveSamePlan
+                                ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400'
+                            }`}
+                          >
+                            {hasActiveSamePlan ? (
+                              <CheckCircle2 className="w-5 h-5" />
+                            ) : (
+                              <Clock className="w-5 h-5" />
+                            )}
+                          </div>
+
+                          <div className="space-y-1">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                                hasActiveSamePlan
+                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                              }`}
+                            >
+                              {hasActiveSamePlan ? 'Plan Already Active' : 'Approval Pending'}
+                            </span>
+                            <p className="text-xs text-foreground font-bold pt-0.5">
+                              {selectedOrgObj?.name || 'This workspace'} is already on {cleanPlanTitle}
+                            </p>
+                            <p className="text-[11px] text-text-muted leading-relaxed">
+                              Create a new {orgTypeLabel.toLowerCase()} workspace to activate this plan separately.
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Stacked Full-Width Actions for Centered Dialog */}
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setIsUpgradeModalOpen(false);
+                              router.push(`/setup-workspace?type=${activeOrgType}&plan=${selectedPlanForUpgrade.id}&billing=${billingCycle}`);
+                            }}
+                            className="w-full py-2.5 px-4 bg-primary hover:opacity-90 text-primary-foreground text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <span>Create New {orgTypeLabel} Workspace</span>
+                            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsUpgradeModalOpen(false)}
+                            className="w-full py-2 px-3 bg-surface hover:bg-surface-hover text-foreground/80 border border-border text-xs font-semibold rounded-xl transition cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Order Summary Card */}
+                        <div className="rounded-2xl bg-surface/80 border border-border p-4 space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                                Selected Plan
+                              </p>
+                              <p className="text-sm font-extrabold text-foreground truncate mt-0.5">
+                                {cleanPlanTitle}
+                              </p>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 text-[11px] font-bold text-primary shrink-0">
+                              {billingTermLabel}
+                            </span>
+                          </div>
+
+                          <div className="border-t border-border/80 pt-3 flex items-baseline justify-between gap-2">
+                            <span className="text-xs font-semibold text-text-muted">Total Payable</span>
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-xl font-black text-foreground font-mono">
+                                {isFreePlan ? 'Free' : `₹${displayPrice.toLocaleString('en-IN')}`}
+                              </span>
+                              {!isFreePlan && (
+                                <span className="text-[11px] font-semibold text-text-muted">
+                                  {priceSuffix}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {!isFreePlan && (
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface border border-border/70 text-[11px] text-text-muted">
+                            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+                            <span>Access unlocks once Admin approves your plan request.</span>
+                          </div>
+                        )}
+
+                        {/* Action Buttons */}
+                        <div className="grid grid-cols-3 gap-2.5 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setIsUpgradeModalOpen(false)}
+                            className="col-span-1 py-2.5 px-3 bg-surface hover:bg-surface-hover text-foreground border border-border text-xs font-bold rounded-xl transition cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={submittingUpgrade}
+                            onClick={handleConfirmUpgrade}
+                            className="col-span-2 py-2.5 px-4 bg-primary hover:opacity-90 disabled:opacity-50 text-primary-foreground text-xs font-bold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <span>
+                              {submittingUpgrade
+                                ? 'Submitting...'
+                                : isFreePlan
+                                  ? 'Activate Free Plan'
+                                  : 'Submit for Approval'}
+                            </span>
+                            {!submittingUpgrade && <ArrowRight className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 )}
               </div>
-            ) : (
-              <div className="space-y-4 text-sm">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-medium text-text-muted">Select Workspace</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsUpgradeModalOpen(false);
-                        router.push(`/setup-workspace?type=${activeOrgType}&plan=${selectedPlanForUpgrade.id}&billing=${billingCycle}`);
-                      }}
-                      className="text-[11px] font-semibold text-primary hover:underline"
-                    >
-                      + Create New Workspace Instead
-                    </button>
-                  </div>
-                  <select
-                    value={selectedOrgId}
-                    onChange={(e) => setSelectedOrgId(e.target.value)}
-                    className="w-full px-3 py-2 bg-surface border border-border rounded-xl text-foreground text-sm focus:outline-none focus:border-primary"
-                  >
-                    {matchingOrgs.map((org) => (
-                      <option key={org.id} value={org.id}>
-                        {org.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="p-3 bg-surface rounded-xl border border-border space-y-1.5 text-xs text-text-secondary">
-                  <div className="flex justify-between">
-                    <span>Selected Plan:</span>
-                    <strong className="text-foreground">{selectedPlanForUpgrade.name}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Billing Term:</span>
-                    <strong className="text-foreground capitalize">
-                      {selectedPlanForUpgrade.isSingleEvent ? 'Per Event' : billingCycle}
-                    </strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Total Amount:</span>
-                    <strong className="text-primary font-bold font-mono">
-                      ₹{(selectedPlanForUpgrade.isSingleEvent
-                        ? selectedPlanForUpgrade.monthlyPrice
-                        : billingCycle === 'yearly'
-                          ? selectedPlanForUpgrade.yearlyPrice
-                          : selectedPlanForUpgrade.monthlyPrice
-                      ).toLocaleString('en-IN')}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsUpgradeModalOpen(false)}
-                    className="px-4 py-2 bg-surface hover:bg-surface-hover text-foreground border border-border text-xs font-semibold rounded-xl"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    disabled={submittingUpgrade}
-                    onClick={handleConfirmUpgrade}
-                    className="px-4 py-2 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground text-xs font-semibold rounded-xl transition cursor-pointer"
-                  >
-                    {submittingUpgrade
-                      ? 'Submitting...'
-                      : selectedPlanForUpgrade.monthlyPrice === 0 && selectedPlanForUpgrade.yearlyPrice === 0
-                        ? 'Activate Free Plan'
-                        : 'Submit for Admin Approval'}
-                  </button>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       {/* Dynamic Module Notice / Early Access Modal */}
       {moduleNoticeModal.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-200">
@@ -3766,9 +4031,8 @@ export function SubscriptionPackages({ hideNavbar = false }: { hideNavbar?: bool
             }}
           >
             <div className="flex items-start justify-between gap-3">
-              <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full ${
-                moduleNoticeModal.isComingSoon ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
-              }`}>
+              <span className={`text-[10px] font-mono font-bold uppercase px-2.5 py-0.5 rounded-full ${moduleNoticeModal.isComingSoon ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'
+                }`}>
                 {moduleNoticeModal.badge}
               </span>
               <button

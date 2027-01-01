@@ -2412,7 +2412,7 @@ export default function OrganizationDashboard() {
                         className="font-black text-xs leading-tight flex items-baseline gap-1"
                         style={{ color: 'var(--athlon-text)' }}
                       >
-                        <span>{venueFacilities.length || 1}</span>
+                        <span>{venueFacilities.length}</span>
                         <span className="text-[7.5px] text-purple-600 dark:text-purple-400 font-semibold">Active</span>
                       </div>
                     )}
@@ -3545,9 +3545,9 @@ export default function OrganizationDashboard() {
               )}
             </div>
 
-            {/* 3. Facilities & Turfs Quick List */}
+            {/* 3. Facilities & Turfs Horizontal Scrollable List */}
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between pl-1 pr-1">
+              <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2">
                   <div className="w-5 h-5 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
                     <Building className="w-3.5 h-3.5" />
@@ -3555,6 +3555,9 @@ export default function OrganizationDashboard() {
                   <h2 className="text-[11px] font-black text-foreground uppercase tracking-wider">
                     Facilities &amp; Turfs
                   </h2>
+                  <span className="text-[9.5px] font-black font-mono px-1.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 leading-none">
+                    {venueFacilities.length}
+                  </span>
                 </div>
                 <Link
                   href={`/org/${org.id}/venue/facilities`}
@@ -3565,7 +3568,13 @@ export default function OrganizationDashboard() {
                 </Link>
               </div>
 
-              <div className={venueFacilities.length === 1 ? 'grid grid-cols-1 gap-2.5' : 'grid grid-cols-2 gap-2.5'}>
+              <div
+                className={
+                  venueFacilities.length === 1
+                    ? 'grid grid-cols-1'
+                    : 'flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1.5 -mx-1 px-1 hide-scrollbar'
+                }
+              >
                 {venueFacilities.map((fac) => {
                   const sportName = fac.sports?.[0]?.sportName || fac.facilityType || 'Sport';
                   const normalizedSport = String(sportName).toLowerCase();
@@ -3582,120 +3591,99 @@ export default function OrganizationDashboard() {
                     .toLowerCase()
                     .replace(/_/g, ' ')
                     .replace(/\b\w/g, (c: string) => c.toUpperCase());
-                  const typeLabel = (fac.facilityType || 'Court')
-                    .toLowerCase()
-                    .replace(/_/g, ' ')
-                    .replace(/\b\w/g, (c: string) => c.toUpperCase());
-                  const basePrice = fac.pricingRules?.[0]?.price ?? 500;
+                  const envLabel = fac.indoorOutdoor === 'OUTDOOR' ? 'Outdoor' : 'Indoor';
+                  const basePrice = fac.pricingRules?.[0]?.price ?? 0;
                   const isSingle = venueFacilities.length === 1;
 
                   return (
                     <Link
                       key={fac.facilityUuid}
                       href={`/org/${org.id}/venue/facilities`}
-                      className="group relative rounded-[20px] border overflow-hidden shadow-xs hover:shadow-md hover:border-primary/45 transition-all active:scale-[0.985] block"
-                      style={{
-                        backgroundColor: 'var(--athlon-card)',
-                        borderColor: 'var(--athlon-border)',
-                      }}
+                      className={`group relative rounded-[24px] border border-border/80 bg-card overflow-hidden shadow-sm hover:shadow-md hover:border-primary/45 transition-all active:scale-[0.98] block ${
+                        isSingle ? 'w-full' : 'snap-start shrink-0 w-[212px]'
+                      }`}
                     >
-                      {/* Subtle Theme Corner Glow */}
-                      <div
-                        className="absolute -top-8 -right-8 w-20 h-20 rounded-full opacity-12 blur-2xl pointer-events-none group-hover:opacity-25 transition-opacity"
-                        style={{ backgroundColor: 'var(--athlon-primary)' }}
-                      />
-
                       {isSingle ? (
-                        /* Single Facility: Sleek Full-Width Horizontal Card */
-                        <div className="relative z-10 p-3.5 flex items-center justify-between gap-3">
+                        <div className="p-3.5 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-12 h-12 rounded-2xl p-[3px] bg-white dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] shadow-sm shrink-0">
-                              <div className="w-full h-full rounded-[13px] overflow-hidden bg-primary/10 flex items-center justify-center">
-                                {sport3DImage ? (
-                                  <img
-                                    src={sport3DImage}
-                                    alt={sportName}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <Building className="w-5 h-5 text-primary" />
-                                )}
-                              </div>
+                            <div className="w-12 h-12 rounded-2xl overflow-hidden bg-primary/10 border border-border/80 shadow-xs shrink-0 flex items-center justify-center">
+                              {sport3DImage ? (
+                                <img src={sport3DImage} alt={sportName} className="w-full h-full object-cover" />
+                              ) : (
+                                <Building className="w-5 h-5 text-primary" />
+                              )}
                             </div>
 
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-primary/12 text-primary border border-primary/20">
+                                <span className="text-[9.5px] font-black uppercase tracking-wider text-primary">
                                   {sportName}
                                 </span>
-                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
                                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                   Active
                                 </span>
                               </div>
-                              <h4 className="text-sm font-black text-foreground tracking-tight truncate mt-1">
+                              <h4 className="text-sm font-black text-foreground tracking-tight truncate mt-0.5">
                                 {fac.name}
                               </h4>
-                              <p className="text-[11px] font-semibold text-muted-foreground truncate">
-                                {surfaceLabel} · {typeLabel}
+                              <p className="text-[10.5px] font-medium text-muted-foreground truncate">
+                                {envLabel} · {surfaceLabel}
                               </p>
                             </div>
                           </div>
 
-                          <div className="text-right shrink-0 pl-2 border-l border-border/60">
-                            <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
-                              Base Rate
-                            </div>
-                            <div className="flex items-baseline justify-end gap-0.5 mt-0.5">
-                              <span className="text-base font-mono font-black text-primary leading-none">
-                                ₹{basePrice}
-                              </span>
-                              <span className="text-[10px] font-semibold text-muted-foreground">/hr</span>
-                            </div>
+                          <div className="text-right shrink-0 pl-3 border-l border-border/60">
+                            <span className="text-base font-mono font-black text-foreground leading-none block">
+                              ₹{basePrice}
+                            </span>
+                            <span className="text-[9.5px] font-semibold text-muted-foreground">per slot</span>
                           </div>
                         </div>
                       ) : (
-                        /* Multi-Facility: Compact 2-Column Card */
-                        <div className="relative z-10 flex flex-col justify-between h-full">
-                          <div className="p-3 space-y-2">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="w-9 h-9 rounded-xl p-[2.5px] bg-white dark:bg-white/[0.08] border border-black/[0.08] dark:border-white/[0.12] shadow-xs shrink-0">
-                                <div className="w-full h-full rounded-[9px] overflow-hidden bg-primary/10 flex items-center justify-center">
-                                  {sport3DImage ? (
-                                    <img
-                                      src={sport3DImage}
-                                      alt={sportName}
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
-                                    <Building className="w-4 h-4 text-primary" />
-                                  )}
-                                </div>
+                        <div className="flex flex-col h-full">
+                          {/* Crisp Un-faded Visual Sport Header */}
+                          <div className="relative h-24 w-full overflow-hidden bg-gradient-to-br from-sky-100 via-sky-50 to-white dark:from-zinc-800 dark:via-zinc-900 dark:to-zinc-950">
+                            {sport3DImage ? (
+                              <img
+                                src={sport3DImage}
+                                alt={sportName}
+                                className="w-full h-full object-contain object-center scale-105 group-hover:scale-110 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/15 via-surface to-card">
+                                <Building className="w-8 h-8 text-primary/70" />
                               </div>
-                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[8.5px] font-bold bg-emerald-500/12 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            )}
+
+                            {/* Top Pills: Sport + Active */}
+                            <div className="absolute top-2 inset-x-2 flex items-center justify-between gap-1.5">
+                              <span className="px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-wider backdrop-blur-md border border-border/80 bg-card/90 text-foreground shadow-2xs truncate max-w-[105px]">
+                                {sportName}
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[8.5px] font-extrabold backdrop-blur-md border border-emerald-500/30 bg-card/90 text-emerald-600 dark:text-emerald-400 shadow-2xs shrink-0">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                                 Active
                               </span>
                             </div>
-
-                            <div className="min-w-0">
-                              <span className="text-[9px] font-black uppercase tracking-wider text-primary block truncate">
-                                {sportName}
-                              </span>
-                              <h4 className="text-xs font-black text-foreground truncate leading-tight mt-0.5">
-                                {fac.name}
-                              </h4>
-                              <p className="text-[10px] font-semibold text-muted-foreground truncate mt-0.5">
-                                {surfaceLabel} · {typeLabel}
-                              </p>
-                            </div>
                           </div>
 
-                          <div className="px-3 py-2 border-t border-border/60 bg-surface/55 flex items-center justify-between">
-                            <span className="text-[9.5px] font-bold text-muted-foreground">Base</span>
-                            <span className="text-xs font-mono font-black text-primary">
-                              ₹{basePrice}<span className="text-[9.5px] font-semibold text-muted-foreground">/hr</span>
-                            </span>
+                          {/* Clean Compact Details & Price Footer */}
+                          <div className="p-3 bg-card space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <h4 className="text-[13.5px] font-black tracking-tight text-foreground truncate">
+                                {fac.name}
+                              </h4>
+                              <div className="px-2 py-0.5 rounded-lg bg-primary/10 border border-primary/20 flex items-baseline gap-0.5 shrink-0">
+                                <span className="text-xs font-mono font-black text-primary leading-none">
+                                  ₹{basePrice}
+                                </span>
+                                <span className="text-[8.5px] font-bold text-primary/80">/hr</span>
+                              </div>
+                            </div>
+                            <p className="text-[10.5px] font-medium text-muted-foreground truncate">
+                              {envLabel} · {surfaceLabel} · {fac.slotDurationMinutes || 60}m
+                            </p>
                           </div>
                         </div>
                       )}
@@ -3861,7 +3849,7 @@ export default function OrganizationDashboard() {
                       <div className="h-7 w-16 bg-card rounded animate-pulse my-0.5" />
                     ) : (
                       <div className="text-2xl font-extrabold tabular-nums text-foreground">
-                        {venueFacilities.length || 1}
+                        {venueFacilities.length}
                       </div>
                     )}
                     <div className="text-[11px] text-text-muted truncate">Turfs &amp; courts</div>

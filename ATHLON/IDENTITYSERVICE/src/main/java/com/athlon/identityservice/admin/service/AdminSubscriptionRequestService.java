@@ -20,6 +20,8 @@ import com.athlon.identityservice.subscription.repository.SubscriptionPackageRep
 import com.athlon.identityservice.subscription.repository.SubscriptionPlanRepository;
 import com.athlon.identityservice.subscription.repository.SubscriptionPlanVersionRepository;
 import com.athlon.identityservice.subscription.service.TournamentEntitlementService;
+import com.athlon.identityservice.user.repository.UserProfileRepository;
+import com.athlon.identityservice.user.repository.UserRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -52,6 +54,8 @@ public class AdminSubscriptionRequestService {
     private final TournamentEntitlementService tournamentEntitlementService;
     private final OrganizationSubscriptionAddonRepository addonRepository;
     private final CommunityDetailsRepository communityDetailsRepository;
+    private final UserRepository userRepository;
+    private final UserProfileRepository userProfileRepository;
     private final ObjectMapper objectMapper;
 
     public AdminSubscriptionRequestService(PlatformSubscriptionRequestRepository requestRepository,
@@ -63,7 +67,9 @@ public class AdminSubscriptionRequestService {
                                            SubscriptionPlanVersionRepository versionRepository,
                                            @Lazy TournamentEntitlementService tournamentEntitlementService,
                                            OrganizationSubscriptionAddonRepository addonRepository,
-                                           CommunityDetailsRepository communityDetailsRepository) {
+                                           CommunityDetailsRepository communityDetailsRepository,
+                                           UserRepository userRepository,
+                                           UserProfileRepository userProfileRepository) {
         this.requestRepository = requestRepository;
         this.organizationRepository = organizationRepository;
         this.packageRepository = packageRepository;
@@ -74,6 +80,8 @@ public class AdminSubscriptionRequestService {
         this.tournamentEntitlementService = tournamentEntitlementService;
         this.addonRepository = addonRepository;
         this.communityDetailsRepository = communityDetailsRepository;
+        this.userRepository = userRepository;
+        this.userProfileRepository = userProfileRepository;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -120,6 +128,40 @@ public class AdminSubscriptionRequestService {
         }
         if (req.getRequestType() == null) {
             req.setRequestType("PLAN_SUBSCRIPTION");
+        }
+
+        // Enrich subscriber user details (name, email, phone, city)
+        Long targetUserId = req.getUserId();
+        UUID targetUserUuid = req.getUserUuid();
+        if ((targetUserId == null || targetUserId <= 0) && req.getOrganizationId() != null) {
+            Organization org = organizationRepository.findById(req.getOrganizationId()).orElse(null);
+            if (org != null) {
+                targetUserId = org.getUserId();
+                targetUserUuid = org.getUserUuid();
+            }
+        }
+
+        if (targetUserId != null && targetUserId > 0) {
+            userRepository.findById(targetUserId).ifPresent(u -> req.setUserEmail(u.getEmail()));
+            userProfileRepository.findByUserId(targetUserId).ifPresent(profile -> {
+                String fullName = ((profile.getFirstName() != null ? profile.getFirstName().trim() : "")
+                        + " " + (profile.getLastName() != null ? profile.getLastName().trim() : "")).trim();
+                if (!fullName.isEmpty()) req.setUserName(fullName);
+                if (profile.getPhone() != null && !profile.getPhone().isBlank()) req.setUserPhone(profile.getPhone());
+                String loc = profile.getCity() != null && !profile.getCity().isBlank()
+                        ? (profile.getState() != null && !profile.getState().isBlank()
+                            ? profile.getCity() + ", " + profile.getState()
+                            : profile.getCity())
+                        : profile.getState();
+                if (loc != null && !loc.isBlank()) req.setUserCity(loc);
+            });
+        } else if (targetUserUuid != null) {
+            userProfileRepository.findByUserUuid(targetUserUuid).ifPresent(profile -> {
+                String fullName = ((profile.getFirstName() != null ? profile.getFirstName().trim() : "")
+                        + " " + (profile.getLastName() != null ? profile.getLastName().trim() : "")).trim();
+                if (!fullName.isEmpty()) req.setUserName(fullName);
+                if (profile.getPhone() != null && !profile.getPhone().isBlank()) req.setUserPhone(profile.getPhone());
+            });
         }
     }
 

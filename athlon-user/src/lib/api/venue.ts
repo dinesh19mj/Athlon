@@ -325,6 +325,20 @@ export interface VenueReportSummaryDto {
   }[];
 }
 
+export interface VenuePublishReadinessDto {
+  isPublished: boolean;
+  canPublish: boolean;
+  profileComplete: boolean;
+  missingProfileFields: string[];
+  hasFacilities: boolean;
+  facilitiesCount: number;
+  hasSlotTimes: boolean;
+  openDaysCount: number;
+  missingRequirements: string[];
+  venueUuid?: string;
+  status?: VenueStatus;
+}
+
 // ----------------------------------------------------
 // API Client Functions
 // ----------------------------------------------------
@@ -347,6 +361,23 @@ export const venueApi = {
 
   getVenuesByOrganization: (orgUuid: string) =>
     fetchClient<{ success: boolean; data: VenueDto[] }>(`/api/identity/venues/organization/${orgUuid}`),
+
+  getPublishReadiness: (orgUuid: string) =>
+    fetchClient<{ success: boolean; data: VenuePublishReadinessDto }>(
+      `/api/identity/venues/organization/${orgUuid}/publish-readiness`
+    ),
+
+  publishVenue: (orgUuid: string) =>
+    fetchClient<{ success: boolean; data: VenuePublishReadinessDto; message?: string }>(
+      `/api/identity/venues/organization/${orgUuid}/publish`,
+      { method: 'POST' }
+    ),
+
+  unpublishVenue: (orgUuid: string) =>
+    fetchClient<{ success: boolean; data: VenuePublishReadinessDto; message?: string }>(
+      `/api/identity/venues/organization/${orgUuid}/unpublish`,
+      { method: 'POST' }
+    ),
 
   getPublicVenues: (city?: string) =>
     fetchClient<{ success: boolean; data: VenueDto[] }>(

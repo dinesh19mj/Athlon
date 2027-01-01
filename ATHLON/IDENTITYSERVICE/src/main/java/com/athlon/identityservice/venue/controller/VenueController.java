@@ -81,6 +81,50 @@ public class VenueController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/organization/{orgUuid}/publish-readiness")
+    public ResponseEntity<Map<String, Object>> getPublishReadiness(@PathVariable("orgUuid") UUID orgUuid) {
+        Map<String, Object> readiness = venueService.getPublishReadiness(orgUuid);
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("data", readiness);
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/organization/{orgUuid}/publish")
+    public ResponseEntity<Map<String, Object>> publishVenue(
+            @PathVariable("orgUuid") UUID orgUuid,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId
+    ) {
+        try {
+            Map<String, Object> readiness = venueService.publishVenueByOrganization(orgUuid, userId);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", true);
+            response.put("data", readiness);
+            response.put("message", "Venue published successfully and is now live!");
+            return ResponseEntity.ok(response);
+        } catch (IllegalStateException ex) {
+            Map<String, Object> readiness = venueService.getPublishReadiness(orgUuid);
+            Map<String, Object> response = new HashMap<>();
+            response.put("success", false);
+            response.put("data", readiness);
+            response.put("message", ex.getMessage());
+            return ResponseEntity.badRequest().body(response);
+        }
+    }
+
+    @PostMapping("/organization/{orgUuid}/unpublish")
+    public ResponseEntity<Map<String, Object>> unpublishVenue(
+            @PathVariable("orgUuid") UUID orgUuid,
+            @RequestHeader(value = "X-User-Id", required = false) Long userId
+    ) {
+        Map<String, Object> readiness = venueService.unpublishVenueByOrganization(orgUuid, userId);
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", true);
+        response.put("data", readiness);
+        response.put("message", "Venue unpublished and moved back to Draft.");
+        return ResponseEntity.ok(response);
+    }
+
     @GetMapping("/public")
     public ResponseEntity<Map<String, Object>> getPublicVenues(@RequestParam(value = "city", required = false) String city) {
         List<VenueDto> venues = venueService.getPublicVenues(city);

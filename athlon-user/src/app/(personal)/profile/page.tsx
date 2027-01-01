@@ -843,119 +843,34 @@ export default function ProfilePage() {
           {isUserSuperAdmin && (
             <Link
               href="/admin"
-              className="relative w-full rounded-2xl p-4 overflow-hidden border bg-surface shadow-sm group active:scale-[0.98] hover:border-primary/40 transition-all duration-300 block"
-              style={{
-                backgroundColor: 'var(--athlon-surface)',
-                borderColor: 'var(--athlon-border)',
-              }}
+              className="relative w-full rounded-[24px] overflow-hidden border bg-gradient-to-br from-primary/[0.08] via-card to-card dark:from-zinc-900 dark:via-neutral-900 dark:to-stone-900 border-primary/25 dark:border-zinc-700/70 shadow-sm dark:shadow-lg group active:scale-[0.98] hover:border-primary/45 transition-all duration-200 block"
             >
+              {/* Ambient primary glow orb */}
+              <div
+                className="absolute -top-10 -right-10 w-32 h-32 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-35 group-hover:opacity-35 dark:group-hover:opacity-50 transition-opacity"
+                style={{ backgroundColor: 'var(--athlon-primary)' }}
+              />
 
-              <div className="relative z-10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  {/* Glowing Shield Icon Container */}
-                  <div
-                    className="relative w-12 h-12 rounded-2xl p-[1.5px] shadow-lg shrink-0 transition-transform duration-300 group-hover:scale-105"
-                    style={{
-                      background:
-                        'linear-gradient(135deg, var(--athlon-primary), color-mix(in srgb, var(--athlon-primary) 35%, var(--athlon-card)))',
-                      boxShadow: '0 4px 14px 0 color-mix(in srgb, var(--athlon-primary) 30%, transparent)',
-                    }}
-                  >
-                    <div
-                      className="w-full h-full rounded-[14px] flex items-center justify-center transition-colors"
-                      style={{
-                        backgroundColor: mode === 'light' ? 'var(--athlon-card)' : 'color-mix(in srgb, var(--athlon-card) 85%, black)',
-                      }}
-                    >
-                      <ShieldCheck
-                        className="w-6 h-6 transition-colors"
-                        style={{
-                          color: 'var(--athlon-primary)',
-                          filter: 'drop-shadow(0 0 6px color-mix(in srgb, var(--athlon-primary) 50%, transparent))',
-                        }}
-                      />
-                    </div>
+              <div className="relative z-10 p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {/* Shield Icon Emblem */}
+                  <div className="w-11 h-11 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-md shadow-primary/25 group-hover:scale-105 transition-transform">
+                    <ShieldCheck className="w-5 h-5" />
                   </div>
 
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <span
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[8.5px] font-black uppercase tracking-widest border transition-colors"
-                        style={{
-                          backgroundColor: 'color-mix(in srgb, var(--athlon-primary) 14%, transparent)',
-                          color: 'var(--athlon-primary)',
-                          borderColor: 'color-mix(in srgb, var(--athlon-primary) 30%, transparent)',
-                        }}
-                      >
-                        <span
-                          className="w-1.5 h-1.5 rounded-full animate-pulse"
-                          style={{ backgroundColor: 'var(--athlon-primary)' }}
-                        />
-                        Platform
-                      </span>
-
-                    </div>
-                    <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-foreground group-hover:opacity-90 transition-opacity">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black tracking-tight leading-tight text-foreground truncate">
                       Super Admin
                     </h3>
+                    <p className="text-[11px] font-medium text-foreground/65 truncate mt-0.5">
+                      Users · Subscriptions · Approvals
+                    </p>
                   </div>
                 </div>
 
-                {/* Stylish Launch Button Pill */}
-                <div
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl border font-black text-[10px] uppercase tracking-wider transition-all shrink-0 shadow-sm group-hover:scale-105"
-                  style={{
-                    backgroundColor: 'color-mix(in srgb, var(--athlon-primary) 14%, transparent)',
-                    color: 'var(--athlon-primary)',
-                    borderColor: 'color-mix(in srgb, var(--athlon-primary) 32%, transparent)',
-                  }}
-                >
-                  <span>Enter</span>
-                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </div>
-              </div>
-
-              {/* Subtitle & Quick Capability Strip */}
-              <div
-                className="relative z-10 mt-3 pt-2.5 border-t flex items-center justify-between gap-2 flex-wrap text-[10px]"
-                style={{
-                  borderColor: 'color-mix(in srgb, var(--athlon-primary) 15%, var(--athlon-border))',
-                }}
-              >
-                <span className="text-foreground/60 font-medium truncate">
-                  Manage users, packages, requests &amp; audit trails
-                </span>
-                <div className="flex items-center gap-1 shrink-0">
-                  <span
-                    className="px-1.5 py-0.5 rounded text-[8.5px] font-bold border transition-colors"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--athlon-primary) 8%, var(--athlon-surface))',
-                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 20%, var(--athlon-border))',
-                      color: 'var(--athlon-primary)',
-                    }}
-                  >
-                    Users
-                  </span>
-                  <span
-                    className="px-1.5 py-0.5 rounded text-[8.5px] font-bold border transition-colors"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--athlon-primary) 8%, var(--athlon-surface))',
-                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 20%, var(--athlon-border))',
-                      color: 'var(--athlon-primary)',
-                    }}
-                  >
-                    Packages
-                  </span>
-                  <span
-                    className="px-1.5 py-0.5 rounded text-[8.5px] font-bold border transition-colors"
-                    style={{
-                      backgroundColor: 'color-mix(in srgb, var(--athlon-primary) 8%, var(--athlon-surface))',
-                      borderColor: 'color-mix(in srgb, var(--athlon-primary) 20%, var(--athlon-border))',
-                      color: 'var(--athlon-primary)',
-                    }}
-                  >
-                    Approvals
-                  </span>
+                {/* Crisp Solid Primary Launch Button */}
+                <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-md shadow-primary/25 group-hover:translate-x-0.5 transition-all">
+                  <ChevronRight className="w-4.5 h-4.5" />
                 </div>
               </div>
             </Link>

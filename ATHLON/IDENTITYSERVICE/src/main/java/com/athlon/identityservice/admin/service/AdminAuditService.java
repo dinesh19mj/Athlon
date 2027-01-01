@@ -5,6 +5,7 @@ import com.athlon.identityservice.admin.repository.PlatformAdminAuditLogReposito
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -18,7 +19,20 @@ public class AdminAuditService {
         this.auditLogRepository = auditLogRepository;
     }
 
-    @Transactional
+    private String toValidJson(String val) {
+        if (val == null) return null;
+        String trimmed = val.trim();
+        if (trimmed.isEmpty()) return null;
+        if ((trimmed.startsWith("{") && trimmed.endsWith("}"))
+                || (trimmed.startsWith("[") && trimmed.endsWith("]"))
+                || (trimmed.startsWith("\"") && trimmed.endsWith("\""))) {
+            return trimmed;
+        }
+        String escaped = trimmed.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "\"" + escaped + "\"";
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(Long adminUserId,
                        UUID adminUserUuid,
                        String adminEmail,
@@ -37,12 +51,12 @@ public class AdminAuditService {
                     action,
                     entityType,
                     entityId,
-                    previousState,
-                    newState,
+                    toValidJson(previousState),
+                    toValidJson(newState),
                     reason,
                     requestIp
             );
-            auditLogRepository.save(log);
+            auditLogRepository.saveAndFlush(log);
         } catch (Exception e) {
             // Log error but do not fail the parent transaction if audit insert encounters issue
             org.slf4j.LoggerFactory.getLogger(AdminAuditService.class)

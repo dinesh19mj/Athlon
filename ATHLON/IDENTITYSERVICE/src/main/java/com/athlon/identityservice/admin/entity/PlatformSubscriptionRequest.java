@@ -103,6 +103,18 @@ public class PlatformSubscriptionRequest {
     @Transient
     private String requestType; // PLAN_SUBSCRIPTION, TOURNAMENT_TOPUP, ACADEMY_ADDON
 
+    @Transient
+    private String userName;
+
+    @Transient
+    private String userEmail;
+
+    @Transient
+    private String userPhone;
+
+    @Transient
+    private String userCity;
+
     public PlatformSubscriptionRequest() {
     }
 
@@ -335,5 +347,37 @@ public class PlatformSubscriptionRequest {
 
     public void setRequestType(String requestType) {
         this.requestType = requestType;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    public String getUserEmail() {
+        return userEmail;
+    }
+
+    public void setUserEmail(String userEmail) {
+        this.userEmail = userEmail;
+    }
+
+    public String getUserPhone() {
+        return userPhone;
+    }
+
+    public void setUserPhone(String userPhone) {
+        this.userPhone = userPhone;
+    }
+
+    public String getUserCity() {
+        return userCity;
+    }
+
+    public void setUserCity(String userCity) {
+        this.userCity = userCity;
     }
 }

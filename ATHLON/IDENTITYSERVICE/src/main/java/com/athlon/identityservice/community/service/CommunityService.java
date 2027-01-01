@@ -188,7 +188,7 @@ public class CommunityService {
         return mapToCommunityResponse(savedOrg, savedDetails, CommunityRole.OWNER, CommunityMemberStatus.ACTIVE.name());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public CommunityResponse getCommunityByUuid(UUID communityUuid, UUID currentUserUuid) {
         Organization org = organizationRepository.findByOrganizationUuid(communityUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Community not found with UUID: " + communityUuid));
@@ -237,7 +237,7 @@ public class CommunityService {
         return mapToCommunityResponse(org, saved, userRole, userStatus);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<CommunityResponse> getMyCommunities(UUID userUuid) {
         List<CommunityMember> memberships = communityMemberRepository.findByUserUuidAndStatus(userUuid,
                 CommunityMemberStatus.ACTIVE);

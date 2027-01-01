@@ -219,8 +219,8 @@ export function VenueProfileEditor({ orgId }: VenueProfileEditorProps) {
       } else {
         res = await venueApi.createVenue({
           organizationUuid: orgId,
-          status: 'ACTIVE' as VenueStatus,
-          bookingEnabled: true,
+          status: 'DRAFT' as VenueStatus,
+          bookingEnabled: false,
           ...payload,
         });
       }

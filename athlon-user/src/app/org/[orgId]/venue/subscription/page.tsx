@@ -26,6 +26,12 @@ import {
   RotateCcw,
   RefreshCw,
   ArrowLeft,
+  Crown,
+  Info,
+  LayoutGrid,
+  List,
+  GalleryHorizontalEnd,
+  X,
 } from 'lucide-react';
 import {
   SubscriptionService,
@@ -46,6 +52,8 @@ export default function VenueSubscriptionPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [mobileLayout, setMobileLayout] = useState<'scroll' | 'grid' | 'list'>('scroll');
+  const [planDetailsModal, setPlanDetailsModal] = useState<VenueSubscriptionPlan | null>(null);
 
   // Upgrade Modal State
   const [selectedPlanForUpgrade, setSelectedPlanForUpgrade] = useState<VenueSubscriptionPlan | null>(null);
@@ -331,365 +339,752 @@ export default function VenueSubscriptionPage() {
   return (
     <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto pb-24 text-foreground">
       {/* ══════════════════════════════════════════════════════════════════════
-          1. MOBILE VIEW ONLY (< md) - 100% UNTOUCHED
+          1. MOBILE VIEW ONLY (< md) - CLEAN COMPACT REDESIGN
          ══════════════════════════════════════════════════════════════════════ */}
-      <div className="block md:hidden space-y-8">
-      {/* ── Top Header Strip ───────────────────────────────────────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground mb-1">
-            <Link href={`/org/${orgId}/venue`} className="hover:text-foreground transition-colors">
-              Venue Operations
-            </Link>
-            <span>/</span>
-            <span className="text-foreground">Subscription & Capacity</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/20 dark:border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-foreground">
-                Venue Subscription & Capacity
-              </h1>
-              <p className="text-xs text-muted-foreground font-medium mt-0.5">
-                Manage your facility quotas, billing cycle, and premium ERP capabilities
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3 shrink-0">
-          {entitlements && (
-            <div className="flex items-center gap-3 bg-card border border-border px-4 py-2.5 rounded-2xl shadow-sm">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <div>
-                <div className="text-[10px] font-mono uppercase text-muted-foreground tracking-wider">
-                  Current Plan
-                </div>
-                <div className="text-sm font-black text-foreground flex items-center gap-2">
-                  <span>{entitlements.planName}</span>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-muted text-foreground border border-border">
-                    {entitlements.billingCycle}
-                  </span>
-                </div>
+      <div className="block md:hidden space-y-4">
+        {/* ── Compact Header & Current Plan Card ────────────────────────────── */}
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+          <div className="p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+                <ShieldCheck className="w-5 h-5" />
               </div>
+              <div className="min-w-0">
+                <h1 className="text-base font-black tracking-tight text-foreground truncate">
+                  Venue Subscription
+                </h1>
+                <p className="text-[11px] text-muted-foreground truncate">
+                  Quotas, billing &amp; plan upgrades
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => fetchData(true)}
+              disabled={refreshing}
+              className="w-9 h-9 rounded-xl bg-surface border border-border hover:bg-muted text-muted-foreground hover:text-foreground flex items-center justify-center shrink-0 active:scale-95 transition cursor-pointer"
+              title="Refresh Subscription Data"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
+            </button>
+          </div>
+
+          {entitlements && (
+            <div className="px-4 py-2.5 bg-surface/60 border-t border-border flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 ${
+                    entitlements.isExpired || entitlements.planCode === 'NONE'
+                      ? 'bg-amber-500'
+                      : 'bg-emerald-500'
+                  }`}
+                />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
+                  Plan:
+                </span>
+                <span className="text-xs font-extrabold text-foreground truncate">
+                  {entitlements.planName}
+                </span>
+              </div>
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-card border border-border text-foreground/80 shrink-0">
+                {entitlements.billingCycle || 'MONTHLY'}
+              </span>
             </div>
           )}
-
-          <button
-            onClick={() => fetchData(true)}
-            disabled={refreshing}
-            className="p-3 rounded-2xl bg-card border border-border hover:bg-muted text-muted-foreground hover:text-foreground active:scale-95 transition-all shadow-sm"
-            title="Refresh Subscription Data"
-          >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-primary' : ''}`} />
-          </button>
         </div>
-      </div>
 
-      {/* ── Pending Admin Approval Notice Banner ────────────────────────────── */}
-      {entitlements?.pendingRequestStatus === 'PENDING' && (
-        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-500 flex items-start gap-3 shadow-sm">
-          <Clock className="w-5 h-5 shrink-0 mt-0.5 animate-pulse" />
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm text-foreground">Upgrade Request Pending Admin Approval</span>
-              <span className="text-[10px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                PENDING APPROVAL
+        {/* ── Pending Admin Approval Notice Banner ─────────────────────────── */}
+        {entitlements?.pendingRequestStatus === 'PENDING' && (
+          <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                  <Clock className="w-3.5 h-3.5" />
+                </div>
+                <span className="font-bold text-xs text-foreground truncate">
+                  Pending Admin Approval
+                </span>
+              </div>
+              <span className="text-[9.5px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">
+                Pending
               </span>
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              You have requested an upgrade to <strong className="text-foreground">{entitlements.pendingPlanName || 'a new plan'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your current plan remains active until the administrator approves your request.
+            <p className="text-[11px] text-foreground/75 leading-relaxed">
+              Requested <strong className="text-foreground">{entitlements.pendingPlanName || 'a new plan'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your plan will activate once the administrator approves it.
             </p>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* ── Quotas & Capacity Overview Cards ───────────────────────────────── */}
-      {entitlements && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Facilities / Courts Quota */}
-          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Courts / Facilities</span>
-              <Building2 className="w-4 h-4 text-rose-500 dark:text-rose-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black font-mono text-foreground">
-                {entitlements.usage?.FACILITIES_USED ?? 0}
-              </span>
-              <span className="text-xs text-muted-foreground font-mono">
-                / {(entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) < 0
-                  ? 'Unlimited'
-                  : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) === 0
-                  ? 'Plan Required'
-                  : `${entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES} per Sport`}
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
-              <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>
-                {entitlements.isExpired || entitlements.planCode === 'NONE'
-                  ? 'Subscribe to add courts'
-                  : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? -1) < 0
-                  ? 'Unlimited courts active'
-                  : `Up to ${entitlements.limits?.MAX_FACILITIES_PER_SPORT} courts per sport`}
-              </span>
-            </div>
-          </div>
-
-          {/* Sports Scope Quota */}
-          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Sports Scope</span>
-              <Layers className="w-4 h-4 text-purple-500 dark:text-purple-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black font-mono text-foreground">
-                {entitlements.usage?.SPORTS_USED ?? 0}
-              </span>
-              <span className="text-xs text-muted-foreground font-mono">
-                / {(entitlements.limits?.MAX_SPORTS ?? 0) < 0
-                  ? 'Multi-Sport'
-                  : (entitlements.limits?.MAX_SPORTS ?? 0) === 1
-                  ? '1 Sport'
-                  : 'Plan Required'}
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
-              <Sparkles className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
-              <span>
-                {(entitlements.limits?.MAX_SPORTS ?? 0) < 0
-                  ? 'Multiple sports unlocked'
-                  : 'Multi-sport unlocked on Business'}
-              </span>
-            </div>
-          </div>
-
-          {/* Staff Accounts */}
-          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Staff Accounts</span>
-              <Users className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-black font-mono text-foreground">
-                {entitlements.usage?.STAFF_USED ?? 0}
-              </span>
-              <span className="text-xs text-muted-foreground font-mono">
-                / {(entitlements.limits?.MAX_STAFF ?? 0) < 0 ? 'Unlimited' : entitlements.limits?.MAX_STAFF ?? 0}
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
-              <Check className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-              <span>Included across all paid plans</span>
-            </div>
-          </div>
-
-          {/* Module Access */}
-          <div className="rounded-3xl border border-border bg-card p-5 space-y-3 relative overflow-hidden shadow-sm hover:border-primary/40 transition-all">
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-xs font-bold uppercase tracking-wider">Module Access</span>
-              <ShieldCheck className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400">
-                {entitlements.isExpired || entitlements.planCode === 'NONE' ? 'Locked' : 'All Modules'}
-              </span>
-            </div>
-            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-1.5 font-medium">
-              <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>
-                {entitlements.isExpired || entitlements.planCode === 'NONE'
-                  ? 'Select a plan below to activate'
-                  : 'Full ERP suite unlocked'}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Plan Switcher Header ───────────────────────────────────────────── */}
-      <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-black text-foreground">Upgrade or Switch Plans</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Scale your sports operations with additional courts, memberships, CRM, and POS billing
-          </p>
-        </div>
-
-        {/* Monthly / Yearly Billing Toggle */}
-        <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-muted/60 dark:bg-card border border-border shadow-sm">
-          <button
-            onClick={() => setBillingCycle('monthly')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-              billingCycle === 'monthly'
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            Monthly Billing
-          </button>
-          <button
-            onClick={() => setBillingCycle('yearly')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-              billingCycle === 'yearly'
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            <span>Annual (Save ~20%)</span>
-            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md bg-white text-rose-600 shadow-sm">
-              2 Mo Free
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── Plans Comparison Grid ──────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {plans.map((pkg) => {
-          const isCurrent = entitlements?.planCode === pkg.planCode;
-          const isPopular = pkg.planCode === 'VENUE_PRO';
-          const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
-
-          return (
-            <div
-              key={pkg.planCode}
-              className={`relative rounded-3xl border p-6 flex flex-col justify-between space-y-6 transition-all shadow-sm ${
-                isCurrent
-                  ? 'border-2 border-emerald-500 bg-emerald-500/[0.07] dark:bg-emerald-950/30 ring-2 ring-emerald-500/40 shadow-lg shadow-emerald-500/10 scale-[1.01]'
-                  : 'border-border bg-card hover:border-border/80 hover:shadow-md'
-              }`}
-            >
-              {/* Recommended Badge (Only when not the current plan) */}
-              {!isCurrent && isPopular && (
-                <div className="absolute -top-2.5 right-6 bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider shadow-sm flex items-center gap-1 z-10">
-                  <Sparkles className="w-2.5 h-2.5 text-rose-500" />
-                  <span>Recommended</span>
-                </div>
-              )}
-
-              {/* Active Plan Indicator Badge */}
-              {isCurrent && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-black px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-md shadow-emerald-500/20 flex items-center gap-1.5 z-10">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-black" />
-                  <span>Your Active Plan</span>
-                </div>
-              )}
-
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-lg font-black text-foreground">{pkg.name}</h3>
-                  <p className="text-xs text-muted-foreground mt-1 min-h-[32px] leading-relaxed">
-                    {pkg.description}
-                  </p>
-                </div>
-
-                <div className="py-3 border-y border-border">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-black font-mono text-foreground">
-                      ₹{price?.toLocaleString('en-IN') ?? 0}
-                    </span>
-                    <span className="text-xs text-muted-foreground font-semibold">
-                      / {billingCycle === 'monthly' ? 'month' : 'year'}
-                    </span>
-                  </div>
-                  {billingCycle === 'yearly' && price > 0 && (
-                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">
-                      Equivalent to ₹{Math.round(price / 12).toLocaleString('en-IN')}/mo
-                    </div>
-                  )}
-                </div>
-
-                {/* Quotas */}
-                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-muted/40 dark:bg-white/[0.03] border border-border text-center">
-                  <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Sports</div>
-                    <div className="text-sm font-black font-mono text-foreground">
-                      {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? '1 Sport' : 'Multi'}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">
-                      {(pkg.limits?.MAX_SPORTS ?? -1) === 1 ? 'Courts' : 'Per Sport'}
-                    </div>
-                    <div className="text-sm font-black font-mono text-foreground">
-                      {(pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
-                        ? 'Unlimited'
-                        : `Max ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES}`}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] text-muted-foreground font-mono uppercase">Modules</div>
-                    <div className="text-sm font-black font-mono text-emerald-600 dark:text-emerald-400">
-                      All
-                    </div>
-                  </div>
-                </div>
-
-                {/* Feature Checklist */}
-                <ul className="space-y-2 pt-2 text-xs">
-                  {[
-                    {
-                      label:
-                        (pkg.limits?.MAX_SPORTS ?? -1) === 1
-                          ? 'Single sport venue management'
-                          : 'Multiple sports supported',
-                      active: true,
-                    },
-                    {
-                      label:
-                        (pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1) < 0
-                          ? (pkg.limits?.MAX_SPORTS ?? -1) === 1
-                            ? 'Unlimited courts / venues (>5)'
-                            : 'Unlimited courts / venues per sport'
-                          : (pkg.limits?.MAX_SPORTS ?? -1) === 1
-                          ? `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts / venues`
-                          : `Up to ${pkg.limits?.MAX_FACILITIES_PER_SPORT ?? 5} courts per sport`,
-                      active: true,
-                    },
-                    { label: 'Full access to all venue modules', active: true },
-                    { label: 'Real-time Visual Calendar & Bookings', active: true },
-                    { label: 'Dynamic Tariffs & Recurring Series', active: true },
-                    { label: 'Player CRM, Memberships & Reports', active: true },
-                    { label: 'Finances, Staff & Role Permissions', active: true },
-                  ].map((feat, i) => (
-                    <li
-                      key={i}
-                      className="flex items-center gap-2 text-foreground font-medium"
-                    >
-                      <div className="w-4 h-4 rounded-full flex items-center justify-center shrink-0 border bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-                        <Check className="w-2.5 h-2.5" />
-                      </div>
-                      <span>{feat.label}</span>
-                    </li>
-                  ))}
-                </ul>
+        {/* ── Compact 2×2 Quotas Grid ──────────────────────────────────────── */}
+        {entitlements && (
+          <div className="grid grid-cols-2 gap-2.5">
+            {/* Courts */}
+            <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Courts
+                </span>
+                <Building2 className="w-3.5 h-3.5 text-primary" />
               </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-xl font-black font-mono text-foreground">
+                  {entitlements.usage?.FACILITIES_USED ?? 0}
+                </span>
+                <span className="text-[10px] text-muted-foreground font-mono truncate">
+                  / {(entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) < 0
+                    ? 'Unlimited'
+                    : (entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES ?? 0) === 0
+                      ? 'Plan Req.'
+                      : `${entitlements.limits?.MAX_FACILITIES_PER_SPORT ?? entitlements.limits?.MAX_FACILITIES}/sport`}
+                </span>
+              </div>
+            </div>
 
-              {/* Action Button */}
-              <div>
-                {isCurrent ? (
-                  <div className="w-full py-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-black text-xs text-center flex items-center justify-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <span>Current Active Plan</span>
-                  </div>
+            {/* Sports */}
+            <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Sports
+                </span>
+                <Layers className="w-3.5 h-3.5 text-purple-500 dark:text-purple-400" />
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-xl font-black font-mono text-foreground">
+                  {entitlements.usage?.SPORTS_USED ?? 0}
+                </span>
+                <span className="text-[10px] text-muted-foreground font-mono truncate">
+                  / {(entitlements.limits?.MAX_SPORTS ?? 0) < 0
+                    ? 'Multi'
+                    : (entitlements.limits?.MAX_SPORTS ?? 0) === 1
+                      ? '1 Sport'
+                      : 'Plan Req.'}
+                </span>
+              </div>
+            </div>
+
+            {/* Staff */}
+            <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Staff
+                </span>
+                <Users className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
+              </div>
+              <div className="flex items-baseline gap-1">
+                <span className="text-xl font-black font-mono text-foreground">
+                  {entitlements.usage?.STAFF_USED ?? 0}
+                </span>
+                <span className="text-[10px] text-muted-foreground font-mono truncate">
+                  / {(entitlements.limits?.MAX_STAFF ?? 0) < 0 ? 'Unlimited' : entitlements.limits?.MAX_STAFF ?? 0}
+                </span>
+              </div>
+            </div>
+
+            {/* Modules */}
+            <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Modules
+                </span>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+              </div>
+              <div className="text-sm font-black pt-1">
+                {entitlements.isExpired || entitlements.planCode === 'NONE' ? (
+                  <span className="text-amber-600 dark:text-amber-400">Locked</span>
                 ) : (
-                  <button
-                    onClick={() => setSelectedPlanForUpgrade(pkg)}
-                    className="w-full py-3 rounded-2xl font-black text-xs transition-all flex items-center justify-center gap-2 active:scale-95 bg-muted hover:bg-muted/80 text-foreground border border-border hover:border-primary/50"
-                  >
-                    <span>{pkg.monthlyPrice === 0 ? 'Switch to Free Tier' : `Select ${pkg.name}`}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <span className="text-emerald-600 dark:text-emerald-400">All Active</span>
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {/* ── Plans Header, View Switcher & Billing Cycle Toggle ───────────── */}
+        <div className="pt-1 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-black text-foreground">Available Plans</h2>
+              <p className="text-[11px] text-muted-foreground">Choose the right tier for your venue</p>
+            </div>
+            {/* Icon-Only Layout Toggle (Scroll / Grid / List) */}
+            <div className="inline-flex items-center p-0.5 rounded-xl bg-card border border-border gap-0.5 shrink-0">
+              {([
+                { key: 'scroll' as const, Icon: GalleryHorizontalEnd, label: 'Scroll view' },
+                { key: 'grid' as const, Icon: LayoutGrid, label: 'Grid view' },
+                { key: 'list' as const, Icon: List, label: 'List view' },
+              ]).map(({ key, Icon, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setMobileLayout(key)}
+                  aria-label={label}
+                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                    mobileLayout === key
+                      ? 'bg-primary text-primary-foreground shadow-xs'
+                      : 'text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 p-1 rounded-xl bg-card border border-border gap-1">
+            <button
+              type="button"
+              onClick={() => setBillingCycle('monthly')}
+              className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                billingCycle === 'monthly'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle('yearly')}
+              className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                billingCycle === 'yearly'
+                  ? 'bg-primary text-primary-foreground shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <span>Yearly</span>
+              <span
+                className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md ${
+                  billingCycle === 'yearly'
+                    ? 'bg-primary-foreground/20 text-primary-foreground'
+                    : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                -20%
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* ── Stylish Membership Plan Cards (Matching Subscription Page) ────── */}
+        {(() => {
+          const getCardPalette = (pkg: VenueSubscriptionPlan) => {
+            const code = (pkg.planCode || '').toUpperCase();
+            if (code.includes('PRO')) {
+              return {
+                isDarkHero: true,
+                cardBorder: 'border-primary/45 shadow-[0_14px_34px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.35))]',
+                heroBg: 'bg-gradient-to-br from-zinc-900 via-neutral-900 to-stone-900 text-white',
+                orbClass: 'bg-primary/40',
+                iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/30',
+                priceText: 'text-white',
+                unitText: 'text-zinc-200',
+                unitStyle: { color: 'rgba(255, 255, 255, 0.82)' } as React.CSSProperties,
+                titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+                badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+                ctaClass: 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95',
+                Icon: Crown,
+              };
+            }
+            if (code.includes('ENTERPRISE')) {
+              return {
+                isDarkHero: true,
+                cardBorder: 'border-violet-500/40 shadow-[0_14px_30px_-10px_rgba(139,92,246,0.28)]',
+                heroBg: 'bg-gradient-to-br from-slate-900 via-indigo-950 to-purple-950 text-white',
+                orbClass: 'bg-violet-500/35',
+                iconBg: 'bg-violet-600 text-white shadow-md shadow-violet-500/30',
+                priceText: 'text-white',
+                unitText: 'text-indigo-100',
+                unitStyle: { color: 'rgba(224, 231, 255, 0.85)' } as React.CSSProperties,
+                titleStyle: { color: '#ffffff' } as React.CSSProperties,
+                badgeClass: 'bg-violet-400/20 text-violet-200 border border-violet-300/35',
+                badgeStyle: { color: '#ddd6fe', backgroundColor: 'rgba(167, 139, 250, 0.18)', borderColor: 'rgba(221, 214, 254, 0.35)' } as React.CSSProperties,
+                ctaClass: 'bg-violet-600 text-white shadow-md shadow-violet-500/25 hover:opacity-95',
+                Icon: Sparkles,
+              };
+            }
+            if (code.includes('BUSINESS')) {
+              return {
+                isDarkHero: false,
+                cardBorder: 'border-emerald-500/35 shadow-[0_12px_28px_-10px_rgba(16,185,129,0.2)]',
+                heroBg: 'bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent text-foreground',
+                orbClass: 'bg-emerald-400/25',
+                iconBg: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/25',
+                priceText: 'text-foreground',
+                unitText: 'text-muted-foreground',
+                unitStyle: undefined,
+                titleStyle: undefined,
+                badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
+                badgeStyle: undefined,
+                ctaClass: 'bg-emerald-600 text-white shadow-md shadow-emerald-500/20 hover:opacity-95',
+                Icon: ShieldCheck,
+              };
+            }
+            return {
+              isDarkHero: false,
+              cardBorder: 'border-primary/25 shadow-[0_12px_28px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.18))]',
+              heroBg: 'bg-gradient-to-br from-primary/14 via-primary/5 to-transparent text-foreground',
+              orbClass: 'bg-primary/25',
+              iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/25',
+              priceText: 'text-foreground',
+              unitText: 'text-muted-foreground',
+              unitStyle: undefined,
+              titleStyle: undefined,
+              badgeClass: 'bg-primary/15 text-primary border border-primary/30',
+              badgeStyle: undefined,
+              ctaClass: 'bg-foreground text-background shadow-md',
+              Icon: Zap,
+            };
+          };
+
+          const getQuotas = (pkg: VenueSubscriptionPlan) => {
+            const isSingle = (pkg.limits?.MAX_SPORTS ?? -1) === 1;
+            const maxCourts = pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1;
+            return [
+              { label: 'Sports', value: isSingle ? '1 Sport' : 'Multi-Sport' },
+              { label: isSingle ? 'Courts' : 'Per Sport', value: maxCourts < 0 ? 'Unlimited' : `Max ${maxCourts}` },
+            ];
+          };
+
+          const unit = billingCycle === 'yearly' ? '/yr' : '/mo';
+
+          if (mobileLayout === 'grid') {
+            return (
+              <div className="grid grid-cols-2 gap-3">
+                {plans.map((pkg) => {
+                  const isCurrent = entitlements?.planCode === pkg.planCode;
+                  const isPopular = pkg.planCode === 'VENUE_PRO';
+                  const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === pkg.planCode;
+                  const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
+                  const pal = getCardPalette(pkg);
+                  const TierIcon = pal.Icon;
+                  const quotas = getQuotas(pkg);
+
+                  return (
+                    <div
+                      key={`grid-${pkg.planCode}`}
+                      className={`rounded-[26px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                        isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                      }`}
+                    >
+                      <div className={`relative p-3.5 pb-3 overflow-hidden ${pal.heroBg}`}>
+                        <div className={`absolute -top-6 -right-6 w-20 h-20 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                        <div className="relative z-10 space-y-2.5">
+                          <div className="flex items-center justify-between gap-1">
+                            <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                              <TierIcon className="w-3.5 h-3.5" />
+                            </div>
+                            {isCurrent ? (
+                              <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-emerald-500 text-white">
+                                Active
+                              </span>
+                            ) : isPopular ? (
+                              <span
+                                style={pal.badgeStyle}
+                                className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider backdrop-blur-sm ${pal.badgeClass}`}
+                              >
+                                Popular
+                              </span>
+                            ) : null}
+                          </div>
+
+                          <div>
+                            <h3 style={pal.titleStyle} className={`text-[13.5px] font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                              {pkg.name}
+                            </h3>
+                            <div className="flex items-baseline gap-0.5 mt-1">
+                              <span style={pal.titleStyle} className={`text-xl font-black font-mono tracking-tight ${pal.priceText}`}>
+                                ₹{price?.toLocaleString('en-IN') ?? 0}
+                              </span>
+                              <span style={pal.unitStyle} className={`text-[9.5px] font-semibold ${pal.unitText}`}>
+                                {unit}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between gap-2.5 bg-card">
+                        <div className="flex flex-wrap gap-1">
+                          {quotas.map((q, idx) => (
+                            <span
+                              key={idx}
+                              className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-foreground/85 truncate max-w-full"
+                            >
+                              {q.value}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setPlanDetailsModal(pkg)}
+                            className="w-full py-1.5 px-2 rounded-xl bg-surface border border-border/80 text-[10.5px] font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
+                          >
+                            <Info className="w-3 h-3 text-primary" />
+                            <span>Details</span>
+                          </button>
+
+                          {isCurrent ? (
+                            <div className="w-full py-2 px-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-black text-center">
+                              Active
+                            </div>
+                          ) : isPending ? (
+                            <div className="w-full py-2 px-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-black text-center">
+                              Pending
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedPlanForUpgrade(pkg)}
+                              className={`w-full py-2 px-2 rounded-xl text-[10.5px] font-black flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer ${pal.ctaClass}`}
+                            >
+                              <span>Choose</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          }
+
+          if (mobileLayout === 'list') {
+            return (
+              <div className="space-y-3.5">
+                {plans.map((pkg) => {
+                  const isCurrent = entitlements?.planCode === pkg.planCode;
+                  const isPopular = pkg.planCode === 'VENUE_PRO';
+                  const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === pkg.planCode;
+                  const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
+                  const pal = getCardPalette(pkg);
+                  const TierIcon = pal.Icon;
+                  const quotas = getQuotas(pkg);
+
+                  return (
+                    <div
+                      key={`list-${pkg.planCode}`}
+                      className={`rounded-[26px] border bg-card overflow-hidden transition-all ${
+                        isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                      }`}
+                    >
+                      <div className={`relative px-4 py-3.5 overflow-hidden flex items-center justify-between gap-3 ${pal.heroBg}`}>
+                        <div className={`absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                        <div className="relative z-10 flex items-center gap-3 min-w-0">
+                          <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                            <TierIcon className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <h3 style={pal.titleStyle} className={`text-base font-black tracking-tight truncate ${pal.priceText}`}>
+                                {pkg.name}
+                              </h3>
+                              {isCurrent ? (
+                                <span className="px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase bg-emerald-500 text-white">
+                                  Active
+                                </span>
+                              ) : isPopular ? (
+                                <span
+                                  style={pal.badgeStyle}
+                                  className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${pal.badgeClass}`}
+                                >
+                                  Popular
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="relative z-10 text-right shrink-0">
+                          <div style={pal.titleStyle} className={`text-xl font-black font-mono leading-none ${pal.priceText}`}>
+                            ₹{price?.toLocaleString('en-IN') ?? 0}
+                          </div>
+                          <span style={pal.unitStyle} className={`text-[10px] font-semibold block mt-0.5 ${pal.unitText}`}>
+                            {unit}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="p-3.5 space-y-3 bg-card">
+                        <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2">
+                          {quotas.map((q, idx) => (
+                            <div key={idx} className="flex-1 text-center px-2">
+                              <div className="text-xs font-black text-foreground truncate">{q.value}</div>
+                              <div className="text-[8.5px] font-bold uppercase tracking-wider text-muted-foreground">
+                                {q.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setPlanDetailsModal(pkg)}
+                            className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                          >
+                            <Info className="w-3.5 h-3.5 text-primary" />
+                            <span>Details</span>
+                          </button>
+
+                          {isCurrent ? (
+                            <div className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center gap-1.5">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span>Current Plan</span>
+                            </div>
+                          ) : isPending ? (
+                            <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5" />
+                              <span>Pending Approval</span>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setSelectedPlanForUpgrade(pkg)}
+                              className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer ${pal.ctaClass}`}
+                            >
+                              <span>Choose {pkg.name}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          }
+
+          // Default: Horizontal Scrollable Stylish Membership Cards
+          return (
+            <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 hide-scrollbar">
+              {plans.map((pkg) => {
+                const isCurrent = entitlements?.planCode === pkg.planCode;
+                const isPopular = pkg.planCode === 'VENUE_PRO';
+                const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === pkg.planCode;
+                const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
+                const pal = getCardPalette(pkg);
+                const TierIcon = pal.Icon;
+                const quotas = getQuotas(pkg);
+
+                return (
+                  <div
+                    key={`scroll-${pkg.planCode}`}
+                    className={`snap-center shrink-0 w-[83%] max-w-[315px] rounded-[28px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                      isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                    }`}
+                  >
+                    {/* Top Luxury Header & Hero Price */}
+                    <div className={`relative p-5 pb-4.5 overflow-hidden ${pal.heroBg}`}>
+                      <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.12] to-transparent pointer-events-none" />
+
+                      <div className="relative z-10 space-y-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                              <TierIcon className="w-4 h-4" />
+                            </div>
+                            <h3 style={pal.titleStyle} className={`text-lg font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                              {pkg.name}
+                            </h3>
+                          </div>
+
+                          {isCurrent ? (
+                            <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase bg-emerald-500 text-white">
+                              <CheckCircle2 className="w-2.5 h-2.5" /> Active
+                            </span>
+                          ) : isPopular ? (
+                            <span
+                              style={pal.badgeStyle}
+                              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider backdrop-blur-md ${pal.badgeClass}`}
+                            >
+                              <Crown className="w-2.5 h-2.5" /> Popular
+                            </span>
+                          ) : null}
+                        </div>
+
+                        {/* Oversized Hero Price Row */}
+                        <div className="flex items-end justify-between gap-2">
+                          <div className="flex items-baseline gap-1">
+                            <span style={pal.titleStyle} className={`text-3xl font-black font-mono tracking-tight leading-none ${pal.priceText}`}>
+                              ₹{price?.toLocaleString('en-IN') ?? 0}
+                            </span>
+                            <span style={pal.unitStyle} className={`text-xs font-bold ${pal.unitText}`}>
+                              {unit}
+                            </span>
+                          </div>
+
+                          {billingCycle === 'yearly' && price > 0 && (
+                            <span
+                              style={
+                                pal.isDarkHero
+                                  ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
+                                  : undefined
+                              }
+                              className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
+                                pal.isDarkHero
+                                  ? 'text-emerald-300'
+                                  : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                              }`}
+                            >
+                              ₹{Math.round(price / 12).toLocaleString('en-IN')}/mo
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Clean Lower Body */}
+                    <div className="p-4 space-y-3.5 bg-card">
+                      <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2.5">
+                        {quotas.map((q, idx) => (
+                          <div key={idx} className="flex-1 text-center px-2">
+                            <div className="text-xs font-black text-foreground truncate">{q.value}</div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">
+                              {q.label}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPlanDetailsModal(pkg)}
+                          className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Info className="w-3.5 h-3.5 text-primary" />
+                          <span>Details</span>
+                        </button>
+
+                        {isCurrent ? (
+                          <div className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Current Plan</span>
+                          </div>
+                        ) : isPending ? (
+                          <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>Pending</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPlanForUpgrade(pkg)}
+                            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer ${pal.ctaClass}`}
+                          >
+                            <span>Choose Plan</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           );
-        })}
-      </div>
+        })()}
+
+        {/* ── Plan Details Modal (Matching Subscription Page) ──────────────── */}
+        {planDetailsModal && (() => {
+          const pkg = planDetailsModal;
+          const isCurrent = entitlements?.planCode === pkg.planCode;
+          const price = billingCycle === 'monthly' ? pkg.monthlyPrice : pkg.yearlyPrice;
+          const isSingle = (pkg.limits?.MAX_SPORTS ?? -1) === 1;
+          const maxCourts = pkg.limits?.MAX_FACILITIES_PER_SPORT ?? pkg.limits?.MAX_FACILITIES ?? -1;
+
+          return (
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+              onClick={() => setPlanDetailsModal(null)}
+            >
+              <div
+                className="bg-card border border-border rounded-3xl w-full max-w-[380px] max-h-[85vh] overflow-y-auto shadow-2xl text-foreground animate-in zoom-in-95 duration-200"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border/70">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Plan Details</p>
+                    <h3 className="text-base font-black text-foreground truncate">{pkg.name}</h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPlanDetailsModal(null)}
+                    className="w-8 h-8 rounded-full bg-surface hover:bg-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="p-5 space-y-4">
+                  <div className="flex items-baseline justify-between gap-2 p-3.5 rounded-2xl bg-surface border border-border">
+                    <span className="text-xs font-semibold text-muted-foreground">
+                      {billingCycle === 'yearly' ? 'Annual Price' : 'Monthly Price'}
+                    </span>
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-2xl font-black font-mono text-foreground">
+                        ₹{price?.toLocaleString('en-IN') ?? 0}
+                      </span>
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        /{billingCycle === 'yearly' ? 'yr' : 'mo'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-2 text-xs">
+                    {[
+                      isSingle ? 'Single sport venue management' : 'Multiple sports supported',
+                      maxCourts < 0
+                        ? isSingle
+                          ? 'Unlimited courts / venues (>5)'
+                          : 'Unlimited courts / venues per sport'
+                        : isSingle
+                          ? `Up to ${maxCourts} courts / venues`
+                          : `Up to ${maxCourts} courts per sport`,
+                      'Full access to all venue modules',
+                      'Real-time Visual Calendar & Bookings',
+                      'Dynamic Tariffs & Recurring Series',
+                      'Player CRM, Memberships & Reports',
+                      'Finances, Staff & Role Permissions',
+                    ].map((feat, i) => (
+                      <li key={i} className="flex items-center gap-2.5 text-foreground/90 font-medium">
+                        <div className="w-4 h-4 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                          <Check className="w-2.5 h-2.5" />
+                        </div>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {isCurrent ? (
+                    <div className="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black text-center">
+                      Current Active Plan
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPlanDetailsModal(null);
+                        setSelectedPlanForUpgrade(pkg);
+                      }}
+                      className="w-full py-2.5 rounded-xl bg-primary hover:opacity-90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Select {pkg.name}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ══════════════════════════════════════════════════════════════════════

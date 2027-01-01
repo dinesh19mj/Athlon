@@ -234,6 +234,10 @@ export interface PlatformSubscriptionRequestItem {
   requestUuid: string;
   userId: number;
   userUuid: string;
+  userName?: string;
+  userEmail?: string;
+  userPhone?: string;
+  userCity?: string;
   organizationId: number;
   organizationUuid: string;
   organizationName?: string;

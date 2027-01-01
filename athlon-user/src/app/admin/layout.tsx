@@ -23,6 +23,7 @@ import {
   Palette,
   SlidersHorizontal,
   Globe,
+  Megaphone,
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store/useAuthStore';
 import { useAthlonTheme } from '@/hooks/use-athlon-theme';
@@ -68,6 +69,8 @@ const NAV_GROUPS: AdminNavGroup[] = [
   {
     group: 'Platform Governance',
     items: [
+      { name: 'Hero Banners', href: '/admin/banners', icon: Megaphone },
+      { name: 'Festival', href: '/admin/festivals', icon: Sparkles },
       { name: 'SEO Management', href: '/admin/seo', icon: Globe },
       { name: 'App Modules', href: '/admin/modules', icon: SlidersHorizontal },
       { name: 'Organization Modules', href: '/admin/organization-modules', icon: Layers },

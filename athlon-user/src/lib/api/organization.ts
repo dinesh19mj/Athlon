@@ -16,6 +16,7 @@ export interface OrganizationProfile {
   country?: string;
   postalCode?: string;
   website?: string;
+  googleMapsUrl?: string;
   logo?: string;
   banner?: string;
   isPublic?: number;

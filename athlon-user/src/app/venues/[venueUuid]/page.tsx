@@ -80,6 +80,7 @@ export default function VenueBookingDetailPage() {
     new Date().toISOString().split('T')[0]
   );
   const [availability, setAvailability] = useState<FacilityAvailabilityResponse | null>(null);
+  const [facilitySlotCounts, setFacilitySlotCounts] = useState<Record<number, number>>({});
   const [loading, setLoading] = useState(true);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
@@ -253,6 +254,30 @@ export default function VenueBookingDetailPage() {
     }
   }, [venueUuid]);
 
+  // Fetch live slot counts for all facilities in this venue for the selected date
+  useEffect(() => {
+    let active = true;
+    async function loadAllFacilitySlotCounts() {
+      if (!venue?.venueId || !selectedDate) return;
+      try {
+        const res = await venueApi.getVenueAvailability(venue.venueId, selectedDate);
+        if (active && res?.success && res.data?.facilities) {
+          const counts: Record<number, number> = {};
+          res.data.facilities.forEach((f) => {
+            counts[f.facilityId] = (f.slots || []).filter((s) => s.isAvailable).length;
+          });
+          setFacilitySlotCounts(counts);
+        }
+      } catch (err) {
+        console.warn('Failed to load venue-wide slot counts:', err);
+      }
+    }
+    loadAllFacilitySlotCounts();
+    return () => {
+      active = false;
+    };
+  }, [venue?.venueId, selectedDate]);
+
   // Fetch slots whenever selected facility or date changes
   useEffect(() => {
     async function loadSlots() {
@@ -265,6 +290,11 @@ export default function VenueBookingDetailPage() {
         );
         if (res.success && res.data) {
           setAvailability(res.data);
+          const liveCount = (res.data.slots || []).filter((s) => s.isAvailable).length;
+          setFacilitySlotCounts((prev) => ({
+            ...prev,
+            [selectedFacility.facilityId]: liveCount,
+          }));
           setSelectedSlots([]); // Clear selected slots so stale slots/prices are never retained across dates/facilities
         }
       } catch (err: unknown) {
@@ -700,7 +730,7 @@ export default function VenueBookingDetailPage() {
                     const sportLabel = fac.sports?.[0]?.sportName || fac.surfaceType || 'Sport';
                     const slotsCount = fac.facilityId === selectedFacility?.facilityId
                       ? availableSlots.filter(s => s.isAvailable).length
-                      : (fac.pricingRules?.length ? 15 : 12);
+                      : facilitySlotCounts[fac.facilityId];
 
                     return (
                       <button
@@ -725,7 +755,9 @@ export default function VenueBookingDetailPage() {
                         )}
                         <span className="block text-xs sm:text-[13px] font-black truncate">{fac.name}</span>
                         <span className="block text-[10px] text-foreground/60 font-medium truncate mt-0.5">
-                          {sportLabel} · <span className="text-primary font-bold">{slotsCount} live slots</span>
+                          {sportLabel} · <span className="text-primary font-bold">
+                            {slotsCount !== undefined ? `${slotsCount} live slots` : '...'}
+                          </span>
                         </span>
                       </button>
                     );

@@ -22,7 +22,14 @@ import {
   Layers,
   Crown,
   Flame,
-  Zap
+  Zap,
+  RefreshCw,
+  Info,
+  LayoutGrid,
+  List,
+  GalleryHorizontalEnd,
+  ArrowRight,
+  X,
 } from 'lucide-react';
 import Link from 'next/link';
 import {
@@ -48,6 +55,16 @@ export default function CoachSubscriptionHubPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [billingCycle, setBillingCycle] = useState<'MONTHLY' | 'YEARLY'>('MONTHLY');
+  const [mobileLayout, setMobileLayout] = useState<'scroll' | 'grid' | 'list'>('scroll');
+  const [planDetailsModal, setPlanDetailsModal] = useState<{
+    code: string;
+    name: string;
+    monthlyPrice: number;
+    yearlyPrice: number;
+    students: string;
+    rateCards: string;
+    features: string[];
+  } | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const loadData = async () => {
@@ -185,7 +202,687 @@ export default function CoachSubscriptionHubPage() {
   const isActivePaid = entitlements?.subscriptionStatus === 'ACTIVE' && !isExpired && activePlanCode !== 'NONE';
 
   return (
-    <div className="min-h-screen bg-background text-foreground pb-20">
+    <>
+    {/* ── MOBILE VIEW (< md) — CLEAN COMPACT REDESIGN ── */}
+    <div className="block md:hidden px-4 pt-4 pb-24 space-y-4 text-foreground">
+      {/* ── Compact Header & Current Plan Card ────────────────────────────── */}
+      <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-xs">
+        <div className="p-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shrink-0">
+              <UserCheck className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-black tracking-tight text-foreground truncate">
+                Coach Subscription
+              </h1>
+              <p className="text-[11px] text-text-muted truncate">
+                {currentOrganization?.name || 'Coach'} · Roster, rate cards &amp; billing
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => loadData()}
+            disabled={isLoading}
+            className="w-9 h-9 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-muted hover:text-foreground flex items-center justify-center shrink-0 active:scale-95 transition cursor-pointer"
+            title="Refresh Subscription"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-primary' : ''}`} />
+          </button>
+        </div>
+
+        <div className="px-4 py-2.5 bg-surface/60 border-t border-border flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                isActivePaid ? 'bg-emerald-500' : 'bg-amber-500'
+              }`}
+            />
+            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted shrink-0">
+              Plan:
+            </span>
+            <span className="text-xs font-extrabold text-foreground truncate">
+              {isActivePaid ? entitlements?.activePlanName || 'Coach Plan' : 'No Active Plan'}
+            </span>
+          </div>
+          <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-card border border-border text-foreground/80 shrink-0">
+            {entitlements?.billingCycle || 'MONTHLY'}
+          </span>
+        </div>
+      </div>
+
+      {/* Notifications */}
+      {successMessage && (
+        <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <span className="font-semibold leading-snug">{successMessage}</span>
+          </div>
+          <button type="button" onClick={() => setSuccessMessage(null)} className="p-1 opacity-70 hover:opacity-100 cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {errorMessage && (
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+            <span className="font-semibold leading-snug">{errorMessage}</span>
+          </div>
+          <button type="button" onClick={() => setErrorMessage(null)} className="p-1 opacity-70 hover:opacity-100 cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* ── Pending Admin Approval Banner ─────────────────────────────────── */}
+      {entitlements?.pendingRequestStatus === 'PENDING' && (
+        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                <Clock className="w-3.5 h-3.5" />
+              </div>
+              <span className="font-bold text-xs text-foreground truncate">
+                Pending Admin Approval
+              </span>
+            </div>
+            <span className="text-[9.5px] uppercase font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 whitespace-nowrap shrink-0">
+              Pending
+            </span>
+          </div>
+          <p className="text-[11px] text-foreground/75 leading-relaxed">
+            Requested <strong className="text-foreground">{entitlements.pendingPlanName || 'Coach Plan'}</strong> ({entitlements.pendingBillingCycle || 'MONTHLY'}). Your plan will activate once approved by Admin.
+          </p>
+        </div>
+      )}
+
+      {/* ── Compact 2×2 Quotas Grid ───────────────────────────────────────── */}
+      <div className="grid grid-cols-2 gap-2.5">
+        <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Students</span>
+            <Users className="w-3.5 h-3.5 text-primary" />
+          </div>
+          <div className="flex items-baseline gap-1">
+            <span className="text-xl font-black font-mono text-foreground">{currentTrainees}</span>
+            <span className="text-[10px] text-text-muted font-mono truncate">
+              / {isUnlimitedTrainees ? 'Unlimited' : maxTrainees === 0 ? 'Plan Req.' : maxTrainees}
+            </span>
+          </div>
+          <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${traineeUsagePercent}%` }} />
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Rate Cards</span>
+            <CreditCard className="w-3.5 h-3.5 text-cyan-500" />
+          </div>
+          <div className="text-sm font-black pt-1 text-foreground">
+            {activePlanCode === 'COACH_PRO' ? 'Unlimited' : isActivePaid ? 'Max 3' : 'Plan Req.'}
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Validity</span>
+            <Calendar className="w-3.5 h-3.5 text-amber-500" />
+          </div>
+          <div className="flex items-baseline gap-1">
+            <span className="text-xl font-black font-mono text-foreground">{daysRemaining}</span>
+            <span className="text-[10px] text-text-muted font-mono">days left</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-border bg-card p-3.5 space-y-1.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">Modules</span>
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+          </div>
+          <div className="text-sm font-black pt-1">
+            {isActivePaid ? (
+              <span className="text-emerald-600 dark:text-emerald-400">All Active</span>
+            ) : (
+              <span className="text-amber-600 dark:text-amber-400">Locked</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Plans Header, View Switcher & Billing Cycle Toggle ───────────── */}
+      <div className="pt-1 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-black text-foreground">Available Plans</h2>
+            <p className="text-[11px] text-text-muted">Choose the right tier for your coaching</p>
+          </div>
+          <div className="inline-flex items-center p-0.5 rounded-xl bg-card border border-border gap-0.5 shrink-0">
+            {([
+              { key: 'scroll' as const, Icon: GalleryHorizontalEnd, label: 'Scroll view' },
+              { key: 'grid' as const, Icon: LayoutGrid, label: 'Grid view' },
+              { key: 'list' as const, Icon: List, label: 'List view' },
+            ]).map(({ key, Icon, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setMobileLayout(key)}
+                aria-label={label}
+                className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  mobileLayout === key
+                    ? 'bg-primary text-primary-foreground shadow-xs'
+                    : 'text-text-muted hover:text-foreground'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-card border border-border gap-1">
+          <button
+            type="button"
+            onClick={() => setBillingCycle('MONTHLY')}
+            className={`py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              billingCycle === 'MONTHLY'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            Monthly
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingCycle('YEARLY')}
+            className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              billingCycle === 'YEARLY'
+                ? 'bg-primary text-primary-foreground shadow-xs'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            <span>Yearly</span>
+            <span
+              className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md ${
+                billingCycle === 'YEARLY'
+                  ? 'bg-primary-foreground/20 text-primary-foreground'
+                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+              }`}
+            >
+              -17%
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── Stylish Membership Plan Cards (Matching Subscription Page) ────── */}
+      {(() => {
+        const coachTiers = [
+          {
+            code: 'COACH_STARTER',
+            name: 'Starter Plan',
+            monthlyPrice: 299,
+            yearlyPrice: 2999,
+            students: 'Max 50',
+            rateCards: '3 Cards',
+            popular: false,
+            features: [
+              'Single Sport Coach Workspace',
+              'Maximum 50 Active Students',
+              '3 Package Rate Cards',
+              'Full Access to All Coach Modules',
+              'Coaching Calendar, Attendance & Fee Tracking',
+              'Drill Cards, Reminders & Verified Profile',
+            ],
+          },
+          {
+            code: 'COACH_PRO',
+            name: 'Pro Plan',
+            monthlyPrice: 999,
+            yearlyPrice: 9999,
+            students: 'Unlimited',
+            rateCards: 'Unlimited',
+            popular: true,
+            features: [
+              'Single Sport Coach Workspace',
+              'Unlimited Active Students',
+              'Unlimited Package Rate Cards',
+              'Full Access to All Coach Modules',
+              'Coaching Calendar, Attendance & Fee Tracking',
+              'Verified Coach Badge & Top Search Ranking',
+            ],
+          },
+        ];
+
+        const getCardPalette = (code: string) => {
+          if (code.includes('PRO')) {
+            return {
+              isDarkHero: true,
+              cardBorder: 'border-primary/45 shadow-[0_14px_34px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.35))]',
+              heroBg: 'bg-gradient-to-br from-zinc-900 via-neutral-900 to-stone-900 text-white',
+              orbClass: 'bg-primary/40',
+              iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/30',
+              priceText: 'text-white',
+              unitText: 'text-zinc-200',
+              unitStyle: { color: 'rgba(255, 255, 255, 0.82)' } as React.CSSProperties,
+              titleStyle: { color: '#ffffff' } as React.CSSProperties,
+              badgeClass: 'bg-amber-400/20 text-amber-200 border border-amber-300/35',
+              badgeStyle: { color: '#fde68a', backgroundColor: 'rgba(251, 191, 36, 0.18)', borderColor: 'rgba(253, 230, 138, 0.35)' } as React.CSSProperties,
+              ctaClass: 'bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:opacity-95',
+              Icon: Crown,
+            };
+          }
+          return {
+            isDarkHero: false,
+            cardBorder: 'border-primary/25 shadow-[0_12px_28px_-10px_var(--athlon-primary-glow,rgba(249,115,22,0.18))]',
+            heroBg: 'bg-gradient-to-br from-primary/14 via-primary/5 to-transparent text-foreground',
+            orbClass: 'bg-primary/25',
+            iconBg: 'bg-primary text-primary-foreground shadow-md shadow-primary/25',
+            priceText: 'text-foreground',
+            unitText: 'text-text-muted',
+            unitStyle: undefined,
+            titleStyle: undefined,
+            badgeClass: 'bg-primary/15 text-primary border border-primary/30',
+            badgeStyle: undefined,
+            ctaClass: 'bg-foreground text-background shadow-md',
+            Icon: Zap,
+          };
+        };
+
+        const unit = billingCycle === 'YEARLY' ? '/yr' : '/mo';
+
+        if (mobileLayout === 'grid') {
+          return (
+            <div className="grid grid-cols-2 gap-3">
+              {coachTiers.map((tier) => {
+                const isCurrent = activePlanCode === tier.code && !isExpired;
+                const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === tier.code;
+                const price = billingCycle === 'YEARLY' ? tier.yearlyPrice : tier.monthlyPrice;
+                const pal = getCardPalette(tier.code);
+                const TierIcon = pal.Icon;
+
+                return (
+                  <div
+                    key={`grid-${tier.code}`}
+                    className={`rounded-[26px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                      isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                    }`}
+                  >
+                    <div className={`relative p-3.5 pb-3 overflow-hidden ${pal.heroBg}`}>
+                      <div className={`absolute -top-6 -right-6 w-20 h-20 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                      <div className="relative z-10 space-y-2.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <div className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                            <TierIcon className="w-3.5 h-3.5" />
+                          </div>
+                          {isCurrent ? (
+                            <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase bg-emerald-500 text-white">Active</span>
+                          ) : tier.popular ? (
+                            <span style={pal.badgeStyle} className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase ${pal.badgeClass}`}>Popular</span>
+                          ) : null}
+                        </div>
+                        <div>
+                          <h3 style={pal.titleStyle} className={`text-[13.5px] font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                            {tier.name}
+                          </h3>
+                          <div className="flex items-baseline gap-0.5 mt-1">
+                            <span style={pal.titleStyle} className={`text-xl font-black font-mono tracking-tight ${pal.priceText}`}>
+                              ₹{price.toLocaleString('en-IN')}
+                            </span>
+                            <span style={pal.unitStyle} className={`text-[9.5px] font-semibold ${pal.unitText}`}>{unit}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-3 pt-2.5 flex-1 flex flex-col justify-between gap-2.5 bg-card">
+                      <div className="flex flex-wrap gap-1">
+                        <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-foreground/85">{tier.students}</span>
+                        <span className="text-[9.5px] font-bold px-2 py-0.5 rounded-lg bg-surface border border-border/70 text-foreground/85">{tier.rateCards}</span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPlanDetailsModal(tier)}
+                          className="w-full py-1.5 px-2 rounded-xl bg-surface border border-border/80 text-[10.5px] font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Info className="w-3 h-3 text-primary" />
+                          <span>Details</span>
+                        </button>
+
+                        {isCurrent ? (
+                          <div className="w-full py-2 px-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-black text-center">
+                            Active
+                          </div>
+                        ) : isPending ? (
+                          <div className="w-full py-2 px-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[10px] font-black text-center">
+                            Pending
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={actionLoading !== null}
+                            onClick={() => handleSubscribe(tier.code)}
+                            className={`w-full py-2 px-2 rounded-xl text-[10.5px] font-black flex items-center justify-center gap-1 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                          >
+                            <span>{actionLoading === tier.code ? '...' : 'Choose'}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        }
+
+        if (mobileLayout === 'list') {
+          return (
+            <div className="space-y-3.5">
+              {coachTiers.map((tier) => {
+                const isCurrent = activePlanCode === tier.code && !isExpired;
+                const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === tier.code;
+                const price = billingCycle === 'YEARLY' ? tier.yearlyPrice : tier.monthlyPrice;
+                const pal = getCardPalette(tier.code);
+                const TierIcon = pal.Icon;
+
+                return (
+                  <div
+                    key={`list-${tier.code}`}
+                    className={`rounded-[26px] border bg-card overflow-hidden transition-all ${
+                      isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                    }`}
+                  >
+                    <div className={`relative px-4 py-3.5 overflow-hidden flex items-center justify-between gap-3 ${pal.heroBg}`}>
+                      <div className={`absolute -top-8 -right-8 w-28 h-28 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                      <div className="relative z-10 flex items-center gap-3 min-w-0">
+                        <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                          <TierIcon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <h3 style={pal.titleStyle} className={`text-base font-black tracking-tight truncate ${pal.priceText}`}>
+                              {tier.name}
+                            </h3>
+                            {isCurrent ? (
+                              <span className="px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase bg-emerald-500 text-white">Active</span>
+                            ) : tier.popular ? (
+                              <span style={pal.badgeStyle} className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase ${pal.badgeClass}`}>Popular</span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="relative z-10 text-right shrink-0">
+                        <div style={pal.titleStyle} className={`text-xl font-black font-mono leading-none ${pal.priceText}`}>
+                          ₹{price.toLocaleString('en-IN')}
+                        </div>
+                        <span style={pal.unitStyle} className={`text-[10px] font-semibold block mt-0.5 ${pal.unitText}`}>{unit}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3.5 space-y-3 bg-card">
+                      <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2">
+                        <div className="flex-1 text-center px-2">
+                          <div className="text-xs font-black text-foreground">{tier.students}</div>
+                          <div className="text-[8.5px] font-bold uppercase tracking-wider text-text-muted">Students</div>
+                        </div>
+                        <div className="flex-1 text-center px-2">
+                          <div className="text-xs font-black text-foreground">{tier.rateCards}</div>
+                          <div className="text-[8.5px] font-bold uppercase tracking-wider text-text-muted">Rate Cards</div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setPlanDetailsModal(tier)}
+                          className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Info className="w-3.5 h-3.5 text-primary" />
+                          <span>Details</span>
+                        </button>
+
+                        {isCurrent ? (
+                          <div className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center gap-1.5">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Current Plan</span>
+                          </div>
+                        ) : isPending ? (
+                          <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                            <Clock className="w-3.5 h-3.5" />
+                            <span>Pending</span>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={actionLoading !== null}
+                            onClick={() => handleSubscribe(tier.code)}
+                            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                          >
+                            <span>{actionLoading === tier.code ? 'Processing...' : `Choose ${tier.name}`}</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        }
+
+        // Default: Horizontal Scrollable Stylish Membership Cards
+        return (
+          <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 hide-scrollbar">
+            {coachTiers.map((tier) => {
+              const isCurrent = activePlanCode === tier.code && !isExpired;
+              const isPending = entitlements?.pendingRequestStatus === 'PENDING' && entitlements?.pendingPlanCode === tier.code;
+              const price = billingCycle === 'YEARLY' ? tier.yearlyPrice : tier.monthlyPrice;
+              const pal = getCardPalette(tier.code);
+              const TierIcon = pal.Icon;
+
+              return (
+                <div
+                  key={`scroll-${tier.code}`}
+                  className={`snap-center shrink-0 w-[83%] max-w-[315px] rounded-[28px] border bg-card flex flex-col justify-between overflow-hidden transition-all ${
+                    isCurrent ? 'border-2 border-emerald-500' : pal.cardBorder
+                  }`}
+                >
+                  <div className={`relative p-5 pb-4.5 overflow-hidden ${pal.heroBg}`}>
+                    <div className={`absolute -top-10 -right-10 w-32 h-32 rounded-full blur-2xl pointer-events-none ${pal.orbClass}`} />
+                    <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/[0.12] to-transparent pointer-events-none" />
+
+                    <div className="relative z-10 space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${pal.iconBg}`}>
+                            <TierIcon className="w-4 h-4" />
+                          </div>
+                          <h3 style={pal.titleStyle} className={`text-lg font-black tracking-tight leading-tight truncate ${pal.priceText}`}>
+                            {tier.name}
+                          </h3>
+                        </div>
+
+                        {isCurrent ? (
+                          <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase bg-emerald-500 text-white">
+                            <CheckCircle2 className="w-2.5 h-2.5" /> Active
+                          </span>
+                        ) : tier.popular ? (
+                          <span style={pal.badgeStyle} className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider backdrop-blur-md ${pal.badgeClass}`}>
+                            <Crown className="w-2.5 h-2.5" /> Popular
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="flex items-end justify-between gap-2">
+                        <div className="flex items-baseline gap-1">
+                          <span style={pal.titleStyle} className={`text-3xl font-black font-mono tracking-tight leading-none ${pal.priceText}`}>
+                            ₹{price.toLocaleString('en-IN')}
+                          </span>
+                          <span style={pal.unitStyle} className={`text-xs font-bold ${pal.unitText}`}>{unit}</span>
+                        </div>
+
+                        {billingCycle === 'YEARLY' && (
+                          <span
+                            style={
+                              pal.isDarkHero
+                                ? { color: '#6ee7b7', backgroundColor: 'rgba(16, 185, 129, 0.18)', borderColor: 'rgba(110, 231, 183, 0.35)' }
+                                : undefined
+                            }
+                            className={`text-[9.5px] font-extrabold px-2.5 py-1 rounded-full border ${
+                              pal.isDarkHero
+                                ? 'text-emerald-300'
+                                : 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                            }`}
+                          >
+                            ₹{Math.round(price / 12).toLocaleString('en-IN')}/mo
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 space-y-3.5 bg-card">
+                    <div className="flex items-center divide-x divide-border/70 rounded-2xl bg-surface/80 border border-border/70 py-2.5">
+                      <div className="flex-1 text-center px-2">
+                        <div className="text-xs font-black text-foreground">{tier.students}</div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-text-muted mt-0.5">Students</div>
+                      </div>
+                      <div className="flex-1 text-center px-2">
+                        <div className="text-xs font-black text-foreground">{tier.rateCards}</div>
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-text-muted mt-0.5">Rate Cards</div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setPlanDetailsModal(tier)}
+                        className="px-3.5 py-2.5 rounded-xl bg-surface border border-border/80 text-xs font-bold text-foreground hover:border-primary/40 flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer"
+                      >
+                        <Info className="w-3.5 h-3.5 text-primary" />
+                        <span>Details</span>
+                      </button>
+
+                      {isCurrent ? (
+                        <div className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black flex items-center justify-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Current Plan</span>
+                        </div>
+                      ) : isPending ? (
+                        <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-black flex items-center justify-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5" />
+                          <span>Pending</span>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={actionLoading !== null}
+                          onClick={() => handleSubscribe(tier.code)}
+                          className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 active:scale-95 transition-all cursor-pointer disabled:opacity-60 ${pal.ctaClass}`}
+                        >
+                          <span>{actionLoading === tier.code ? 'Processing...' : 'Choose Plan'}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        );
+      })()}
+
+      {/* ── Plan Details Modal ───────────────────────────────────────────── */}
+      {planDetailsModal && (() => {
+        const tier = planDetailsModal;
+        const isCurrent = activePlanCode === tier.code && !isExpired;
+        const price = billingCycle === 'YEARLY' ? tier.yearlyPrice : tier.monthlyPrice;
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 dark:bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
+            onClick={() => setPlanDetailsModal(null)}
+          >
+            <div
+              className="bg-card border border-border rounded-3xl w-full max-w-[380px] max-h-[85vh] overflow-y-auto shadow-2xl text-foreground animate-in zoom-in-95 duration-200"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4 border-b border-border/70">
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-primary">Plan Details</p>
+                  <h3 className="text-base font-black text-foreground truncate">{tier.name}</h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPlanDetailsModal(null)}
+                  className="w-8 h-8 rounded-full bg-surface hover:bg-surface-hover border border-border flex items-center justify-center text-text-muted hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-4">
+                <div className="flex items-baseline justify-between gap-2 p-3.5 rounded-2xl bg-surface border border-border">
+                  <span className="text-xs font-semibold text-text-muted">
+                    {billingCycle === 'YEARLY' ? 'Annual Price' : 'Monthly Price'}
+                  </span>
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-2xl font-black font-mono text-foreground">
+                      ₹{price.toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-xs font-semibold text-text-muted">
+                      /{billingCycle === 'YEARLY' ? 'yr' : 'mo'}
+                    </span>
+                  </div>
+                </div>
+
+                <ul className="space-y-2 text-xs">
+                  {tier.features.map((feat, i) => (
+                    <li key={i} className="flex items-center gap-2.5 text-foreground/90 font-medium">
+                      <div className="w-4 h-4 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <Check className="w-2.5 h-2.5" />
+                      </div>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                {isCurrent ? (
+                  <div className="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-black text-center">
+                    Current Active Plan
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={actionLoading !== null}
+                    onClick={() => {
+                      setPlanDetailsModal(null);
+                      handleSubscribe(tier.code);
+                    }}
+                    className="w-full py-2.5 rounded-xl bg-primary hover:opacity-90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  >
+                    <span>Select {tier.name}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+
+    {/* ── DESKTOP VIEW (>= md) ── */}
+    <div className="hidden md:block min-h-screen bg-background text-foreground pb-20">
       {/* ── TOP NAV HEADER ─────────────────────────────────────────────────── */}
       <div className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -642,6 +1339,7 @@ export default function CoachSubscriptionHubPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 
